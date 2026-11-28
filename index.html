@@ -249,6 +249,7 @@ body.dark .bottom .bs{display:none}
 @media (max-width:380px){.bottom button{font-size:8.5px;letter-spacing:-.4px}}
 @media (max-width:340px){.bottom .bs{display:none}.bottom .bx{display:inline}}
 .alert.cmd{background:rgba(var(--prgb),.18);color:#D7D3FF}
+.sheet-ov{z-index:95!important}.pointer{z-index:96!important}
 </style>
 </head>
 <body>
@@ -917,16 +918,17 @@ const isIOSSafari=()=>isIOS()&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA);
 const ICO_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
 const ICO_ADD='<svg viewBox="0 0 24 24" fill="none" stroke="#1E1B3A" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 function closeSheet(){document.querySelector('.sheet-ov')?.remove();document.querySelector('.pointer')?.remove()}
-function sheet(inner,pointer){closeSheet();const o=document.createElement('div');o.className='sheet-ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Installer VIGIE">${inner}</div>`;o.addEventListener('click',e=>{if(e.target===o)laterInstall()});document.body.appendChild(o);}
-function laterInstall(){try{sessionStorage.setItem('vigie_sheet','1')}catch(e){}closeSheet()}
+function sheet(inner,pointer){closeSheet();const o=document.createElement('div');o.className='sheet-ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Installer VIGIE">${inner}</div>`;o.addEventListener('click',e=>{if(e.target===o)laterInstall()});document.body.appendChild(o);
+ if(pointer){const a=document.createElement('div');a.className='pointer';a.textContent='👇';document.body.appendChild(a)}}
+function laterInstall(){try{sessionStorage.setItem('vigie_sheet','1');sessionStorage.removeItem('vigie_iosinst')}catch(e){}closeSheet()}
 const HEAD=`<div class="hd"><img src="icons/icon-192.png" alt=""><div><h2>Installer VIGIE</h2><div class="sub">Gratuit · moins de 10 secondes</div></div></div>`;
 async function installApp(){
  if(inAppBrowser()){sheet(HEAD+`<p style="margin-bottom:12px">Vous êtes dans le navigateur d'une autre application (Facebook, TikTok…). L'installation n'y est pas possible.</p><div class="steps"><div>Touchez <span class="kbd">⋮</span> ou <span class="kbd">•••</span> en haut à droite.</div><div>Choisissez <b>Ouvrir dans ${isIOS()?'Safari':'Chrome'}</b>.</div><div>Touchez ensuite <b>Installer</b>.</div></div><button class="btn big" onclick="copyLink()">Copier le lien de l'application</button><button class="later" onclick="laterInstall()">Plus tard</button>`);return}
  if(deferredPrompt){closeSheet();deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r.outcome!=='accepted')toast('Installation annulée');render(false);return}
  if(isIOS()){
   if(!isIOSSafari()){sheet(HEAD+`<div class="steps"><div>Touchez <span class="kbd">${ICO_SHARE} Partager</span> dans la barre du navigateur.</div><div>Choisissez <span class="kbd">${ICO_ADD} Sur l'écran d'accueil</span>.</div><div>Si cette option n'apparaît pas, ouvrez ce lien dans <b>Safari</b>.</div></div><button class="btn big" onclick="copyLink()">Copier le lien</button><button class="later" onclick="laterInstall()">Plus tard</button>`);return}
-  sheet(HEAD+`<div class="steps"><div>Touchez <span class="kbd">${ICO_SHARE} Partager</span> en bas de l'écran.</div><div>Faites défiler et touchez <span class="kbd">${ICO_ADD} Sur l'écran d'accueil</span>.</div><div>Touchez <b>Ajouter</b> en haut à droite.</div></div><button class="btn big" onclick="laterInstall()">J'ai compris</button>`,true);return}
- sheet(HEAD+`<div class="steps"><div>Touchez <span class="kbd">⋮</span> en haut à droite de Chrome.</div><div>Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</div><div>Confirmez avec <b>Installer</b>.</div></div><button class="btn big" onclick="laterInstall()">J'ai compris</button>`)}
+  sheet(HEAD+`<div class="steps"><div>Touchez <span class="kbd">${ICO_SHARE} Partager</span> en bas de l'écran.<br><small>iPhone récent : touchez d'abord <span class="kbd">•••</span> en bas à droite.</small></div><div>Faites glisser vers le haut et touchez <span class="kbd">${ICO_ADD} Sur l'écran d'accueil</span>.</div><div>Touchez <b>Ajouter</b> en haut à droite. C'est fini&nbsp;!</div></div><button class="btn big" onclick="laterInstall()">J'ai compris</button>`,true);return}
+ sheet(HEAD+`<div class="steps"><div>Touchez <span class="kbd">⋮</span> en haut à droite de Chrome.</div><div>Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</div><div>Confirmez avec <b>Installer</b>.</div></div><a class="btn big" href="https://paul-alabou.github.io/vigie/installer/" style="text-decoration:none;justify-content:center">Je n'y arrive pas : aide pas à pas</a><button class="later" onclick="laterInstall()">Plus tard</button>`)}
 function copyLink(){const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Lien copié : collez-le dans '+(isIOS()?'Safari':'Chrome'))).catch(()=>prompt('Copiez ce lien :',u))}
 function autoInstallSheet(){
  if(isStandalone())return;const mobile=matchMedia('(pointer:coarse)').matches&&innerWidth<900;if(!mobile)return;
@@ -1046,6 +1048,8 @@ async function deleteAcc(){const de=m=>document.getElementById('da_e').textConte
  clearTimeout(saveTimer);dbOK=false;try{idb&&idb.close()}catch(e){}try{indexedDB.deleteDatabase(CUR.db)}catch(e){}try{localStorage.removeItem(CUR.key)}catch(e){}
  ACC.list=ACC.list.filter(a=>a.id!==CUR.id);if(ACC.last===CUR.id)ACC.last=null;await regSave();try{sessionStorage.removeItem('vigie_session')}catch(e){}location.reload()}
 async function boot(){
+ if(/[?&]installer=ios/.test(location.search)){try{history.replaceState(null,'',location.pathname);sessionStorage.setItem('vigie_iosinst','1')}catch(e){}}
+ {let f=null;try{f=sessionStorage.getItem('vigie_iosinst')}catch(e){}if(f&&!isStandalone()){try{sessionStorage.setItem('vigie_sheet','1')}catch(e){}setTimeout(()=>{if(!document.querySelector('.sheet-ov'))installApp()},700)}}
  ACC=await regLoad();
  if(!ACC.list.length&&await oldDataExists()){ACC.list.push({id:'main',name:'Compte principal',biz:'',color:ACC_COLORS[0],db:'vigie_db',key:'vigie_data_v1',pin:null,created:new Date().toISOString()});ACC.last='main';regSave()}
  let sid=null;try{sid=sessionStorage.getItem('vigie_session')}catch(e){}
@@ -1057,7 +1061,7 @@ async function boot(){
  DB_NAME=CUR.db;KEY=CUR.key;setupBC(CUR.id);
  await bootAccount()}
 async function bootAccount(){
- try{idb=await idbOpen();dbOK=true;let d=await idbLoad();
+ try{idb=await idbOpen();idb.onversionchange=()=>{try{idb.close()}catch(e){}location.reload()};dbOK=true;let d=await idbLoad();
   if(d&&needEnc){D=d;await idbWrite();await reencSnaps(null,CK);try{localStorage.removeItem(KEY)}catch(e){}needEnc=false;toast('Vos données sont maintenant chiffrées')}
   if(!d){const old=load();D=old||(CUR&&CUR.seed==='vide'?emptyData():demo());if(CUR&&!old&&CUR.biz)D.entreprise.nom=CUR.biz;initPrefs();await idbWrite();if(old&&CUR&&CUR.id==='main')toast('Vos données ont été transférées dans la base interne')}else D=d;
   if(CUR&&!CUR.biz&&D.entreprise){CUR.biz=D.entreprise.nom;regSave()}

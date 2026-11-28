@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5046E5">
+<meta name="referrer" content="no-referrer">
+<title>Installer VIGIE sur votre téléphone</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1E1B3A;background:#F4F2FF;min-height:100vh;
+ background-image:radial-gradient(circle at 15% 0%,#DCD6FF 0,transparent 45%),radial-gradient(circle at 100% 60%,#E7E3FF 0,transparent 40%);line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:22px 18px 120px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.top img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 20px rgba(80,70,229,.25)}
+h1{font-size:25px;line-height:1.2}
+.sub{color:#5B5880;font-size:15px}
+.tabs{display:flex;background:#fff;border-radius:14px;padding:4px;margin:6px 0 16px;box-shadow:0 2px 10px rgba(30,27,58,.06)}
+.tabs button{flex:1;border:0;background:none;padding:12px 6px;font:inherit;font-size:16px;font-weight:600;color:#5B5880;border-radius:11px;cursor:pointer}
+.tabs button.on{background:#5046E5;color:#fff}
+.card{background:rgba(255,255,255,.92);border-radius:20px;padding:20px;box-shadow:0 8px 28px rgba(30,27,58,.08);margin-bottom:14px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;background:#16A34A;color:#fff;font:inherit;font-size:20px;font-weight:700;padding:19px 16px;cursor:pointer;text-decoration:none;box-shadow:0 10px 24px rgba(22,163,74,.3)}
+.big.v{background:#5046E5;box-shadow:0 10px 24px rgba(80,70,229,.3)}
+.big:active{transform:scale(.98)}
+.link{display:block;text-align:center;margin-top:14px;color:#5046E5;font-size:15px;font-weight:600;background:none;border:0;font:inherit;width:100%;cursor:pointer;text-decoration:underline}
+.steps{counter-reset:s;list-style:none}
+.steps li{counter-increment:s;position:relative;padding:4px 0 16px 52px;font-size:17px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#5046E5;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px}
+.steps li small{display:block;color:#5B5880;font-size:14px;margin-top:3px}
+.k{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #D9D5F5;border-radius:9px;padding:2px 9px;font-weight:700;white-space:nowrap;vertical-align:middle}
+.k svg{width:19px;height:19px}
+.note{background:#FFF7E6;border:1px solid #FCD9A0;color:#8A4B00;border-radius:14px;padding:13px 15px;font-size:15px;margin-bottom:14px}
+.ok{background:#ECFDF3;border:1px solid #A7F3C4;color:#065F46;border-radius:14px;padding:15px;font-size:17px;font-weight:600;text-align:center}
+.h2{font-size:19px;font-weight:700;margin-bottom:12px}
+.qr{display:block;margin:6px auto 10px;width:220px;height:220px;border-radius:14px;background:#fff;padding:8px}
+.url{font-size:15px;text-align:center;word-break:break-all;color:#5046E5;font-weight:600}
+.hide{display:none!important}
+.why{list-style:none;font-size:15px;color:#3F3C63;margin-top:4px}
+.why li{padding:3px 0}
+.why li::before{content:"✓ ";color:#16A34A;font-weight:700}
+.arrow{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:46px;animation:b 1s ease-in-out infinite;z-index:9;pointer-events:none}
+@keyframes b{50%{transform:translate(-50%,10px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><img src="../icons/icon-192.png" alt=""><div><h1>Installer VIGIE</h1><div class="sub">Gratuit · 1 minute · fonctionne sans internet</div></div></div>
+
+ <div class="tabs" role="tablist"><button id="tA" onclick="show('android')">Android</button><button id="tI" onclick="show('iphone')">iPhone</button></div>
+
+ <!-- ============ ANDROID ============ -->
+ <section id="android" class="hide">
+  <div id="aInApp" class="note hide"><b>Étape 0 :</b> vous êtes dans WhatsApp, Facebook ou une autre application. Touchez <span class="k">⋮</span> en haut à droite puis <b>Ouvrir dans Chrome</b>. Si vous ne le voyez pas, touchez le bouton ci-dessous quand même.</div>
+  <div class="card" id="aStart">
+   <button class="big" id="aBtn" onclick="androidInstall()">⬇️&nbsp; Installer VIGIE</button>
+   <ul class="why"><li>Une icône VIGIE sur votre écran d'accueil</li><li>S'ouvre comme une vraie application</li><li>Vos données restent sur votre téléphone</li></ul>
+  </div>
+  <div class="card hide" id="aDone"><div class="ok">✅ C'est fait !<br>Fermez cette page et touchez l'icône <b>VIGIE</b> sur votre écran d'accueil.</div></div>
+  <div class="card hide" id="aApk">
+   <div class="h2">Le téléchargement a commencé</div>
+   <ol class="steps">
+    <li>Quand le téléchargement est fini, touchez <b>Ouvrir</b> (en bas de l'écran).<small>Sinon : ouvrez l'application <b>Fichiers</b> → <b>Téléchargements</b> → touchez <b>VIGIE.apk</b>.</small></li>
+    <li>Si le téléphone affiche un message de sécurité : touchez <b>Paramètres</b>, activez <b>Autoriser</b>, puis revenez en arrière.<small>C'est normal : VIGIE ne vient pas du Play Store.</small></li>
+    <li>Touchez <b>Installer</b>, puis <b>Ouvrir</b>.<small>Si « Play Protect » s'affiche, touchez <b>Plus de détails</b> → <b>Installer quand même</b>.</small></li>
+   </ol>
+   <a class="big v" href="../VIGIE.apk" download="VIGIE.apk">Télécharger à nouveau</a>
+  </div>
+  <button class="link" id="aAlt" onclick="apk()">Le bouton ne marche pas ? Installer avec le fichier</button>
+ </section>
+
+ <!-- ============ IPHONE ============ -->
+ <section id="iphone" class="hide">
+  <div id="iNotSafari" class="card hide">
+   <div class="h2">Ouvrez ce lien dans Safari</div>
+   <ol class="steps">
+    <li>Touchez le bouton ci-dessous pour copier le lien.</li>
+    <li>Ouvrez l'application <b>Safari</b> <span class="k">🧭</span></li>
+    <li>Touchez la barre d'adresse, <b>collez</b> le lien et validez.</li>
+   </ol>
+   <button class="big v" onclick="copyLink()">📋&nbsp; Copier le lien</button>
+   <p class="sub" style="margin-top:10px;text-align:center">Dans WhatsApp, vous pouvez aussi toucher l'icône <span class="k">🧭</span> en bas à droite pour ouvrir dans Safari.</p>
+  </div>
+  <div id="iSafari" class="card hide">
+   <div class="h2">3 gestes dans Safari</div>
+   <ol class="steps">
+    <li>Touchez <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>Partager</span> en bas de l'écran.<small>Sur les iPhone récents : touchez d'abord <span class="k">•••</span> en bas à droite.</small></li>
+    <li>Faites glisser vers le haut et touchez <span class="k">⊞ Sur l'écran d'accueil</span></li>
+    <li>Touchez <b>Ajouter</b> en haut à droite. L'icône VIGIE apparaît.</li>
+   </ol>
+   <a class="big" href="../?installer=ios">Commencer&nbsp; →</a>
+   <p class="sub" style="margin-top:10px;text-align:center">VIGIE va s'ouvrir : faites les 3 gestes ci-dessus sur cette page-là.</p>
+  </div>
+ </section>
+
+ <!-- ============ ORDINATEUR ============ -->
+ <section id="desk" class="hide">
+  <div class="card"><div class="h2" style="text-align:center">Scannez avec votre téléphone</div>
+   <img class="qr" alt="Code QR vers la page d'installation" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyCAIAAABnRsZeAAAIcUlEQVR4Xu3cTcosSxlGUY/cYQgOxPE7EMF5lNi4YCtAnh1k1nfW6udfZNUmGi/56/P5/AWg89fuVAD/JStATFaAmKwAMVkBYrICxGQFiMkKEJMVICYrQExWgJisADFZAWKyAsRkBYjJChCTFSAmK0BMVoDYH8v5/v63fyyHv9C//v3Pw13de97zdc/Od7WcebnuU5Y3uKzVvd/GU5bVsFsBYrICxGQFiMkKEJMVICYrQExWgJisADFZAWLTlO3ZMqV3z71pyGW+86lJ2bPlrpZjl7ta3Lvn3+2/YLcCxGQFiMkKEJMVICYrQExWgJisADFZAWKyAsQuTtmePTXtuljmaJdj701/Lmdejl1+G8tKLsfe843/hTO7FSAmK0BMVoCYrAAxWQFisgLEZAWIyQoQkxUg9tiU7TdapiGXmdR3Xved32dd5mjf+UTfyG4FiMkKEJMVICYrQExWgJisADFZAWKyAsRkBYiZsv0/3JvgvDdHu/h5U6f33iD/y24FiMkKEJMVICYrQExWgJisADFZAWKyAsRkBYg9NmVrgrOyTI4+ZZkqPlu+GfyUn/dfsFsBYrICxGQFiMkKEJMVICYrQExWgJisADFZAWIXp2zvTVI+5d4E5zsnZZfnvXfsN/p5/4UzuxUgJitATFaAmKwAMVkBYrICxGQFiMkKEJMVIDZN2f68b3D+PMs7eufs7+LetOuyzj+P3QoQkxUgJitATFaAmKwAMVkBYrICxGQFiMkKEJumbJ/6XulT05/LdZdjF0+9o7N7d/XUtOvyRE+t1dmyknYrQExWgJisADFZAWKyAsRkBYjJChCTFSAmK0BsmrJd5vCWYxdPXXeZwrz3BdbFspLnJ1rW6mxZyXvP+9SZl9U4s1sBYrICxGQFiMkKEJMVICYrQExWgJisADFZAWLTlO3ZvRm+s+Wrscux9+7qnZZZ2GWd7/2ulmnXxfJEy0reY7cCxGQFiMkKEJMVICYrQExWgJisADFZAWKyAsQuTtmeLdOByzTkvWOfmpVcrrv4xjd4tswNL5aVvPcvW9itADFZAWKyAsRkBYjJChCTFSAmK0BMVoCYrACxX5/PJz7luy2TlN947FOW2d9l6nQ5drFMb79zrRZ2K0BMVoCYrAAxWQFisgLEZAWIyQoQkxUgJitAbPqW7VPTgYtlCvPesWdPXXd5v8sT3bOs5OLefPa9d7SwWwFisgLEZAWIyQoQkxUgJitATFaAmKwAMVkBYo99y3aZO1y8cypx+RLq2b3nXSZW7z3vU+79nu+d+R67FSAmK0BMVoCYrAAxWQFisgLEZAWIyQoQkxUgNn3L9inL5OhT853ne16eaLFMyi7uPe+993vvnpczv3MG124FiMkKEJMVICYrQExWgJisADFZAWKyAsRkBYhNU7bLdOAyDbkc+857Xu7qbJmjXdb5Ke+cOv3d2K0AMVkBYrICxGQFiMkKEJMVICYrQExWgJisALFpyvapKcxlkvKpez5bZmGfsryFxTKRvBz7znd0766Wf4rdChCTFSAmK0BMVoCYrAAxWQFisgLEZAWIyQoQm6ZslznL5dhl/m+Zs3zKvUnKd1p+G8uxZ8uZl1/dvbe//I/O7FaAmKwAMVkBYrICxGQFiMkKEJMVICYrQExWgNivz+cTn/JPy2Th2TJ3uBx7766+0b0ZzbNvnHZdfnXLOi//weW6ditATFaAmKwAMVkBYrICxGQFiMkKEJMVICYrQOylU7b3phKXucPF8kSL5brLnOW9dV7u6hvdW8mzZZ3tVoCYrAAxWQFisgLEZAWIyQoQkxUgJitATFaA2B/L+Zavii7uTY5+40TjU/e8XHeZ4Fx+dcuxZ/fOvFj+KQu7FSAmK0BMVoCYrAAxWQFisgLEZAWIyQoQkxUgNk3ZfuOs5DINucyVLu7d870pzOW3cXbvzPcsb3B53qd+sXYrQExWgJisADFZAWKyAsRkBYjJChCTFSAmK0Ds1+fziU/5p6cm/JapxMXyvE/d89kyG/rUmRe/2xs8W36TditATFaAmKwAMVkBYrICxGQFiMkKEJMVICYrQGz6lu0yhblMNC7uXXf5LuxyV8s05L03eL6rZa2WY+9Z3uDZ8n6fYrcCxGQFiMkKEJMVICYrQExWgJisADFZAWKyAsQufsv251lmUs+WM7/z2MVTc6XLSi6WCd2n1urMbgWIyQoQkxUgJitATFaAmKwAMVkBYrICxGQFiF38lu03ujezuExSni33vHwXdrnueTWWadd763y23PO99/sUuxUgJitATFaAmKwAMVkBYrICxGQFiMkKEJMVIDZN2Z4tU5j3PDWFuazGcs/LdZdj71lW4557a7U871NT1HYrQExWgJisADFZAWKyAsRkBYjJChCTFSAmK0Ds4pTt2TI7eHZv3nGZWVzuebnuvW+s3jvzslb3fnX3frHL8y5fBb7HbgWIyQoQkxUgJitATFaAmKwAMVkBYrICxGQFiD02ZfuNnpqzfOq6Z8vs7zvdm89eJpLf+fbP7FaAmKwAMVkBYrICxGQFiMkKEJMVICYrQExWgJgp28wyo7lMYZ49NaO5zOAuK3l2767euc5PsVsBYrICxGQFiMkKEJMVICYrQExWgJisADFZAWKPTdnem6S8Z7nnZQrz583gPmV5C/fce79n965rtwLEZAWIyQoQkxUgJitATFaAmKwAMVkBYrICxC5O2b5zonFx74mWb6ye3Tvz4t688nLmp45dflfLpOzyvGd2K0BMVoCYrAAxWQFisgLEZAWIyQoQkxUgJitA7Nfn84lPCfze7FaAmKwAMVkBYrICxGQFiMkKEJMVICYrQExWgJisADFZAWKyAsRkBYjJChCTFSAmK0BMVoCYrAAxWQFi/wE3Id3xBUuWVAAAAABJRU5ErkJggg==">
+   <div class="url">paul-alabou.github.io/vigie/installer</div>
+   <p class="sub" style="text-align:center;margin-top:8px">Ouvrez l'appareil photo du téléphone et visez le code.</p></div>
+ </section>
+
+ <a class="link" href="../">J'ai déjà VIGIE : ouvrir l'application</a>
+</div>
+<div class="arrow hide" id="arrow">👇</div>
+<script>
+const UA=navigator.userAgent;
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(UA);
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly|WhatsApp|; wv\)/i.test(UA);
+const iosSafari=isIOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp/i.test(UA);
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+addEventListener('appinstalled',()=>done());
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+function $(i){return document.getElementById(i)}
+function show(w){['android','iphone','desk'].forEach(x=>$(x).classList.toggle('hide',x!==w));$('tA').classList.toggle('on',w==='android');$('tI').classList.toggle('on',w==='iphone');
+ if(w==='iphone'){$('iSafari').classList.toggle('hide',!iosSafari&&isIOS);$('iNotSafari').classList.toggle('hide',iosSafari||!isIOS)}}
+function done(){$('aStart').classList.add('hide');$('aApk').classList.add('hide');$('aAlt').classList.add('hide');$('aDone').classList.remove('hide')}
+async function androidInstall(){
+ if(!bip){await new Promise(r=>setTimeout(r,1200))}
+ if(bip){const p=bip;bip=null;p.prompt();const r=await p.userChoice;if(r.outcome==='accepted')done();return}
+ apk()}
+function apk(){$('aStart').classList.add('hide');$('aApk').classList.remove('hide');$('aAlt').classList.add('hide');
+ const a=document.createElement('a');a.href='../VIGIE.apk';a.download='VIGIE.apk';document.body.appendChild(a);a.click();a.remove();scrollTo({top:0,behavior:'smooth'})}
+function copyLink(){const u='https://paul-alabou.github.io/vigie/installer/';
+ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>alertOk()).catch(()=>prompt('Copiez ce lien :',u))}
+function alertOk(){const b=document.querySelector('#iNotSafari .big');b.textContent='✅ Lien copié : collez-le dans Safari';setTimeout(()=>b.innerHTML='📋&nbsp; Copier le lien',4000)}
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){location.replace('../')}
+else if(isIOS)show('iphone');else if(isAndroid){show('android');if(inApp)$('aInApp').classList.remove('hide')}
+else{show('desk');$('tA').parentNode.classList.add('hide')}
+</script>
+</body>
+</html>
