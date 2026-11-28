@@ -1,0 +1,24 @@
+{
+  "name": "VIGIE – Gestion commerciale",
+  "short_name": "VIGIE",
+  "description": "Ventes, stocks, dépenses et clients : votre activité sous contrôle.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F2FF",
+  "theme_color": "#5046E5",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Nouvelle vente", "short_name": "Vente", "url": "./?action=vente", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Nouvelle dépense", "short_name": "Dépense", "url": "./?action=depense", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
