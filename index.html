@@ -816,13 +816,16 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 const ACC_COLORS=['#5046E5','#0F766E','#C2410C','#BE185D','#1D4ED8','#047857','#7C3AED','#B45309'];
 let ACC={list:[],last:null},CUR=null;
 const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-function regSave(){try{localStorage.setItem('vigie_accounts',JSON.stringify(ACC))}catch(e){}
- try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');r.onsuccess=()=>{const t=r.result.transaction('reg','readwrite');t.objectStore('reg').put(ACC,'reg');t.oncomplete=()=>r.result.close()}}catch(e){}}
+function regSave(){ACC.ts=Math.max(Date.now(),(ACC.ts||0)+1);try{localStorage.setItem('vigie_accounts',JSON.stringify(ACC))}catch(e){}
+ return new Promise(res=>{try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');
+  r.onsuccess=()=>{try{const t=r.result.transaction('reg','readwrite');t.objectStore('reg').put(JSON.parse(JSON.stringify(ACC)),'reg');t.oncomplete=()=>{r.result.close();res()};t.onerror=t.onabort=()=>{r.result.close();res()}}catch(e){res()}};
+  r.onerror=()=>res();setTimeout(res,3000)}catch(e){res()}})}
 function cleanReg(v){if(!v||!Array.isArray(v.list))return{list:[],last:null};v.list=v.list.filter(a=>a&&ID_(a.id)&&typeof a.name==='string');v.list.forEach(a=>{a.color=COL_(a.color);a.name=S_(a.name,60);a.biz=S_(a.biz,80);if(!/^vigie_db(_[A-Za-z0-9_-]+)?$/.test(a.db))a.db='vigie_db_'+a.id;if(!/^vigie_data_[A-Za-z0-9_-]+$/.test(a.key))a.key='vigie_data_'+a.id});return v}
 function regLoad(){return regLoad0().then(cleanReg)}
 function regLoad0(){return new Promise(res=>{let ls=null;try{ls=JSON.parse(localStorage.getItem('vigie_accounts')||'null')}catch(e){}
  try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');
-  r.onsuccess=()=>{const q=r.result.transaction('reg','readonly').objectStore('reg').get('reg');q.onsuccess=()=>{r.result.close();const v=q.result||ls;res(v&&v.list?v:{list:[],last:null})};q.onerror=()=>res(ls&&ls.list?ls:{list:[],last:null})};
+  r.onsuccess=()=>{const q=r.result.transaction('reg','readonly').objectStore('reg').get('reg');q.onsuccess=()=>{r.result.close();const db=q.result&&q.result.list?q.result:null,lc=ls&&ls.list?ls:null;
+   const v=!db?lc:!lc?db:((lc.ts||0)>(db.ts||0)||((lc.ts||0)===(db.ts||0)&&lc.list.length>db.list.length))?lc:db;res(v||{list:[],last:null})};q.onerror=()=>res(ls&&ls.list?ls:{list:[],last:null})};
   r.onerror=()=>res(ls&&ls.list?ls:{list:[],last:null})}catch(e){res(ls&&ls.list?ls:{list:[],last:null})}})}
 async function hashPin(pin,salt){const txt=salt+':'+pin;try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
  let h=5381;for(const c of txt)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+(h>>>0).toString(16)}
@@ -852,7 +855,7 @@ async function keepKey(a,k){CK=k;try{sessionStorage.setItem('vigie_k_'+a.id,b64e
 async function loadKey(a){try{const t=sessionStorage.getItem('vigie_k_'+a.id);if(!t)return null;const k=await crypto.subtle.importKey('raw',b64d(t),{name:'AES-GCM'},true,['encrypt','decrypt']);return await decStr(a.chk,k)==='VIGIE'?k:null}catch(e){return null}}
 function dropKeys(){try{Object.keys(sessionStorage).filter(k=>k.startsWith('vigie_k_')||k.startsWith('vigie_lv_')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
 async function makePin(pin){const ks=rndB64(16),k=await deriveKey(pin,ks);return{k,ks,chk:await encStr('VIGIE',k)}}
-async function commitPin(a,m){Object.assign(a,{enc:2,ks:m.ks,chk:m.chk,pin:true,fails:0,lockUntil:0});delete a.salt;regSave();await keepKey(a,m.k)}
+async function commitPin(a,m){Object.assign(a,{enc:2,ks:m.ks,chk:m.chk,pin:true,fails:0,lockUntil:0});delete a.salt;await regSave();await keepKey(a,m.k)}
 function askPin(a){const len=a.enc===2?6:4;
  showPin(esc(a.name),`Entrez votre code à ${len} chiffres`,async v=>{let left=lockLeft(a);if(left)return pinFail(waitMsg(left));pinErr('Vérification…');
   const k=await verifyPin(a,v);if(!k){noteFail(a);left=lockLeft(a);return pinFail(left?waitMsg(left):'Code incorrect'+((a.fails||0)>=3?' – essai '+a.fails+' (blocage après 5)':''))}
@@ -861,7 +864,7 @@ function askPin(a){const len=a.enc===2?6:4;
 function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'Confirmez le nouveau code',async v2=>{if(v1!==v2){newPinFlow(title,sub,done,back);return pinFail('Les deux codes sont différents. Recommencez.')}pinErr('Chiffrement de vos données…');await done(v1)},back,6)},back,6)}
 function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.id,'1')}catch(e){}return enterAcc(a)}
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
-function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;regSave();location.reload()}
+async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
 function showCreate(){lockHTML(`<h1>Nouveau compte</h1><p class="s">Ses données seront séparées des autres comptes.</p><div class="card">
  <div class="f"><label for="na_n">Votre prénom ou nom</label><input id="na_n" autocomplete="name" placeholder="Ex. Awa"></div>
  <div class="f"><label for="na_b">Nom de l'entreprise</label><input id="na_b" autocomplete="organization" placeholder="Ex. Boutique Awa"></div>
@@ -869,13 +872,16 @@ function showCreate(){lockHTML(`<h1>Nouveau compte</h1><p class="s">Ses données
  <p class="hint" style="margin:-4px 0 10px">Les données du compte sont chiffrées avec ce code. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
  <label class="trow"><span>Sans code PIN<small>Tout le monde pourra ouvrir ce compte</small></span><input type="checkbox" class="tg" id="na_nopin" onchange="na_p.disabled=na_p2.disabled=this.checked"></label>
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
- <div class="err" id="na_err"></div><div class="actions">${ACC.list.length?'<button class="btn l" onclick="showPicker()">Annuler</button>':''}<button class="btn" onclick="createAcc()">Créer le compte</button></div></div>`)}
-async function createAcc(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=document.getElementById('na_nopin').checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
- if(!n)return e('Indiquez un nom.');if(ACC.list.some(a=>a.name.toLowerCase()===n.toLowerCase()))return e('Ce nom est déjà utilisé.');
+ <div class="err" id="na_err"></div><div class="actions">${ACC.list.length?'<button class="btn l" onclick="showPicker()">Annuler</button>':''}<button class="btn" id="na_go" onclick="createAcc()">Créer le compte</button></div></div>`)}
+let _creating=false;
+async function createAcc(){if(_creating)return;_creating=true;const btn=document.getElementById('na_go');if(btn){btn.disabled=true;btn.textContent='Création…'}
+ try{await createAcc0()}finally{_creating=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Créer le compte'}}}
+async function createAcc0(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=document.getElementById('na_nopin').checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
+ if(!n)return e('Indiquez un nom.');ACC=cleanReg(await regLoad0());if(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))return e('Un compte « '+n+' » existe déjà sur cet appareil. Choisissez un autre nom, ou touchez Annuler pour l\'ouvrir.');
  if(!nop){if(!/^\d{6}$/.test(p))return e('Le code doit contenir exactement 6 chiffres.');if(p!==p2)return e('Les deux codes sont différents.');if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données. Ouvrez VIGIE dans Chrome, Edge ou Safari à jour.')}
  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
  const a={id,name:S_(n,60),biz:S_(b||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:dem?'demo':'vide',created:new Date().toISOString()};
- if(!nop){e('Préparation du chiffrement…');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m)}else{ACC.list.push(a);regSave()}enterAcc(a)}
+ if(!nop){e('Création du compte et chiffrement… (quelques secondes)');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m)}else{ACC.list.push(a);await regSave()}await enterAcc(a)}
 function curAcc(){return CUR}
 function accMenu(){if(!CUR)return;modal(`<h2>${esc(CUR.name)}</h2><p class="hint" style="margin-bottom:14px">${esc(CUR.biz||'')} · ${pl(ACC.list.length,'compte')} sur cet appareil</p>
  <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" style="justify-content:center;min-height:46px" onclick="lockApp()">Changer d'utilisateur</button>
@@ -908,7 +914,7 @@ function deleteAccAsk(){modal(`<h2>Supprimer le compte « ${esc(CUR.name)} »</h
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn d" onclick="deleteAcc()">Supprimer définitivement</button></div>`)}
 async function deleteAcc(){const de=m=>document.getElementById('da_e').textContent=m;if(CUR.pin){let left=lockLeft(CUR);if(left)return de(waitMsg(left));if(!await verifyPin(CUR,val('da_p'))){noteFail(CUR);left=lockLeft(CUR);return de(left?waitMsg(left):'Code incorrect.')}}dropKeys();
  clearTimeout(saveTimer);dbOK=false;try{idb&&idb.close()}catch(e){}try{indexedDB.deleteDatabase(CUR.db)}catch(e){}try{localStorage.removeItem(CUR.key)}catch(e){}
- ACC.list=ACC.list.filter(a=>a.id!==CUR.id);if(ACC.last===CUR.id)ACC.last=null;regSave();try{sessionStorage.removeItem('vigie_session')}catch(e){}location.reload()}
+ ACC.list=ACC.list.filter(a=>a.id!==CUR.id);if(ACC.last===CUR.id)ACC.last=null;await regSave();try{sessionStorage.removeItem('vigie_session')}catch(e){}location.reload()}
 async function boot(){
  ACC=await regLoad();
  if(!ACC.list.length&&await oldDataExists()){ACC.list.push({id:'main',name:'Compte principal',biz:'',color:ACC_COLORS[0],db:'vigie_db',key:'vigie_data_v1',pin:null,created:new Date().toISOString()});ACC.last='main';regSave()}
