@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5046E5">
 <meta name="description" content="VIGIE – ventes, stocks, dépenses et clients pour commerçants et PME.">
@@ -13,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="VIGIE">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>VIGIE – Gestion commerciale et financière</title>
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
 --bg:#F4F2FF;--glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.9);--line:rgba(var(--prgb),.12);--line2:#ECEAF7;--text:#1E1B3A;--muted:#5F6178;--r:16px;
@@ -274,6 +276,41 @@ const num=n=>Math.round(n||0).toLocaleString('fr-FR').replace(/ | /g,' ');
 const fd=s=>s?s.split('-').reverse().join('/'):'';
 const pl=(n,w)=>n+' '+w+(n>1?'s':'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ===== SÉCURITÉ : contrôle strict des données (sauvegardes, base, copies) ===== */
+if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display='none'}}
+const S_=(v,n=120)=>v==null?'':String(v).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
+const N_=(v,def=0)=>{const x=Number(v);return Number.isFinite(x)?x:def};
+const NN_=v=>v==null||v===''?null:(Number.isFinite(+v)?+v:null);
+const ID_=v=>{v=String(v??'');return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''};
+const DT_=v=>{v=String(v??'');return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''};
+const COL_=v=>/^#[0-9A-Fa-f]{6}$/.test(String(v))?String(v):'#5046E5';
+function cleanRows(arr,fn){const out=[],seen=new Set();(Array.isArray(arr)?arr:[]).slice(0,500000).forEach(r=>{if(!r||typeof r!=='object')return;const x=fn(r);if(!x.id||seen.has(x.id))return;seen.add(x.id);out.push(x)});return out}
+function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)||!Array.isArray(d.ventes))throw new Error('format');
+ const e=d.entreprise&&typeof d.entreprise==='object'?d.entreprise:{};
+ const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40)}};
+ o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false}));
+ o.clients=cleanRows(d.clients,c=>({id:ID_(c.id),nom:S_(c.nom,100)||'Client',tel:S_(c.tel,40),quartier:S_(c.quartier,80)}));
+ o.ventes=cleanRows(d.ventes,v=>({id:ID_(v.id),date:DT_(v.date)||today(),produit:ID_(v.produit),qte:N_(v.qte,1),prix:NN_(v.prix),client:ID_(v.client),mode:S_(v.mode,40)||'Espèces',avance:NN_(v.avance)}));
+ o.entrees=cleanRows(d.entrees,x=>({id:ID_(x.id),date:DT_(x.date)||today(),produit:ID_(x.produit),qte:N_(x.qte),cout:N_(x.cout),fournisseur:S_(x.fournisseur,100)}));
+ o.depenses=cleanRows(d.depenses,x=>({id:ID_(x.id),date:DT_(x.date)||today(),cat:S_(x.cat,60)||'Divers',libelle:S_(x.libelle,120),montant:N_(x.montant),mode:S_(x.mode,40)||'Espèces'}));
+ o.reglements=cleanRows(d.reglements,x=>({id:ID_(x.id),date:DT_(x.date)||today(),client:ID_(x.client),montant:N_(x.montant),mode:S_(x.mode,40)||'Espèces'}));
+ const p=d.prefs&&typeof d.prefs==='object'?d.prefs:{},q={};
+ if(ACCENTS[p.accent])q.accent=p.accent;if(['clair','sombre','auto'].includes(p.theme))q.theme=p.theme;if(['normal','grand'].includes(p.texte))q.texte=p.texte;if(['confort','compact'].includes(p.densite))q.densite=p.densite;
+ if(typeof p.anim==='boolean')q.anim=p.anim;if(typeof p.hideInstall==='boolean')q.hideInstall=p.hideInstall;if(VIEWS.some(v=>v[0]===p.accueil))q.accueil=p.accueil;
+ if(Array.isArray(p.modes))q.modes=p.modes.filter(m=>PAY.includes(m));if(Array.isArray(p.depCat))q.depCat=p.depCat.slice(0,60).map(c=>S_(c,40)).filter(Boolean);if(p.seuil!=null)q.seuil=N_(p.seuil,5);
+ if(p.kpis&&typeof p.kpis==='object'){q.kpis={};Object.keys(DEF_PREFS.kpis).forEach(k=>{if(k in p.kpis)q.kpis[k]=p.kpis[k]?1:0})}
+ o.prefs=q;return o}
+/* ===== SÉCURITÉ : chiffrement des comptes protégés (AES-GCM 256, clé tirée du code PIN) ===== */
+let CK=null,needEnc=false;const ENC_PFX='VENC1:',KDF_IT=300000;
+const b64e=u=>{let t='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)t+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(t)};
+const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const rndB64=n=>b64e(crypto.getRandomValues(new Uint8Array(n)));
+const cryptoOK=()=>!!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
+async function deriveKey(secret,saltB64,it=KDF_IT){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(saltB64),iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function encStr(txt,key=CK){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt));const b=new Uint8Array(12+ct.byteLength);b.set(iv);b.set(new Uint8Array(ct),12);return ENC_PFX+b64e(b)}
+async function decStr(t,key=CK){if(typeof t!=='string'||!t.startsWith(ENC_PFX)||!key)throw new Error('chiffré');const b=b64d(t.slice(ENC_PFX.length));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));return new TextDecoder().decode(pt)}
+
 /* ===== BASE DE DONNÉES INTERNE (IndexedDB) ===== */
 let DB_NAME='vigie_db';const DB_V=1,TABLES=['produits','clients','ventes','entrees','depenses','reglements'],KEEP_SNAP=14;
 let idb=null,dbOK=false,lastSave=null,saveTimer=null,saving=false,persisted=null,fileHandle=null,fileOK=false;
@@ -286,20 +323,25 @@ function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return re
  r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>db.close();res(db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Base bloquée par un autre onglet'))})}
 async function idbLoad(){const t=idb.transaction([...TABLES,'meta'],'readonly');
  const reqs=TABLES.map(s=>reqP(t.objectStore(s).getAll()));const m=t.objectStore('meta');
- const [rows,ent,prefs,last]=await Promise.all([Promise.all(reqs),reqP(m.get('entreprise')),reqP(m.get('prefs')),reqP(m.get('lastSave'))]);
- if(!ent)return null;const d={entreprise:ent,prefs};TABLES.forEach((s,i)=>d[s]=rows[i]);lastSave=last||null;return d}
-function idbWrite(){return new Promise((res,rej)=>{const t=idb.transaction([...TABLES,'meta','snapshots'],'readwrite');
- TABLES.forEach(s=>{const st=t.objectStore(s);st.clear();(D[s]||[]).forEach(row=>st.put(row))});
- const now=new Date();const m=t.objectStore('meta');m.put(D.entreprise,'entreprise');m.put(D.prefs,'prefs');m.put(now.toISOString(),'lastSave');
+ const [rows,ent,prefs,last,enc]=await Promise.all([Promise.all(reqs),reqP(m.get('entreprise')),reqP(m.get('prefs')),reqP(m.get('lastSave')),reqP(m.get('enc'))]);
+ lastSave=last||null;
+ if(enc)return sanitizeData(JSON.parse(await decStr(enc)));
+ if(!ent)return null;const d={entreprise:ent,prefs};TABLES.forEach((s,i)=>d[s]=rows[i]);if(CK)needEnc=true;return sanitizeData(d)}
+async function idbWrite(){if(CK)try{localStorage.removeItem(KEY)}catch(e){}const plain=JSON.stringify(Object.assign({},D)),enc=CK?await encStr(plain):null;
+ return new Promise((res,rej)=>{const t=idb.transaction([...TABLES,'meta','snapshots'],'readwrite');
+ TABLES.forEach(s=>{const st=t.objectStore(s);st.clear();if(!enc)(D[s]||[]).forEach(row=>st.put(row))});
+ const now=new Date();const m=t.objectStore('meta');
+ if(enc){m.put(enc,'enc');m.delete('entreprise');m.delete('prefs')}else{m.put(D.entreprise,'entreprise');m.put(D.prefs,'prefs');m.delete('enc')}
+ m.put(now.toISOString(),'lastSave');
  const sn=t.objectStore('snapshots'),jour=today();
- sn.put({jour,date:now.toISOString(),nb:(D.ventes||[]).length,data:JSON.stringify(Object.assign({},D))});
+ sn.put({jour,date:now.toISOString(),nb:(D.ventes||[]).length,data:enc||plain});
  const k=sn.getAllKeys();k.onsuccess=()=>{const keys=k.result.sort();keys.slice(0,Math.max(0,keys.length-KEEP_SNAP)).forEach(x=>sn.delete(x))};
  t.oncomplete=()=>{lastSave=now.toISOString();res()};t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('Écriture annulée'))})}
 function setStatus(st){const e=document.getElementById('dbst');if(!e)return;e.className='dbst '+st;e.title=st==='ok'?'Données enregistrées dans la base interne':st==='busy'?'Enregistrement en cours…':'Problème d\'enregistrement';e.querySelector('span').textContent=st==='ok'?'Enregistré':st==='busy'?'Enregistrement…':'Non enregistré'}
 async function flush(){clearTimeout(saveTimer);saveTimer=null;if(!dbOK)return;saving=true;setStatus('busy');
  try{await idbWrite();setStatus('ok');bc&&bc.postMessage({from:TAB_ID,t:'saved'});if(fileHandle&&fileOK)writeFile()}
  catch(e){console.error(e);setStatus('err');toast('Erreur d\'enregistrement dans la base : '+(e&&e.message||e))}finally{saving=false}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+function save(){try{if(CK)localStorage.removeItem(KEY);else localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
  if(dbOK){setStatus('busy');clearTimeout(saveTimer);saveTimer=setTimeout(flush,250)}}
 addEventListener('pagehide',()=>{if(saveTimer)flush()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveTimer)flush()});
@@ -310,16 +352,19 @@ async function dbStats(){const o={usage:null,quota:null};try{if(navigator.storag
  try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted()}catch(e){}
  o.snaps=dbOK?await reqP(idb.transaction('snapshots','readonly').objectStore('snapshots').getAll()):[];return o}
 async function restoreSnap(jour){const s=await reqP(idb.transaction('snapshots','readonly').objectStore('snapshots').get(jour));if(!s)return;
- modal(`<h2>Restaurer la copie du ${fd(jour)}</h2><p style="margin-bottom:14px">Les données actuelles seront remplacées par celles enregistrées le ${new Date(s.date).toLocaleString('fr-FR')} (${pl(s.nb,'vente')}). Une copie de l'état actuel est gardée pour aujourd'hui.</p><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doRestoreSnap('${jour}')">Restaurer</button></div>`)}
-async function doRestoreSnap(jour){const s=await reqP(idb.transaction('snapshots','readonly').objectStore('snapshots').get(jour));D=JSON.parse(s.data);initPrefs();applyPrefs();await flush();closeM();go('dash');toast('Copie du '+fd(jour)+' restaurée')}
+ modal(`<h2>Restaurer la copie du ${fd(jour)}</h2><p style="margin-bottom:14px">Les données actuelles seront remplacées par celles enregistrées le ${new Date(s.date).toLocaleString('fr-FR')} (${pl(s.nb,'vente')}). Une copie de l'état actuel est gardée pour aujourd'hui.</p><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doRestoreSnap('${DT_(jour)}')">Restaurer</button></div>`)}
+async function doRestoreSnap(jour){const s=await reqP(idb.transaction('snapshots','readonly').objectStore('snapshots').get(jour));try{const raw=typeof s.data==='string'&&s.data.startsWith(ENC_PFX)?await decStr(s.data):s.data;D=sanitizeData(JSON.parse(raw))}catch(e){toast('Copie illisible ou endommagée');return}initPrefs();applyPrefs();await flush();closeM();go('dash');toast('Copie du '+fd(jour)+' restaurée')}
 /* fichier de sauvegarde automatique (Chrome / Edge sur ordinateur) */
 const canFile=()=>'showSaveFilePicker' in window;
 async function linkFile(){try{fileHandle=await showSaveFilePicker({suggestedName:'VIGIE_donnees.json',types:[{description:'Sauvegarde VIGIE',accept:{'application/json':['.json']}}]});fileOK=true;
  await reqP(idb.transaction('meta','readwrite').objectStore('meta').put(fileHandle,'fileHandle'));await writeFile();toast('Fichier lié : chaque modification y est copiée');render(false)}catch(e){if(e.name!=='AbortError')toast('Impossible de lier ce fichier')}}
 async function reauthFile(){try{fileOK=(await fileHandle.requestPermission({mode:'readwrite'}))==='granted';if(fileOK){await writeFile();toast('Copie dans le fichier réactivée')}render(false)}catch(e){toast('Autorisation refusée')}}
 async function unlinkFile(){fileHandle=null;fileOK=false;await reqP(idb.transaction('meta','readwrite').objectStore('meta').delete('fileHandle'));render(false);toast('Fichier délié')}
-async function writeFile(){try{const w=await fileHandle.createWritable();await w.write(JSON.stringify(D));await w.close()}catch(e){fileOK=false;console.warn(e)}}
-function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return null}
+async function writeFile(){try{const body=CK&&CUR&&CUR.ks?JSON.stringify({vigie_backup:2,app:'VIGIE',kdf:{salt:CUR.ks,it:KDF_IT},indice:'code PIN du compte',data:await encStr(JSON.stringify(D))}):JSON.stringify(D);const w=await fileHandle.createWritable();await w.write(body);await w.close()}catch(e){fileOK=false;console.warn(e)}}
+function load(){try{const s=localStorage.getItem(KEY);if(s&&s[0]==='{')return sanitizeData(JSON.parse(s))}catch(e){}return null}
+async function reencSnaps(oldK,newK){if(!dbOK)return;const all=await reqP(idb.transaction('snapshots','readonly').objectStore('snapshots').getAll());const out=[];
+ for(const x of all){try{let txt=x.data;if(typeof txt==='string'&&txt.startsWith(ENC_PFX)){let t=null;for(const k of [oldK,newK]){if(!k)continue;try{t=await decStr(txt,k);break}catch(e){}}if(t==null)continue;txt=t}x.data=newK?await encStr(txt,newK):txt;out.push(x)}catch(e){}}
+ await new Promise((res,rej)=>{const t=idb.transaction('snapshots','readwrite');const st=t.objectStore('snapshots');st.clear();out.forEach(x=>st.put(x));t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 
 function demo(){
  const d={entreprise:{nom:'Boutique Awa',activite:'Commerce alimentaire',ville:'Abidjan – Cocody',tel:'07 00 00 00 01'},produits:[],clients:[],ventes:[],entrees:[],depenses:[],reglements:[]};
@@ -394,7 +439,7 @@ function drawNav(){
  if(!bn.dataset.built){bn.innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${ic(k)}${k==='params'?'Réglages':l.split(' ')[0]}</button>`).join('');bn.dataset.built=1}
  bn.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  document.getElementById('sideCo').innerHTML='<b>'+esc(D.entreprise.nom)+'</b>'+esc(CUR?CUR.name:(D.entreprise.ville||''));
- const ab=document.getElementById('accBtn');if(ab)ab.innerHTML=CUR?`<span class="av sm" style="background:${CUR.color}" title="${esc(CUR.name)}">${esc(initials(CUR.name))}</span>`:'';
+ const ab=document.getElementById('accBtn');if(ab)ab.innerHTML=CUR?`<span class="av sm" style="background:${COL_(CUR.color)}" title="${esc(CUR.name)}">${esc(initials(CUR.name))}</span>`:'';
 }
 addEventListener('resize',()=>{if(D)drawNav()});
 function go(v){view=v;render(true);window.scrollTo(0,0)}
@@ -455,7 +500,7 @@ function tabVentes(list,act=true){
  let last='',rows='';
  list.forEach(v=>{const t=vt(v);
   if(act&&v.date!==last){last=v.date;const dt=list.filter(x=>x.date===v.date).reduce((s,x)=>s+vt(x).total,0);rows+=`<tr class="day"><td colspan="3">${new Date(v.date+'T00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</td><td class="n" colspan="4">${fmt(dt)}</td></tr>`}
-  rows+=`<tr ${rc(`fVente('${v.id}')`)}>${act?'':`<td>${fd(v.date)}</td>`}<td>${esc(t.nom)}</td><td class="n">${v.qte}</td><td class="n">${num(t.total)}</td><td class="hide-m"><span class="tag ${v.mode==='Crédit'?'w':''}">${v.mode}</span></td>${act?`<td class="hide-m">${esc((C_(v.client)||{}).nom||'—')}</td><td class="n">${t.reste>0?`<span class="tag w">${num(t.reste)}</span>`:'—'}</td><td class="n act"><button class="btn l s" tabindex="-1">Modifier</button></td>`:''}</tr>`});
+  rows+=`<tr ${rc(`fVente('${v.id}')`)}>${act?'':`<td>${fd(v.date)}</td>`}<td>${esc(t.nom)}</td><td class="n">${v.qte}</td><td class="n">${num(t.total)}</td><td class="hide-m"><span class="tag ${v.mode==='Crédit'?'w':''}">${esc(v.mode)}</span></td>${act?`<td class="hide-m">${esc((C_(v.client)||{}).nom||'—')}</td><td class="n">${t.reste>0?`<span class="tag w">${num(t.reste)}</span>`:'—'}</td><td class="n act"><button class="btn l s" tabindex="-1">Modifier</button></td>`:''}</tr>`});
  return`<div class="scroll"><table><tr>${act?'':'<th>Date</th>'}<th>Produit</th><th class="n">Qté</th><th class="n">Total</th><th class="hide-m">Paiement</th>${act?'<th class="hide-m">Client</th><th class="n">Reste dû</th><th class="act"></th>':''}</tr>${rows}</table></div>`;
 }
 function vVentes(){
@@ -464,13 +509,13 @@ function vVentes(){
  L.sort((a,b)=>b.date.localeCompare(a.date));
  const tot=L.reduce((s,v)=>s+vt(v).total,0);
  return head('Ventes','Touchez une vente pour la modifier. Le stock et la caisse se mettent à jour seuls.',`<button class="btn g" onclick="fVente()">+ Nouvelle vente</button>`)+
- `<div class="card"><div class="bar"><input type="month" value="${m}" onchange="filt.vm=this.value;render()"><select onchange="filt.vp=this.value;render()"><option value="">Tous paiements</option>${withCur(modes(),filt.vp).map(p=>`<option ${filt.vp===p?'selected':''}>${p}</option>`).join('')}</select><input placeholder="Rechercher un produit" value="${esc(filt.vq||'')}" oninput="filt.vq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><span class="hint" style="margin-left:auto">${pl(L.length,'vente')} · <b>${fmt(tot)}</b></span></div>${tabVentes(L)}</div>`;
+ `<div class="card"><div class="bar"><input type="month" value="${m}" onchange="filt.vm=this.value;render()"><select onchange="filt.vp=this.value;render()"><option value="">Tous paiements</option>${withCur(modes(),filt.vp).map(p=>`<option ${filt.vp===p?'selected':''}>${esc(p)}</option>`).join('')}</select><input placeholder="Rechercher un produit" value="${esc(filt.vq||'')}" oninput="filt.vq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><span class="hint" style="margin-left:auto">${pl(L.length,'vente')} · <b>${fmt(tot)}</b></span></div>${tabVentes(L)}</div>`;
 }
 function fVente(id){
  const v=id?D.ventes.find(x=>x.id===id):{date:today(),produit:'',qte:1,prix:null,client:'',mode:modes()[0],avance:null};
  const prods=D.produits.filter(p=>p.actif||p.id===v.produit);
  modal(`<h2>${id?'Modifier la vente':'Nouvelle vente'}</h2>
- <div class="row2"><div class="f"><label>Date</label><input type="date" id="v_date" value="${v.date}"></div><div class="f"><label>Mode de paiement</label><select id="v_mode" onchange="vCalc()">${withCur(modes(),id?v.mode:'').map(p=>`<option ${v.mode===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+ <div class="row2"><div class="f"><label>Date</label><input type="date" id="v_date" value="${esc(v.date)}"></div><div class="f"><label>Mode de paiement</label><select id="v_mode" onchange="vCalc()">${withCur(modes(),id?v.mode:'').map(p=>`<option ${v.mode===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div></div>
  <div class="f"><label>Produit</label><select id="v_prod" onchange="vCalc()"><option value="">— Choisir —</option>${prods.map(p=>`<option value="${p.id}" ${v.produit===p.id?'selected':''}>${esc(p.nom)} – ${num(p.vente)} (stock ${num(stock(p))})</option>`).join('')}</select></div>
  <div class="row2"><div class="f"><label>Quantité</label><input type="number" min="1" step="1" id="v_qte" value="${v.qte}" oninput="vCalc()"></div><div class="f"><label>Prix négocié (facultatif)</label><input type="number" min="0" id="v_prix" value="${v.prix??''}" placeholder="Prix catalogue" oninput="vCalc()"></div></div>
  <div class="f"><label>Client (facultatif, obligatoire si crédit)</label><select id="v_cli"><option value="">— Client comptoir —</option>${D.clients.map(c=>`<option value="${c.id}" ${v.client===c.id?'selected':''}>${esc(c.nom)}</option>`).join('')}</select></div>
@@ -493,7 +538,7 @@ function sVente(id){
  if(!(r.qte>0)||!Number.isInteger(r.qte))return e('La quantité doit être un nombre entier positif.');
  if(r.prix!=null&&r.prix<0)return e('Prix invalide.');
  const p=P_(r.produit),old=id?D.ventes.find(x=>x.id===id):null,dispo=stock(p)+(old&&old.produit===r.produit?old.qte:0);
- if(r.qte>dispo)return e(`Stock insuffisant : ${num(dispo)} ${p.unite||''} disponible(s). Enregistrez d'abord une entrée de stock.`);
+ if(r.qte>dispo)return e(`Stock insuffisant : ${num(dispo)} ${esc(p.unite||'')} disponible(s). Enregistrez d'abord une entrée de stock.`);
  if(r.mode==='Crédit'){if(!r.client)return e('Une vente à crédit doit être liée à un client.');r.avance=+val('v_av')||0;const t=r.qte*(r.prix??p.vente);if(r.avance>t)return e("L'avance dépasse le total.")}
  if(id)Object.assign(old,r);else D.ventes.push({id:uid('V'),...r});
  save();closeM();render();toast('Vente enregistrée');
@@ -563,7 +608,7 @@ function fDep(id){
  modal(`<h2>${id?'Modifier la dépense':'Nouvelle dépense'}</h2>
  <div class="row2"><div class="f"><label>Date</label><input type="date" id="d_date" value="${x.date}"></div><div class="f"><label>Catégorie</label><select id="d_cat">${withCur(cats(),x.cat).map(c=>`<option ${x.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
  <div class="f"><label>Libellé</label><input id="d_lib" value="${esc(x.libelle)}" placeholder="Ex. facture CIE"></div>
- <div class="row2"><div class="f"><label>Montant (FCFA)</label><input type="number" min="1" id="d_mt" value="${x.montant}"></div><div class="f"><label>Mode</label><select id="d_mode">${withCur(modesCash(),id?x.mode:'').map(p=>`<option ${x.mode===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+ <div class="row2"><div class="f"><label>Montant (FCFA)</label><input type="number" min="1" id="d_mt" value="${x.montant}"></div><div class="f"><label>Mode</label><select id="d_mode">${withCur(modesCash(),id?x.mode:'').map(p=>`<option ${x.mode===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div></div>
  <div class="err" id="d_err"></div>
  <div class="actions">${id?`<button class="btn d" onclick="del('depenses','${id}')">Supprimer</button>`:''}<button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="sDep('${id||''}')">Enregistrer</button></div>`);
 }
@@ -600,7 +645,7 @@ function fReg(cid){
  const d=detteClient(cid);
  modal(`<h2>Règlement – ${esc(C_(cid).nom)}</h2><p class="hint" style="margin-bottom:10px">Reste dû : <b>${fmt(d)}</b></p>
  <div class="row2"><div class="f"><label>Date</label><input type="date" id="r_date" value="${today()}"></div><div class="f"><label>Montant reçu</label><input type="number" min="1" id="r_mt" value="${d}"></div></div>
- <div class="f"><label>Mode</label><select id="r_mode">${modesCash().map(p=>`<option>${p}</option>`).join('')}</select></div>
+ <div class="f"><label>Mode</label><select id="r_mode">${modesCash().map(p=>`<option>${esc(p)}</option>`).join('')}</select></div>
  <div class="err" id="r_err"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn g" onclick="sReg('${cid}',${d})">Enregistrer</button></div>`);
 }
@@ -673,7 +718,7 @@ ${accSection()}
  <div class="card set-sec" id="secdb"><h3>Base de données interne</h3><span class="hint">Vos données sont rangées dans une base de données intégrée à l'application, sur cet appareil. Elles restent après fermeture du navigateur ou redémarrage du téléphone.</span>
   <div id="dbinfo"><div class="empty">Lecture de la base…</div></div>
   <div class="srow"><div class="t">Sauvegardes</div><div style="display:flex;flex-direction:column;gap:8px"><button class="btn" onclick="backup()">Télécharger une sauvegarde (.json)</button>
-  <label class="btn l" style="justify-content:center">Restaurer une sauvegarde<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>
+  <label class="btn l" style="justify-content:center">Restaurer une sauvegarde<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label></div></div>
   <div class="srow"><div class="t">Réinitialiser</div><div style="display:flex;flex-direction:column;gap:8px">
   <button class="btn l" onclick="D.prefs=null;initPrefs();save();applyPrefs();render(false);toast('Réglages par défaut rétablis')">Rétablir les réglages par défaut</button>
   <button class="btn l" onclick="resetAsk('demo')">Recharger les données de démonstration</button>
@@ -692,8 +737,25 @@ async function fillDb(){const el=document.getElementById('dbinfo');if(!el)return
  <div class="srow"><div class="t">Copies automatiques (une par jour, ${KEEP_SNAP} derniers jours)</div>${snaps.length?snaps.map(x=>`<div class="snap"><span><b>${new Date(x.jour+'T00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</b> <span class="hint">· ${new Date(x.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${pl(x.nb,'vente')}</span></span><button class="btn l s" style="min-height:36px" onclick="restoreSnap('${x.jour}')">Restaurer</button></div>`).join(''):'<div class="hint">Aucune copie pour l\'instant.</div>'}</div>
  ${canFile()?`<div class="srow"><div class="t">Copie dans un fichier de l'ordinateur</div><p class="hint" style="margin-bottom:8px">Chaque modification est aussi écrite dans un fichier de votre choix, par exemple dans OneDrive.</p>${fileHandle?(fileOK?`<div class="snap"><span>Lié à <b>${esc(fileHandle.name)}</b></span><button class="btn l s" onclick="unlinkFile()">Délier</button></div>`:`<div class="snap"><span>Fichier <b>${esc(fileHandle.name)}</b> en pause</span><button class="btn s" onclick="reauthFile()">Réactiver</button></div>`):`<button class="btn l" style="width:100%;justify-content:center" onclick="linkFile()">Choisir le fichier de copie</button>`}</div>`:''}`}
 function sParams(){D.entreprise={nom:val('s_nom').trim()||'Mon entreprise',activite:val('s_act').trim(),ville:val('s_ville').trim(),tel:val('s_tel').trim()};save();if(CUR){const a=ACC.list.find(x=>x.id===CUR.id);if(a){a.biz=D.entreprise.nom;CUR=a;regSave()}}drawNav();toast('Entreprise enregistrée')}
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='VIGIE_sauvegarde_'+today()+'.json';a.click()}
-function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.produits||!d.ventes)throw 0;D=Object.assign({clients:[],entrees:[],depenses:[],reglements:[]},d);initPrefs();applyPrefs();save();flush();render();toast('Sauvegarde restaurée')}catch(e){toast('Fichier de sauvegarde invalide')}};r.readAsText(f)}
+function backup(){if(!cryptoOK())return dlBackup(JSON.stringify(D,null,1));
+ modal(`<h2>Télécharger une sauvegarde</h2><p class="hint" style="margin-bottom:12px">Protégez le fichier par un mot de passe : sans lui, personne ne pourra lire vos ventes et vos clients, même si le fichier est partagé par erreur. Notez-le bien : il sera demandé pour restaurer.</p>
+ <div class="row2"><div class="f"><label for="bk_p">Mot de passe (8 caractères min.)</label><input id="bk_p" type="password" autocomplete="new-password"></div><div class="f"><label for="bk_p2">Confirmer</label><input id="bk_p2" type="password" autocomplete="new-password"></div></div>
+ <label class="trow"><span>Sans mot de passe<small>Déconseillé : le fichier sera lisible par tous</small></span><input type="checkbox" class="tg" id="bk_np" onchange="bk_p.disabled=bk_p2.disabled=this.checked"></label>
+ <div class="err" id="bk_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doBackup()">Télécharger</button></div>`)}
+function dlBackup(txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='VIGIE_sauvegarde_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function doBackup(){const e=m=>document.getElementById('bk_e').textContent=m;
+ if(document.getElementById('bk_np').checked){dlBackup(JSON.stringify(D,null,1));closeM();return toast('Sauvegarde téléchargée (non protégée)')}
+ const p=val('bk_p');if(p.length<8)return e('Le mot de passe doit contenir au moins 8 caractères.');if(p!==val('bk_p2'))return e('Les deux mots de passe sont différents.');
+ e('Chiffrement en cours…');const salt=rndB64(16),k=await deriveKey(p,salt);
+ dlBackup(JSON.stringify({vigie_backup:2,app:'VIGIE',date:new Date().toISOString(),kdf:{salt,it:KDF_IT},data:await encStr(JSON.stringify(D),k)}));closeM();toast('Sauvegarde protégée téléchargée')}
+function restore(inp){const f=inp.files[0];inp.value='';if(!f)return;if(f.size>50*1048576)return toast('Fichier trop volumineux');const r=new FileReader();
+ r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){return toast('Fichier de sauvegarde invalide')}
+  if(d&&d.vigie_backup===2&&typeof d.data==='string'){_restoreEnv=d;return modal(`<h2>Sauvegarde protégée</h2><p class="hint" style="margin-bottom:12px">Entrez le ${d.indice?'code PIN du compte':'mot de passe'} utilisé lors de la sauvegarde.</p><div class="f"><label for="rs_p">${d.indice?'Code PIN':'Mot de passe'}</label><input id="rs_p" type="password" autocomplete="off"></div><div class="err" id="rs_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doRestoreEnv()">Restaurer</button></div>`)}
+  try{applyRestore(sanitizeData(d))}catch(e){toast('Fichier de sauvegarde invalide')}};r.readAsText(f)}
+let _restoreEnv=null;
+async function doRestoreEnv(){const e=m=>document.getElementById('rs_e').textContent=m,d=_restoreEnv;if(!d)return;e('Vérification…');
+ try{const it=Math.min(Math.max(+d.kdf.it||KDF_IT,100000),2000000);const k=await deriveKey(val('rs_p'),String(d.kdf.salt),it);const x=sanitizeData(JSON.parse(await decStr(d.data,k)));_restoreEnv=null;closeM();applyRestore(x)}catch(err){e('Mot de passe incorrect ou fichier endommagé.')}}
+function applyRestore(x){D=x;initPrefs();applyPrefs();save();flush();render();toast('Sauvegarde restaurée')}
 function resetAsk(t){modal(`<h2>${t==='demo'?'Recharger la démonstration':'Tout effacer'}</h2><p style="margin-bottom:14px">Toutes les données actuelles de ce navigateur seront remplacées. Cette action est définitive : téléchargez d'abord une sauvegarde si besoin.</p><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn d" onclick="doReset('${t}')">Confirmer</button></div>`)}
 function emptyData(){return{entreprise:{nom:'Mon entreprise',activite:'',ville:'',tel:''},produits:[],clients:[],ventes:[],entrees:[],depenses:[],reglements:[]}}
 function doReset(t){const keep=D.prefs;D=t==='demo'?demo():{entreprise:{nom:D.entreprise.nom,activite:D.entreprise.activite,ville:D.entreprise.ville,tel:D.entreprise.tel},produits:[],clients:[],ventes:[],entrees:[],depenses:[],reglements:[]};D.prefs=keep;initPrefs();save();flush();closeM();go('dash');toast('Données réinitialisées')}
@@ -756,7 +818,9 @@ let ACC={list:[],last:null},CUR=null;
 const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 function regSave(){try{localStorage.setItem('vigie_accounts',JSON.stringify(ACC))}catch(e){}
  try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');r.onsuccess=()=>{const t=r.result.transaction('reg','readwrite');t.objectStore('reg').put(ACC,'reg');t.oncomplete=()=>r.result.close()}}catch(e){}}
-function regLoad(){return new Promise(res=>{let ls=null;try{ls=JSON.parse(localStorage.getItem('vigie_accounts')||'null')}catch(e){}
+function cleanReg(v){if(!v||!Array.isArray(v.list))return{list:[],last:null};v.list=v.list.filter(a=>a&&ID_(a.id)&&typeof a.name==='string');v.list.forEach(a=>{a.color=COL_(a.color);a.name=S_(a.name,60);a.biz=S_(a.biz,80);if(!/^vigie_db(_[A-Za-z0-9_-]+)?$/.test(a.db))a.db='vigie_db_'+a.id;if(!/^vigie_data_[A-Za-z0-9_-]+$/.test(a.key))a.key='vigie_data_'+a.id});return v}
+function regLoad(){return regLoad0().then(cleanReg)}
+function regLoad0(){return new Promise(res=>{let ls=null;try{ls=JSON.parse(localStorage.getItem('vigie_accounts')||'null')}catch(e){}
  try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');
   r.onsuccess=()=>{const q=r.result.transaction('reg','readonly').objectStore('reg').get('reg');q.onsuccess=()=>{r.result.close();const v=q.result||ls;res(v&&v.list?v:{list:[],last:null})};q.onerror=()=>res(ls&&ls.list?ls:{list:[],last:null})};
   r.onerror=()=>res(ls&&ls.list?ls:{list:[],last:null})}catch(e){res(ls&&ls.list?ls:{list:[],last:null})}})}
@@ -766,75 +830,103 @@ async function oldDataExists(){if(localStorage.getItem('vigie_data_v1'))return t
 function lockHTML(inner){let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
  el.innerHTML=`<div class="lk"><div class="brandL"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="#5046E5"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
 function showPicker(){lockHTML(`<h1>Qui utilise VIGIE ?</h1><p class="s">Chaque compte a ses propres données.</p>
- <div class="accs">${ACC.list.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${a.color}">${esc(initials(a.name))}</span><b>${esc(a.name)}</b><small>${esc(a.biz||'')}</small></button>`).join('')}
+ <div class="accs">${ACC.list.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><b>${esc(a.name)}</b><small>${esc(a.biz||'')}</small></button>`).join('')}
  <button class="acc add" onclick="showCreate()"><span class="av">+</span><b>Nouveau compte</b><small>Données séparées</small></button></div>`)}
-let pinBuf='',pinCb=null;
-function showPin(title,sub,cb,backFn){pinBuf='';pinCb=cb;lockHTML(`<h1>${title}</h1><p class="s">${sub}</p><div class="pinDots" id="pd">${'<i></i>'.repeat(4)}</div><div class="err" id="pinErr" style="text-align:center"></div>
+let pinBuf='',pinCb=null,pinLen=4,pinBusy=false;
+function showPin(title,sub,cb,backFn,len=4){pinBuf='';pinCb=cb;pinLen=len;pinBusy=false;lockHTML(`<h1>${title}</h1><p class="s">${sub}</p><div class="pinDots" id="pd">${'<i></i>'.repeat(len)}</div><div class="err" id="pinErr" style="text-align:center"></div>
  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}<button onclick="pinKey('c')" aria-label="Effacer">⌫</button><button onclick="pinKey('0')">0</button><span></span></div>
  <button class="back" onclick="${backFn||'showPicker()'}">← Retour</button>`)}
-function pinKey(k){if(k==='c')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;
- document.querySelectorAll('#pd i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));if(pinBuf.length===4){const v=pinBuf;setTimeout(()=>pinCb&&pinCb(v),120)}}
+function pinKey(k){if(pinBusy)return;if(k==='c')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<pinLen)pinBuf+=k;
+ document.querySelectorAll('#pd i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));if(pinBuf.length===pinLen){const v=pinBuf;pinBusy=true;setTimeout(async()=>{try{pinCb&&await pinCb(v)}finally{pinBusy=false}},120)}}
 function pinFail(msg){pinBuf='';const pd=document.getElementById('pd');document.querySelectorAll('#pd i').forEach(d=>d.classList.remove('f'));pd.classList.remove('shake');void pd.offsetWidth;pd.classList.add('shake');document.getElementById('pinErr').textContent=msg}
 addEventListener('keydown',e=>{if(!document.getElementById('lock')||!document.getElementById('pd'))return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('c')});
-function pickAcc(id){const a=ACC.list.find(x=>x.id===id);if(!a)return;if(!a.pin)return enterAcc(a);
- showPin(esc(a.name),'Entrez votre code à 4 chiffres',async v=>{if(await hashPin(v,a.salt)===a.pin)enterAcc(a);else pinFail('Code incorrect')})}
+function pickAcc(id){const a=ACC.list.find(x=>x.id===id);if(!a)return;if(!a.pin)return enterAcc(a);askPin(a)}
+const pinErr=m=>{const e=document.getElementById('pinErr');if(e)e.textContent=m};
+const waitMsg=ms=>"Trop d'essais. Réessayez dans "+(ms>=60000?Math.ceil(ms/60000)+' min':Math.ceil(ms/1000)+' s');
+const lockLeft=a=>Math.max(0,(a.lockUntil||0)-Date.now());
+function noteFail(a){a.fails=(a.fails||0)+1;if(a.fails>=5)a.lockUntil=Date.now()+Math.min(30000*2**(a.fails-5),3600000);regSave()}
+function noteOk(a){if(a.fails||a.lockUntil){a.fails=0;a.lockUntil=0;regSave()}}
+async function verifyPin(a,pin){if(a.enc===2){try{const k=await deriveKey(String(pin),a.ks);if(await decStr(a.chk,k)==='VIGIE')return k}catch(e){}return null}
+ if(a.pin&&typeof a.pin==='string'&&await hashPin(pin,a.salt)===a.pin)return 'legacy';return null}
+async function keepKey(a,k){CK=k;try{sessionStorage.setItem('vigie_k_'+a.id,b64e(await crypto.subtle.exportKey('raw',k)))}catch(e){}}
+async function loadKey(a){try{const t=sessionStorage.getItem('vigie_k_'+a.id);if(!t)return null;const k=await crypto.subtle.importKey('raw',b64d(t),{name:'AES-GCM'},true,['encrypt','decrypt']);return await decStr(a.chk,k)==='VIGIE'?k:null}catch(e){return null}}
+function dropKeys(){try{Object.keys(sessionStorage).filter(k=>k.startsWith('vigie_k_')||k.startsWith('vigie_lv_')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
+async function makePin(pin){const ks=rndB64(16),k=await deriveKey(pin,ks);return{k,ks,chk:await encStr('VIGIE',k)}}
+async function commitPin(a,m){Object.assign(a,{enc:2,ks:m.ks,chk:m.chk,pin:true,fails:0,lockUntil:0});delete a.salt;regSave();await keepKey(a,m.k)}
+function askPin(a){const len=a.enc===2?6:4;
+ showPin(esc(a.name),`Entrez votre code à ${len} chiffres`,async v=>{let left=lockLeft(a);if(left)return pinFail(waitMsg(left));pinErr('Vérification…');
+  const k=await verifyPin(a,v);if(!k){noteFail(a);left=lockLeft(a);return pinFail(left?waitMsg(left):'Code incorrect'+((a.fails||0)>=3?' – essai '+a.fails+' (blocage après 5)':''))}
+  noteOk(a);if(k==='legacy')return upgradePin(a);await keepKey(a,k);enterAcc(a)},'showPicker()',len);
+ const left=lockLeft(a);if(left)pinErr(waitMsg(left))}
+function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'Confirmez le nouveau code',async v2=>{if(v1!==v2){newPinFlow(title,sub,done,back);return pinFail('Les deux codes sont différents. Recommencez.')}pinErr('Chiffrement de vos données…');await done(v1)},back,6)},back,6)}
+function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.id,'1')}catch(e){}return enterAcc(a)}
+ newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
 function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;regSave();location.reload()}
 function showCreate(){lockHTML(`<h1>Nouveau compte</h1><p class="s">Ses données seront séparées des autres comptes.</p><div class="card">
  <div class="f"><label for="na_n">Votre prénom ou nom</label><input id="na_n" autocomplete="name" placeholder="Ex. Awa"></div>
  <div class="f"><label for="na_b">Nom de l'entreprise</label><input id="na_b" autocomplete="organization" placeholder="Ex. Boutique Awa"></div>
- <div class="row2"><div class="f"><label for="na_p">Code PIN (4 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></div></div>
+ <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
+ <p class="hint" style="margin:-4px 0 10px">Les données du compte sont chiffrées avec ce code. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
  <label class="trow"><span>Sans code PIN<small>Tout le monde pourra ouvrir ce compte</small></span><input type="checkbox" class="tg" id="na_nopin" onchange="na_p.disabled=na_p2.disabled=this.checked"></label>
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
  <div class="err" id="na_err"></div><div class="actions">${ACC.list.length?'<button class="btn l" onclick="showPicker()">Annuler</button>':''}<button class="btn" onclick="createAcc()">Créer le compte</button></div></div>`)}
 async function createAcc(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=document.getElementById('na_nopin').checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
  if(!n)return e('Indiquez un nom.');if(ACC.list.some(a=>a.name.toLowerCase()===n.toLowerCase()))return e('Ce nom est déjà utilisé.');
- if(!nop){if(!/^\d{4}$/.test(p))return e('Le code doit contenir exactement 4 chiffres.');if(p!==p2)return e('Les deux codes sont différents.')}
- const id=Math.random().toString(36).slice(2,10),salt=Math.random().toString(36).slice(2,12);
- const a={id,name:n,biz:b||n,color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,salt,pin:nop?null:await hashPin(p,salt),seed:dem?'demo':'vide',created:new Date().toISOString()};
- ACC.list.push(a);regSave();enterAcc(a)}
+ if(!nop){if(!/^\d{6}$/.test(p))return e('Le code doit contenir exactement 6 chiffres.');if(p!==p2)return e('Les deux codes sont différents.');if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données. Ouvrez VIGIE dans Chrome, Edge ou Safari à jour.')}
+ const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
+ const a={id,name:S_(n,60),biz:S_(b||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:dem?'demo':'vide',created:new Date().toISOString()};
+ if(!nop){e('Préparation du chiffrement…');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m)}else{ACC.list.push(a);regSave()}enterAcc(a)}
 function curAcc(){return CUR}
 function accMenu(){if(!CUR)return;modal(`<h2>${esc(CUR.name)}</h2><p class="hint" style="margin-bottom:14px">${esc(CUR.biz||'')} · ${pl(ACC.list.length,'compte')} sur cet appareil</p>
  <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" style="justify-content:center;min-height:46px" onclick="lockApp()">Changer d'utilisateur</button>
  <button class="btn l" style="justify-content:center;min-height:46px" onclick="closeM();go('params');setTimeout(()=>document.getElementById('secacc')?.scrollIntoView({behavior:'smooth'}),400)">Gérer les comptes</button>
  <button class="btn l" style="justify-content:center;min-height:46px" onclick="closeM()">Fermer</button></div>`)}
-async function lockApp(){if(saveTimer)await flush();try{sessionStorage.removeItem('vigie_session')}catch(e){}location.reload()}
+async function lockApp(){if(saveTimer)await flush();try{sessionStorage.removeItem('vigie_session')}catch(e){}dropKeys();CK=null;location.reload()}
+/* verrouillage automatique après 15 minutes d'inactivité (comptes avec code) */
+let _idle=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{_idle=Date.now()},{passive:true}));
+setInterval(()=>{if(CUR&&CUR.pin&&Date.now()-_idle>15*60000)lockApp()},30000);
 function accSection(){if(!CUR)return'';return`<div class="card set-sec" id="secacc"><h3>Comptes</h3><span class="hint">Plusieurs personnes peuvent utiliser VIGIE sur cet appareil, chacune avec ses propres données.</span>
- ${ACC.list.map(a=>`<div class="snap"><span style="display:flex;gap:10px;align-items:center"><span class="av sm" style="background:${a.color}">${esc(initials(a.name))}</span><span><b>${esc(a.name)}</b>${a.id===CUR.id?' <span class="tag ok">Ouvert</span>':''}<br><span class="hint">${esc(a.biz||'')}${a.pin?' · code PIN':' · sans code'}</span></span></span></div>`).join('')}
+ ${ACC.list.map(a=>`<div class="snap"><span style="display:flex;gap:10px;align-items:center"><span class="av sm" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><span><b>${esc(a.name)}</b>${a.id===CUR.id?' <span class="tag ok">Ouvert</span>':''}<br><span class="hint">${esc(a.biz||'')}${a.pin?' · code PIN':' · sans code'}</span></span></span></div>`).join('')}
  <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
  <button class="btn" style="justify-content:center" onclick="lockApp()">Changer d'utilisateur</button>
  <button class="btn l" style="justify-content:center" onclick="changePin()">${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</button>
  <button class="btn l" style="justify-content:center" onclick="renameAcc()">Renommer mon compte</button>
  <button class="btn d" style="justify-content:center" onclick="deleteAccAsk()">Supprimer mon compte et ses données</button></div></div>`}
 function changePin(){modal(`<h2>${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</h2>
- ${CUR.pin?'<div class="f"><label for="cp_o">Code actuel</label><input id="cp_o" type="password" inputmode="numeric" maxlength="4"></div>':''}
- <div class="row2"><div class="f"><label for="cp_n">Nouveau code</label><input id="cp_n" type="password" inputmode="numeric" maxlength="4"></div><div class="f"><label for="cp_n2">Confirmer</label><input id="cp_n2" type="password" inputmode="numeric" maxlength="4"></div></div>
+ ${CUR.pin?'<div class="f"><label for="cp_o">Code actuel</label><input id="cp_o" type="password" inputmode="numeric" maxlength="6"></div>':''}
+ <div class="row2"><div class="f"><label for="cp_n">Nouveau code (6 chiffres)</label><input id="cp_n" type="password" inputmode="numeric" maxlength="6"></div><div class="f"><label for="cp_n2">Confirmer</label><input id="cp_n2" type="password" inputmode="numeric" maxlength="6"></div></div>
+ <p class="hint" style="margin-bottom:8px">Les données du compte seront chiffrées avec ce code. S'il est oublié, elles ne pourront pas être récupérées.</p>
  <div class="err" id="cp_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doChangePin()">Enregistrer</button></div>`)}
-async function doChangePin(){const e=m=>document.getElementById('cp_e').textContent=m;
- if(CUR.pin&&await hashPin(val('cp_o'),CUR.salt)!==CUR.pin)return e('Code actuel incorrect.');
- const n=val('cp_n');if(!/^\d{4}$/.test(n))return e('Le code doit contenir 4 chiffres.');if(n!==val('cp_n2'))return e('Les deux codes sont différents.');
- const a=ACC.list.find(x=>x.id===CUR.id);a.pin=await hashPin(n,a.salt);CUR=a;regSave();closeM();render(false);toast('Code PIN enregistré')}
+async function doChangePin(){const e=m=>document.getElementById('cp_e').textContent=m;const a=ACC.list.find(x=>x.id===CUR.id),oldK=CK;
+ if(CUR.pin){let left=lockLeft(a);if(left)return e(waitMsg(left));e('Vérification…');if(!await verifyPin(a,val('cp_o'))){noteFail(a);left=lockLeft(a);return e(left?waitMsg(left):'Code actuel incorrect.')}noteOk(a)}
+ const n=val('cp_n');if(!/^\d{6}$/.test(n))return e('Le code doit contenir 6 chiffres.');if(n!==val('cp_n2'))return e('Les deux codes sont différents.');
+ if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données.');
+ e('Chiffrement de vos données…');const m=await makePin(n);CK=m.k;await flush();await reencSnaps(oldK,m.k);await commitPin(a,m);CUR=a;closeM();render(false);toast('Code PIN enregistré : les données du compte sont chiffrées')}
 function renameAcc(){modal(`<h2>Renommer mon compte</h2><div class="f"><label for="rn">Nom affiché</label><input id="rn" value="${esc(CUR.name)}"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="(()=>{const v=val('rn').trim();if(!v)return;const a=ACC.list.find(x=>x.id===CUR.id);a.name=v;CUR=a;regSave();closeM();drawNav();render(false);toast('Compte renommé')})()">Enregistrer</button></div>`)}
 function deleteAccAsk(){modal(`<h2>Supprimer le compte « ${esc(CUR.name)} »</h2><p style="margin-bottom:12px">Toutes ses ventes, produits, dépenses et clients seront effacés de cet appareil. Cette action est définitive : téléchargez d'abord une sauvegarde si besoin.</p>
- ${CUR.pin?'<div class="f"><label for="da_p">Code PIN pour confirmer</label><input id="da_p" type="password" inputmode="numeric" maxlength="4"></div>':''}<div class="err" id="da_e"></div>
+ ${CUR.pin?'<div class="f"><label for="da_p">Code PIN pour confirmer</label><input id="da_p" type="password" inputmode="numeric" maxlength="6"></div>':''}<div class="err" id="da_e"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn d" onclick="deleteAcc()">Supprimer définitivement</button></div>`)}
-async function deleteAcc(){if(CUR.pin&&await hashPin(val('da_p'),CUR.salt)!==CUR.pin){document.getElementById('da_e').textContent='Code incorrect.';return}
+async function deleteAcc(){const de=m=>document.getElementById('da_e').textContent=m;if(CUR.pin){let left=lockLeft(CUR);if(left)return de(waitMsg(left));if(!await verifyPin(CUR,val('da_p'))){noteFail(CUR);left=lockLeft(CUR);return de(left?waitMsg(left):'Code incorrect.')}}dropKeys();
  clearTimeout(saveTimer);dbOK=false;try{idb&&idb.close()}catch(e){}try{indexedDB.deleteDatabase(CUR.db)}catch(e){}try{localStorage.removeItem(CUR.key)}catch(e){}
  ACC.list=ACC.list.filter(a=>a.id!==CUR.id);if(ACC.last===CUR.id)ACC.last=null;regSave();try{sessionStorage.removeItem('vigie_session')}catch(e){}location.reload()}
 async function boot(){
  ACC=await regLoad();
- if(!ACC.list.length&&await oldDataExists()){ACC.list.push({id:'main',name:'Compte principal',biz:'',color:ACC_COLORS[0],db:'vigie_db',key:'vigie_data_v1',salt:'m',pin:null,created:new Date().toISOString()});ACC.last='main';regSave()}
+ if(!ACC.list.length&&await oldDataExists()){ACC.list.push({id:'main',name:'Compte principal',biz:'',color:ACC_COLORS[0],db:'vigie_db',key:'vigie_data_v1',pin:null,created:new Date().toISOString()});ACC.last='main';regSave()}
  let sid=null;try{sid=sessionStorage.getItem('vigie_session')}catch(e){}
  CUR=ACC.list.find(a=>a.id===sid)||null;
+ /* un identifiant de session ne suffit plus : il faut la clé (compte chiffré) ou le code (ancien compte) */
+ if(CUR&&CUR.pin){const a=CUR;if(a.enc===2){CK=await loadKey(a);if(!CK){CUR=null;askPin(a);return}}else{let lv=null;try{lv=sessionStorage.getItem('vigie_lv_'+a.id)}catch(e){}if(!lv){CUR=null;askPin(a);return}}}
  if(!CUR){if(!ACC.list.length){showCreate();return}
   if(ACC.list.length===1&&!ACC.list[0].pin){CUR=ACC.list[0];try{sessionStorage.setItem('vigie_session',CUR.id)}catch(e){}}else{showPicker();return}}
  DB_NAME=CUR.db;KEY=CUR.key;setupBC(CUR.id);
  await bootAccount()}
 async function bootAccount(){
  try{idb=await idbOpen();dbOK=true;let d=await idbLoad();
+  if(d&&needEnc){D=d;await idbWrite();await reencSnaps(null,CK);try{localStorage.removeItem(KEY)}catch(e){}needEnc=false;toast('Vos données sont maintenant chiffrées')}
   if(!d){const old=load();D=old||(CUR&&CUR.seed==='vide'?emptyData():demo());if(CUR&&!old&&CUR.biz)D.entreprise.nom=CUR.biz;initPrefs();await idbWrite();if(old&&CUR&&CUR.id==='main')toast('Vos données ont été transférées dans la base interne')}else D=d;
   if(CUR&&!CUR.biz&&D.entreprise){CUR.biz=D.entreprise.nom;regSave()}
   try{const h=await reqP(idb.transaction('meta','readonly').objectStore('meta').get('fileHandle'));if(h){fileHandle=h;fileOK=(await h.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}
- }catch(e){console.warn(e);D=load()||(CUR&&CUR.seed==='vide'?emptyData():demo());toast('Base interne indisponible : enregistrement simple dans le navigateur')}
+ }catch(e){console.warn(e);if(CK){dbOK=false;dropKeys();lockHTML('<h1>Données illisibles</h1><p class="s">Les données de ce compte n\'ont pas pu être déchiffrées. Rien n\'a été modifié. Rechargez la page ou restaurez une sauvegarde.</p>');return}D=load()||(CUR&&CUR.seed==='vide'?emptyData():demo());toast('Base interne indisponible : enregistrement simple dans le navigateur')}
  initPrefs();applyPrefs();view=P().accueil||'dash';render(true);setStatus(dbOK?'ok':'err');
  autoInstallSheet();
  const act=new URLSearchParams(location.search).get('action');if(act==='vente')fVente();else if(act==='depense')fDep();if(act)history.replaceState(null,'',location.pathname);
