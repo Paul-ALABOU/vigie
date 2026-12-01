@@ -477,6 +477,17 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
  table.mt tr.clk:active{background:var(--primary-soft)}
 }
 @keyframes sheetUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+/* Filigrane */
+.wm-card{display:flex;align-items:center;gap:14px}
+.wm-card .wm-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:800;background:var(--primary-soft);color:var(--primary)}
+.wm-card.on .wm-ic{background:#DCFCE7;color:#15803D}
+.wm-card .wm-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wm-card .wm-tx .hint{overflow-wrap:anywhere}
+.wm-card .btn{flex:none;justify-content:center;text-align:center}
+.wm-prev{display:flex;justify-content:center;margin:4px 0 14px}
+.wm-prev canvas{width:100%;max-width:300px;aspect-ratio:1;border-radius:16px;box-shadow:0 6px 20px rgba(20,16,48,.15)}
+.wm-line{font-size:14px;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--primary-soft)}
+@media (max-width:600px){.wm-card{flex-wrap:wrap}.wm-card .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -535,7 +546,7 @@ const COL_=v=>/^#[0-9A-Fa-f]{6}$/.test(String(v))?String(v):'#5046E5';
 function cleanRows(arr,fn){const out=[],seen=new Set();(Array.isArray(arr)?arr:[]).slice(0,500000).forEach(r=>{if(!r||typeof r!=='object')return;const x=fn(r);if(!x.id||seen.has(x.id))return;seen.add(x.id);out.push(x)});return out}
 function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)||!Array.isArray(d.ventes))throw new Error('format');
  const e=d.entreprise&&typeof d.entreprise==='object'?d.entreprise:{};
- const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo)}};
+ const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),wm:WM_(e.wm)}};
  o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),photo:PHOTO_(p.photo),promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
  o.clients=cleanRows(d.clients,c=>({id:ID_(c.id),nom:S_(c.nom,100)||'Client',tel:S_(c.tel,40),quartier:S_(c.quartier,80)}));
  o.ventes=cleanRows(d.ventes,v=>({id:ID_(v.id),date:DT_(v.date)||today(),produit:ID_(v.produit),qte:N_(v.qte,1),prix:NN_(v.prix),client:ID_(v.client),mode:S_(v.mode,40)||'Espèces',avance:NN_(v.avance),cmd:ID_(v.cmd)}));
@@ -1041,7 +1052,7 @@ function vCat(){
  const noPh=L.filter(p=>!p.photo).length,hid=D.produits.filter(p=>p.actif&&p.cata===false).length,f=catFmt();
  return head('Catalogue','Partagez vos produits sur WhatsApp, TikTok ou Facebook. Vos clients commandent en répondant avec la référence.',`<button class="btn" onclick="fPdf()">Catalogue PDF</button><button class="btn l" onclick="fVitrine()">Ma vitrine</button>`)+
  (!waNum()?`<div class="alert">Indiquez votre numéro WhatsApp dans <a href="#" onclick="event.preventDefault();fVitrine()">Ma vitrine</a> : il apparaîtra sur chaque visuel pour que vos clients puissent commander.</div>`:'')+
- studioCard()+(all.length?`<div class="card cat-act" style="margin-top:14px"><div class="cat-steps"><div><span class="cat-n">1</span>Touchez les articles à partager</div><div><span class="cat-n">2</span>Choisissez le format</div><div><span class="cat-n">3</span>Créez et partagez</div></div>
+ studioCard()+(all.length?wmCard():'')+(all.length?`<div class="card cat-act" style="margin-top:14px"><div class="cat-steps"><div><span class="cat-n">1</span>Touchez les articles à partager</div><div><span class="cat-n">2</span>Choisissez le format</div><div><span class="cat-n">3</span>Créez et partagez</div></div>
  <div class="cat-tools"><div class="seg" role="radiogroup" aria-label="Format des visuels"><button role="radio" aria-checked="${f==='statut'}" class="${f==='statut'?'on':''}" onclick="catSetFmt('statut')">Statut / TikTok (vertical)</button><button role="radio" aria-checked="${f==='carre'}" class="${f==='carre'?'on':''}" onclick="catSetFmt('carre')">Carré (discussion, Facebook)</button></div>
  <div class="cat-btns"><button class="btn" onclick="catVisuals()">Créer les visuels <span id="cat_n" class="cat-cnt">${CS.size||''}</span></button><button class="btn l" onclick="catMsg()">Message texte</button></div></div></div>
  <div class="card" style="margin-top:14px"><div class="bar"><input placeholder="Rechercher un produit ou une référence" aria-label="Rechercher" value="${esc(catF.q)}" oninput="catF.q=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><select aria-label="Catégorie" onchange="catF.cat=this.value;render()"><option value="">Toutes les catégories</option>${cats.map(c=>`<option ${catF.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select><label class="hint cat-chk"><input type="checkbox" ${catF.hideOut?'checked':''} onchange="catF.hideOut=this.checked;render()"> Masquer les ruptures</label>
@@ -1075,9 +1086,9 @@ function wrap(x,t,maxW,maxL){const w=String(t||'').split(/\s+/).filter(Boolean),
 function pill(x,t,X,Y,bg,fg,size){x.font=`700 ${size}px ${FONT}`;const w=x.measureText(t).width+size*1.1,h=size*1.75;x.fillStyle=bg;rRect(x,X,Y,w,h,h/2);x.fill();x.fillStyle=fg;x.textBaseline='middle';x.fillText(t,X+size*.55,Y+h/2+1);x.textBaseline='alphabetic';return w}
 function fitLines(x,t,cx,y,maxW,size,min,w){let s=size;x.font=`${w} ${s}px ${FONT}`;while(s>min&&x.measureText(t).width>maxW){s-=2;x.font=`${w} ${s}px ${FONT}`}wrap(x,t,maxW,2).forEach((l,i)=>x.fillText(l,cx,y+i*(s+10)))}
 const FONT='"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-async function photoImg(p){if(!p.photo)return null;const i=new Image();i.src=p.photo;try{await i.decode();return i}catch(e){return null}}
+async function photoImg(p){await wmPrep();if(!p.photo)return null;const i=new Image();i.src=p.photo;try{await i.decode();return i}catch(e){return null}}
 function drawPhoto(x,img,p,X,Y,W,H,r,c1,c2){x.save();rRect(x,X,Y,W,H,r);x.clip();
- if(img){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;x.fillStyle='#fff';x.fillRect(X,Y,W,H);x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h)}
+ if(img){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;x.fillStyle='#fff';x.fillRect(X,Y,W,H);x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);wmDraw(x,X,Y,W,H)}
  else{const g=x.createLinearGradient(X,Y,X+W,Y+H);g.addColorStop(0,'#F1EEFF');g.addColorStop(1,'#E2DCFF');x.fillStyle=g;x.fillRect(X,Y,W,H);x.fillStyle=c1;x.font=`700 ${Math.round(H*.38)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(p.nom.trim().charAt(0).toUpperCase(),X+W/2,Y+H/2);x.textAlign='left';x.textBaseline='alphabetic'}
  x.restore()}
 async function drawCard(p,fmt,opt){opt=opt||{};
@@ -1291,7 +1302,7 @@ function fPdf(){const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=
  modal(`<h2>Mon catalogue PDF</h2><p class="hint" style="margin-bottom:12px">Un petit livre de vos produits à envoyer à vos clients sur WhatsApp. Sous chaque article, un bouton <b>Commander</b> ouvre WhatsApp avec la commande déjà écrite.</p>
  <div class="f"><label for="pd_t">Titre du catalogue</label><input id="pd_t" maxlength="40" value="${esc('Catalogue '+mois)}"></div>
  <div class="f"><label for="pd_s">Articles</label><select id="pd_s">${sel?`<option value="sel" selected>Ma sélection (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous les articles en stock (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
- ${!waNum()?'<div class="alert">Ajoutez votre numéro WhatsApp dans « Ma vitrine » : sans lui, les boutons Commander ne peuvent pas fonctionner.</div>':''}
+ ${!waNum()?'<div class="alert">Ajoutez votre numéro WhatsApp dans « Ma vitrine » : sans lui, les boutons Commander ne peuvent pas fonctionner.</div>':''}${wmLine()}
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="pdfGo()">Créer le catalogue</button></div>`)}
 function bookTxt(x,t,X,Y,size,w,col,maxW,align){x.font=`${w} ${size}px ${FONT}`;x.fillStyle=col;x.textAlign=align||'left';const s=wrap(x,t,maxW,1)[0]||'';x.fillText(s,X,Y);x.textAlign='left';return s}
 async function pageCover(title,L){const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d'),e=D.entreprise,c1=cssVar('--primary','#5046E5'),c2=cssVar('--primary-2','#7C6CF6'),links=[];
@@ -1478,6 +1489,50 @@ function mobEnhance(){if(!isMob())return;const m=document.getElementById('modal'
  if(document.getElementById('d_mode'))mobChips('d_mode')
  if(document.getElementById('p_ini'))mobStepper('p_ini')}
 let _mw=isMob();addEventListener('resize',()=>{const w=isMob();if(w!==_mw){_mw=w;if(D&&!document.getElementById('ov').classList.contains('on'))render(false)}});
+/* ================= FILIGRANE ================= */
+// Imprime le nom (et le logo) de la boutique sur chaque photo de produit : visuels, statut, PDF et vidéo du livre.
+const WM_DEF={on:false,txt:'',mode:'grille',op:2,logo:true};
+function WM_(w){if(!w||typeof w!=='object')return undefined;return{on:w.on===true,txt:S_(w.txt,40),mode:['grille','centre','coin'].includes(w.mode)?w.mode:'grille',op:[1,2,3].includes(+w.op)?+w.op:2,logo:w.logo!==false}}
+function wmCfg(){return Object.assign({},WM_DEF,(D&&D.entreprise&&D.entreprise.wm)||{})}
+function wmText(c){return String((c&&c.txt)||'').trim()||[D.entreprise.nom,waNum()].filter(Boolean).join(' · ')||'Ma boutique'}
+let WMLOGO=null,WMLOGOsrc='';
+async function wmPrep(){const l=D.entreprise.logo||'';if(!l){WMLOGO=null;WMLOGOsrc='';return}if(l===WMLOGOsrc&&WMLOGO)return;
+ const i=new Image();i.src=l;try{await i.decode();WMLOGO=i;WMLOGOsrc=l}catch(e){WMLOGO=null;WMLOGOsrc=''}}
+function wmDraw(x,X,Y,W,H,c){c=c||wmCfg();if(!c.on)return;const t=wmText(c),A=[0,.24,.38,.55][c.op],lg=c.logo&&WMLOGO?WMLOGO:null;
+ x.save();rRect(x,X,Y,W,H,0);x.clip();x.textBaseline='middle';x.lineJoin='round';
+ const mark=(fs,cx,cy,al)=>{x.font=`800 ${fs}px ${FONT}`;const tw=x.measureText(t).width,ls=lg?fs*1.35:0,gap=lg?fs*.45:0,w=ls+gap+tw,sx=cx-w/2;
+  if(lg){x.globalAlpha=al;x.drawImage(lg,sx,cy-ls/2,ls,ls)}
+  x.globalAlpha=al;x.lineWidth=Math.max(2,fs*.12);x.strokeStyle='rgba(20,16,48,.55)';x.strokeText(t,sx+ls+gap,cy);x.fillStyle='#fff';x.fillText(t,sx+ls+gap,cy);return w};
+ if(c.mode==='coin'){const fs=Math.max(12,Math.round(Math.min(W,H)*.055));x.font=`800 ${fs}px ${FONT}`;const tw=x.measureText(t).width,ls=lg?fs*1.35:0,gap=lg?fs*.45:0,pw=ls+gap+tw+fs*1.4,ph=fs*2.1,px=X+W-pw-fs*.7,py=Y+H-ph-fs*.7;
+  x.globalAlpha=Math.min(1,A+.25);x.fillStyle='rgba(20,16,48,.62)';rRect(x,px,py,pw,ph,ph/2);x.fill();mark(fs,px+pw/2,py+ph/2,Math.min(1,A+.45))}
+ else if(c.mode==='centre'){x.translate(X+W/2,Y+H/2);x.rotate(-Math.PI/7);let fs=Math.round(Math.min(W,H)*.16);x.font=`800 ${fs}px ${FONT}`;const lim=Math.hypot(W,H)*.72;
+  while(fs>14&&(x.measureText(t).width+(lg?fs*1.8:0))>lim){fs-=2;x.font=`800 ${fs}px ${FONT}`}mark(fs,0,0,A)}
+ else{const fs=Math.max(11,Math.round(Math.min(W,H)*.06));x.translate(X+W/2,Y+H/2);x.rotate(-Math.PI/6);x.font=`800 ${fs}px ${FONT}`;
+  const uw=x.measureText(t).width+(lg?fs*1.8:0),sx=uw+fs*2.4,sy=fs*3.2,R=Math.hypot(W,H)/2+uw;
+  for(let r=-Math.ceil(R/sy),k=0;r<=Math.ceil(R/sy);r++,k++)for(let q=-Math.ceil(R/sx)-1;q<=Math.ceil(R/sx)+1;q++)mark(fs,q*sx+(k%2?sx/2:0),r*sy,A)}
+ x.restore();x.globalAlpha=1;x.textBaseline='alphabetic'}
+function wmCard(){const c=wmCfg();
+ return `<div class="card wm-card${c.on?' on':''}" style="margin-top:14px"><div class="wm-ic" aria-hidden="true">©</div><div class="wm-tx"><b>Filigrane sur vos photos</b><span class="hint">${c.on?'Activé : « '+esc(wmText(c))+' » sur chaque photo partagée.':'Mettez votre nom sur vos photos : si quelqu\'un les copie, elles gardent votre nom.'}</span></div><button class="btn ${c.on?'l ':''}s" onclick="fWm()">${c.on?'Modifier':'Activer'}</button></div>`}
+function wmLine(){const c=wmCfg();return `<div class="wm-line">${c.on?'<b>✓ Filigrane activé</b> sur les photos':'Photos <b>sans filigrane</b>'} · <a href="#" onclick="event.preventDefault();fWm(1)">${c.on?'Modifier':'Activer'}</a></div>`}
+let WMT=null,WMback=0,WMimg=null;
+const wmTg=(t,sub,checked,fn)=>`<label class="trow"><span>${t}${sub?`<small>${sub}</small>`:''}</span><input type="checkbox" class="tg" ${checked?'checked':''} onchange="${fn}"></label>`;
+async function fWm(back){WMback=back?1:0;const c=wmCfg();WMT={...c,on:true};const e=D.entreprise;
+ const segs=(id,cur,opts)=>`<div class="seg" id="${id}" role="radiogroup">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${cur===v}" class="${cur===v?'on':''}" onclick="wmSet('${id}','${v}')">${l}</button>`).join('')}</div>`;
+ modal(`<h2>Filigrane sur mes photos</h2><p class="hint" style="margin-bottom:12px">Votre nom est imprimé sur chaque photo de produit : visuels, statut WhatsApp, catalogue PDF et vidéo. Une photo copiée garde votre nom.</p>
+ <div class="wm-prev"><canvas id="wm_cv" width="640" height="640" aria-label="Aperçu du filigrane"></canvas></div>
+ ${wmTg('Mettre le filigrane',c.on?'':'Activez-le pour protéger vos photos',true,'WMT.on=this.checked;wmPrev()')}
+ <div class="f"><label for="wm_t">Texte du filigrane</label><input id="wm_t" maxlength="40" value="${esc(c.txt)}" placeholder="${esc(wmText({txt:''}))}" oninput="WMT.txt=this.value;wmPrev()"><div class="hint">Laissez vide pour utiliser le nom de la boutique et votre numéro.</div></div>
+ <div class="f"><label>Où le placer</label>${segs('wm_m',c.mode,[['grille','Partout'],['centre','Au centre'],['coin','Dans le coin']])}</div>
+ <div class="f"><label>Visibilité</label>${segs('wm_o',String(c.op),[['1','Discret'],['2','Moyen'],['3','Fort']])}</div>
+ ${e.logo?wmTg('Ajouter mon logo','',c.logo,'WMT.logo=this.checked;wmPrev()'):'<p class="hint">Astuce : ajoutez votre logo dans <a href="#" onclick="event.preventDefault();fVitrine()">Ma vitrine</a> pour l\'afficher aussi dans le filigrane.</p>'}
+ <div class="actions"><button class="btn l" onclick="${WMback?'fPdf()':'closeM()'}">Annuler</button><button class="btn" onclick="sWm()">Enregistrer</button></div>`);
+ await wmPrep();const p=catList().find(q=>q.photo)||D.produits.find(q=>q.photo);WMimg=p?await photoImg(p):null;wmPrev()}
+function wmSet(id,v){if(id==='wm_m')WMT.mode=v;else WMT.op=+v;document.querySelectorAll('#'+id+' button').forEach(b=>{const on=b.getAttribute('onclick').includes(`'${v}'`);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});wmPrev()}
+function wmPrev(){const cv=document.getElementById('wm_cv');if(!cv||!WMT)return;const x=cv.getContext('2d'),S=cv.width;x.clearRect(0,0,S,S);
+ if(WMimg){x.save();rRect(x,0,0,S,S,28);x.clip();const k=Math.max(S/WMimg.naturalWidth,S/WMimg.naturalHeight),w=WMimg.naturalWidth*k,h=WMimg.naturalHeight*k;x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(WMimg,(S-w)/2,(S-h)/2,w,h);x.restore()}
+ else{const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#FDE68A');g.addColorStop(.5,'#F59E0B');g.addColorStop(1,'#B45309');x.save();rRect(x,0,0,S,S,28);x.clip();x.fillStyle=g;x.fillRect(0,0,S,S);x.fillStyle='rgba(255,255,255,.85)';rRect(x,S*.3,S*.18,S*.4,S*.64,30);x.fill();x.fillStyle='#16A34A';rRect(x,S*.3,S*.42,S*.4,S*.2,0);x.fill();x.restore()}
+ x.save();rRect(x,0,0,S,S,28);x.clip();wmDraw(x,0,0,S,S,WMT);x.restore()}
+function sWm(){D.entreprise.wm=WM_(WMT);WMT=null;save();toast(D.entreprise.wm.on?'Filigrane activé : vos photos portent votre nom':'Filigrane désactivé');if(WMback)fPdf();else{closeM();render()}}
 /* ================= MODE SIMPLE ================= */
 const simple=()=>!!(D&&D.prefs&&P().simple!==false);
 const VIEWS_S=[['accueil','Accueil'],['ventes','Ventes'],['stocks','Mes produits'],['catalogue','Catalogue'],['plus','Plus']];
