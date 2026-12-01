@@ -1498,17 +1498,17 @@ function wmText(c){return String((c&&c.txt)||'').trim()||[D.entreprise.nom,waNum
 let WMLOGO=null,WMLOGOsrc='';
 async function wmPrep(){const l=D.entreprise.logo||'';if(!l){WMLOGO=null;WMLOGOsrc='';return}if(l===WMLOGOsrc&&WMLOGO)return;
  const i=new Image();i.src=l;try{await i.decode();WMLOGO=i;WMLOGOsrc=l}catch(e){WMLOGO=null;WMLOGOsrc=''}}
-function wmDraw(x,X,Y,W,H,c){c=c||wmCfg();if(!c.on)return;const t=wmText(c),A=[0,.24,.38,.55][c.op],lg=c.logo&&WMLOGO?WMLOGO:null;
+function wmDraw(x,X,Y,W,H,c){c=c||wmCfg();if(!c.on)return;const t=wmText(c),A=[0,.13,.2,.3][c.op],lg=c.logo&&WMLOGO?WMLOGO:null;
  x.save();rRect(x,X,Y,W,H,0);x.clip();x.textBaseline='middle';x.lineJoin='round';
- const mark=(fs,cx,cy,al)=>{x.font=`800 ${fs}px ${FONT}`;const tw=x.measureText(t).width,ls=lg?fs*1.35:0,gap=lg?fs*.45:0,w=ls+gap+tw,sx=cx-w/2;
+ const mark=(fs,cx,cy,al)=>{x.font=`600 ${fs}px ${FONT}`;const tw=x.measureText(t).width,ls=lg?fs*1.35:0,gap=lg?fs*.45:0,w=ls+gap+tw,sx=cx-w/2;
   if(lg){x.globalAlpha=al;x.drawImage(lg,sx,cy-ls/2,ls,ls)}
-  x.globalAlpha=al;x.lineWidth=Math.max(2,fs*.12);x.strokeStyle='rgba(20,16,48,.55)';x.strokeText(t,sx+ls+gap,cy);x.fillStyle='#fff';x.fillText(t,sx+ls+gap,cy);return w};
- if(c.mode==='coin'){const fs=Math.max(12,Math.round(Math.min(W,H)*.055));x.font=`800 ${fs}px ${FONT}`;const tw=x.measureText(t).width,ls=lg?fs*1.35:0,gap=lg?fs*.45:0,pw=ls+gap+tw+fs*1.4,ph=fs*2.1,px=X+W-pw-fs*.7,py=Y+H-ph-fs*.7;
-  x.globalAlpha=Math.min(1,A+.25);x.fillStyle='rgba(20,16,48,.62)';rRect(x,px,py,pw,ph,ph/2);x.fill();mark(fs,px+pw/2,py+ph/2,Math.min(1,A+.45))}
- else if(c.mode==='centre'){x.translate(X+W/2,Y+H/2);x.rotate(-Math.PI/7);let fs=Math.round(Math.min(W,H)*.16);x.font=`800 ${fs}px ${FONT}`;const lim=Math.hypot(W,H)*.72;
-  while(fs>14&&(x.measureText(t).width+(lg?fs*1.8:0))>lim){fs-=2;x.font=`800 ${fs}px ${FONT}`}mark(fs,0,0,A)}
- else{const fs=Math.max(11,Math.round(Math.min(W,H)*.06));x.translate(X+W/2,Y+H/2);x.rotate(-Math.PI/6);x.font=`800 ${fs}px ${FONT}`;
-  const uw=x.measureText(t).width+(lg?fs*1.8:0),sx=uw+fs*2.4,sy=fs*3.2,R=Math.hypot(W,H)/2+uw;
+  x.globalAlpha=al;x.lineWidth=Math.max(1,fs*.05);x.strokeStyle='rgba(20,16,48,.3)';x.strokeText(t,sx+ls+gap,cy);x.fillStyle='#fff';x.fillText(t,sx+ls+gap,cy);return w};
+ if(c.mode==='coin'){const fs=Math.max(11,Math.round(Math.min(W,H)*.042));x.font=`600 ${fs}px ${FONT}`;const tw=x.measureText(t).width,ls=lg?fs*1.35:0,gap=lg?fs*.45:0,pw=ls+gap+tw+fs*1.4,ph=fs*2.1,px=X+W-pw-fs*.7,py=Y+H-ph-fs*.7;
+  x.globalAlpha=Math.min(1,A+.15);x.fillStyle='rgba(20,16,48,.5)';rRect(x,px,py,pw,ph,ph/2);x.fill();mark(fs,px+pw/2,py+ph/2,Math.min(1,A+.4))}
+ else if(c.mode==='centre'){x.translate(X+W/2,Y+H/2);x.rotate(-Math.PI/7);let fs=Math.round(Math.min(W,H)*.12);x.font=`600 ${fs}px ${FONT}`;const lim=Math.hypot(W,H)*.62;
+  while(fs>14&&(x.measureText(t).width+(lg?fs*1.8:0))>lim){fs-=2;x.font=`600 ${fs}px ${FONT}`}mark(fs,0,0,A)}
+ else{const fs=Math.max(10,Math.round(Math.min(W,H)*.045));x.translate(X+W/2,Y+H/2);x.rotate(-Math.PI/6);x.font=`600 ${fs}px ${FONT}`;
+  const uw=x.measureText(t).width+(lg?fs*1.8:0),sx=uw+fs*4,sy=fs*5.2,R=Math.hypot(W,H)/2+uw;
   for(let r=-Math.ceil(R/sy),k=0;r<=Math.ceil(R/sy);r++,k++)for(let q=-Math.ceil(R/sx)-1;q<=Math.ceil(R/sx)+1;q++)mark(fs,q*sx+(k%2?sx/2:0),r*sy,A)}
  x.restore();x.globalAlpha=1;x.textBaseline='alphabetic'}
 function wmCard(){const c=wmCfg();
