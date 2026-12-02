@@ -488,6 +488,12 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 .wm-prev canvas{width:100%;max-width:300px;aspect-ratio:1;border-radius:16px;box-shadow:0 6px 20px rgba(20,16,48,.15)}
 .wm-line{font-size:14px;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--primary-soft)}
 @media (max-width:600px){.wm-card{flex-wrap:wrap}.wm-card .btn{width:100%}}
+
+/* 1.9.6 : deux façons d'envoyer le catalogue */
+.pd-send{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.pd-send>div{background:var(--card2,rgba(80,70,229,.06));border:1px solid var(--line,#E6E3F2);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35}
+.pd-send b{display:block;font-size:14px;margin-bottom:3px}.pd-send span b{display:inline;font-size:inherit;margin:0}
+@media(max-width:560px){.pd-send{grid-template-columns:1fr}}
 /* Récupération d'une ancienne VIGIE (écran d'accueil) */
 .lk .recup{margin:0 0 18px;padding:14px;border-radius:16px;background:rgba(80,70,229,.08);border:1.5px dashed rgba(80,70,229,.45);text-align:center}
 .lk .recup .recup-btn{width:100%;justify-content:center;min-height:52px;font-size:16px;font-weight:700;white-space:normal;line-height:1.25}
@@ -1166,6 +1172,7 @@ function parseOrder(raw){const t=String(raw||'').replace(/[*_~]/g,' ');const byR
  ms.forEach((m,i)=>{const code='REF-'+String(+m[1]).padStart(3,'0'),me=m.index+m[0].length,end=i+1<ms.length?ms[i+1].index:t.length;
   const raw=t.slice(me,end).split('\n')[0],pm=raw.match(/^\s*\([^)]*\)/),skip=pm?pm[0].length:0,after=raw.slice(skip);const ls=t.lastIndexOf('\n',m.index)+1,before=t.slice(Math.max(ls,last),m.index);last=me;
   let q=null,a=after.match(/^\s*(?:[x×]\s*|qt[ée]?\s*:?\s*|quantit[ée]\s*:?\s*|[:=]\s*|-\s*)?(\d{1,3})(?!\d|[.,]\d|\s?\d{3}\b)/i);if(a){q=+a[1];last=me+skip+a[0].length}
+  if(q==null){const qb=t.slice(me,end).match(/quantit[ée]s?\s*[:=]?\s*(\d{1,3})\b/i);if(qb)q=+qb[1]}
   if(q==null){const b=before.match(/(\d{1,3})\s*(?:[x×]|pi[eè]ces?|sacs?|paquets?|bo[iî]tes?|bouteilles?|unit[ée]s?)?\s*(?:de\s*|du\s*|la\s*)?[-:]?\s*$/i);if(b)q=+b[1]}
   if(!(q>0))q=1;const p=byRef.get(code);if(!p){if(!bad.includes(code))bad.push(code);return}
   acc.set(p.id,(acc.get(p.id)||0)+q)});
@@ -1304,7 +1311,9 @@ let PDFD=null,BK=0,PDFWM=null;
 const PK={paper:'#ECEBE7',card:'#FFFFFF',ink:'#141414',mut:'#8C8C93',line:'#D9D7D2',wa:'#1FAF5A',red:'#E5484D',grn:'#16A34A',org:'#F2780C'};
 const TILES=['#1F6680','#A8CFDB','#B3B23A','#F0A592','#C8C8C6','#E2B33C','#7E9C8A','#D98A6A'];
 function waIntl(){let d=String(waNum()).replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='225'+d;return d.length>=8&&d.length<=15?d:''}
-function waLink(p){const n=waIntl();if(!n)return'';const t=p?`Bonjour ${D.entreprise.nom}, je souhaite commander ${p.ref} (${p.nom}) x1`:`Bonjour ${D.entreprise.nom}, j'ai vu votre catalogue.`;return`https://wa.me/${n}?text=${encodeURIComponent(t)}`}
+function waLink(p){const n=waIntl();if(!n)return'';const e=D.entreprise.nom,cat=PDFD_T?` « ${PDFD_T} »`:'';
+ const t=p?`Bonjour ${e} 👋\nJe souhaite commander cet article de votre catalogue${cat} :\n\n🛍️ *${p.nom}*\nRéférence : *${p.ref}*\nPrix : ${num(pPrix(p))} F\nQuantité : 1\n\nMerci de me confirmer la disponibilité.`:`Bonjour ${e} 👋\nJ'ai vu votre catalogue${cat}, je souhaite passer une commande.`;return`https://wa.me/${n}?text=${encodeURIComponent(t)}`}
+let PDFD_T='';
 function pdfBase(){return D.produits.filter(p=>p.actif&&p.cata!==false&&stock(p)>0)}
 /* produits les plus vendus sur 90 jours */
 function pdfSold(){const lim=new Date(Date.now()-90*864e5).toISOString().slice(0,10),m={};D.ventes.forEach(v=>{if(v.date>=lim)m[v.produit]=(m[v.produit]||0)+(+v.qte||0)});return m}
@@ -1316,7 +1325,7 @@ function fPdf(){const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=
  <div class="f"><label for="pd_s">Articles</label><select id="pd_s">${sel?`<option value="sel" selected>Ma sélection (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous les articles en stock (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
  <label class="trow"><span>Page « Coups de cœur »<small>Met en avant vos promos, nouveautés et meilleures ventes juste après la couverture</small></span><input type="checkbox" class="tg" id="pd_star" checked></label>
  <label class="trow"><span>Filigrane discret sur chaque photo<small>${w.on?'Votre filigrane : « '+esc(wmText(w))+' »':'Le nom de votre boutique, très léger, pour protéger vos photos'}</small></span><input type="checkbox" class="tg" id="pd_wm" checked></label>
- ${!waNum()?'<div class="alert">Ajoutez votre numéro WhatsApp dans « Ma vitrine » : sans lui, les boutons Commander ne peuvent pas fonctionner.</div>':''}
+ <div class="f"><label for="pd_wa">Votre numéro WhatsApp (pour recevoir les commandes)</label><input id="pd_wa" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07" value="${esc(waNum()||'')}"><span class="hint">Chaque bouton <b>Commander</b> du catalogue ouvre une discussion WhatsApp avec ce numéro.</span></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="pdfGo()">Créer le catalogue</button></div>`)}
 /* ---------- outils de dessin (style « aplats de couleur ») ---------- */
 function bk(x,t,X,Y,size,w,col,maxW,align,lines,lh,sp){x.font=`${w} ${size}px ${FONT}`;x.fillStyle=col;x.textAlign=align||'left';if(sp)try{x.letterSpacing=sp+'px'}catch(e){}const L=wrap(x,t,maxW,lines||1);L.forEach((l,k)=>x.fillText(l,X,Y+k*(lh||size*1.22)));try{x.letterSpacing='0px'}catch(e){}x.textAlign='left';return L.length}
@@ -1343,7 +1352,7 @@ function pdfPhoto(x,img,p,X,Y,W,H,r,bgc){const c1=cssVar('--primary','#5046E5');
  x.restore()}
 function pdfBadges(x,p,X,Y,size){let bx=X;catBadges(p).filter(b=>b[1]!=='Rupture').forEach(([k,t])=>{x.font=`800 ${size}px ${FONT}`;const w=x.measureText(UP(t)).width+size*1.2,h=size*1.9;x.fillStyle={r:PK.red,ok:PK.ink,w:PK.org}[k];x.fillRect(bx,Y,w,h);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(UP(t),bx+size*.6,Y+h/2+1);x.textBaseline='alphabetic';bx+=w+8})}
 function waIco(x,cx,cy,r,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=Math.max(2,r*.2);x.beginPath();x.arc(cx,cy,r*.86,Math.PI*.72,Math.PI*2.62);x.lineTo(cx-r*1.02,cy+r*1.02);x.closePath();x.stroke();x.beginPath();x.arc(cx,cy,r*.3,0,7);x.fill();x.restore()}
-function orderBtn(x,X,Y,W,H,u,links,label){x.fillStyle=PK.wa;rRect(x,X,Y,W,H,H/2);x.fill();const fs=Math.round(H*.34);x.font=`800 ${fs}px ${FONT}`;try{x.letterSpacing='1px'}catch(e){}const t=UP(label||'Commander'),tw=x.measureText(t).width,ir=H*.2,gw=ir*2+12+tw,sx=X+(W-gw)/2;
+function orderBtn(x,X,Y,W,H,u,links,label){if(!u)return;x.fillStyle=PK.wa;rRect(x,X,Y,W,H,H/2);x.fill();const fs=Math.round(H*.34);x.font=`800 ${fs}px ${FONT}`;try{x.letterSpacing='1px'}catch(e){}const t=UP(label||'Commander'),tw=x.measureText(t).width,ir=H*.2,gw=ir*2+12+tw,sx=X+(W-gw)/2;
  waIco(x,sx+ir,Y+H/2,ir,'#fff');x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,sx+ir*2+12,Y+H/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}if(u)links.push({r:[X-6,Y-6,W+12,H+12],uri:u})}
 function priceRow(x,p,X,Y,size,maxW){const promo=pPromo(p);x.font=`800 ${size}px ${FONT}`;x.fillStyle=promo?PK.red:PK.ink;const pt=num(pPrix(p))+' F';x.fillText(pt,X,Y);
  if(promo){const w=x.measureText(pt).width,fs=Math.round(size*.5);x.font=`500 ${fs}px ${FONT}`;x.fillStyle=PK.mut;const ot=num(p.vente)+' F';if(w+16+x.measureText(ot).width<=maxW){x.fillText(ot,X+w+14,Y);x.fillRect(X+w+12,Y-fs*.34,x.measureText(ot).width+4,2.5)}}}
@@ -1362,7 +1371,7 @@ function pageTop(x,logo,kicker,title,sub,n,N){const c1=cssVar('--primary','#5046
  bk(x,UP(e.nom),lx,94,22,800,PK.ink,560,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,94,22,700,PK.mut,200,'right',1,0,2);
  x.fillStyle=PK.line;x.fillRect(56,128,BW-112,2);
  bk(x,UP(kicker),56,186,20,800,c1,BW-112,'left',1,0,4);bk(x,UP(title),56,250,58,800,PK.ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,290,26,500,PK.mut,BW-112)}
-function pageFoot(x,n,N){const wa=waNum();bk(x,wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom,BW/2,1880,24,600,PK.mut,BW-112,'center')}
+function pageFoot(x,n,N,ex){const wa=waNum();bk(x,ex?`Touchez COMMANDER, ou répondez à cette page avec la référence (ex. ${ex})`:(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1880,ex?22:24,600,PK.mut,BW-112,'center')}
 const pdfCanvas=()=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
 /* page de produits : 1 à 4 articles */
 async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),links=[],logo=await logoImg();pageTop(x,logo,kicker,title,sub,n,N);
@@ -1371,7 +1380,7 @@ async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),l
  else if(k===2){const w2=(W-g)/2;for(let i=0;i<2;i++)await cardB(x,items[i],X+i*(w2+g),Y,w2,H,1040,links,i)}
  else if(k===3){const h1=760,h2=H-h1-g,w2=(W-g)/2;await cardB(x,items[0],X,Y,W,h1,420,links,0);await cardB(x,items[1],X,Y+h1+g,w2,h2,h2-350,links,1);await cardB(x,items[2],X+w2+g,Y+h1+g,w2,h2,h2-350,links,2)}
  else{const w2=(W-g)/2,h2=(H-g)/2;for(let i=0;i<4;i++)await cardB(x,items[i],X+(i%2)*(w2+g),Y+Math.floor(i/2)*(h2+g),w2,h2,h2-350,links,i)}
- pageFoot(x,n,N);return{c,links}}
+ pageFoot(x,n,N,items[0]&&items[0].ref);return{c,links}}
 /* couverture */
 async function pageCover(title,L,star){const{c,x}=pdfCanvas(),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
  const pool=[...star,...L.filter(p=>!star.includes(p))],hero=pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
@@ -1418,7 +1427,8 @@ function buildPdf(pages,title){const en=new TextEncoder(),parts=[],off=[];let le
  const xr=len;let t=`xref\n0 ${infoN+1}\n0000000000 65535 f \n`;for(let k=1;k<=infoN;k++)t+=String(off[k]).padStart(10,'0')+' 00000 n \n';
  put(t+`trailer\n<< /Size ${infoN+1} /Root 1 0 R /Info ${infoN} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})}
-async function pdfGo(){const s=val('pd_s'),title=(val('pd_t').trim()||'Catalogue').slice(0,40),withStar=!!(document.getElementById('pd_star')||{}).checked,withWm=!!(document.getElementById('pd_wm')||{}).checked;let L=pdfBase();
+async function pdfGo(){const wn=val('pd_wa').trim();if(document.getElementById('pd_wa')){if(String(wn).replace(/\D/g,'').length<8){toast('Indiquez votre numéro WhatsApp : sans lui, les clients ne peuvent pas commander');document.getElementById('pd_wa').focus();return}if(wn!==waNum()){D.entreprise.wa=S_(wn,40);save()}}
+ const s=val('pd_s'),title=(val('pd_t').trim()||'Catalogue').slice(0,40),withStar=!!(document.getElementById('pd_star')||{}).checked,withWm=!!(document.getElementById('pd_wm')||{}).checked;let L=pdfBase();
  if(s==='sel')L=L.filter(p=>CS.has(p.id));else if(s.startsWith('c:'))L=L.filter(p=>p.cat===s.slice(2));
  const sold=pdfSold(),rk=p=>(pPromo(p)?2:0)+(pNew(p)?1:0);
  L.sort((a,b)=>a.cat.localeCompare(b.cat)||rk(b)-rk(a)||(sold[b.id]||0)-(sold[a.id]||0)||a.nom.localeCompare(b.nom));if(!L.length)return toast('Aucun article à mettre dans le catalogue');if(L.length>120){L=L.slice(0,120);toast('Catalogue limité aux 120 premiers articles')}
@@ -1429,7 +1439,7 @@ async function pdfGo(){const s=val('pd_s'),title=(val('pd_t').trim()||'Catalogue
  let cur=null;groups.forEach(g=>{const big=g.items.length>=PER/2;if(!cur||big||cur.items.length+g.items.length>PER){cur={t:'p',cats:[],items:[]};plan.push(cur)}
   toc.push({cat:g.cat,nb:g.items.length,page:plan.length});g.items.forEach(p=>{if(cur.items.length>=PER){cur={t:'p',cats:[],items:[],suite:true};plan.push(cur)}if(!cur.cats.includes(g.cat))cur.cats.push(g.cat);cur.items.push(p)});if(big)cur=null});
  plan.forEach(pl=>{if(pl.t==='p'&&pl.cats){pl.kicker=pl.cats.length>1?'Sélection':'Rayon';pl.title=pl.cats.length>2?pl.cats.slice(0,-1).join(', ')+' et '+pl.cats.at(-1):pl.cats.join(' et ');pl.sub=(pl.suite&&pl.cats.length===1?'Suite · ':'')+pl.items.length+' article'+(pl.items.length>1?'s':'')}});plan.push({t:'back'});
- const N=plan.length,ex=L[0].ref;
+ const N=plan.length,ex=L[0].ref;PDFD_T=title;
  modal(`<h2>Création du catalogue…</h2><p class="hint" id="pd_prog">Page 1 sur ${N}</p>`);
  const pages=[];try{for(let i=0;i<N;i++){const pl=plan[i],pe=document.getElementById('pd_prog');if(pe)pe.textContent=`Page ${i+1} sur ${N}`;
    const r=pl.t==='cover'?await pageCover(title,L,star):pl.t==='sum'?await pageSummary(toc,i+1,N,ex):pl.t==='back'?await pageBack(i+1,N,ex):await pageProducts(pl.kicker,pl.title,pl.sub,pl.items,i+1,N);
@@ -1470,8 +1480,8 @@ function pdfShow(){const N=fbN(),mo=(PDFD.blob.size/1048576).toFixed(1).replace(
  <div class="fb-leaf" id="fb_leaf"><div class="fb-f"><img alt=""><i></i></div><div class="fb-bk"><img alt=""><i></i></div></div><div class="fb-spine"></div></div>
  <button class="bk-b" id="fb_next" aria-label="Page suivante" onclick="fbTurn(1)">›</button></div>
  <div class="bk-n"><span id="bk_n"></span> <button class="fb-snd" onclick="FB.snd=!FB.snd;this.textContent=FB.snd?'🔊':'🔇'" aria-label="Son du livre">${FB.snd?'🔊':'🔇'}</button></div>
- <p class="hint" style="text-align:center;margin:2px 0 10px">Chaque page fait la taille d'un écran de téléphone : vos clients feuillettent le catalogue d'un geste dans WhatsApp ou Messenger. Pour les attirer, publiez aussi la <b>vidéo</b> en statut.</p>
- <div class="actions fb-act"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn l" onclick="pdfImgs()">Pages en images</button><a class="btn l" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a><button class="btn l" onclick="vidGo()">🎬 Vidéo du livre</button>${sh?'<button class="btn" onclick="pdfShare()">Envoyer le PDF (WhatsApp, Messenger…)</button>':''}</div>`);
+ <div class="pd-send"><div><b>📚 En album photos</b><span>Les pages défilent de droite à gauche dans WhatsApp, comme un livre. Le client <b>répond à la page</b> : la photo de l'article arrive avec sa commande.</span></div><div><b>📄 En PDF</b><span>Un seul fichier. Le client touche <b>COMMANDER</b> sous l'article : WhatsApp s'ouvre sur votre numéro avec la commande déjà écrite.</span></div></div>
+ <div class="actions fb-act"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn l" onclick="pdfImgs()">Pages en images</button><a class="btn l" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a><button class="btn l" onclick="vidGo()">🎬 Vidéo du livre</button>${pdfCanAlbum()?'<button class="btn" onclick="pdfAlbum()">📚 Envoyer en album (WhatsApp)</button>':''}${sh?'<button class="btn" onclick="pdfShare()">📄 Envoyer le PDF</button>':''}</div>`);
  document.getElementById('modal').style.maxWidth='900px';
  const bk=document.getElementById('fb_book');let sx=null;
  bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
@@ -1513,6 +1523,11 @@ function vidShow(){const sh=vidCanShare(),mo=(VID.blob.size/1048576).toFixed(1).
  <div class="actions"><button class="btn l" onclick="pdfShow()">Retour au livre</button><a class="btn l" href="${VID.url}" download="${esc(VID.name)}">Enregistrer la vidéo</a>${sh?'<button class="btn" onclick="vidShare()">Partager la vidéo</button>':''}</div>`);
  document.getElementById('modal').style.maxWidth='520px'}
 async function vidShare(){try{await navigator.share({files:[new File([VID.blob],VID.name,{type:VID.blob.type})]})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : enregistrez la vidéo puis envoyez-la.')}}
+
+/* --- envoi des pages en album photos (WhatsApp : défilement de droite à gauche, réponse sur la page) --- */
+function pdfAlbumFiles(){const b=slug(PDFD.title);return PDFD.pages.map((p,k)=>new File([p.blob],`${String(k+1).padStart(2,'0')}_${b}.jpg`,{type:'image/jpeg'}))}
+function pdfCanAlbum(){try{return!!(PDFD&&navigator.canShare&&navigator.canShare({files:pdfAlbumFiles().slice(0,1)}))}catch(e){return false}}
+async function pdfAlbum(){try{await navigator.share({files:pdfAlbumFiles()})}catch(e){if(e&&e.name!=='AbortError'){toast('Envoi impossible : enregistrez les pages en images puis envoyez-les depuis WhatsApp.');pdfImgs()}}}
 /* ================= ERGONOMIE MOBILE ================= */
 const isMob=()=>innerWidth<=640;
 function mobTables(root){const r=root||document.getElementById('main');if(!r)return;
