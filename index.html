@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.cloudinary.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5046E5">
@@ -490,10 +490,16 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 @media (max-width:600px){.wm-card{flex-wrap:wrap}.wm-card .btn{width:100%}}
 
 /* 1.9.6 : deux façons d'envoyer le catalogue */
-.pd-send{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.pd-send{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:4px 0 12px}
 .pd-send>div{background:var(--card2,rgba(80,70,229,.06));border:1px solid var(--line,#E6E3F2);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35}
 .pd-send b{display:block;font-size:14px;margin-bottom:3px}.pd-send span b{display:inline;font-size:inherit;margin:0}
 @media(max-width:560px){.pd-send{grid-template-columns:1fr}}
+
+/* 1.9.7 : livre numérique en ligne */
+.pd-send>div.lv{background:rgba(31,175,90,.10);border-color:rgba(31,175,90,.35)}
+.lv-bar{height:8px;border-radius:99px;background:rgba(80,70,229,.12);overflow:hidden;margin-top:10px}.lv-bar i{display:block;height:100%;width:0;background:var(--primary,#5046E5);transition:width .3s}
+.lv-link{display:flex;gap:8px}.lv-link input{flex:1;min-width:0;font-size:14px}
+@media(max-width:700px){.pd-send{grid-template-columns:1fr}}
 /* Récupération d'une ancienne VIGIE (écran d'accueil) */
 .lk .recup{margin:0 0 18px;padding:14px;border-radius:16px;background:rgba(80,70,229,.08);border:1.5px dashed rgba(80,70,229,.45);text-align:center}
 .lk .recup .recup-btn{width:100%;justify-content:center;min-height:52px;font-size:16px;font-weight:700;white-space:normal;line-height:1.25}
@@ -1446,7 +1452,7 @@ async function pdfGo(){const wn=val('pd_wa').trim();if(document.getElementById('
    const blob=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.85));pages.push({blob,jpg:new Uint8Array(await blob.arrayBuffer()),links:r.links})}}
  catch(e){console.error(e);closeM();return toast('Impossible de créer le catalogue sur cet appareil')}
  if(PDFD){URL.revokeObjectURL(PDFD.url);PDFD.pages.forEach(p=>URL.revokeObjectURL(p.url))}
- const pdf=buildPdf(pages,title);PDFD={blob:pdf,url:URL.createObjectURL(pdf),name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,pages:pages.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob)}))};BK=0;pdfShow()}
+ const pdf=buildPdf(pages,title);PDFD={blob:pdf,url:URL.createObjectURL(pdf),name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,pages:pages.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};BK=0;pdfShow()}
 function pdfCanShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})]}))}catch(e){return false}}
 async function pdfShare(){try{await navigator.share({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})],title:PDFD.title})}catch(e){if(e&&e.name!=='AbortError')toast('Envoi impossible : enregistrez le PDF puis envoyez-le depuis WhatsApp.')}}
 function pdfImgs(){CATIMG.forEach(i=>URL.revokeObjectURL(i.url));CATIMG=PDFD.pages.map((p,k)=>{const b=p.blob;return{p:{nom:'Page '+(k+1)},blob:b,url:URL.createObjectURL(b),name:`${slug(PDFD.title)}_page_${String(k+1).padStart(2,'0')}.jpg`}});catPreview()}
@@ -1480,8 +1486,8 @@ function pdfShow(){const N=fbN(),mo=(PDFD.blob.size/1048576).toFixed(1).replace(
  <div class="fb-leaf" id="fb_leaf"><div class="fb-f"><img alt=""><i></i></div><div class="fb-bk"><img alt=""><i></i></div></div><div class="fb-spine"></div></div>
  <button class="bk-b" id="fb_next" aria-label="Page suivante" onclick="fbTurn(1)">›</button></div>
  <div class="bk-n"><span id="bk_n"></span> <button class="fb-snd" onclick="FB.snd=!FB.snd;this.textContent=FB.snd?'🔊':'🔇'" aria-label="Son du livre">${FB.snd?'🔊':'🔇'}</button></div>
- <div class="pd-send"><div><b>📚 En album photos</b><span>Les pages défilent de droite à gauche dans WhatsApp, comme un livre. Le client <b>répond à la page</b> : la photo de l'article arrive avec sa commande.</span></div><div><b>📄 En PDF</b><span>Un seul fichier. Le client touche <b>COMMANDER</b> sous l'article : WhatsApp s'ouvre sur votre numéro avec la commande déjà écrite.</span></div></div>
- <div class="actions fb-act"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn l" onclick="pdfImgs()">Pages en images</button><a class="btn l" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a><button class="btn l" onclick="vidGo()">🎬 Vidéo du livre</button>${pdfCanAlbum()?'<button class="btn" onclick="pdfAlbum()">📚 Envoyer en album (WhatsApp)</button>':''}${sh?'<button class="btn" onclick="pdfShare()">📄 Envoyer le PDF</button>':''}</div>`);
+ <div class="pd-send"><div class="lv"><b>📖 Livre numérique</b><span>Un lien : le client ouvre le catalogue et <b>tourne les pages comme un magazine</b>, en glissant de droite à gauche. Les boutons COMMANDER ouvrent votre WhatsApp.</span></div><div><b>📚 En album photos</b><span>Les pages défilent de droite à gauche dans WhatsApp, comme un livre. Le client <b>répond à la page</b> : la photo de l'article arrive avec sa commande.</span></div><div><b>📄 En PDF</b><span>Un seul fichier. Le client touche <b>COMMANDER</b> sous l'article : WhatsApp s'ouvre sur votre numéro avec la commande déjà écrite.</span></div></div>
+ <div class="actions fb-act"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn l" onclick="pdfImgs()">Pages en images</button><a class="btn l" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a><button class="btn l" onclick="vidGo()">🎬 Vidéo du livre</button><button class="btn" onclick="livreGo()">📖 Livre numérique (lien)</button>${pdfCanAlbum()?'<button class="btn l" onclick="pdfAlbum()">📚 Envoyer en album (WhatsApp)</button>':''}${sh?'<button class="btn l" onclick="pdfShare()">📄 Envoyer le PDF</button>':''}</div>`);
  document.getElementById('modal').style.maxWidth='900px';
  const bk=document.getElementById('fb_book');let sx=null;
  bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
@@ -1713,6 +1719,38 @@ async function recupMake(x){
   await enterAcc(a)}catch(err){console.warn(err);recupErr('La récupération n\'a pas abouti. Rien n\'a été modifié dans votre ancienne VIGIE : réessayez, ou restaurez plus tard depuis Plus → Paramètres.')}}
 function recupDone(){let t=null;try{t=sessionStorage.getItem('vigie_recup');sessionStorage.removeItem('vigie_recup')}catch(_){}if(!t)return;const [p,c,v]=t.split('|').map(Number);
  setTimeout(()=>modal(`<h2>Vos données sont revenues ✓</h2><p style="margin-bottom:12px">${pl(p,'produit')}, ${pl(c,'client')} et ${pl(v,'vente')} ont été récupérés.</p><p class="hint" style="margin-bottom:14px">Vous pouvez maintenant découvrir le <b>Catalogue</b>. Une fois que vous avez vérifié vos données, l'ancienne VIGIE peut être désinstallée.<br>Pour protéger ce compte par un code PIN : Plus → Paramètres → Comptes.</p><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" onclick="closeM();go('catalogue')">Voir le catalogue</button></div>`),400)}
+/* ================= LIVRE NUMÉRIQUE EN LIGNE (1.9.7) =================
+   Le catalogue est mis en ligne (pages + boutons Commander) et partagé sur WhatsApp
+   sous forme de lien : le client l'ouvre et le feuillette comme un magazine.
+   Stockage des pages : Cloudinary (envoi « non signé », dossier vigie/). */
+const LIVRE_CFG={cloud:'',preset:''};
+const LIVRE_URL='https://paul-alabou.github.io/vigie/livre/';
+const livreOn=()=>!!(LIVRE_CFG.cloud&&LIVRE_CFG.preset);
+let LIVRE=null;
+function livreId(){const a=crypto.getRandomValues(new Uint8Array(12));return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')}
+async function livreUp(kind,blob,pid){const f=new FormData();f.append('file',blob);f.append('upload_preset',LIVRE_CFG.preset);f.append('public_id',pid);
+ const r=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(LIVRE_CFG.cloud)}/${kind}/upload`,{method:'POST',body:f});if(!r.ok)throw new Error('envoi '+r.status);return r.json()}
+async function livreGo(){if(!PDFD)return;if(!livreOn())return livreSoon();
+ if(LIVRE&&LIVRE.key===PDFD.url)return livreShare();
+ if(!navigator.onLine)return toast('Connectez-vous à internet pour mettre le livre en ligne');
+ const id=livreId(),N=PDFD.pages.length;modal(`<h2>Mise en ligne du livre…</h2><p class="hint" id="lv_p">Page 1 sur ${N}</p><div class="lv-bar"><i id="lv_b"></i></div>`);
+ const prog=(k)=>{const p=document.getElementById('lv_p'),b=document.getElementById('lv_b');if(p)p.textContent=k<N?`Page ${k+1} sur ${N}`:'Dernière vérification…';if(b)b.style.width=Math.round(k/(N+1)*100)+'%'};
+ try{const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
+   pages.push({img:nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.uri?{r:l.r,u:l.uri}:{r:l.r,d:l.dest})})}
+  prog(N);const data={v:1,title:PDFD.title,shop:D.entreprise.nom,w:BW,h:BH,wa:waLink()||'',pages};
+  await livreUp('raw',new Blob([JSON.stringify(data)],{type:'application/json'}),`vigie/${id}/catalogue.json`);
+  LIVRE={key:PDFD.url,id,url:`${LIVRE_URL}#c=${LIVRE_CFG.cloud}/${id}`};livreShare()}
+ catch(e){console.warn(e);closeM();toast('Mise en ligne impossible pour le moment. Vérifiez internet et réessayez.')}}
+function livreText(){return`📖 *${D.entreprise.nom}* — ${PDFD.title}\nFeuilletez notre catalogue comme un magazine et commandez en un geste :\n${LIVRE.url}`}
+async function livreShare(){const t=livreText(),cover=new File([PDFD.pages[0].blob],'Catalogue_'+slug(PDFD.title)+'.jpg',{type:'image/jpeg'});
+ modal(`<h2>Votre livre est en ligne ✓</h2><p class="hint" style="margin-bottom:12px">Envoyez le lien : vos clients ouvrent le catalogue et le feuillettent en glissant le doigt de droite à gauche. Les boutons <b>COMMANDER</b> ouvrent votre WhatsApp.</p>
+ <div class="lv-link"><input id="lv_u" readonly value="${esc(LIVRE.url)}" aria-label="Lien du livre"><button class="btn l s" onclick="livreCopy()">Copier</button></div>
+ <div class="actions" style="margin-top:14px"><button class="btn l" onclick="closeM()">Fermer</button><a class="btn l" href="${esc(LIVRE.url)}" target="_blank" rel="noopener">Voir le livre</a>
+ <a class="btn l" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Envoyer le lien</a>${navigator.canShare&&navigator.canShare({files:[cover]})?'<button class="btn" onclick="livreShareFiles()">📖 Envoyer couverture + lien</button>':''}</div>`)}
+async function livreShareFiles(){const cover=new File([PDFD.pages[0].blob],'Catalogue_'+slug(PDFD.title)+'.jpg',{type:'image/jpeg'});
+ try{await navigator.share({files:[cover],text:livreText()})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : utilisez « Envoyer le lien »')}}
+function livreCopy(){const i=document.getElementById('lv_u');try{navigator.clipboard.writeText(i.value).then(()=>toast('Lien copié'))}catch(e){i.select();document.execCommand('copy');toast('Lien copié')}}
+function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10px">Le catalogue mis en ligne se feuillette comme un magazine sur le téléphone de vos clients.</p><p class="hint" style="margin-bottom:14px">Cette fonction sera activée dans une prochaine mise à jour. En attendant, envoyez le catalogue en album ou en PDF.</p><div class="actions"><a class="btn l" href="${LIVRE_URL}?demo" target="_blank" rel="noopener">Voir un exemple</a><button class="btn" onclick="pdfShow()">Retour</button></div>`)}
 let _cmdSrc='';
 /* ================= RAPPORTS ================= */
 function vRap(){

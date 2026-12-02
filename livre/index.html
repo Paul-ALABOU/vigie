@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1a22">
+<title>Catalogue — VIGIE</title>
+<meta property="og:title" content="Feuilletez notre catalogue">
+<meta property="og:description" content="Touchez pour ouvrir le catalogue et commander sur WhatsApp.">
+<meta property="og:image" content="https://paul-alabou.github.io/vigie/livre/apercu.jpg">
+<meta property="og:type" content="website">
+<style>
+/* Livre numérique VIGIE : le client feuillette le catalogue comme un magazine,
+   en glissant de droite à gauche. Les boutons COMMANDER ouvrent WhatsApp. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1b1a22;color:#fff;font:15px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:700;letter-spacing:.3px}
+.top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top a{flex:none;color:#fff;background:#1FAF5A;border-radius:99px;padding:7px 14px;font-size:13px;text-decoration:none}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 10px;position:relative}
+#book{box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.page{background:#fff;overflow:hidden;position:relative}
+.page img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.page a.hs{position:absolute;display:block;border-radius:10px}
+.page a.hs:active{background:rgba(31,175,90,.18)}
+.bar{flex:none;display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 14px 14px}
+.bar button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.bar button:disabled{opacity:.3}
+.bar span{min-width:92px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(20,19,28,.86);border-radius:99px;padding:10px 18px;font-weight:600;display:flex;gap:10px;align-items:center;white-space:nowrap;pointer-events:none;transition:opacity .5s}
+.hint i{font-style:normal;display:inline-block;animation:sw 1.4s ease-in-out infinite}
+@keyframes sw{0%{transform:translateX(14px)}60%,100%{transform:translateX(-14px);opacity:.2}}
+.msg{max-width:420px;text-align:center;padding:24px;color:#d6d4e2}
+.msg h1{font-size:22px;color:#fff;margin-bottom:8px}
+.load{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.foot{position:fixed;right:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.35)}
+.foot a{color:inherit}
+@media (prefers-reduced-motion:reduce){.hint i,.load{animation:none}}
+</style>
+</head>
+<body>
+<div class="top"><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div>
+<div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div><div class="hint" id="hint" hidden><i>👆</i> Glissez vers la gauche pour tourner la page</div></div>
+<div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button></div>
+<div class="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
+<script src="page-flip.browser.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(String(u||''))?String(u):'';
+function fail(t,d){$('load').remove();$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p></div>`}
+/* d'où vient le catalogue : #c=<nuage>/<identifiant> (catalogue partagé) ou ?demo */
+function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c');
+ if(c&&/^[a-z0-9_-]{2,40}\/[A-Za-z0-9_-]{6,40}$/.test(c)){const[cloud,id]=c.split('/');return{json:`https://res.cloudinary.com/${cloud}/raw/upload/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/vigie/${id}/`}}
+ return{json:'demo/catalogue.json',base:'demo/'}}
+async function start(){const src=source();let d;
+ try{const r=await fetch(src.json,{cache:'no-cache'});if(!r.ok)throw 0;d=await r.json()}catch(e){return fail('Catalogue introuvable','Le lien est peut-être incomplet. Demandez au vendeur de vous le renvoyer.')}
+ if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
+ const shop=String(d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;
+ const wa=safeUrl(d.wa);if(wa){$('wa').href=wa;$('wa').style.display=''}
+ const book=$('book');
+ book.innerHTML=d.pages.map((p,i)=>{const img=/^https:\/\//.test(p.img)?p.img:src.base+String(p.img).replace(/[^A-Za-z0-9_.-]/g,'');
+  const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
+   if(l.u){const u=safeUrl(l.u);return u?`<a class="hs" href="${esc(u)}" target="_blank" rel="noopener" style="${st}" aria-label="Commander"></a>`:''}
+   if(Number.isInteger(l.d))return`<a class="hs" href="#" data-go="${l.d}" style="${st}" aria-label="Aller à la page ${l.d+1}"></a>`;return''}).join('');
+  return`<div class="page" data-density="${i===0||i===d.pages.length-1?'hard':'soft'}"><img src="${esc(img)}" alt="Page ${i+1}" ${i>2?'loading="lazy"':''}>${hs}</div>`}).join('');
+ const fit=()=>{const st=$('stage').getBoundingClientRect(),pw=Math.floor(Math.min(st.width-20,(st.height-10)*W/H));return{w:pw,h:Math.floor(pw*H/W)}};
+ let sz=fit();const two=innerWidth>=900&&innerWidth/innerHeight>1.2;if(two){const pw=Math.floor(Math.min(($('stage').clientWidth-40)/2,($('stage').clientHeight-10)*W/H));sz={w:pw,h:Math.floor(pw*H/W)}}
+ $('load').remove();book.hidden=false;
+ const pf=new St.PageFlip(book,{width:sz.w,height:sz.h,size:'fixed',usePortrait:!two,showCover:true,maxShadowOpacity:.55,mobileScrollSupport:false,flippingTime:850,swipeDistance:24,clickEventForward:true,showPageCorners:true});
+ pf.loadFromHTML(book.querySelectorAll('.page'));
+ const N=d.pages.length,upd=()=>{const i=pf.getCurrentPageIndex();$('num').textContent=`${i+1} / ${N}`;$('prev').disabled=i<=0;$('next').disabled=i>=N-1};
+ pf.on('flip',()=>{upd();$('hint').style.opacity=0});upd();$('bar').hidden=false;
+ $('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
+ addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
+ book.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
+ /* glissement lent du doigt : on tourne quand même la page */
+ let tx=null,ty=0,ti=0;book.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ti=pf.getCurrentPageIndex()},{passive:true});
+ book.addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;
+  if(!(Math.abs(dx)>45&&dy<Math.abs(dx)))return;let n=0;const chk=()=>{if(pf.getState()!=='read'&&n++<25)return setTimeout(chk,60);if(pf.getCurrentPageIndex()===ti)dx<0?pf.flipNext('bottom'):pf.flipPrev('bottom')};setTimeout(chk,80)},{passive:true});
+ $('hint').hidden=false;setTimeout(()=>{$('hint').style.opacity=0},6000);
+ addEventListener('orientationchange',()=>setTimeout(()=>location.reload(),300));
+ window.__pf=pf}
+start();
+}
+</script>
+</body>
+</html>
