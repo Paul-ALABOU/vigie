@@ -490,7 +490,7 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 @media (max-width:600px){.wm-card{flex-wrap:wrap}.wm-card .btn{width:100%}}
 
 /* 1.9.6 : deux façons d'envoyer le catalogue */
-.pd-send{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:4px 0 12px}
+.pd-send{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 .pd-send>div{background:var(--card2,rgba(80,70,229,.06));border:1px solid var(--line,#E6E3F2);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35}
 .pd-send b{display:block;font-size:14px;margin-bottom:3px}.pd-send span b{display:inline;font-size:inherit;margin:0}
 @media(max-width:560px){.pd-send{grid-template-columns:1fr}}
@@ -1377,7 +1377,7 @@ function pageTop(x,logo,kicker,title,sub,n,N){const c1=cssVar('--primary','#5046
  bk(x,UP(e.nom),lx,94,22,800,PK.ink,560,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,94,22,700,PK.mut,200,'right',1,0,2);
  x.fillStyle=PK.line;x.fillRect(56,128,BW-112,2);
  bk(x,UP(kicker),56,186,20,800,c1,BW-112,'left',1,0,4);bk(x,UP(title),56,250,58,800,PK.ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,290,26,500,PK.mut,BW-112)}
-function pageFoot(x,n,N,ex){const wa=waNum();bk(x,ex?`Touchez COMMANDER, ou répondez à cette page avec la référence (ex. ${ex})`:(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1880,ex?22:24,600,PK.mut,BW-112,'center')}
+function pageFoot(x,n,N,ex){const wa=waNum();bk(x,ex?'Touchez COMMANDER sous l\'article : WhatsApp s\'ouvre avec votre commande':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1880,ex?22:24,600,PK.mut,BW-112,'center')}
 const pdfCanvas=()=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
 /* page de produits : 1 à 4 articles */
 async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),links=[],logo=await logoImg();pageTop(x,logo,kicker,title,sub,n,N);
@@ -1486,8 +1486,8 @@ function pdfShow(){const N=fbN(),mo=(PDFD.blob.size/1048576).toFixed(1).replace(
  <div class="fb-leaf" id="fb_leaf"><div class="fb-f"><img alt=""><i></i></div><div class="fb-bk"><img alt=""><i></i></div></div><div class="fb-spine"></div></div>
  <button class="bk-b" id="fb_next" aria-label="Page suivante" onclick="fbTurn(1)">›</button></div>
  <div class="bk-n"><span id="bk_n"></span> <button class="fb-snd" onclick="FB.snd=!FB.snd;this.textContent=FB.snd?'🔊':'🔇'" aria-label="Son du livre">${FB.snd?'🔊':'🔇'}</button></div>
- <div class="pd-send"><div class="lv"><b>📖 Livre numérique</b><span>Un lien : le client ouvre le catalogue et <b>tourne les pages comme un magazine</b>, en glissant de droite à gauche. Les boutons COMMANDER ouvrent votre WhatsApp.</span></div><div><b>📚 En album photos</b><span>Les pages défilent de droite à gauche dans WhatsApp, comme un livre. Le client <b>répond à la page</b> : la photo de l'article arrive avec sa commande.</span></div><div><b>📄 En PDF</b><span>Un seul fichier. Le client touche <b>COMMANDER</b> sous l'article : WhatsApp s'ouvre sur votre numéro avec la commande déjà écrite.</span></div></div>
- <div class="actions fb-act"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn l" onclick="pdfImgs()">Pages en images</button><a class="btn l" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a><button class="btn l" onclick="vidGo()">🎬 Vidéo du livre</button><button class="btn" onclick="livreGo()">📖 Livre numérique (lien)</button>${pdfCanAlbum()?'<button class="btn l" onclick="pdfAlbum()">📚 Envoyer en album (WhatsApp)</button>':''}${sh?'<button class="btn l" onclick="pdfShare()">📄 Envoyer le PDF</button>':''}</div>`);
+ <div class="pd-send"><div class="lv"><b>📖 Livre numérique</b><span>Un lien : le client ouvre le catalogue et <b>tourne les pages comme un magazine</b>, en glissant de droite à gauche. Les boutons COMMANDER ouvrent votre WhatsApp.</span></div><div><b>📄 En PDF</b><span>Un seul fichier. Le client touche <b>COMMANDER</b> sous l'article : WhatsApp s'ouvre sur votre numéro avec la commande déjà écrite.</span></div></div>
+ <div class="actions fb-act"><button class="btn l" onclick="closeM()">Fermer</button><a class="btn l" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a><button class="btn l" onclick="vidGo()">🎬 Vidéo du livre</button><button class="btn" onclick="livreGo()">📖 Livre numérique (lien)</button>${sh?'<button class="btn l" onclick="pdfShare()">📄 Envoyer le PDF</button>':''}</div>`);
  document.getElementById('modal').style.maxWidth='900px';
  const bk=document.getElementById('fb_book');let sx=null;
  bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
@@ -1529,11 +1529,6 @@ function vidShow(){const sh=vidCanShare(),mo=(VID.blob.size/1048576).toFixed(1).
  <div class="actions"><button class="btn l" onclick="pdfShow()">Retour au livre</button><a class="btn l" href="${VID.url}" download="${esc(VID.name)}">Enregistrer la vidéo</a>${sh?'<button class="btn" onclick="vidShare()">Partager la vidéo</button>':''}</div>`);
  document.getElementById('modal').style.maxWidth='520px'}
 async function vidShare(){try{await navigator.share({files:[new File([VID.blob],VID.name,{type:VID.blob.type})]})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : enregistrez la vidéo puis envoyez-la.')}}
-
-/* --- envoi des pages en album photos (WhatsApp : défilement de droite à gauche, réponse sur la page) --- */
-function pdfAlbumFiles(){const b=slug(PDFD.title);return PDFD.pages.map((p,k)=>new File([p.blob],`${String(k+1).padStart(2,'0')}_${b}.jpg`,{type:'image/jpeg'}))}
-function pdfCanAlbum(){try{return!!(PDFD&&navigator.canShare&&navigator.canShare({files:pdfAlbumFiles().slice(0,1)}))}catch(e){return false}}
-async function pdfAlbum(){try{await navigator.share({files:pdfAlbumFiles()})}catch(e){if(e&&e.name!=='AbortError'){toast('Envoi impossible : enregistrez les pages en images puis envoyez-les depuis WhatsApp.');pdfImgs()}}}
 /* ================= ERGONOMIE MOBILE ================= */
 const isMob=()=>innerWidth<=640;
 function mobTables(root){const r=root||document.getElementById('main');if(!r)return;
@@ -1750,7 +1745,7 @@ async function livreShare(){const t=livreText(),cover=new File([PDFD.pages[0].bl
 async function livreShareFiles(){const cover=new File([PDFD.pages[0].blob],'Catalogue_'+slug(PDFD.title)+'.jpg',{type:'image/jpeg'});
  try{await navigator.share({files:[cover],text:livreText()})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : utilisez « Envoyer le lien »')}}
 function livreCopy(){const i=document.getElementById('lv_u');try{navigator.clipboard.writeText(i.value).then(()=>toast('Lien copié'))}catch(e){i.select();document.execCommand('copy');toast('Lien copié')}}
-function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10px">Le catalogue mis en ligne se feuillette comme un magazine sur le téléphone de vos clients.</p><p class="hint" style="margin-bottom:14px">Cette fonction sera activée dans une prochaine mise à jour. En attendant, envoyez le catalogue en album ou en PDF.</p><div class="actions"><a class="btn l" href="${LIVRE_URL}?demo" target="_blank" rel="noopener">Voir un exemple</a><button class="btn" onclick="pdfShow()">Retour</button></div>`)}
+function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10px">Le catalogue mis en ligne se feuillette comme un magazine sur le téléphone de vos clients.</p><p class="hint" style="margin-bottom:14px">Cette fonction sera activée dans une prochaine mise à jour. En attendant, envoyez le catalogue en PDF.</p><div class="actions"><a class="btn l" href="${LIVRE_URL}?demo" target="_blank" rel="noopener">Voir un exemple</a><button class="btn" onclick="pdfShow()">Retour</button></div>`)}
 let _cmdSrc='';
 /* ================= RAPPORTS ================= */
 function vRap(){
