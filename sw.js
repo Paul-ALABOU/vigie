@@ -1,5 +1,5 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.10.1';
+const VERSION='vigie-v1.10.2';
 const SHELL=['./','./index.html','./manifest.webmanifest','./xlsx.full.min.js','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 const APP=new URL('./',location).pathname;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)))});

@@ -1676,7 +1676,7 @@ function vAccueil(){const k=kpis(),e=D.entreprise,h=new Date().getHours(),nm=CUR
  const att=D.commandes.filter(c=>c.statut==='attente').length;
  const big=P().texte==='grand';
  return`<header class="top acc-h"><div><h1>${h<18?'Bonjour':'Bonsoir'}${nm?' '+esc(nm):''} !</h1><p>${esc(e.nom)} · ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p></div></header>
- ${!D.produits.length?welcome():''}${statutBanner()}
+ ${!D.produits.length?welcome():''}${pinBanner()}${statutBanner()}
  <div class="card acc-day"><div><span>Aujourd'hui, vous avez vendu</span><b class="cu" data-v="${k.caJ}">${num(k.caJ)} F</b><small>${pl(k.nbJ,'vente')}</small></div><div><span>Vous avez dépensé</span><b class="cu o" data-v="${k.depJ}">${num(k.depJ)} F</b><small>Ce mois-ci : vendu ${num(k.caM)} F · ${k.benef<0?'perte estimée '+num(-k.benef):'bénéfice estimé '+num(k.benef)} F</small></div></div>
  <div class="tiles">
  ${tile('🛒','Vendre','Enregistrer une vente','fVente()','main')}
