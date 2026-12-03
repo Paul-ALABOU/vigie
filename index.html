@@ -15,7 +15,6 @@
 <meta name="apple-mobile-web-app-title" content="VIGIE">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>VIGIE – Gestion commerciale et financière</title>
-<script defer src="xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
 --bg:#F4F2FF;--glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.9);--line:rgba(var(--prgb),.12);--line2:#ECEAF7;--text:#1E1B3A;--muted:#5F6178;--r:16px;
@@ -1046,6 +1045,42 @@ function sReg(cid,d){
  save();closeM();render();toast('Règlement enregistré');
 }
 
+/* ================= EXPORT EXCEL INTÉGRÉ (1.10.4) =================
+   Remplace la bibliothèque SheetJS 0.18.5 (failles connues, plus mise à jour) :
+   VIGIE ne fait qu'exporter, ce petit module écrit directement un vrai fichier .xlsx
+   (zip sans compression + XML). Mêmes fonctions que SheetJS pour l'export. */
+var XLSX=(()=>{
+ const enc=new TextEncoder();
+ const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+ const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+ const xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+ function zip(files){const parts=[],cd=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,c=crc32(d);
+   const h=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)]);
+   parts.push(h,nm,d);cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+   off+=h.length+nm.length+d.length}
+  const cdl=cd.reduce((s,a)=>s+a.length,0);
+  return new Blob([...parts,...cd,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),...u16(0)])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+ const utils={
+  book_new:()=>({SheetNames:[],Sheets:{}}),
+  json_to_sheet:rows=>{const R=Array.isArray(rows)?rows:[],H=[];R.forEach(r=>Object.keys(r||{}).forEach(k=>{if(!H.includes(k))H.push(k)}));return{H,R}},
+  book_append_sheet:(wb,ws,name)=>{let n=String(name||'Feuille').replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Feuille',b=n,k=2;while(wb.SheetNames.includes(n))n=(b.slice(0,28)+' '+k++);wb.SheetNames.push(n);wb.Sheets[n]=ws}};
+ /* chaque valeur est écrite comme texte ou nombre, jamais comme formule */
+ const cell=(v,ref)=>{if(v==null||v==='')return'';if(typeof v==='number'&&isFinite(v))return`<c r="${ref}"><v>${v}</v></c>`;if(typeof v==='boolean')return`<c r="${ref}" t="b"><v>${v?1:0}</v></c>`;return`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+ function sheetXml(ws){const rows=[ws.H,...ws.R.map(r=>ws.H.map(h=>r?r[h]:''))];
+  return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+
+   rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>cell(v,col(j)+(i+1))).join('')+'</row>').join('')+'</sheetData></worksheet>'}
+ function writeFile(wb,name){const N=wb.SheetNames.length||1,ns='http://schemas.openxmlformats.org/';
+  const files=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${wb.SheetNames.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+   {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets>${wb.SheetNames.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+   {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships">${wb.SheetNames.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`},
+   ...wb.SheetNames.map((n,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(wb.Sheets[n])}))];
+  if(!wb.SheetNames.length)return;
+  const blob=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name||'export.xlsx');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return blob}
+ return{utils,writeFile,version:'vigie-1'}})();
 /* ================= CATALOGUE ================= */
 const PH_MAX=350000;
 const PHOTO_=v=>typeof v==='string'&&v.length<=PH_MAX&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v)?v:'';
@@ -2007,13 +2042,13 @@ function showCreate(){lockHTML(`<h1>Nouveau compte</h1><p class="s">Ses données
  <div class="f"><label for="na_b">Nom de l'entreprise</label><input id="na_b" autocomplete="organization" placeholder="Ex. Boutique Awa"></div>
  <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
  <p class="hint" style="margin:-4px 0 10px">Les données du compte sont chiffrées avec ce code. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
- <label class="trow"><span>Sans code PIN (déconseillé)<small>Tout le monde pourra ouvrir ce compte et lire vos ventes et vos clients</small></span><input type="checkbox" class="tg" id="na_nopin" onchange="na_p.disabled=na_p2.disabled=this.checked"></label>
+ ${location.protocol==='file:'?'':'<label class="trow"><span>Sans code PIN (déconseillé)<small>Tout le monde pourra ouvrir ce compte et lire vos ventes et vos clients</small></span><input type="checkbox" class="tg" id="na_nopin" onchange="na_p.disabled=na_p2.disabled=this.checked"></label>'}
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
  <div class="err" id="na_err"></div><div class="actions">${ACC.list.length?'<button class="btn l" onclick="showPicker()">Annuler</button>':''}<button class="btn" id="na_go" onclick="createAcc()">Créer le compte</button></div></div>`)}
 let _creating=false;
 async function createAcc(){if(_creating)return;_creating=true;const btn=document.getElementById('na_go');if(btn){btn.disabled=true;btn.textContent='Création…'}
  try{await createAcc0()}finally{_creating=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Créer le compte'}}}
-async function createAcc0(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=document.getElementById('na_nopin').checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
+async function createAcc0(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=!!(document.getElementById('na_nopin')||{}).checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
  if(!n)return e('Indiquez un nom.');ACC=cleanReg(await regLoad0());if(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))return e('Un compte « '+n+' » existe déjà sur cet appareil. Choisissez un autre nom, ou touchez Annuler pour l\'ouvrir.');
  if(!nop){if(!/^\d{6}$/.test(p))return e('Le code doit contenir exactement 6 chiffres.');if(p!==p2)return e('Les deux codes sont différents.');if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données. Ouvrez VIGIE dans Chrome, Edge ou Safari à jour.')}
  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
