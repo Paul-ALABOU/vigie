@@ -500,6 +500,17 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 .lv-bar{height:8px;border-radius:99px;background:rgba(80,70,229,.12);overflow:hidden;margin-top:10px}.lv-bar i{display:block;height:100%;width:0;background:var(--primary,#5046E5);transition:width .3s}
 .lv-link{display:flex;gap:8px}.lv-link input{flex:1;min-width:0;font-size:14px}
 @media(max-width:700px){.pd-send{grid-template-columns:1fr}}
+/* 1.9.9 : statistiques des catalogues, catalogue d'origine d'une commande */
+.cat-st-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cat-st-h h3{margin:0}
+.cat-st-l{display:flex;flex-direction:column;gap:6px}
+.cat-st-r{display:grid;grid-template-columns:1fr auto 90px 120px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,#e5e5e5);border-radius:10px}
+.cat-st-r .hint{display:block;margin-top:2px}
+.cat-st-n{text-align:right}.cat-st-n b{display:block}.cat-st-n span{font-size:12px;opacity:.65}
+.cat-st-top{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media(max-width:600px){.cat-st-r{grid-template-columns:1fr 1fr}.cat-st-r>div:first-child{grid-column:1/-1}.cat-st-r>div:nth-child(2){grid-column:1/-1}}
+.po-cat{padding:8px 12px;border-radius:10px;background:rgba(22,163,74,.1);margin-bottom:8px;font-size:14px}
+.po-cat.exp{background:rgba(242,120,12,.12)}
 /* Récupération d'une ancienne VIGIE (écran d'accueil) */
 .lk .recup{margin:0 0 18px;padding:14px;border-radius:16px;background:rgba(80,70,229,.08);border:1.5px dashed rgba(80,70,229,.45);text-align:center}
 .lk .recup .recup-btn{width:100%;justify-content:center;min-height:52px;font-size:16px;font-weight:700;white-space:normal;line-height:1.25}
@@ -569,14 +580,14 @@ function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)|
  o.commandes=cleanRows(d.commandes,c=>({id:ID_(c.id),num:S_(c.num,20)||'CMD',date:DT_(c.date)||today(),echeance:DT_(c.echeance),client:ID_(c.client),
   lignes:(Array.isArray(c.lignes)?c.lignes:[]).slice(0,200).filter(l=>l&&typeof l==='object').map(l=>({produit:ID_(l.produit),qte:N_(l.qte,1),prix:N_(l.prix)})).filter(l=>l.produit),
   note:S_(c.note,300),statut:['attente','payee','annulee'].includes(c.statut)?c.statut:'attente',payeLe:DT_(c.payeLe),mode:S_(c.mode,40),recu:N_(c.recu),
-  ventes:(Array.isArray(c.ventes)?c.ventes:[]).map(ID_).filter(Boolean),src:c.src==='wa'?'wa':''}));
+  ventes:(Array.isArray(c.ventes)?c.ventes:[]).map(ID_).filter(Boolean),src:c.src==='wa'?'wa':'',cat:/^CAT-\d{4}-\d{1,2}$/.test(String(c.cat))?String(c.cat):''}));
  o.entrees=cleanRows(d.entrees,x=>({id:ID_(x.id),date:DT_(x.date)||today(),produit:ID_(x.produit),qte:N_(x.qte),cout:N_(x.cout),fournisseur:S_(x.fournisseur,100)}));
  o.depenses=cleanRows(d.depenses,x=>({id:ID_(x.id),date:DT_(x.date)||today(),cat:S_(x.cat,60)||'Divers',libelle:S_(x.libelle,120),montant:N_(x.montant),mode:S_(x.mode,40)||'Espèces'}));
  o.reglements=cleanRows(d.reglements,x=>({id:ID_(x.id),date:DT_(x.date)||today(),client:ID_(x.client),montant:N_(x.montant),mode:S_(x.mode,40)||'Espèces'}));
  const p=d.prefs&&typeof d.prefs==='object'?d.prefs:{},q={};
  if(ACCENTS[p.accent])q.accent=p.accent;if(['clair','sombre','auto'].includes(p.theme))q.theme=p.theme;if(['normal','grand'].includes(p.texte))q.texte=p.texte;if(['confort','compact'].includes(p.densite))q.densite=p.densite;
  if(typeof p.anim==='boolean')q.anim=p.anim;if(typeof p.hideInstall==='boolean')q.hideInstall=p.hideInstall;if(VIEWS.some(v=>v[0]===p.accueil))q.accueil=p.accueil;
- if(Array.isArray(p.modes))q.modes=p.modes.filter(m=>PAY.includes(m));if(Array.isArray(p.depCat))q.depCat=p.depCat.slice(0,60).map(c=>S_(c,40)).filter(Boolean);if(p.seuil!=null)q.seuil=N_(p.seuil,5);if(p.catRot!=null)q.catRot=Math.max(0,N_(p.catRot,0));if(['statut','carre'].includes(p.catFmt))q.catFmt=p.catFmt;if(typeof p.simple==='boolean')q.simple=p.simple;if(p.prog&&typeof p.prog==='object'){q.prog={};for(let i=0;i<7;i++){const v=p.prog[i];q.prog[i]=v===''||(typeof v==='string'&&['sel','nouv','promo','flash','last','top'].includes(v))?v:'sel'}}if(Array.isArray(p.pubs))q.pubs=p.pubs.slice(-60).filter(x=>x&&typeof x==='object'&&DT_(x.d)).map(x=>({d:DT_(x.d),t:['sel','nouv','promo','flash','last','top'].includes(x.t)?x.t:'sel',p:(Array.isArray(x.p)?x.p:[]).slice(0,12).map(ID_).filter(Boolean)}));
+ if(Array.isArray(p.modes))q.modes=p.modes.filter(m=>PAY.includes(m));if(Array.isArray(p.depCat))q.depCat=p.depCat.slice(0,60).map(c=>S_(c,40)).filter(Boolean);if(p.seuil!=null)q.seuil=N_(p.seuil,5);if(p.catRot!=null)q.catRot=Math.max(0,N_(p.catRot,0));if(['statut','carre'].includes(p.catFmt))q.catFmt=p.catFmt;if(typeof p.simple==='boolean')q.simple=p.simple;if(p.prog&&typeof p.prog==='object'){q.prog={};for(let i=0;i<7;i++){const v=p.prog[i];q.prog[i]=v===''||(typeof v==='string'&&['sel','nouv','promo','flash','last','top'].includes(v))?v:'sel'}}if(Array.isArray(p.pubs))q.pubs=p.pubs.slice(-60).filter(x=>x&&typeof x==='object'&&DT_(x.d)).map(x=>({d:DT_(x.d),t:['sel','nouv','promo','flash','last','top'].includes(x.t)?x.t:'sel',p:(Array.isArray(x.p)?x.p:[]).slice(0,12).map(ID_).filter(Boolean)}));if(Array.isArray(p.cats))q.cats=p.cats.slice(-30).filter(x=>x&&typeof x==='object'&&/^CAT-\d{4}-\d{1,2}$/.test(String(x.c))&&DT_(x.d)).map(x=>({c:String(x.c),d:DT_(x.d),t:S_(x.t,40),n:N_(x.n),v:DT_(x.v),px:(Array.isArray(x.px)?x.px:[]).slice(0,120).filter(a=>Array.isArray(a)&&ID_(a[0])).map(a=>[ID_(a[0]),NN_(a[1])])}));
  if(p.kpis&&typeof p.kpis==='object'){q.kpis={};Object.keys(DEF_PREFS.kpis).forEach(k=>{if(k in p.kpis)q.kpis[k]=p.kpis[k]?1:0})}
  o.prefs=q;return o}
 /* ===== SÉCURITÉ : chiffrement des comptes protégés (AES-GCM 256, clé tirée du code PIN) ===== */
@@ -845,7 +856,7 @@ function cTot(){const e=document.getElementById('c_tot');if(e)e.textContent=fmt(
 function fCmd(id,pre){
  const c=id?D.commandes.find(x=>x.id===id):null;if(id&&!c)return;
  if(c&&c.statut!=='attente')return cmdDetail(c);
- CL=c?c.lignes.map(l=>({...l})):(pre&&pre.lignes&&pre.lignes.length?pre.lignes.map(l=>({...l})):[{produit:'',qte:1,prix:''}]);_cmdSrc=c?'':(pre&&pre.src)||'';
+ CL=c?c.lignes.map(l=>({...l})):(pre&&pre.lignes&&pre.lignes.length?pre.lignes.map(l=>({...l})):[{produit:'',qte:1,prix:''}]);_cmdSrc=c?'':(pre&&pre.src)||'';_cmdCat=c?'':(pre&&pre.cat)||'';
  modal(`<h2>${c?'Commande '+esc(c.num):'Nouvelle commande'}</h2>
  <div class="row2"><div class="f"><label for="c_date">Date de la commande</label><input type="date" id="c_date" value="${esc(c?c.date:today())}"></div><div class="f"><label for="c_ech">Livraison / retrait prévu</label><input type="date" id="c_ech" value="${esc(c?c.echeance:'')}"></div></div>
  <div class="f"><label for="c_cli">Client</label><select id="c_cli" onchange="document.getElementById('c_newcli').style.display=this.value==='__new'?'':'none'"><option value="">— Choisir le client —</option>${D.clients.map(x=>`<option value="${x.id}" ${c&&c.client===x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}<option value="__new">+ Nouveau client…</option></select></div>
@@ -868,7 +879,7 @@ function sCmd(id,pay){
  if(cli==='__new'){const n=val('c_nn').trim();const ex=D.clients.find(x=>x.nom.toLowerCase()===n.toLowerCase());if(ex)cli=ex.id;else{const x={id:uid('C'),nom:S_(n,100),tel:S_(val('c_nt').trim(),40),quartier:''};D.clients.push(x);cli=x.id}}
  const r={date,echeance:ech||'',client:cli,lignes:L.map(l=>({produit:l.produit,qte:+l.qte,prix:+l.prix})),note:S_(val('c_note').trim(),300)};
  let c=id?D.commandes.find(x=>x.id===id):null;
- if(c)Object.assign(c,r);else{c={id:uid('K'),num:nextCmdNum(),statut:'attente',ventes:[],src:_cmdSrc||'',...r};D.commandes.push(c);_cmdSrc=''}
+ if(c)Object.assign(c,r);else{c={id:uid('K'),num:nextCmdNum(),statut:'attente',ventes:[],src:_cmdSrc||'',cat:_cmdCat||'',...r};D.commandes.push(c);_cmdSrc='';_cmdCat=''}
  save();render();
  if(pay)return fPayCmd(c.id);
  closeM();toast(id?'Commande modifiée':'Commande '+c.num+' enregistrée');
@@ -1068,7 +1079,7 @@ function vCat(){
  const noPh=L.filter(p=>!p.photo).length,hid=D.produits.filter(p=>p.actif&&p.cata===false).length,f=catFmt();
  return head('Catalogue','Partagez vos produits sur WhatsApp, TikTok ou Facebook. Vos clients commandent en répondant avec la référence.',`<button class="btn" onclick="fPdf()">Catalogue PDF</button><button class="btn l" onclick="fVitrine()">Ma vitrine</button>`)+
  (!waNum()?`<div class="alert">Indiquez votre numéro WhatsApp dans <a href="#" onclick="event.preventDefault();fVitrine()">Ma vitrine</a> : il apparaîtra sur chaque visuel pour que vos clients puissent commander.</div>`:'')+
- studioCard()+(all.length?wmCard():'')+(all.length?`<div class="card cat-act" style="margin-top:14px"><div class="cat-steps"><div><span class="cat-n">1</span>Touchez les articles à partager</div><div><span class="cat-n">2</span>Choisissez le format</div><div><span class="cat-n">3</span>Créez et partagez</div></div>
+ studioCard()+catStatsCard()+(all.length?wmCard():'')+(all.length?`<div class="card cat-act" style="margin-top:14px"><div class="cat-steps"><div><span class="cat-n">1</span>Touchez les articles à partager</div><div><span class="cat-n">2</span>Choisissez le format</div><div><span class="cat-n">3</span>Créez et partagez</div></div>
  <div class="cat-tools"><div class="seg" role="radiogroup" aria-label="Format des visuels"><button role="radio" aria-checked="${f==='statut'}" class="${f==='statut'?'on':''}" onclick="catSetFmt('statut')">Statut / TikTok (vertical)</button><button role="radio" aria-checked="${f==='carre'}" class="${f==='carre'?'on':''}" onclick="catSetFmt('carre')">Carré (discussion, Facebook)</button></div>
  <div class="cat-btns"><button class="btn" onclick="catVisuals()">Créer les visuels <span id="cat_n" class="cat-cnt">${CS.size||''}</span></button><button class="btn l" onclick="catMsg()">Message texte</button></div></div></div>
  <div class="card" style="margin-top:14px"><div class="bar"><input placeholder="Rechercher un produit ou une référence" aria-label="Rechercher" value="${esc(catF.q)}" oninput="catF.q=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><select aria-label="Catégorie" onchange="catF.cat=this.value;render()"><option value="">Toutes les catégories</option>${cats.map(c=>`<option ${catF.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select><label class="hint cat-chk"><input type="checkbox" ${catF.hideOut?'checked':''} onchange="catF.hideOut=this.checked;render()"> Masquer les ruptures</label>
@@ -1182,16 +1193,19 @@ function parseOrder(raw){const t=String(raw||'').replace(/[*_~]/g,' ');const byR
   if(q==null){const b=before.match(/(\d{1,3})\s*(?:[x×]|pi[eè]ces?|sacs?|paquets?|bo[iî]tes?|bouteilles?|unit[ée]s?)?\s*(?:de\s*|du\s*|la\s*)?[-:]?\s*$/i);if(b)q=+b[1]}
   if(!(q>0))q=1;const p=byRef.get(code);if(!p){if(!bad.includes(code))bad.push(code);return}
   acc.set(p.id,(acc.get(p.id)||0)+q)});
- return{ok:[...acc].map(([id,q])=>({p:P_(id),qte:q})),bad}}
+ const cm=t.match(/CAT\s*-\s*(\d{4})\s*-\s*(\d{1,2})/i),cat=cm?`CAT-${cm[1]}-${+cm[2]}`:'';
+ return{ok:[...acc].map(([id,q])=>({p:P_(id),qte:q})),bad,cat}}
+/* prix à appliquer : celui du catalogue tant qu'il est valable, sinon le prix actuel */
+function poPrix(p,k){if(k&&!catExpired(k)){const a=(k.px||[]).find(a=>a[0]===p.id);if(a&&a[1]>0)return a[1]}return pPrix(p)}
 function fPaste(){modal(`<h2>Commande reçue sur WhatsApp</h2><p class="hint" style="margin-bottom:10px">Copiez le message du client dans WhatsApp, collez-le ici : VIGIE retrouve les articles grâce aux références (REF-…).</p>
  <textarea id="po_txt" class="cat-txt" style="min-height:150px" placeholder="Ex. Bonjour, je veux REF-001 x2 et REF-004" oninput="poShow()" aria-label="Message du client"></textarea>
  <div id="po_res" style="margin:10px 0"></div><div class="err" id="po_err"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="poGo()">Créer la commande</button></div>`);setTimeout(()=>{const e=document.getElementById('po_txt');if(e)e.focus()},50)}
-function poShow(){const r=parseOrder(val('po_txt')),e=document.getElementById('po_res');if(!e)return;
- e.innerHTML=(r.ok.length?`<div class="po-list">${r.ok.map(x=>`<div><span><b>${esc(x.p.ref)}</b> ${esc(x.p.nom)} × ${num(x.qte)}</span><span>${num(x.qte*pPrix(x.p))} F${stock(x.p)<x.qte?' <span class="tag r">stock '+num(stock(x.p))+'</span>':''}</span></div>`).join('')}</div>`:val('po_txt').trim()?'<p class="hint">Aucune référence reconnue pour l\'instant.</p>':'')+
+function poShow(){const r=parseOrder(val('po_txt')),e=document.getElementById('po_res');if(!e)return;const k=r.cat?catById(r.cat):null,exp=catExpired(k);
+ e.innerHTML=(r.cat?`<div class="po-cat${exp?' exp':''}">📖 ${k?`Catalogue « ${esc(k.t)} » du ${fd(k.d)}`:'Catalogue '+esc(r.cat)}${exp?` · <b>expiré le ${fd(k.v)}</b> : les prix actuels s'appliquent`:k?` · valable jusqu'au ${fd(k.v)}`:''}</div>`:'')+(r.ok.length?`<div class="po-list">${r.ok.map(x=>{const pr=poPrix(x.p,k),cur=pPrix(x.p),old=(k&&(k.px||[]).find(a=>a[0]===x.p.id)||[])[1];return`<div><span><b>${esc(x.p.ref)}</b> ${esc(x.p.nom)} × ${num(x.qte)}</span><span>${num(x.qte*pr)} F${stock(x.p)<x.qte?' <span class="tag r">'+(stock(x.p)>0?'stock '+num(stock(x.p)):'épuisé')+'</span>':''}${old&&old!==cur?` <span class="tag w">${exp?'ancien prix '+num(old)+' F':'prix catalogue (actuel '+num(cur)+' F)'}</span>`:''}</span></div>`}).join('')}</div>`:val('po_txt').trim()?'<p class="hint">Aucune référence reconnue pour l\'instant.</p>':'')+
  (r.bad.length?`<p class="hint" style="color:var(--red);margin-top:6px">Référence${r.bad.length>1?'s':''} inconnue${r.bad.length>1?'s':''} : ${r.bad.map(esc).join(', ')}</p>`:'')}
 function poGo(){const r=parseOrder(val('po_txt'));if(!r.ok.length){document.getElementById('po_err').textContent='Aucun article reconnu : vérifiez que le message contient des références (ex. REF-001).';return}
- fCmd(null,{src:'wa',lignes:r.ok.map(x=>({produit:x.p.id,qte:x.qte,prix:pPrix(x.p)})),note:'Commande WhatsApp'+(r.bad.length?' · réf. inconnues : '+r.bad.join(', '):'')})}
+ const k=r.cat?catById(r.cat):null;fCmd(null,{src:'wa',cat:k?r.cat:'',lignes:r.ok.map(x=>({produit:x.p.id,qte:x.qte,prix:poPrix(x.p,k)})),note:'Commande WhatsApp'+(r.cat?' · '+r.cat:'')+(r.bad.length?' · réf. inconnues : '+r.bad.join(', '):'')})}
 /* --- photo produit --- */
 let PH='';
 function phShow(){const b=document.getElementById('p_phb');if(b)b.innerHTML=PH?`<img src="${PH}" alt="Photo du produit">`:'<span>Aucune photo</span>';const d=document.getElementById('p_phd');if(d)d.style.display=PH?'':'none'}
@@ -1203,6 +1217,22 @@ async function phPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)re
   let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
   if(!PHOTO_(d)){phShow();return toast('Photo trop lourde, essayez une autre image')}PH=d;phShow()}catch(e){console.warn(e);phShow();toast('Impossible de lire cette photo')}}
 function phDel(){PH='';phShow()}
+/* ================= STATISTIQUES DES CATALOGUES (1.9.9) =================
+   Chaque commande collée depuis WhatsApp porte la référence du catalogue : VIGIE compte
+   les commandes et le montant obtenus par catalogue, et les articles les plus demandés. */
+function catStats(){const C=(P().cats||[]).slice().reverse(),by={};
+ D.commandes.filter(c=>c.cat).forEach(c=>{const b=by[c.cat]=by[c.cat]||{n:0,m:0};b.n++;b.m+=c.lignes.reduce((s,l)=>s+(+l.qte||0)*(+l.prix||0),0)});
+ const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),top={};
+ D.commandes.filter(c=>c.cat&&c.date>=lim).forEach(c=>c.lignes.forEach(l=>{top[l.produit]=(top[l.produit]||0)+(+l.qte||0)}));
+ return{C,by,top:Object.entries(top).map(([id,q])=>({p:P_(id),q})).filter(x=>x.p).sort((a,b)=>b.q-a.q).slice(0,5)}}
+function catStatsCard(){const{C,by,top}=catStats();if(!C.length)return'';const L=CSALL?C:C.slice(0,4),tot=C.reduce((s,k)=>s+((by[k.c]||{}).n||0),0);
+ return`<div class="card cat-st" style="margin-top:14px"><div class="cat-st-h"><h3>Mes catalogues envoyés</h3><span class="hint">${pl(tot,'commande')} reçue${tot>1?'s':''} grâce aux catalogues</span></div>
+ <div class="cat-st-l">${L.map(k=>{const b=by[k.c]||{n:0,m:0},ex=catExpired(k);return`<div class="cat-st-r"><div><b>${esc(k.t)}</b><span class="hint">${esc(k.c)} · ${fd(k.d)} · ${pl(k.n,'article')}</span></div>
+ <div><span class="tag ${ex?'':'ok'}">${ex?'Expiré le '+fd(k.v):'Valable → '+fd(k.v)}</span></div><div class="cat-st-n"><b>${num(b.n)}</b><span>commande${b.n>1?'s':''}</span></div><div class="cat-st-n"><b>${num(b.m)} F</b><span>montant</span></div></div>`}).join('')}</div>
+ ${C.length>4?`<button class="btn l s" style="margin-top:8px" onclick="CSALL=!CSALL;render()">${CSALL?'Voir moins':'Voir les '+C.length+' catalogues'}</button>`:''}
+ ${top.length?`<div class="cat-st-top"><span class="hint">Les plus commandés (30 jours) :</span> ${top.map(x=>`<span class="tag">${esc(x.p.nom)} × ${num(x.q)}</span>`).join(' ')}</div>`:''}
+ <p class="hint" style="margin-top:8px">Pour que la commande soit comptée, collez le message du client dans <b>Commandes → Commande WhatsApp</b>.</p></div>`}
+let CSALL=false;
 /* ================= STUDIO STATUT ================= */
 const THEMES={sel:['Sélection du jour','SÉLECTION','DU JOUR','#5046E5'],nouv:['Nouveautés','NOUVEAUTÉS','ARRIVAGE','#16A34A'],promo:['Promo','PROMOS','DU JOUR','#DC2626'],flash:['Vente flash','VENTE','FLASH','#EA580C'],last:['Dernières pièces','DERNIÈRES','PIÈCES','#C2410C'],top:['Les plus demandés','LES PLUS','DEMANDÉS','#7C3AED']};
 const DEF_PROG={'0':'last','1':'nouv','2':'sel','3':'promo','4':'sel','5':'top','6':'sel'};
@@ -1318,8 +1348,14 @@ const PK={paper:'#ECEBE7',card:'#FFFFFF',ink:'#141414',mut:'#8C8C93',line:'#D9D7
 const TILES=['#1F6680','#A8CFDB','#B3B23A','#F0A592','#C8C8C6','#E2B33C','#7E9C8A','#D98A6A'];
 function waIntl(){let d=String(waNum()).replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='225'+d;return d.length>=8&&d.length<=15?d:''}
 function waLink(p){const n=waIntl();if(!n)return'';const e=D.entreprise.nom,cat=PDFD_T?` « ${PDFD_T} »`:'';
- const t=p?`Bonjour ${e} 👋\nJe souhaite commander cet article de votre catalogue${cat} :\n\n🛍️ *${p.nom}*\nRéférence : *${p.ref}*\nPrix : ${num(pPrix(p))} F\nQuantité : 1\n\nMerci de me confirmer la disponibilité.`:`Bonjour ${e} 👋\nJ'ai vu votre catalogue${cat}, je souhaite passer une commande.`;return`https://wa.me/${n}?text=${encodeURIComponent(t)}`}
-let PDFD_T='';
+ const t=p?`Bonjour ${e} 👋\nJe souhaite commander cet article de votre catalogue${cat} :\n\n🛍️ *${p.nom}*\nRéférence : *${p.ref}*\nPrix : ${num(pPrix(p))} F\nQuantité : 1${PDFD_C?'\nCatalogue : '+PDFD_C:''}\n\nMerci de me confirmer la disponibilité.`:`Bonjour ${e} 👋\nJ'ai vu votre catalogue${cat}, je souhaite passer une commande.${PDFD_C?'\n(Catalogue : '+PDFD_C+')':''}`;return`https://wa.me/${n}?text=${encodeURIComponent(t)}`}
+let PDFD_T='',PDFD_C='',PDFD_EXP='';
+/* 1.9.9 : chaque catalogue a une référence (CAT-JJMM-n) et une date de validité ; VIGIE garde la trace des catalogues envoyés */
+const CATC_=v=>/^CAT-\d{4}-\d{1,2}$/.test(String(v??''))?String(v):'';
+function catNewCode(){const d=today(),k=d.slice(8,10)+d.slice(5,7),L=(P().cats||[]).filter(c=>c.d===d);let n=L.length+1;while(L.some(c=>c.c===`CAT-${k}-${n}`))n++;return`CAT-${k}-${Math.min(n,99)}`}
+function addDays(d,n){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return t.toISOString().slice(0,10)}
+const catById=c=>(P().cats||[]).find(x=>x.c===c);
+const catExpired=k=>!!(k&&k.v&&today()>k.v);
 function pdfBase(){return D.produits.filter(p=>p.actif&&p.cata!==false&&stock(p)>0)}
 /* produits les plus vendus sur 90 jours */
 function pdfSold(){const lim=new Date(Date.now()-90*864e5).toISOString().slice(0,10),m={};D.ventes.forEach(v=>{if(v.date>=lim)m[v.produit]=(m[v.produit]||0)+(+v.qte||0)});return m}
@@ -1329,6 +1365,7 @@ function fPdf(){const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=
  modal(`<h2>Mon catalogue</h2><p class="hint" style="margin-bottom:12px">Un livre de vos produits, au format écran de téléphone : vos clients le feuillettent page par page dans WhatsApp ou Messenger. <b>4 produits au plus par page</b>, et sous chaque article un bouton <b>Commander</b> qui ouvre WhatsApp avec la commande déjà écrite.</p>
  <div class="f"><label for="pd_t">Titre du catalogue</label><input id="pd_t" maxlength="40" value="${esc(mois.charAt(0).toUpperCase()+mois.slice(1))}"></div>
  <div class="f"><label for="pd_s">Articles</label><select id="pd_s">${sel?`<option value="sel" selected>Ma sélection (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous les articles en stock (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
+ <div class="f"><label for="pd_v">Prix valables pendant</label><select id="pd_v"><option value="3">3 jours</option><option value="7" selected>7 jours</option><option value="15">15 jours</option><option value="30">30 jours</option></select><span class="hint">La date est écrite dans le catalogue. Passé ce délai, VIGIE vous prévient si un client commande à un ancien prix.</span></div>
  <label class="trow"><span>Page « Coups de cœur »<small>Met en avant vos promos, nouveautés et meilleures ventes juste après la couverture</small></span><input type="checkbox" class="tg" id="pd_star" checked></label>
  <label class="trow"><span>Filigrane discret sur chaque photo<small>${w.on?'Votre filigrane : « '+esc(wmText(w))+' »':'Le nom de votre boutique, très léger, pour protéger vos photos'}</small></span><input type="checkbox" class="tg" id="pd_wm" checked></label>
  <div class="f"><label for="pd_wa">Votre numéro WhatsApp (pour recevoir les commandes)</label><input id="pd_wa" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07" value="${esc(waNum()||'')}"><span class="hint">Chaque bouton <b>Commander</b> du catalogue ouvre une discussion WhatsApp avec ce numéro.</span></div>
@@ -1394,7 +1431,7 @@ async function pageCover(title,L,star){const{c,x}=pdfCanvas(),e=D.entreprise,c1=
  const BX=56,BY=170,BWd=BW-112,BHh=980;pdfPhoto(x,himg,hero,BX,BY,BWd,BHh,0,tileCol(himg,0));const hu=waLink(hero);if(hu)links.push({r:[BX,BY,BWd,BHh],uri:hu});
  const lab=UP(pPromo(hero)?'-'+Math.round((1-hero.promo/hero.vente)*100)+' %  ·  '+hero.nom:hero.nom);x.font=`800 24px ${FONT}`;const tw=Math.min(x.measureText(lab).width+60,BWd-60);x.fillStyle='#fff';x.fillRect(BX+30,BY+BHh-90,tw,60);bk(x,lab,BX+60,BY+BHh-51,24,800,PK.ink,tw-60,'left',1,0,1);
  bk(x,'CATALOGUE',56,BY+BHh+84,24,800,c1,BW-112,'left',1,0,8);bk(x,UP(title),56,BY+BHh+176,88,800,PK.ink,BW-112,'left',1,0,1);
- bk(x,`${L.length} article${L.length>1?'s':''}  ·  touchez « Commander » sous un article`,56,BY+BHh+226,26,500,PK.mut,BW-112);
+ bk(x,`${L.length} article${L.length>1?'s':''}  ·  ${PDFD_EXP?'prix valables jusqu\'au '+fd(PDFD_EXP):'touchez « Commander » sous un article'}`,56,BY+BHh+226,26,500,PK.mut,BW-112);
  const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=BY+BHh+262;for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,tw2*.72,0,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,tw2*.72],uri:u})}
  const yb=th.length?ty+tw2*.72+30:ty,u=waLink();if(u)orderBtn(x,56,yb,BW-112,84,u,links,'Écrire sur WhatsApp');
  bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-34,24,600,PK.mut,BW-112,'center');return{c,links}}
@@ -1414,7 +1451,7 @@ async function pageBack(n,N,ex){const c=document.createElement('canvas');c.width
  bk(x,'MERCI !',BW/2,600,120,800,'#fff',BW-112,'center',1,0,2);bk(x,'Une question ? Écrivez-nous.',BW/2,670,34,500,'rgba(255,255,255,.75)',BW-112,'center');
  x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=c1;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
  const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp');
- bk(x,`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,24,500,'rgba(255,255,255,.6)',BW-112,'center');
+ bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,24,500,'rgba(255,255,255,.6)',BW-112,'center');if(PDFD_C)bk(x,'Catalogue '+PDFD_C,BW/2,1744,22,600,'rgba(255,255,255,.4)',BW-112,'center');
  return{c,links}}
 /* --- écriture du fichier PDF (images JPEG + liens) --- */
 function pdfHexUtf16(s){let h='FEFF';for(const ch of String(s)){const cp=ch.codePointAt(0);if(cp>0xFFFF){const v=cp-0x10000;h+=(0xD800+(v>>10)).toString(16).padStart(4,'0')+(0xDC00+(v&0x3FF)).toString(16).padStart(4,'0')}else h+=cp.toString(16).padStart(4,'0')}return'<'+h.toUpperCase()+'>'}
@@ -1445,17 +1482,18 @@ async function pdfGo(){const wn=val('pd_wa').trim();if(document.getElementById('
  let cur=null;groups.forEach(g=>{const big=g.items.length>=PER/2;if(!cur||big||cur.items.length+g.items.length>PER){cur={t:'p',cats:[],items:[]};plan.push(cur)}
   toc.push({cat:g.cat,nb:g.items.length,page:plan.length});g.items.forEach(p=>{if(cur.items.length>=PER){cur={t:'p',cats:[],items:[],suite:true};plan.push(cur)}if(!cur.cats.includes(g.cat))cur.cats.push(g.cat);cur.items.push(p)});if(big)cur=null});
  plan.forEach(pl=>{if(pl.t==='p'&&pl.cats){pl.kicker=pl.cats.length>1?'Sélection':'Rayon';pl.title=pl.cats.length>2?pl.cats.slice(0,-1).join(', ')+' et '+pl.cats.at(-1):pl.cats.join(' et ');pl.sub=(pl.suite&&pl.cats.length===1?'Suite · ':'')+pl.items.length+' article'+(pl.items.length>1?'s':'')}});plan.push({t:'back'});
- const N=plan.length,ex=L[0].ref;PDFD_T=title;
+ const N=plan.length,ex=L[0].ref,vd=Math.min(30,Math.max(1,+val('pd_v')||7));PDFD_T=title;PDFD_C=catNewCode();PDFD_EXP=addDays(today(),vd);
  modal(`<h2>Création du catalogue…</h2><p class="hint" id="pd_prog">Page 1 sur ${N}</p>`);
  const pages=[];try{for(let i=0;i<N;i++){const pl=plan[i],pe=document.getElementById('pd_prog');if(pe)pe.textContent=`Page ${i+1} sur ${N}`;
    const r=pl.t==='cover'?await pageCover(title,L,star):pl.t==='sum'?await pageSummary(toc,i+1,N,ex):pl.t==='back'?await pageBack(i+1,N,ex):await pageProducts(pl.kicker,pl.title,pl.sub,pl.items,i+1,N);
-   const blob=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.85));pages.push({blob,jpg:new Uint8Array(await blob.arrayBuffer()),links:r.links})}}
+   const blob=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.8));pages.push({blob,jpg:new Uint8Array(await blob.arrayBuffer()),links:r.links})}}
  catch(e){console.error(e);closeM();return toast('Impossible de créer le catalogue sur cet appareil')}
  if(PDFD){URL.revokeObjectURL(PDFD.url);PDFD.pages.forEach(p=>URL.revokeObjectURL(p.url))}
- const pdf=buildPdf(pages,title);PDFD={blob:pdf,url:URL.createObjectURL(pdf),name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,pages:pages.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};BK=0;pdfShow()}
+ const pdf=buildPdf(pages,title);catLog(title,L);PDFD={code:PDFD_C,exp:PDFD_EXP,blob:pdf,url:URL.createObjectURL(pdf),name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,pages:pages.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};BK=0;pdfShow()}
 function pdfCanShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})]}))}catch(e){return false}}
 async function pdfShare(){try{await navigator.share({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})],title:PDFD.title})}catch(e){if(e&&e.name!=='AbortError')toast('Envoi impossible : enregistrez le PDF puis envoyez-le depuis WhatsApp.')}}
 function pdfImgs(){CATIMG.forEach(i=>URL.revokeObjectURL(i.url));CATIMG=PDFD.pages.map((p,k)=>{const b=p.blob;return{p:{nom:'Page '+(k+1)},blob:b,url:URL.createObjectURL(b),name:`${slug(PDFD.title)}_page_${String(k+1).padStart(2,'0')}.jpg`}});catPreview()}
+function catLog(title,L){const p=P();p.cats=(p.cats||[]).filter(c=>c.c!==PDFD_C);p.cats.push({c:PDFD_C,d:today(),t:S_(title,40),n:L.length,v:PDFD_EXP,px:L.slice(0,120).map(q=>[q.id,pPrix(q)])});p.cats=p.cats.slice(-30);save()}
 /* ================= LIVRE QUI SE FEUILLETTE ================= */
 let FB={two:false,s:0,busy:false,snd:true},VID=null;
 const fbN=()=>PDFD.pages.length,fbU=i=>i!=null&&i>=0&&i<fbN()?PDFD.pages[i].url:'';
@@ -1732,7 +1770,7 @@ async function livreGo(){if(!PDFD)return;if(!livreOn())return livreSoon();
  const prog=(k)=>{const p=document.getElementById('lv_p'),b=document.getElementById('lv_b');if(p)p.textContent=k<N?`Page ${k+1} sur ${N}`:'Dernière vérification…';if(b)b.style.width=Math.round(k/(N+1)*100)+'%'};
  try{const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
    pages.push({img:nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.uri?{r:l.r,u:l.uri}:{r:l.r,d:l.dest})})}
-  prog(N);const data={v:1,title:PDFD.title,shop:D.entreprise.nom,w:BW,h:BH,wa:waLink()||'',pages};
+  prog(N);const data={v:1,title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages};
   await livreUp('raw',new Blob([JSON.stringify(data)],{type:'application/json'}),`vigie/${id}/catalogue.json`);
   LIVRE={key:PDFD.url,id,url:`${LIVRE_URL}#c=${LIVRE_CFG.cloud}/${id}`};livreShare()}
  catch(e){console.warn(e);closeM();toast('Mise en ligne impossible pour le moment. Vérifiez internet et réessayez.')}}
@@ -1746,7 +1784,7 @@ async function livreShareFiles(){const cover=new File([PDFD.pages[0].blob],'Cata
  try{await navigator.share({files:[cover],text:livreText()})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : utilisez « Envoyer le lien »')}}
 function livreCopy(){const i=document.getElementById('lv_u');try{navigator.clipboard.writeText(i.value).then(()=>toast('Lien copié'))}catch(e){i.select();document.execCommand('copy');toast('Lien copié')}}
 function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10px">Le catalogue mis en ligne se feuillette comme un magazine sur le téléphone de vos clients.</p><p class="hint" style="margin-bottom:14px">Cette fonction sera activée dans une prochaine mise à jour. En attendant, envoyez le catalogue en PDF.</p><div class="actions"><a class="btn l" href="${LIVRE_URL}?demo" target="_blank" rel="noopener">Voir un exemple</a><button class="btn" onclick="pdfShow()">Retour</button></div>`)}
-let _cmdSrc='';
+let _cmdSrc='',_cmdCat='';
 /* ================= RAPPORTS ================= */
 function vRap(){
  const months=[...new Set([...D.ventes.map(v=>v.date.slice(0,7)),...D.depenses.map(x=>x.date.slice(0,7))])].sort().reverse().slice(0,12);

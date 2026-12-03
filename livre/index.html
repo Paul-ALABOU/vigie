@@ -35,6 +35,8 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .msg h1{font-size:22px;color:#fff;margin-bottom:8px}
 .load{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
+.exp{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#F2780C;color:#fff;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.exp a{flex:none;color:#F2780C;background:#fff;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:700}
 .foot{position:fixed;right:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.35)}
 .foot a{color:inherit}
 @media (prefers-reduced-motion:reduce){.hint i,.load{animation:none}}
@@ -42,6 +44,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 </head>
 <body>
 <div class="top"><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div>
+<div class="exp" id="exp" hidden></div>
 <div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div><div class="hint" id="hint" hidden><i>👆</i> Glissez vers la gauche pour tourner la page</div></div>
 <div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button></div>
 <div class="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
@@ -61,6 +64,10 @@ async function start(){const src=source();let d;
  if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
  const shop=String(d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;
  const wa=safeUrl(d.wa);if(wa){$('wa').href=wa;$('wa').style.display=''}
+ /* catalogue expiré : on prévient le client que les prix ont pu changer */
+ const now=new Date(),td=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
+  e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
  const book=$('book');
  book.innerHTML=d.pages.map((p,i)=>{const img=/^https:\/\//.test(p.img)?p.img:src.base+String(p.img).replace(/[^A-Za-z0-9_.-]/g,'');
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
