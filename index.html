@@ -1766,7 +1766,7 @@ const LIVRE_URL='https://paul-alabou.github.io/vigie/livre/';
 const livreOn=()=>!!(LIVRE_CFG.cloud&&LIVRE_CFG.preset);
 let LIVRE=null;
 function livreId(){const a=crypto.getRandomValues(new Uint8Array(12));return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')}
-async function livreUp(kind,blob,pid){const f=new FormData();f.append('file',blob);f.append('upload_preset',LIVRE_CFG.preset);f.append('public_id',pid);
+async function livreUp(kind,blob,pid){const f=new FormData();f.append('file',blob,pid.split('/').pop()+(kind==='image'?'.jpg':''));f.append('upload_preset',LIVRE_CFG.preset);f.append('public_id',pid);
  const r=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(LIVRE_CFG.cloud)}/${kind}/upload`,{method:'POST',body:f});if(!r.ok)throw new Error('envoi '+r.status);return r.json()}
 async function livreGo(){if(!PDFD)return;if(!livreOn())return livreSoon();
  if(LIVRE&&LIVRE.key===PDFD.url)return livreShare();
