@@ -36,7 +36,7 @@ svg text{font-size:11px;fill:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.tw{overflow-x:auto}
+.tw{overflow-x:auto}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.don{background:#16A34A;box-shadow:0 0 0 3px #16A34A33}.dday{background:#F59E0B}.doff{background:#C9C8D3}select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 .ok{color:var(--ok);font-weight:700}.mut{color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 [hidden]{display:none!important}
@@ -59,6 +59,12 @@ td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fon
   <div class="row">
    <div class="card"><h2>Installations et comptes créés (30 derniers jours)</h2><div id="chart"></div><div class="leg"><span><i style="background:#5046E5"></i>Installations</span><span><i style="background:#16A34A"></i>Comptes créés</span></div></div>
    <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées</h2><div id="vers"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+   <h2>Appareils connectés <span class="mut" id="dn" style="font-weight:500;text-transform:none"></span></h2>
+   <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select></div>
+   <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
+   <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1.</p>
   </div>
   <div class="card">
    <h2>Comptes commerçants</h2>
@@ -93,12 +99,13 @@ async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
  try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});$('pw').value='';await enter(j,j.user&&j.user.email)}
  catch(err){e.textContent=err.status===400?'E-mail ou mot de passe incorrect.':err.message}finally{$('go').disabled=false}}
 function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';load()}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=id,plateforme,version,mode,premier,dernier,jours,compte')]);paint()}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);paint()}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
 function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I.filter(x=>new Date(x.dernier)>ago(30)).length,c7=C.filter(x=>new Date(x.vu_le)>ago(7)).length,new7=C.filter(x=>new Date(x.cree_le)>ago(7)).length,ins7=I.filter(x=>new Date(x.premier)>ago(7)).length,cat=C.reduce((s,x)=>s+(x.nb_catalogues||0),0);
- $('kpis').innerHTML=[['Installations',I.length,`+${ins7} cette semaine`],['Appareils actifs (7 j)',in7,`${in30} sur 30 jours`],['Comptes créés',C.length,`+${new7} cette semaine`],['Comptes actifs (7 j)',c7,C.length?Math.round(c7*100/C.length)+' % des comptes':''],['Catalogues créés',cat,'par les comptes en ligne']]
+ const onl=I.filter(x=>new Date(x.dernier)>Date.now()-15*60e3).length,tdy=I.filter(x=>day(x.dernier)===day(Date.now())).length;
+ $('kpis').innerHTML=[['En ligne maintenant',onl,`${tdy} appareil(s) aujourd'hui`],['Installations',I.length,`+${ins7} cette semaine`],['Appareils actifs (7 j)',in7,`${in30} sur 30 jours`],['Comptes créés',C.length,`+${new7} cette semaine`],['Comptes actifs (7 j)',c7,C.length?Math.round(c7*100/C.length)+' % des comptes':''],['Catalogues créés',cat,'par les comptes en ligne']]
   .map(([l,v,s])=>`<div class="card kpi"><small>${l}</small><b>${nf(v)}</b><i>${esc(s)}</i></div>`).join('');
  const days=[...Array(30)].map((_,i)=>day(ago(29-i))),ci={},cc={};I.forEach(x=>{const d=day(x.premier);ci[d]=(ci[d]||0)+1});C.forEach(x=>{const d=day(x.cree_le);cc[d]=(cc[d]||0)+1});
  const W=680,H=200,P=28,mx=Math.max(1,...days.map(d=>Math.max(ci[d]||0,cc[d]||0))),bw=(W-P)/30;
@@ -108,7 +115,15 @@ function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I
   if(i%5===0)s+=`<text x="${x}" y="${H+16}">${d.slice(8)}/${d.slice(5,7)}</text>`});$('chart').innerHTML=s+'</svg>';
  const grp=(L,k)=>{const m={};L.forEach(x=>{const v=x[k]||'?';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const bars=(L)=>{const mx=Math.max(1,...L.map(x=>x[1]));return L.slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div style="width:${Math.max(4,v/mx*140)}px"></div><em>${nf(v)}</em></div>`).join('')||'<p class="mut">Aucune donnée</p>'};
- $('plat').innerHTML=bars(grp(I,'plateforme'));$('vers').innerHTML=bars(grp(I,'version'));table()}
+ $('plat').innerHTML=bars(grp(I,'plateforme'));$('vers').innerHTML=bars(grp(I,'version'));table();devs()}
+const PLAT={android:'Téléphone Android',iphone:'iPhone',ordinateur:'Ordinateur','pc-fichier':'PC (fichier)'},MODE={appli:'Application installée',navigateur:'Navigateur',fichier:'Fichier sur PC'};
+function rel(d){const m=Math.round((Date.now()-new Date(d))/60e3);if(m<1)return"à l'instant";if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function devs(){const q=$('dq').value.trim().toLowerCase(),f=$('df').value,cm={};C.forEach(x=>cm[x.id]=x);
+ const lim={on:Date.now()-15*60e3,day:new Date(new Date().toDateString()).getTime(),7:ago(7),all:0}[f];
+ const L=I.filter(x=>new Date(x.dernier)>=lim).map(x=>Object.assign({},x,{b:cm[x.compte]})).filter(x=>!q||[x.appareil,x.systeme,x.plateforme,x.b&&x.b.boutique,x.b&&x.b.nom].join(' ').toLowerCase().includes(q));
+ $('dn').textContent='· '+L.length+' appareil(s)';
+ $('db').innerHTML=L.map(x=>{const t=new Date(x.dernier),on=t>Date.now()-15*60e3,td=day(t)===day(Date.now());
+  return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${x.b?esc(x.b.boutique||x.b.nom||''):'<span class="mut">sans compte</span>'}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
 function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q||[x.boutique,x.nom,x.tel,x.ville].join(' ').toLowerCase().includes(q));
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
@@ -117,7 +132,7 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
 function csv(){const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
 function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent=''}
-$('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('csv').onclick=csv;$('rf').onclick=load;
+$('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;setInterval(()=>{if(TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;if(s.e>Date.now()){TOK=s.t;EXP=s.e;show(s.m)}else if(await refresh())show(s.m)});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';

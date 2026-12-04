@@ -2042,7 +2042,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.15.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.15.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2275,10 +2275,34 @@ addEventListener('online',()=>{if(SYN.k)CUR.cloud.dirty?cloudPush():cloudPull()}
 setInterval(()=>{if(SYN.k&&!document.hidden)CUR.cloud.dirty?cloudPush():cloudPull()},60e3);
 {const _ba=bootAccount;bootAccount=async function(){const r=await _ba.apply(this,arguments);setTimeout(()=>{cloudStart();cloudPing()},800);return r}}
 /* ---------- comptage anonyme des installations (pour le tableau de bord administrateur) ---------- */
-function cloudPing(){if(!SB_ON())return;let id=null;try{id=localStorage.getItem('vigie_install');if(!id){id=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('vigie_install',id)}
- const j=today();if(localStorage.getItem('vigie_ping')===j)return;localStorage.setItem('vigie_ping',j)}catch(e){return}
- const mode=matchMedia('(display-mode: standalone)').matches||navigator.standalone?'appli':location.protocol==='file:'?'fichier':'navigateur';
- sbReq('/rest/v1/rpc/vigie_ping',{json:{p_id:id,p_plat:cloudPlat(),p_ver:typeof APP_VER!=='undefined'?APP_VER:'',p_mode:mode}},SYN.tok||null).catch(()=>{try{localStorage.removeItem('vigie_ping')}catch(e){}})}
+/* ---------- nom de l'appareil (affiché dans le tableau de bord administrateur) ---------- */
+const DEV_SM={A022:'A02',A025:'A02s',A035:'A03',A037:'A03s',A045:'A04',A047:'A04s',A055:'A05',A057:'A05s',A105:'A10',A107:'A10s',A125:'A12',A127:'A12',A135:'A13',A137:'A13',A145:'A14',A146:'A14 5G',A155:'A15',A156:'A15 5G',A165:'A16',A166:'A16 5G',A205:'A20',A207:'A20s',A217:'A21s',A225:'A22',A226:'A22 5G',A235:'A23',A236:'A23 5G',A245:'A24',A253:'A25',A256:'A25 5G',A305:'A30',A307:'A30s',A315:'A31',A325:'A32',A336:'A33 5G',A346:'A34 5G',A356:'A35 5G',A505:'A50',A507:'A50s',A515:'A51',A525:'A52',A536:'A53 5G',A546:'A54 5G',A556:'A55 5G',A715:'A71',A725:'A72',G991:'S21',G996:'S21+',G998:'S21 Ultra',S901:'S22',S906:'S22+',S908:'S22 Ultra',S911:'S23',S916:'S23+',S918:'S23 Ultra',S921:'S24',S926:'S24+',S928:'S24 Ultra',S931:'S25',S936:'S25+',S938:'S25 Ultra',N986:'Note20 Ultra',N981:'Note20',N975:'Note10+',N970:'Note10',M145:'M14',M346:'M34 5G',F145:'F14',X200:'Tab A8',X110:'Tab A9'};
+function devModel(m){m=String(m||'').trim();if(!m||m==='K')return'';const sm=m.match(/^SM-([A-Z]\d{3})/i);if(sm){const n=DEV_SM[sm[1].toUpperCase()];return'Samsung '+(n?'Galaxy '+n:m)}
+ if(/^tecno/i.test(m))return'Tecno '+m.replace(/^tecno[\s-]*/i,'');if(/^infinix/i.test(m))return'Infinix '+m.replace(/^infinix[\s-]*/i,'');if(/^itel/i.test(m))return'itel '+m.replace(/^itel[\s-]*/i,'');return m.slice(0,50)}
+function devNav(u){return/Edg\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Navigateur'}
+async function devInfo(){const u=navigator.userAgent||'',nav=devNav(u);let model='',pv='';
+ try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);model=h.model||'';pv=h.platformVersion||''}}catch(e){}
+ let app='',sys='';
+ if(/Android/i.test(u)){const v=(u.match(/Android ([\d.]+)/)||[])[1]||'';if(!model){const m=u.match(/Android [\d.]+; ([^;)]+)/);model=m?m[1].replace(/ Build\/.*$/,''):''}app=devModel(model)||'Téléphone Android';sys='Android '+(v&&v!=='10'?v:(pv.split('.')[0]||v))}
+ else if(/iPad/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)){app='iPad';sys='iPadOS '+((u.match(/OS (\d+)[_\d]*/)||[])[1]||'')}
+ else if(/iPhone|iPod/i.test(u)){app='iPhone';sys='iOS '+((u.match(/OS (\d+)_(\d+)/)||[]).slice(1,3).join('.'))}
+ else if(/Windows/i.test(u)){app='PC Windows';sys=(+pv.split('.')[0]>=13?'Windows 11':pv?'Windows 10':'Windows')}
+ else if(/Macintosh|Mac OS/i.test(u)){app='Mac';sys='macOS'}
+ else if(/CrOS/.test(u)){app='Chromebook';sys='ChromeOS'}
+ else if(/Linux/i.test(u)){app='Ordinateur Linux';sys='Linux'}
+ else{app='Appareil';sys=''}
+ let nom='';try{nom=(localStorage.getItem('vigie_nom_app')||'').trim()}catch(e){}
+ return{app:(nom?nom+' — '+app:app).slice(0,60),sys:((sys?sys+' · ':'')+nav).slice(0,40)}}
+function devNom(){try{return localStorage.getItem('vigie_nom_app')||''}catch(e){return''}}
+function devNomSet(v){try{localStorage.setItem('vigie_nom_app',String(v||'').trim().slice(0,30));localStorage.removeItem('vigie_ping_t')}catch(e){}cloudPing();if(typeof toast==='function')toast('Nom de l\'appareil enregistré')}
+/* signal d'activité : à l'ouverture puis toutes les 10 minutes tant que VIGIE est à l'écran */
+async function cloudPing(){if(!SB_ON())return;let id=null;try{id=localStorage.getItem('vigie_install');if(!id){id=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('vigie_install',id)}
+ const t=+localStorage.getItem('vigie_ping_t')||0;if(Date.now()-t<9*60e3)return;localStorage.setItem('vigie_ping_t',String(Date.now()))}catch(e){return}
+ const mode=matchMedia('(display-mode: standalone)').matches||navigator.standalone?'appli':location.protocol==='file:'?'fichier':'navigateur';const d=await devInfo();
+ let tok=null;try{if(CUR&&CUR.cloud&&SYN.tok)tok=SYN.tok}catch(e){}
+ const body={p_id:id,p_plat:cloudPlat(),p_ver:typeof APP_VER!=='undefined'?APP_VER:'',p_mode:mode,p_app:d.app,p_sys:d.sys};
+ sbReq('/rest/v1/rpc/vigie_ping2',{json:body},tok).catch(()=>{try{localStorage.removeItem('vigie_ping_t')}catch(e){}})}
+if(typeof window!=='undefined'&&!window.__vigiePingT){setTimeout(cloudPing,4000);window.__vigiePingT=setInterval(()=>{if(document.visibilityState==='visible')cloudPing()},10*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPing()})}
 /* ---------- création du compte : numéro facultatif mais conseillé ---------- */
 function cloudFieldHTML(){return SB_ON()?`<div class="f"><label for="na_t">📞 Votre numéro de téléphone <small style="font-weight:500">(pour retrouver vos données sur un autre téléphone ou un ordinateur)</small></label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>`:''}
 /* prépare le compte en ligne avant la création locale ; renvoie l'objet a.cloud (ou null) */
@@ -2319,9 +2343,10 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
 function cloudCard(){if(!SB_ON()||!CUR)return'';
  if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3>
  <div class="srow"><div><div class="t">Compte en ligne : <b>${esc(telAff(CUR.cloud.tel))}</b></div><div class="hint" id="cl_st" style="font-weight:600">${cloudTxt()}</div></div><button class="btn l s" onclick="cloudPush()">Synchroniser</button></div>
- <span class="hint">Sur votre autre téléphone ou ordinateur : ouvrez VIGIE, touchez « Retrouver mon compte », puis entrez ce numéro et votre code. Vos données sont chiffrées : personne d'autre ne peut les lire.</span></div>`;
+ <span class="hint">Sur votre autre téléphone ou ordinateur : ouvrez VIGIE, touchez « Retrouver mon compte », puis entrez ce numéro et votre code. Vos données sont chiffrées : personne d'autre ne peut les lire.</span>${devNomHTML()}</div>`;
  return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3><span class="hint">Retrouvez les mêmes produits, ventes et clients sur votre téléphone et votre ordinateur. Vos données partent chiffrées avec votre code : personne d'autre ne peut les lire.</span>
- ${CUR.pin&&CUR.enc===2?`<button class="btn ez-big" onclick="cloudLink()">☁️ Activer avec mon numéro</button>`:`<p class="ez-warn">Mettez d'abord un code à 6 chiffres à ce compte (Paramètres → Comptes).</p>`}</div>`}
+ ${CUR.pin&&CUR.enc===2?`<button class="btn ez-big" onclick="cloudLink()">☁️ Activer avec mon numéro</button>`:`<p class="ez-warn">Mettez d'abord un code à 6 chiffres à ce compte (Paramètres → Comptes).</p>`}${devNomHTML()}</div>`}
+function devNomHTML(){return`<div class="f" style="margin-top:12px"><label for="cl_nom">📱 Nom de cet appareil <small style="font-weight:500">(facultatif, ex. « PC de la boutique »)</small></label><input id="cl_nom" maxlength="30" value="${esc(devNom())}" placeholder="Ex. Téléphone de Awa" onchange="devNomSet(this.value)"></div>`}
 function cloudLink(){modal(`<h2>Activer la synchronisation ${typeof vx==='function'?vx('Entrez votre numéro de téléphone et votre code VIGIE. Si vous avez déjà un compte VIGIE avec ce numéro sur un autre appareil, les données des deux appareils sont réunies.'):''}</h2>
  <p class="hint" style="margin-bottom:10px">Si ce numéro a déjà un compte VIGIE sur un autre appareil, les données des deux appareils sont <b>réunies</b> (rien n'est effacé).</p>
  <div class="f"><label for="cl_t">📞 Votre numéro de téléphone</label><input id="cl_t" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
