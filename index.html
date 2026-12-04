@@ -1970,6 +1970,50 @@ async function livreShareFiles(){const cover=new File([PDFD.pages[0].blob],'Cata
  try{await navigator.share({files:[cover],text:livreText()})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : utilisez « Envoyer le lien »')}}
 function livreCopy(){const i=document.getElementById('lv_u');try{navigator.clipboard.writeText(i.value).then(()=>toast('Lien copié'))}catch(e){i.select();document.execCommand('copy');toast('Lien copié')}}
 function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10px">Le catalogue mis en ligne se feuillette comme un magazine sur le téléphone de vos clients.</p><p class="hint" style="margin-bottom:14px">Cette fonction sera activée dans une prochaine mise à jour. En attendant, envoyez le catalogue en PDF.</p><div class="actions"><a class="btn l" href="${LIVRE_URL}?demo" target="_blank" rel="noopener">Voir un exemple</a><button class="btn" onclick="pdfShow()">Retour</button></div>`)}
+/* ================= MISES À JOUR AUTOMATIQUES (1.13.0) =================
+   Téléphone / site : chaque nouvelle version publiée s'installe toute seule dès que l'appareil
+   est en ligne (au prochain passage en arrière-plan ou quand personne ne saisit rien).
+   Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
+   Version ordinateur (fichier) : un bandeau signale la nouvelle version.
+   Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
+const APP_VER='1.13.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
+const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
+const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+/* l'utilisateur est-il en train de se servir de VIGIE ? (on ne recharge jamais à ce moment-là :
+   on attend 20 s sans geste, ou que l'application passe en arrière-plan) */
+let MAJ_ACT=0;['pointerdown','keydown','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{MAJ_ACT=Date.now()},{passive:true,capture:true}));
+function majBusy(){if(Date.now()-MAJ_ACT<20e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const o=document.getElementById('ov');return!!(o&&o.classList.contains('on'))}
+function majReload(){MAJ_PEND=true;if(!(document.hidden||!majBusy()))return;MAJ_PEND=false;
+ try{sessionStorage.setItem('vigie_maj_ok',MAJ.remote||'1')}catch(e){}
+ const go=()=>location.reload();try{(typeof flush==='function'?flush():Promise.resolve()).finally(go)}catch(e){go()}}
+/* on ne retente pas sans fin si le serveur sert encore l'ancienne page (cache de 10 min) */
+function majTried(v){try{const t=JSON.parse(localStorage.getItem('vigie_maj_try')||'{}');return t.v===v&&Date.now()-t.t<15*60e3}catch(e){return false}}
+function majMark(v){try{localStorage.setItem('vigie_maj_try',JSON.stringify({v,t:Date.now()}))}catch(e){}}
+async function majCheck(force){if(!force&&Date.now()-MAJ.last<10*60e3)return;MAJ.last=Date.now();
+ if(navigator.onLine===false){MAJ.st='off';return majPaint()}
+ if(force)MAJ.st='';majPaint();
+ try{const r=await fetch((majWeb()?'version.json':MAJ_URL)+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();MAJ.remote=String(j.v||'');
+  if(MAJ.remote&&majCmp(MAJ.remote,APP_VER)>0){
+   if(majWeb()){MAJ.st='go';if(MAJ_REG){try{await MAJ_REG.update()}catch(e){}}
+    if(!majTried(MAJ.remote)){majMark(MAJ.remote);setTimeout(()=>{majReload()},6000)}}
+   else{MAJ.st='pc';majPcBar()}}
+  else MAJ.st='ok'}
+ catch(e){MAJ.st='off'}majPaint()}
+function majTxt(){return{ok:'✓ À jour',go:`Mise à jour vers la ${MAJ.remote} en cours…`,pc:`Nouvelle version ${MAJ.remote} disponible`,off:'Vérification impossible pour le moment (pas d\'internet)'}[MAJ.st]||'Vérification…'}
+function majPaint(){const e=document.getElementById('maj_s');if(e){e.textContent=majTxt();e.style.color=MAJ.st==='ok'?'var(--green-d)':''}}
+function majCard(){setTimeout(()=>{majPaint();if(!MAJ.st)majCheck(1)},0);
+ return`<div class="card set-sec" id="maj_card"><h3>Version de VIGIE</h3>
+ <div class="srow" style="display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap"><div><div class="t">Version installée : <b>${APP_VER}</b></div><div class="hint" id="maj_s" style="font-weight:600">${majTxt()}</div></div><button class="btn l s" onclick="majCheck(1)">Vérifier maintenant</button></div>
+ <span class="hint">${majWeb()?'Les nouvelles versions s\'installent toutes seules dès que l\'appareil est connecté à internet. Rien à télécharger, vos données sont conservées.':'Version ordinateur (fichier) : une nouvelle version s\'installe avec le nouveau fichier VIGIE_Setup. Pour des mises à jour automatiques, utilisez la version en ligne.'}</span></div>`}
+function majPcBar(){if(document.getElementById('maj_bar'))return;try{if(sessionStorage.getItem('vigie_maj_bar')===MAJ.remote)return;sessionStorage.setItem('vigie_maj_bar',MAJ.remote)}catch(e){}
+ const d=document.createElement('div');d.className='upd';d.id='maj_bar';d.innerHTML=`<span>Nouvelle version ${esc(MAJ.remote)} de VIGIE disponible (vous avez la ${APP_VER}).</span><a class="btn s" href="https://paul-alabou.github.io/vigie/installer/" target="_blank" rel="noopener">Voir</a><button class="btn l s" aria-label="Fermer">✕</button>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(MAJ_PEND)majReload()}else majCheck()});
+addEventListener('online',()=>majCheck(1));
+setInterval(()=>{if(MAJ_PEND)majReload();else majCheck()},60e3);
+addEventListener('load',()=>{setTimeout(()=>majCheck(1),2500);
+ let v=null;try{v=sessionStorage.getItem('vigie_maj_ok');sessionStorage.removeItem('vigie_maj_ok')}catch(e){}
+ if(v)setTimeout(()=>toast(`VIGIE est à jour (version ${APP_VER}) ✓`),1200)});
 let _cmdSrc='',_cmdCat='';
 /* ================= RAPPORTS ================= */
 function vRap(){
@@ -2004,7 +2048,7 @@ function vParams(){
  const KP=[['caM',"Chiffre d'affaires du mois"],['caJ',"Chiffre d'affaires du jour"],['depJ','Dépenses du jour'],['depM','Dépenses du mois'],['benef','Bénéfice estimé'],['caisse','Caisse du mois'],['stock','Valeur du stock'],['cre','Créances clients']];
  return head('Paramètres','Personnalisez VIGIE. Chaque réglage est enregistré tout de suite.')+
  `<div class="set-grid"><div style="display:grid;gap:16px">
- <div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
+ ${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
   ${isStandalone()?'<div class="snap"><span><b>Installée</b> sur cet appareil</span><span class="tag ok">Active</span></div>':`<button class="btn" style="width:100%;justify-content:center;min-height:46px" onclick="installApp()">Installer l'application</button>`}
  </div>
 ${matchMedia("(pointer:fine)").matches?`<div class="card set-sec"><h3>Installer sur un téléphone</h3><span class="hint">Scannez ce code avec l'appareil photo du téléphone, puis touchez « Installer ». Fonctionne sur Android et iPhone.</span><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="data:image/png;base64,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" width="140" height="140" alt="QR code du lien VIGIE" style="border-radius:12px;background:#fff;padding:6px"><div><b>paul-alabou.github.io/vigie</b><br><span class="hint">Ou ouvrez ce lien dans Chrome (Android) ou Safari (iPhone).</span></div></div></div>`:""}
@@ -2125,11 +2169,11 @@ function autoInstallSheet(){
 const volatileStore=()=>{const pr=location.protocol;return pr==='content:'||(location.origin==='null'&&pr!=='file:')||(/android|iphone|ipad/i.test(navigator.userAgent)&&pr!=='https:'&&location.hostname!=='localhost')};
 function volatileBanner(){return'';return`<div class="alert" style="border-color:#FCA5A5;background:#FEF2F2;color:#991B1B"><b>Attention : vos données ne seront pas gardées sur ce téléphone.</b> VIGIE est ouvert comme un simple fichier (depuis WhatsApp ou Fichiers) : le navigateur efface tout à la fermeture. Ouvrez VIGIE depuis son adresse internet puis touchez « Installer » pour garder vos données sur le téléphone, même sans connexion.</div>`}
 function installBanner(){if(!canInstall()||P().hideInstall)return'';return`<div class="install"><img src="icons/icon-192.png" alt=""><div><b>Installer VIGIE sur ce téléphone</b><small>Icône sur l'écran d'accueil, plein écran, fonctionne sans internet.</small></div><button class="btn s" onclick="installApp()">Installer</button><button class="x" aria-label="Masquer" onclick="P().hideInstall=true;save();render(false)">×</button></div>`}
-function swUpdateBar(reg){const w=reg.waiting;if(!w)return;const d=document.createElement('div');d.className='upd';d.innerHTML='<span>Nouvelle version de VIGIE disponible</span><button class="btn s">Mettre à jour</button>';d.querySelector('button').onclick=()=>{w.postMessage('skipWaiting')};document.body.appendChild(d)}
+function swUpdateBar(reg){const w=reg.waiting;if(w)w.postMessage('skipWaiting')}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
- addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');if(reg.waiting)swUpdateBar(reg);
+ addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');MAJ_REG=reg;if(reg.waiting)swUpdateBar(reg);
   reg.addEventListener('updatefound',()=>{const n=reg.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)swUpdateBar(reg)})});
-  let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!hadCtl)return;reloaded=true;flush().finally(()=>location.reload())})}catch(e){console.warn('SW',e)}})}
+  let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!hadCtl)return;reloaded=true;majReload()})}catch(e){console.warn('SW',e)}})}
 /* ===== COMPTES UTILISATEURS (sur cet appareil) ===== */
 const ACC_COLORS=['#5046E5','#0F766E','#C2410C','#BE185D','#1D4ED8','#047857','#7C3AED','#B45309'];
 let ACC={list:[],last:null},CUR=null;

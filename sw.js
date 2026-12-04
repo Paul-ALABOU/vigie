@@ -1,8 +1,9 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.12.2';
+const VERSION='vigie-v1.13.0';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 const APP=new URL('./',location).pathname;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)))});
+// 1.13.0 : la nouvelle version prend la main tout de suite (mise à jour automatique)
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
@@ -12,10 +13,12 @@ self.addEventListener('fetch',e=>{
   if(url.origin!==location.origin)return;
   // le fichier Android n'est jamais mis en cache
   if(url.pathname.endsWith('.apk')||url.pathname.endsWith('.mobileconfig'))return;
+  // fichiers de données (numéro de version, liste des catalogues retirés...) : toujours lus sur internet
+  if(url.pathname.endsWith('.json'))return;
   if(r.mode==='navigate'){
     const isApp=url.pathname===APP||url.pathname===APP+'index.html';
     // application : réseau d'abord (mises à jour), copie locale si hors ligne
-    if(isApp){e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put('./index.html',c))}return res}).catch(()=>caches.match('./index.html')));return}
+    if(isApp){e.respondWith(fetch(url.href,{cache:'no-cache',credentials:'same-origin'}).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put('./index.html',c))}return res}).catch(()=>caches.match('./index.html')));return}
     // autres pages (aide à l'installation) : réseau, sinon copie
     e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));
     return;
