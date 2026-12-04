@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1a22">
 <title>Catalogue — VIGIE</title>
 <meta property="og:title" content="Feuilletez notre catalogue">
-<meta property="og:description" content="Touchez pour ouvrir le catalogue et commander sur WhatsApp.">
+<meta property="og:description" content="Feuilletez-le comme un livre : glissez le doigt vers la gauche pour tourner les pages, puis commandez sur WhatsApp.">
 <meta property="og:image" content="https://paul-alabou.github.io/vigie/livre/apercu.jpg">
 <meta property="og:type" content="website">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
@@ -30,9 +30,30 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .bar button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer}
 .bar button:disabled{opacity:.3}
 .bar span{min-width:92px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(20,19,28,.86);border-radius:99px;padding:10px 18px;font-weight:600;display:flex;gap:10px;align-items:center;white-space:nowrap;pointer-events:none;transition:opacity .5s}
-.hint i{font-style:normal;display:inline-block;animation:sw 1.4s ease-in-out infinite}
-@keyframes sw{0%{transform:translateX(14px)}60%,100%{transform:translateX(-14px);opacity:.2}}
+/* Guide « feuilletez comme un livre » : affiché à l'ouverture tant que le client n'a jamais tourné de page */
+.coach{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(14,13,20,.8);cursor:pointer;transition:opacity .35s}
+.coach[hidden]{display:none}
+.coach.off{opacity:0;pointer-events:none}
+.cc{max-width:330px;text-align:center;background:#fff;color:#1b1a22;border-radius:22px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cc h2{font-size:22px;line-height:1.2;margin:16px 0 8px}
+.cc p{font-size:16px;color:#4a4858;margin-bottom:6px}
+.cc p.s{font-size:13px;color:#8a8796;margin-bottom:16px}
+.cc button{width:100%;border:0;border-radius:99px;background:#1b1a22;color:#fff;font:700 16px/1 inherit;padding:15px;cursor:pointer}
+.demo{position:relative;width:150px;height:110px;margin:0 auto;perspective:500px}
+.demo .pg{position:absolute;top:0;width:75px;height:110px;border-radius:4px;background:linear-gradient(#e9e6f5 0 22%,#fff 22% 30%,#f1eff8 30% 100%)}
+.demo .l{left:0;box-shadow:inset -10px 0 14px -10px rgba(0,0,0,.25)}
+.demo .r{left:75px;background:linear-gradient(#f6c9b8 0 55%,#fff 55% 70%,#1b1a22 70% 76%,#fff 76%)}
+.demo .t{left:75px;transform-origin:left center;background:linear-gradient(#f6c9b8 0 55%,#fff 55% 70%,#1b1a22 70% 76%,#fff 76%);box-shadow:0 0 12px rgba(0,0,0,.18);animation:turn 2.4s ease-in-out infinite}
+@keyframes turn{0%,15%{transform:rotateY(0)}60%,100%{transform:rotateY(-180deg);filter:brightness(.85)}}
+.demo .h{position:absolute;font-size:38px;line-height:1;top:62px;left:118px;animation:hand 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+@keyframes hand{0%,10%{transform:translateX(0);opacity:0}15%{opacity:1}60%{transform:translateX(-110px);opacity:1}75%,100%{transform:translateX(-110px);opacity:0}}
+/* rappel discret sous le livre, jusqu'à la première page tournée */
+.tip{flex:none;text-align:center;font-size:14px;font-weight:600;color:#fff;padding:0 14px 4px;min-height:22px;transition:opacity .4s}
+.tip i{font-style:normal;display:inline-block;animation:sw 1.4s ease-in-out infinite}
+@keyframes sw{0%{transform:translateX(12px)}60%,100%{transform:translateX(-12px);opacity:.3}}
+.tip.off{opacity:0}
+.bar button.pulse{background:#1FAF5A;animation:pl 1.6s ease-out infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(31,175,90,.65)}100%{box-shadow:0 0 0 16px rgba(31,175,90,0)}}
 .msg{max-width:420px;text-align:center;padding:24px;color:#d6d4e2}
 .msg h1{font-size:22px;color:#fff;margin-bottom:8px}
 .load{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r 1s linear infinite}
@@ -40,15 +61,23 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .exp{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#F2780C;color:#fff;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .exp[hidden]{display:none}
 .exp a{flex:none;color:#F2780C;background:#fff;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:700}
-.foot{position:fixed;right:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.35)}
+.foot{flex:none;text-align:center;padding:0 10px 6px;font-size:11px;color:rgba(255,255,255,.35)}
 .foot a{color:inherit}
-@media (prefers-reduced-motion:reduce){.hint i,.load{animation:none}}
+@media (prefers-reduced-motion:reduce){.tip i,.load,.demo .t,.demo .h,.bar button.pulse{animation:none}}
 </style>
 </head>
 <body>
 <div class="top"><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div>
 <div class="exp" id="exp" hidden></div>
-<div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div><div class="hint" id="hint" hidden><i>👆</i> Glissez vers la gauche pour tourner la page</div></div>
+<div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div>
+<div class="coach" id="coach" hidden role="dialog" aria-label="Comment feuilleter"><div class="cc">
+ <div class="demo" aria-hidden="true"><div class="pg l"></div><div class="pg r"></div><div class="pg t"></div><span class="h">👆</span></div>
+ <h2>Feuilletez comme un livre</h2>
+ <p id="cct">Glissez votre doigt <b>de droite à gauche</b> pour tourner les pages.</p>
+ <p class="s">Touchez « Commander » sous un article pour commander sur WhatsApp.</p>
+ <button id="ccgo" type="button">Ouvrir le catalogue</button>
+</div></div></div>
+<div class="tip off" id="tip"></div>
 <div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button></div>
 <div class="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
 <script src="page-flip.browser.js"></script>
@@ -87,7 +116,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  const pf=new St.PageFlip(book,{width:sz.w,height:sz.h,size:'fixed',usePortrait:!two,showCover:true,maxShadowOpacity:.55,mobileScrollSupport:false,flippingTime:850,swipeDistance:24,clickEventForward:true,showPageCorners:true});
  pf.loadFromHTML(book.querySelectorAll('.page'));
  const N=d.pages.length,upd=()=>{const i=pf.getCurrentPageIndex();$('num').textContent=`${i+1} / ${N}`;$('prev').disabled=i<=0;$('next').disabled=i>=N-1};
- pf.on('flip',()=>{upd();$('hint').style.opacity=0});upd();$('bar').hidden=false;
+ pf.on('flip',()=>{upd();learnt()});upd();$('bar').hidden=false;
  $('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
  addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
  book.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
@@ -95,7 +124,22 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  let tx=null,ty=0,ti=0;book.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ti=pf.getCurrentPageIndex()},{passive:true});
  book.addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;
   if(!(Math.abs(dx)>45&&dy<Math.abs(dx)))return;let n=0;const chk=()=>{if(pf.getState()!=='read'&&n++<25)return setTimeout(chk,60);if(pf.getCurrentPageIndex()===ti)dx<0?pf.flipNext('bottom'):pf.flipPrev('bottom')};setTimeout(chk,80)},{passive:true});
- $('hint').hidden=false;setTimeout(()=>{$('hint').style.opacity=0},6000);
+ /* Guide pour les clients qui ne savent pas qu'il faut feuilleter */
+ const fine=matchMedia('(pointer:fine)').matches,vu=(()=>{try{return localStorage.getItem('vigie_livre_vu')==='1'}catch(e){return false}})();
+ if(fine){$('cct').innerHTML='Cliquez sur la page de droite (ou sur la flèche <b>›</b>) pour tourner les pages.'}
+ let done=false,peekT=0;
+ const tip=$('tip');tip.innerHTML=fine?'Cliquez sur la page ou sur <b>›</b> pour tourner les pages':'<i>👆</i> Glissez vers la gauche pour tourner les pages';
+ /* le coin de la page se soulève tout seul pour montrer qu'elle se tourne */
+ const peek=(k)=>{if(done)return;try{const fc=pf.getFlipController(),r=book.getBoundingClientRect();fc.showCorner({x:r.width-6,y:r.height-6});setTimeout(()=>{try{fc.stopMove()}catch(e){}},900)}catch(e){}
+  if(k>1)peekT=setTimeout(()=>peek(k-1),3500)};
+ const nudge=()=>{if(done)return;tip.classList.remove('off');$('next').classList.add('pulse');peekT=setTimeout(()=>peek(3),500)};
+ function learnt(){if(done)return;done=true;clearTimeout(peekT);tip.classList.add('off');$('next').classList.remove('pulse');closeCoach();try{localStorage.setItem('vigie_livre_vu','1')}catch(e){}}
+ const coach=$('coach');function closeCoach(){if(coach.hidden||coach.classList.contains('off'))return;coach.classList.add('off');setTimeout(()=>{coach.hidden=true},400);nudge()}
+ coach.addEventListener('click',closeCoach);
+ /* si le client glisse déjà sur le guide, on tourne directement la page */
+ let cx=null;coach.addEventListener('touchstart',e=>{cx=e.touches[0].clientX},{passive:true});
+ coach.addEventListener('touchend',e=>{if(cx==null)return;const dx=e.changedTouches[0].clientX-cx;cx=null;if(dx<-40){closeCoach();setTimeout(()=>pf.flipNext('bottom'),350)}},{passive:true});
+ if(!vu&&N>1){coach.hidden=false}else if(N>1){nudge();setTimeout(()=>{if(!done)tip.classList.add('off')},7000)}
  addEventListener('orientationchange',()=>setTimeout(()=>location.reload(),300));
  window.__pf=pf}
 start();

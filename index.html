@@ -1611,7 +1611,7 @@ async function pageCover(title,L,star){const{c,x}=pdfCanvas(),e=D.entreprise,c1=
  bk(x,`${L.length} article${L.length>1?'s':''}${PDFD_EXP?'  ·  prix valables jusqu\'au '+fd(PDFD_EXP):''}`,56,ty0+150,30,500,PK.mut,BW-112);
  const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=ty0+190,thh=Math.max(150,Math.min(Math.round(tw2*.95),BH-190-(ty0+190)));for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,thh,0,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,thh],uri:u})}
  const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp');
- bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,28,600,PK.mut,BW-112,'center');return{c,links}}
+ bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,30,700,PK.ink,BW-112,'center');return{c,links}}
 /* sommaire + comment commander */
 function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez un article','et notez sa référence, par exemple '+ex],[wa?'Touchez « Commander »':'Envoyez-nous la référence',wa?'ou écrivez au '+wa+' sur WhatsApp':'avec la quantité souhaitée'],['Payez simplement',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
  st.forEach(([a,b],i)=>{const y=Y+i*150;x.fillStyle=c1;x.beginPath();x.arc(X+40,y+8,38,0,7);x.fill();x.fillStyle='#fff';x.font=`800 40px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),X+40,y+10);x.textBaseline='alphabetic';x.textAlign='left';
@@ -1955,7 +1955,7 @@ async function livreGo(){if(!PDFD)return;if(!livreOn())return livreSoon();
   await livreUp('raw',new Blob([JSON.stringify(data)],{type:'application/json'}),`vigie/${id}/catalogue.json`);
   LIVRE={key:PDFD.url,id,url:`${LIVRE_URL}#c=${LIVRE_CFG.cloud}/${id}`};livreShare()}
  catch(e){console.warn(e);closeM();toast('Mise en ligne impossible pour le moment. Vérifiez internet et réessayez.')}}
-function livreText(){return`📖 *${D.entreprise.nom}* — ${PDFD.title}\nFeuilletez notre catalogue comme un magazine et commandez en un geste :\n${LIVRE.url}`}
+function livreText(){return`📖 *${D.entreprise.nom}* — ${PDFD.title}\nFeuilletez notre catalogue comme un livre et commandez en un geste :\n${LIVRE.url}\n👉 Ouvrez le lien puis glissez votre doigt vers la gauche pour tourner les pages.`}
 async function livreShare(){const t=livreText(),cover=new File([PDFD.pages[0].blob],'Catalogue_'+slug(PDFD.title)+'.jpg',{type:'image/jpeg'});
  modal(`<h2>Votre livre est en ligne ✓</h2><p class="hint" style="margin-bottom:12px">Envoyez le lien : vos clients ouvrent le catalogue et le feuillettent en glissant le doigt de droite à gauche. Les boutons <b>COMMANDER</b> ouvrent votre WhatsApp.</p>
  <div class="lv-link"><input id="lv_u" readonly value="${esc(LIVRE.url)}" aria-label="Lien du livre"><button class="btn l s" onclick="livreCopy()">Copier</button></div>
