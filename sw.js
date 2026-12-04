@@ -1,5 +1,5 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.13.0';
+const VERSION='vigie-v1.14.0';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 const APP=new URL('./',location).pathname;
 // 1.13.0 : la nouvelle version prend la main tout de suite (mise à jour automatique)

@@ -54,6 +54,31 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .tip.off{opacity:0}
 .bar button.pulse{background:#1FAF5A;animation:pl 1.6s ease-out infinite}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(31,175,90,.65)}100%{box-shadow:0 0 0 16px rgba(31,175,90,0)}}
+.tabs{flex:none;display:flex;gap:6px;margin:0 14px 6px;padding:4px;border-radius:99px;background:rgba(255,255,255,.1)}
+.tabs[hidden]{display:none}
+.stage[hidden],.bar[hidden],.tip[hidden]{display:none}
+.tabs button{flex:1;border:0;border-radius:99px;padding:10px 8px;background:none;color:#fff;font:700 15px/1 inherit;cursor:pointer}
+.tabs button.on{background:#fff;color:#1b1a22}
+.shop{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 110px;-webkit-overflow-scrolling:touch}
+.shop[hidden]{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.chips button{flex:none;border:0;border-radius:99px;padding:9px 14px;background:rgba(255,255,255,.12);color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.chips button.on{background:#fff;color:#1b1a22}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.it{background:#fff;color:#1b1a22;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.it canvas{width:100%;aspect-ratio:1;display:block;background:#eee}
+.it .b{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.it .n{font-weight:800;font-size:14px;line-height:1.25;text-transform:uppercase}
+.it .d{font-size:12px;color:#77757f;line-height:1.3}
+.it .p{font-weight:800;font-size:17px;margin-top:auto}.it .p.pr{color:#E5484D}.it .p s{color:#8c8c93;font-weight:500;font-size:13px;margin-left:6px}
+.it .add{margin-top:6px;border:0;border-radius:99px;background:#141414;color:#fff;font:700 15px/1 inherit;padding:12px;cursor:pointer}
+.it .q{margin-top:6px;display:flex;align-items:center;justify-content:space-between;background:#E8F7EE;border-radius:99px}
+.it .q button{width:44px;height:44px;border:0;border-radius:50%;background:#1FAF5A;color:#fff;font:800 22px/1 inherit;cursor:pointer}
+.it .q b{font-size:17px}
+.cart{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:18px;background:#1FAF5A;color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.6)}
+.cart[hidden]{display:none}
+.cart span{flex:1;font-weight:700;line-height:1.25}.cart small{display:block;font-weight:600;opacity:.9}
+.cart a{flex:none;background:#fff;color:#137a3f;border-radius:99px;padding:12px 16px;font-weight:800;text-decoration:none}
 .msg{max-width:420px;text-align:center;padding:24px;color:#d6d4e2}
 .msg h1{font-size:22px;color:#fff;margin-bottom:8px}
 .load{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r 1s linear infinite}
@@ -69,15 +94,18 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 <body>
 <div class="top"><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div>
 <div class="exp" id="exp" hidden></div>
+<div class="tabs" id="tabs" hidden role="tablist"><button id="t_book" class="on" role="tab" aria-selected="true">📖 Feuilleter</button><button id="t_shop" role="tab" aria-selected="false">🛍️ Boutique</button></div>
 <div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div>
 <div class="coach" id="coach" hidden role="dialog" aria-label="Comment feuilleter"><div class="cc">
  <div class="demo" aria-hidden="true"><div class="pg l"></div><div class="pg r"></div><div class="pg t"></div><span class="h">👆</span></div>
  <h2>Feuilletez comme un livre</h2>
  <p id="cct">Glissez votre doigt <b>de droite à gauche</b> pour tourner les pages.</p>
- <p class="s">Touchez « Commander » sous un article pour commander sur WhatsApp.</p>
+ <p class="s" id="ccs">Touchez « Commander » sous un article pour commander sur WhatsApp.</p>
  <button id="ccgo" type="button">Ouvrir le catalogue</button>
 </div></div></div>
 <div class="tip off" id="tip"></div>
+<div class="shop" id="btq" hidden><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div>
+<div class="cart" id="cart" hidden><span id="cart_t"></span><a id="cart_go" href="#" target="_blank" rel="noopener">Commander</a></div>
 <div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button></div>
 <div class="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
 <script src="page-flip.browser.js"></script>
@@ -141,7 +169,35 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  coach.addEventListener('touchend',e=>{if(cx==null)return;const dx=e.changedTouches[0].clientX-cx;cx=null;if(dx<-40){closeCoach();setTimeout(()=>pf.flipNext('bottom'),350)}},{passive:true});
  if(!vu&&N>1){coach.hidden=false}else if(N>1){nudge();setTimeout(()=>{if(!done)tip.classList.add('off')},7000)}
  addEventListener('orientationchange',()=>setTimeout(()=>location.reload(),300));
+ shopInit(d,src,wa,shop,pf);
  window.__pf=pf}
+/* Vue « Boutique » : le catalogue comme un petit site. Le client choisit plusieurs articles,
+   voit le total et envoie UNE commande WhatsApp (lisible par VIGIE : références + quantités). */
+function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080,H=+d.h||1920;
+ const items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)).slice(0,200);
+ if(!items.length)return;const num=n=>Math.round(+n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ');
+ const tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
+ $('tabs').hidden=false;$('ccs').innerHTML='Ou touchez <b>🛍️ Boutique</b> pour choisir plusieurs articles et commander en une fois.';
+ const cats=[...new Set(items.map(q=>String(q.c||'')).filter(Boolean))];let cat='',cart=new Map(),built=false;
+ const imgs={};const pg=g=>imgs[g]||(imgs[g]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.base+d.pages[g].img}));
+ function draw(cv,q){pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r,s=Math.min(w,h);cv.width=cv.height=360;cv.getContext('2d').drawImage(im,(x+(w-s)/2)*k,(y+(h-s)/2)*k,s*k,s*k,0,0,360,360)})}
+ function card(q,i){const n=cart.get(q.f)||0;return`<div class="it" data-i="${i}"><canvas aria-hidden="true"></canvas><div class="b"><span class="n">${esc(q.n)}</span>${q.d?`<span class="d">${esc(q.d)}</span>`:''}<span class="p ${q.o>0?'pr':''}">${num(q.p)} F${q.o>0?`<s>${num(q.o)} F</s>`:''}</span>
+  ${n?`<div class="q"><button data-a="-" aria-label="Retirer un">−</button><b>${n}</b><button data-a="+" aria-label="Ajouter un">+</button></div>`:`<button class="add" data-a="+">+ Ajouter</button>`}</div></div>`}
+ function grid(){const L=items.map((q,i)=>[q,i]).filter(([q])=>!cat||q.c===cat);$('grid').innerHTML=L.map(([q,i])=>card(q,i)).join('');$('grid').querySelectorAll('.it').forEach(el=>draw(el.querySelector('canvas'),items[+el.dataset.i]))}
+ function chips(){$('chips').innerHTML=cats.length>1?['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'Tout'}</button>`).join(''):''}
+ function bar(){let n=0,tot=0;cart.forEach((k,f)=>{const q=items.find(x=>x.f===f);n+=k;tot+=k*q.p});const c=$('cart');c.hidden=!n;if(!n)return;
+  $('cart_t').innerHTML=`🛒 ${n} article${n>1?'s':''}<small>Total : ${num(tot)} F</small>`;
+  const lines=[...cart].map(([f,k])=>{const q=items.find(x=>x.f===f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
+  const t=`Bonjour ${shop} 👋\nJe souhaite commander dans votre catalogue${d.title?' « '+d.title+' »':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(tot)} F${/^CAT-[\w-]{4,12}$/.test(d.code||'')?'\nCatalogue : '+d.code:''}\n\nMerci de me confirmer la disponibilité.`;
+  $('cart_go').href=tel?`https://wa.me/${tel}?text=${encodeURIComponent(t)}`:`https://wa.me/?text=${encodeURIComponent(t)}`}
+ $('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.it'),q=items[+el.dataset.i],n=(cart.get(q.f)||0)+(b.dataset.a==='+'?1:-1);
+  n>0?cart.set(q.f,Math.min(n,99)):cart.delete(q.f);const tmp=document.createElement('div');tmp.innerHTML=card(q,+el.dataset.i);const nw=tmp.firstElementChild;nw.querySelector('canvas').replaceWith(el.querySelector('canvas'));el.replaceWith(nw);bar()});
+ $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;cat=b.dataset.c;chips();grid()});
+ const show=s=>{$('t_book').classList.toggle('on',!s);$('t_shop').classList.toggle('on',s);$('t_book').setAttribute('aria-selected',!s);$('t_shop').setAttribute('aria-selected',s);
+  $('stage').hidden=s;$('bar').hidden=s;$('tip').hidden=s;$('btq').hidden=!s;if(s){$('cart').hidden=true;bar();if(!built){built=true;chips();grid()}}else $('cart').hidden=true;
+  try{const c=$('coach');if(s&&c&&!c.hidden)c.click()}catch(e){}};
+ $('t_book').onclick=()=>show(false);$('t_shop').onclick=()=>show(true);
+ if(/(^|&)v=boutique(&|$)/.test(location.hash.slice(1)))show(true)}
 start();
 }
 </script>
