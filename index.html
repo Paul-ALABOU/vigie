@@ -1558,8 +1558,8 @@ function pdfPhoto(x,img,p,X,Y,W,H,r,bgc){x.save();rRect(x,X,Y,W,H,r);x.clip();
  x.restore()}
 function pdfBadges(x,p,X,Y,size){let bx=X;catBadges(p).filter(b=>b[1]!=='Rupture').forEach(([k,t])=>{x.font=`800 ${size}px ${FONT}`;try{x.letterSpacing='1px'}catch(e){}const w=x.measureText(UP(t)).width+size*1.3,h=size*1.9;x.fillStyle=k==='r'?PK.red:PK.ink;x.fillRect(bx,Y,w,h);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(UP(t),bx+size*.65,Y+h/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}bx+=w+8})}
 function waIco(x,cx,cy,r,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=Math.max(2,r*.2);x.beginPath();x.arc(cx,cy,r*.86,Math.PI*.72,Math.PI*2.62);x.lineTo(cx-r*1.02,cy+r*1.02);x.closePath();x.stroke();x.beginPath();x.arc(cx,cy,r*.3,0,7);x.fill();x.restore()}
-function orderBtn(x,X,Y,W,H,u,links,label){if(!u)return;x.fillStyle=PK.ink;rRect(x,X,Y,W,H,H/2);x.fill();const fs=Math.max(26,Math.round(H*.4));x.font=`700 ${fs}px ${FONT}`;try{x.letterSpacing='.5px'}catch(e){}const t=label||'Commander',tw=x.measureText(t).width,ir=H*.22,gw=ir*2+14+tw,sx=X+(W-gw)/2;
- waIco(x,sx+ir,Y+H/2,ir,PK.wa);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,sx+ir*2+14,Y+H/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}links.push({r:[X-6,Y-6,W+12,H+12],uri:u})}
+function orderBtn(x,X,Y,W,H,u,links,label,T){if(!u)return;const bf=T&&T.dark?'#fff':PK.ink,tf=T&&T.dark?PK.ink:'#fff';x.fillStyle=bf;rRect(x,X,Y,W,H,H/2);x.fill();const fs=Math.max(26,Math.round(H*.4));x.font=`700 ${fs}px ${FONT}`;try{x.letterSpacing='.5px'}catch(e){}const t=label||'Commander',tw=x.measureText(t).width,ir=H*.22,gw=ir*2+14+tw,sx=X+(W-gw)/2;
+ waIco(x,sx+ir,Y+H/2,ir,PK.wa);x.fillStyle=tf;x.textBaseline='middle';x.fillText(t,sx+ir*2+14,Y+H/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}links.push({r:[X-6,Y-6,W+12,H+12],uri:u})}
 function priceRow(x,p,X,Y,size,maxW){const promo=pPromo(p);x.font=`800 ${size}px ${FONT}`;x.fillStyle=promo?PK.red:PK.ink;const pt=num(pPrix(p))+' F';x.fillText(pt,X,Y);
  if(promo){const w=x.measureText(pt).width,fs=Math.max(28,Math.round(size*.55));x.font=`500 ${fs}px ${FONT}`;x.fillStyle=PK.mut;const ot=num(p.vente)+' F';if(w+16+x.measureText(ot).width<=maxW){x.fillText(ot,X+w+14,Y);x.fillRect(X+w+12,Y-fs*.34,x.measureText(ot).width+4,2.5)}}}
 /* carte verticale : aplat + photo en haut, bloc blanc épuré en bas (1.12 : textes de 28 px au moins, catégorie retirée) */
@@ -1579,13 +1579,19 @@ async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p
  if(p.desc)bk(x,p.desc,tx,y,30,500,PK.mut,tw,'left',3,40);
  priceRow(x,p,tx,Y+H-pad-80-34,56,tw);orderBtn(x,tx,Y+H-pad-76,tw,76,u,links)}
 /* bandeau haut et pied de page, très épurés */
-function pageTop(x,logo,kicker,title,sub,n,N){const c1=cssVar('--primary','#5046E5'),e=D.entreprise;let lx=56;
+function pageTop(x,logo,kicker,title,sub,n,N,T){const c1=T?T.fg:cssVar('--primary','#5046E5'),ink=T?T.fg:PK.ink,mut=T?T.mu:PK.mut,e=D.entreprise;let lx=56;
  if(logo){x.save();x.beginPath();x.arc(56+28,84,28,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(50/logo.naturalWidth,50/logo.naturalHeight);x.drawImage(logo,84-logo.naturalWidth*k/2,84-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();lx=128}
- bk(x,UP(e.nom),lx,96,30,800,PK.ink,620,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,96,28,700,PK.mut,200,'right',1,0,2);
- x.fillStyle=PK.line;x.fillRect(56,132,BW-112,2);
- if(kicker)bk(x,UP(kicker),56,192,28,800,c1,BW-112,'left',1,0,5);bk(x,UP(title),56,258,60,800,PK.ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,300,30,500,PK.mut,BW-112)}
-function pageFoot(x,n,N,ex){const wa=waNum();bk(x,ex?'Touchez « Commander » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1876,30,600,PK.mut,BW-112,'center')}
-const pdfCanvas=()=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
+ bk(x,UP(e.nom),lx,96,30,800,ink,620,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,96,28,700,mut,200,'right',1,0,2);
+ x.fillStyle=T?T.ln:PK.line;x.fillRect(56,132,BW-112,2);
+ if(kicker)bk(x,UP(kicker),56,192,28,800,c1,BW-112,'left',1,0,5);bk(x,UP(title),56,258,60,800,ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,300,30,500,mut,BW-112)}
+function pageFoot(x,n,N,ex,T){const wa=waNum();bk(x,ex?'Touchez « Commander » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1876,30,600,T?T.mu:PK.mut,BW-112,'center')}
+const pdfCanvas=(bg)=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=bg||PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
+/* 1.12.2 : couvertures (1re, 2e) et dernière page aux couleurs de la boutique (couleur choisie dans VIGIE).
+   Texte blanc ou noir selon ce qui se lit le mieux sur cette couleur. */
+function brandTh(){const c1=cssVar('--primary','#5046E5');let r=80,g=70,b=229;const h=c1.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i),m=c1.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i);
+ if(h){let s=h[1];if(s.length===3)s=s.replace(/./g,'$&$&');const n=parseInt(s,16);r=n>>16&255;g=n>>8&255;b=n&255}else if(m){r=+m[1];g=+m[2];b=+m[3]}
+ const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},L=.2126*f(r)+.7152*f(g)+.0722*f(b),dark=1.05/(L+.05)>=(L+.05)/.057;
+ return{bg:`rgb(${r},${g},${b})`,dark,fg:dark?'#fff':PK.ink,mu:dark?'rgba(255,255,255,.8)':'rgba(20,20,20,.7)',ln:dark?'rgba(255,255,255,.3)':'rgba(20,20,20,.2)'}}
 /* page de produits : 1 à 4 articles */
 async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),links=[],logo=await logoImg();pageTop(x,logo,kicker,title,sub,n,N);
  const X=56,Y=340,W=BW-112,H=1470,g=28,k=items.length;
@@ -1595,11 +1601,11 @@ async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),l
  else{const w2=(W-g)/2,h2=(H-g)/2;for(let i=0;i<4;i++)await cardB(x,items[i],X+(i%2)*(w2+g),Y+Math.floor(i/2)*(h2+g),w2,h2,h2-340,links,i)}
  pageFoot(x,n,N,items[0]&&items[0].ref);return{c,links}}
 /* couverture */
-async function pageCover(title,L,star){const{c,x}=pdfCanvas(),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
+async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=T.fg,links=[],logo=await logoImg();
  const pool=[...star,...L.filter(p=>!star.includes(p))],hero=pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
  /* en-tête de marque : logo, nom, accroche de la boutique */
  let hx=56;if(logo){x.save();x.beginPath();x.arc(56+44,104,44,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(80/logo.naturalWidth,80/logo.naturalHeight);x.drawImage(logo,100-logo.naturalWidth*k/2,104-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();hx=168}
- bk(x,UP(e.nom),hx,e.slogan?98:116,38,800,PK.ink,BW-hx-56,'left',1,0,3);if(e.slogan)bk(x,e.slogan,hx,140,30,500,PK.mut,BW-hx-56,'left',1);
+ bk(x,UP(e.nom),hx,e.slogan?98:116,38,800,T.fg,BW-hx-56,'left',1,0,3);if(e.slogan)bk(x,e.slogan,hx,140,30,500,T.mu,BW-hx-56,'left',1);
  x.fillStyle=c1;x.fillRect(56,190,90,8);
  const BX=56,BY=226,BWd=BW-112,BHh=900;pdfPhoto(x,himg,hero,BX,BY,BWd,BHh,0,tileCol(himg,0));const hu=waLink(hero);if(hu)links.push({r:[BX,BY,BWd,BHh],uri:hu});
  /* étiquette du produit vedette, jamais coupée (2 lignes au besoin) */
@@ -1607,30 +1613,29 @@ async function pageCover(title,L,star){const{c,x}=pdfCanvas(),e=D.entreprise,c1=
  const lw=Math.min(Math.round(BWd*.62),Math.max(x.measureText(lab).width,x.measureText(pr).width+(pro?140:0))+64),ll=wrap(x,lab,lw-64,2),lh=ll.length*38+74;
  x.fillStyle='#fff';x.fillRect(BX+30,BY+BHh-30-lh,lw,lh);ll.forEach((t,k)=>bk(x,t,BX+62,BY+BHh-30-lh+52+k*38,30,800,PK.ink,lw-40,'left',1,0,0));
  bk(x,pr,BX+62,BY+BHh-58,30,700,pro?PK.red:PK.mut,lw-64,'left',1);if(pro){x.font=`700 30px ${FONT}`;const pw=x.measureText(pr).width;x.fillStyle=PK.red;x.fillRect(BX+62+pw+16,BY+BHh-86,x.measureText(pro).width+24,40);bk(x,pro,BX+62+pw+28,BY+BHh-57,26,800,'#fff',200,'left',1)}
- const ty0=BY+BHh+96;bk(x,UP(PDFD_K||'Catalogue'),56,ty0,30,800,c1,BW-112,'left',1,0,7);bk(x,UP(title),56,ty0+96,92,800,PK.ink,BW-112,'left',1,0,0);
- bk(x,`${L.length} article${L.length>1?'s':''}${PDFD_EXP?'  ·  prix valables jusqu\'au '+fd(PDFD_EXP):''}`,56,ty0+150,30,500,PK.mut,BW-112);
+ const ty0=BY+BHh+96;bk(x,UP(PDFD_K||'Catalogue'),56,ty0,30,800,c1,BW-112,'left',1,0,7);bk(x,UP(title),56,ty0+96,92,800,T.fg,BW-112,'left',1,0,0);
+ bk(x,`${L.length} article${L.length>1?'s':''}${PDFD_EXP?'  ·  prix valables jusqu\'au '+fd(PDFD_EXP):''}`,56,ty0+150,30,500,T.mu,BW-112);
  const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=ty0+190,thh=Math.max(150,Math.min(Math.round(tw2*.95),BH-190-(ty0+190)));for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,thh,0,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,thh],uri:u})}
- const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp');
- bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,30,700,PK.ink,BW-112,'center');return{c,links}}
+ const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp',T);
+ bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
 /* sommaire + comment commander */
 function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez un article','et notez sa référence, par exemple '+ex],[wa?'Touchez « Commander »':'Envoyez-nous la référence',wa?'ou écrivez au '+wa+' sur WhatsApp':'avec la quantité souhaitée'],['Payez simplement',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
  st.forEach(([a,b],i)=>{const y=Y+i*150;x.fillStyle=c1;x.beginPath();x.arc(X+40,y+8,38,0,7);x.fill();x.fillStyle='#fff';x.font=`800 40px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),X+40,y+10);x.textBaseline='alphabetic';x.textAlign='left';
   x.fillStyle=ink;x.font=`700 38px ${FONT}`;x.fillText(wrap(x,a,W-120,1)[0],X+110,y);x.fillStyle=mut;x.font=`500 30px ${FONT}`;wrap(x,b,W-120,2).forEach((l,k)=>x.fillText(l,X+110,y+46+k*36))})}
-async function pageSummary(toc,n,N,ex){const{c,x}=pdfCanvas(),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'Sommaire','Au programme',`${toc.reduce((s,t)=>s+t.nb,0)} articles · ${toc.length} rayon${toc.length>1?'s':''}`,n,N);
+async function pageSummary(toc,n,N,ex){const Th=brandTh(),{c,x}=pdfCanvas(Th.bg),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'Sommaire','Au programme',`${toc.reduce((s,t)=>s+t.nb,0)} articles · ${toc.length} rayon${toc.length>1?'s':''}`,n,N,Th);
  const T=toc.slice(0,8),y1=340,avail=1180-y1,rh=Math.min(160,Math.floor(avail/Math.max(1,T.length))),bh=rh-16;
  for(let i=0;i<T.length;i++){const t=T[i],y=y1+i*rh;x.fillStyle=PK.card;x.fillRect(56,y,BW-112,bh);const im=t.p?await photoImg(t.p):null;pdfPhoto(x,im,t.p||{nom:t.cat},56,y,bh,bh,0,im?tileCol(im,i):TILES[i%TILES.length]);
   bk(x,String(i+1).padStart(2,'0'),56+bh+32,y+bh/2-6,26,800,c1,80,'left',1,0,2);bk(x,UP(t.cat),56+bh+32,y+bh/2+34,Math.min(36,bh*.3),800,PK.ink,BW-112-bh-330,'left',1,0,1);
   bk(x,`${t.nb} article${t.nb>1?'s':''} · p. ${t.page} →`,BW-88,y+bh/2+12,28,700,PK.mut,300,'right');links.push({r:[56,y,BW-112,bh],dest:t.page-1})}
  const y0=y1+T.length*rh+24;x.fillStyle=PK.card;x.fillRect(56,y0,BW-112,620);x.fillStyle=c1;x.fillRect(56,y0,BW-112,8);bk(x,'COMMENT COMMANDER ?',96,y0+96,40,800,PK.ink,BW-192,'left',1,0,1);howTo(x,96,y0+196,BW-192,c1,PK.ink,PK.mut,ex);
- pageFoot(x,n,N);return{c,links}}
-async function pageBack(n,N,ex){const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d'),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
- x.fillStyle=PK.ink;x.fillRect(0,0,BW,BH);
+ pageFoot(x,n,N,0,Th);return{c,links}}
+async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
  if(logo){x.save();x.beginPath();x.arc(BW/2,230,64,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(104/logo.naturalWidth,104/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,230-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
- bk(x,UP(e.nom),BW/2,logo?360:300,30,800,'#fff',BW-112,'center',1,0,6);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,logo?410:350,26,500,'rgba(255,255,255,.7)',BW-112,'center');
- bk(x,'MERCI !',BW/2,600,120,800,'#fff',BW-112,'center',1,0,2);bk(x,'Une question ? Écrivez-nous.',BW/2,670,34,500,'rgba(255,255,255,.75)',BW-112,'center');
- x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=c1;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
- const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp');
- bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,30,500,'rgba(255,255,255,.7)',BW-112,'center');if(PDFD_C)bk(x,'Catalogue '+PDFD_C,BW/2,1752,28,600,'rgba(255,255,255,.5)',BW-112,'center');
+ bk(x,UP(e.nom),BW/2,logo?360:300,30,800,T.fg,BW-112,'center',1,0,6);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,logo?410:350,28,500,T.mu,BW-112,'center');
+ bk(x,'MERCI !',BW/2,600,120,800,T.fg,BW-112,'center',1,0,2);bk(x,'Une question ? Écrivez-nous.',BW/2,670,34,500,T.mu,BW-112,'center');
+ x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=T.dark?c1:PK.ink;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
+ const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp',T);
+ bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,30,500,T.mu,BW-112,'center');if(PDFD_C)bk(x,'Catalogue '+PDFD_C,BW/2,1752,28,600,T.mu,BW-112,'center');
  return{c,links}}
 /* --- écriture du fichier PDF (images JPEG + liens) --- */
 function pdfHexUtf16(s){let h='FEFF';for(const ch of String(s)){const cp=ch.codePointAt(0);if(cp>0xFFFF){const v=cp-0x10000;h+=(0xD800+(v>>10)).toString(16).padStart(4,'0')+(0xDC00+(v&0x3FF)).toString(16).padStart(4,'0')}else h+=cp.toString(16).padStart(4,'0')}return'<'+h.toUpperCase()+'>'}
