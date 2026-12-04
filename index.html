@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.cloudinary.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.cloudinary.com https://efuflqmlyeyfuwxzpcpq.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5046E5">
@@ -655,6 +655,9 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 .btn.ez-cam,.btn.ez-cam:hover{color:#fff}
 .ph-box .ph-empty{font-size:44px!important;color:inherit}
 .cat-kick .vx{width:34px;height:34px;font-size:17px;letter-spacing:0}
+/* 1.15 : retrouver mon compte */
+.btn.cl-find{flex-direction:column;gap:2px;margin:0 0 12px;background:#fff;color:var(--primary);border:2px solid var(--primary)}
+.btn.cl-find small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
 /* Récupération d'une ancienne VIGIE (écran d'accueil) */
 .lk .recup{margin:0 0 16px;padding:10px 14px;border-radius:14px;background:rgba(80,70,229,.06);text-align:center}
 .lk .recup summary{cursor:pointer;font-weight:700;color:var(--primary);font-size:15px;list-style:none}
@@ -2039,7 +2042,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.14.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.15.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2172,6 +2175,176 @@ async function ezAffiche(url){url=url||(P().livre&&P().livre.u);if(!url)return t
  <img src="${u}" alt="Affiche QR code de la boutique" style="width:100%;max-width:320px;display:block;margin:0 auto 12px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)">
  <div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><a class="btn l" href="${u}" download="${esc(f.name)}">💾 Enregistrer</a>${navigator.canShare&&navigator.canShare({files:[f]})?'<button class="btn" id="ez_aff">📲 Envoyer</button>':''}</div>`);
  const sb=document.getElementById('ez_aff');if(sb)sb.onclick=async()=>{try{await navigator.share({files:[f],text:'Scannez pour voir notre catalogue : '+url})}catch(err){}}}
+/* ================= COMPTE EN LIGNE ET SYNCHRONISATION (1.15) =================
+   Un même commerçant retrouve les mêmes données sur son téléphone et sur son ordinateur.
+   - Identifiant : son numéro de téléphone + son code VIGIE à 6 chiffres.
+   - Les données partent CHIFFRÉES (clé tirée du code) : le serveur et l'administrateur ne peuvent
+     pas lire les ventes, clients, produits… L'administrateur voit seulement la fiche du compte
+     (boutique, prénom, numéro, ville, dates, nombre de produits et de catalogues).
+   - Les photos sont envoyées une seule fois chacune (chiffrées elles aussi).
+   - Chaque appareil envoie ses changements quelques secondes après un enregistrement et relit
+     ceux de l'autre appareil (ouverture, retour dans l'appli, toutes les minutes).
+   - Conflit (deux appareils modifiés hors ligne) : les deux versions sont fusionnées, ligne par ligne.
+   Serveur : Supabase (projet de VIGIE). SB.url vide = fonction désactivée. */
+const SB={url:"https://efuflqmlyeyfuwxzpcpq.supabase.co",key:"sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN"};
+const SB_ON=()=>!!(SB.url&&SB.key)&&typeof fetch==='function'&&cryptoOK();
+const SYN={tok:null,exp:0,uid:null,pw:null,k:null,busy:false,timer:0,st:'',at:0,err:''};
+/* ---------- numéro, identifiants ---------- */
+function telNorm(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null}
+const telAff=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
+const cloudMail=t=>`t${t}@comptes.vigie.app`;
+async function cloudPw(t,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vigie|'+t+'|'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function sha(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* ---------- appels au serveur ---------- */
+async function sbReq(path,o={},tok){if(!SB_ON())throw new Error('off');if(navigator.onLine===false)throw new Error('horsligne');
+ const h=Object.assign({apikey:SB.key},tok?{Authorization:'Bearer '+tok}:{},o.json!==undefined?{'Content-Type':'application/json'}:{},o.h||{});
+ const r=await fetch(SB.url+path,{method:o.m||(o.json!==undefined||o.body!==undefined?'POST':'GET'),headers:h,body:o.json!==undefined?JSON.stringify(o.json):o.body,cache:'no-store'});
+ const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
+ if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}return j}
+async function sbLogin(t,pw){const j=await sbReq('/auth/v1/token?grant_type=password',{json:{email:cloudMail(t),password:pw}});return{tok:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,uid:j.user&&j.user.id}}
+async function sbSignup(t,pw){const j=await sbReq('/auth/v1/signup',{json:{email:cloudMail(t),password:pw,data:{tel:t}}});
+ if(!j||!j.access_token)throw Object.assign(new Error('confirmation'),{code:'confirm'});return{tok:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,uid:j.user&&j.user.id}}
+const sbExists=e=>/already|registered|exists/i.test(e&&(e.message+' '+(e.code||'')));
+const sbBadPw=e=>e&&(e.status===400||e.code==='invalid_credentials')&&/invalid|credentials/i.test(e.message+' '+(e.code||''));
+async function sbTok(){if(SYN.tok&&Date.now()<SYN.exp)return SYN.tok;const t=CUR.cloud.tel,s=await sbLogin(t,SYN.pw);Object.assign(SYN,s);return SYN.tok}
+/* ---------- secrets du compte en ligne, gardés chiffrés avec la clé du compte local ---------- */
+async function cloudKey(pin,sel){return deriveKey(String(pin),sel)}
+async function cloudWrap(pw,k){return encStr(JSON.stringify({pw,k:b64e(await crypto.subtle.exportKey('raw',k))}))}
+async function cloudUnwrap(a){const o=JSON.parse(await decStr(a.cloud.w));SYN.pw=o.pw;SYN.k=await crypto.subtle.importKey('raw',b64d(o.k),{name:'AES-GCM'},true,['encrypt','decrypt'])}
+/* ---------- photos : envoyées une fois, remplacées par « ph:empreinte » dans les données ---------- */
+const PHC=new Map();
+async function phHash(d){if(PHC.has(d))return PHC.get(d);const h=await sha(d);if(PHC.size>800)PHC.clear();PHC.set(d,h);return h}
+function phSent(){try{return new Set(JSON.parse(localStorage.getItem('vigie_ph_'+CUR.id)||'[]'))}catch(e){return new Set()}}
+function phSave(s){try{localStorage.setItem('vigie_ph_'+CUR.id,JSON.stringify([...s].slice(-3000)))}catch(e){}}
+async function cloudLite(x){const o=JSON.parse(JSON.stringify(x)),up=[];
+ const conv=async v=>{if(typeof v!=='string'||!v.startsWith('data:image'))return v;const h=await phHash(v);up.push([h,v]);return'ph:'+h};
+ for(const p of o.produits||[])p.photo=await conv(p.photo);if(o.entreprise)o.entreprise.logo=await conv(o.entreprise.logo);return{o,up}}
+async function phUpload(list,tok){const sent=phSent();let n=0;
+ for(const [h,v] of list){if(sent.has(h))continue;const body=await encStr(v,SYN.k);
+  try{await sbReq(`/storage/v1/object/photos/${SYN.uid}/${h}`,{body,h:{'Content-Type':'text/plain','x-upsert':'false'}},tok)}catch(e){if(!(e.status===409||/exist|duplicate/i.test(e.message)))throw e}
+  sent.add(h);if(++n%10===0)phSave(sent)}phSave(sent)}
+async function phResolve(o,tok,uid,k){const loc=new Map();
+ if(typeof D!=='undefined'&&D){for(const p of D.produits||[])if(p.photo&&p.photo.startsWith('data:image'))loc.set(await phHash(p.photo),p.photo);const l=D.entreprise&&D.entreprise.logo;if(l&&l.startsWith('data:image'))loc.set(await phHash(l),l)}
+ const get=async v=>{if(typeof v!=='string'||!v.startsWith('ph:'))return v;const h=v.slice(3);if(!/^[0-9a-f]{32}$/.test(h))return'';if(loc.has(h))return loc.get(h);
+  try{const r=await fetch(`${SB.url}/storage/v1/object/authenticated/photos/${uid}/${h}`,{headers:{apikey:SB.key,Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)return'';const d=await decStr(await r.text(),k);if(!d.startsWith('data:image'))return'';loc.set(h,d);return d}catch(e){return''}};
+ for(const p of o.produits||[])p.photo=await get(p.photo);if(o.entreprise)o.entreprise.logo=await get(o.entreprise.logo);const sent=new Set(loc.keys());return{o,sent}}
+/* ---------- fusion (deux appareils modifiés hors ligne) : on garde toutes les lignes ---------- */
+function cloudMerge(a,b){const o=Object.assign({},b,a,{entreprise:Object.assign({},b.entreprise,a.entreprise),prefs:Object.assign({},b.prefs,a.prefs)});
+ TABLES.forEach(t=>{const m=new Map();(b[t]||[]).forEach(r=>r&&m.set(r.id,r));(a[t]||[]).forEach(r=>r&&m.set(r.id,r));o[t]=[...m.values()]});
+ const ca=(a.prefs&&a.prefs.cats)||[],cb=(b.prefs&&b.prefs.cats)||[];if(ca.length||cb.length){const m=new Map();cb.concat(ca).forEach(c=>c&&m.set(c.c,c));o.prefs.cats=[...m.values()].slice(-30)}
+ return o}
+/* ---------- état et statistiques du compte ---------- */
+function cloudPlat(){const u=navigator.userAgent||'';return location.protocol==='file:'?'pc-fichier':/Android/i.test(u)?'android':/iPhone|iPad|iPod/i.test(u)?'iphone':'ordinateur'}
+function cloudFiche(){const e=D.entreprise||{};return{id:SYN.uid,tel:CUR.cloud.tel,nom:S_(CUR.name,60),boutique:S_(e.nom||CUR.biz,80),ville:S_(e.ville,80),plateforme:cloudPlat(),version:typeof APP_VER!=='undefined'?APP_VER:'',
+ nb_produits:(D.produits||[]).filter(p=>p.actif!==false).length,nb_catalogues:((D.prefs&&D.prefs.cats)||[]).length,vu_le:new Date().toISOString()}}
+function cloudSet(st,err){SYN.st=st;SYN.err=err||'';if(st==='ok')SYN.at=Date.now();const e=document.getElementById('cl_st');if(e)e.innerHTML=cloudTxt()}
+function cloudTxt(){const h=SYN.at?new Date(SYN.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+ return{ok:`✓ Synchronisé${h?' à '+h:''}`,run:'Synchronisation…',off:'En attente d\'internet : vos changements partiront tout seuls',err:'⚠️ Synchronisation impossible pour le moment'+(SYN.err?' ('+esc(SYN.err)+')':'')}[SYN.st]||'…'}
+/* ---------- envoyer / recevoir ---------- */
+async function cloudPush(){if(!CUR||!CUR.cloud||!SYN.k||SYN.busy)return;SYN.busy=true;cloudSet('run');
+ try{const tok=await sbTok();if(CUR.cloud.rev>0){const ok=await cloudPull(true);if(!ok)return}
+  const {o,up}=await cloudLite(D);await phUpload(up,tok);const blob=await encStr(JSON.stringify(o),SYN.k);
+  let rev=await sbReq('/rest/v1/rpc/vigie_push',{json:{p_rev:CUR.cloud.rev||0,p_sel:CUR.cloud.sel,p_blob:blob}},tok);
+  if(rev===-1){SYN.busy=false;await cloudPull(false,true);SYN.busy=true;const r2=await cloudLite(D);await phUpload(r2.up,tok);rev=await sbReq('/rest/v1/rpc/vigie_push',{json:{p_rev:CUR.cloud.rev||0,p_sel:CUR.cloud.sel,p_blob:await encStr(JSON.stringify(r2.o),SYN.k)}},tok)}
+  if(rev>0){CUR.cloud.rev=rev;CUR.cloud.dirty=false;await regSave();cloudSet('ok')}else cloudSet('err','conflit');
+  sbReq('/rest/v1/comptes?on_conflict=id',{json:cloudFiche(),h:{Prefer:'resolution=merge-duplicates,return=minimal'}},tok).catch(()=>{})}
+ catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.message)}finally{SYN.busy=false}}
+/* reçoit la version du serveur si elle est plus récente ; renvoie false si rien n'a pu être vérifié */
+async function cloudPull(inPush,force){if(!CUR||!CUR.cloud||!SYN.k)return false;if(SYN.busy&&!inPush)return false;
+ try{const tok=await sbTok();const h=await sbReq('/rest/v1/donnees?select=rev&id=eq.'+SYN.uid,{},tok);const rr=h&&h[0]?+h[0].rev:0;
+  if(!force&&rr<=(CUR.cloud.rev||0)){if(!inPush)cloudSet('ok');return true}
+  if(!rr)return true;
+  const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+SYN.uid,{},tok))[0];if(!row)return true;
+  const raw=JSON.parse(await decStr(row.blob,SYN.k)),{o}=await phResolve(raw,tok,SYN.uid,SYN.k);
+  let x=sanitizeData(o);const loc=CUR.cloud.dirty||saveTimer;if(loc)x=sanitizeData(cloudMerge(D,x));
+  cloudApply(x);CUR.cloud.rev=+row.rev;CUR.cloud.dirty=!!loc;await regSave();if(!inPush){cloudSet('ok');if(loc)cloudLater(500)}return true}
+ catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.message);return false}}
+let _clApply=false;
+function cloudApply(x){_clApply=true;try{const v=view;D=x;initPrefs();applyPrefs();save();flush();view=v;if(!document.querySelector('#ov.on'))render()}finally{_clApply=false}}
+function cloudLater(ms){clearTimeout(SYN.timer);SYN.timer=setTimeout(cloudPush,ms==null?6000:ms)}
+/* toute modification enregistrée part sur le serveur quelques secondes plus tard */
+const _saveBase=save;save=function(){_saveBase.apply(this,arguments);if(_clApply||!CUR||!CUR.cloud)return;if(!CUR.cloud.dirty){CUR.cloud.dirty=true;regSave()}if(SYN.k)cloudLater()};
+/* au démarrage d'un compte relié : ouverture de session puis relecture */
+async function cloudStart(){if(!SB_ON()||!CUR||!CUR.cloud||!CK)return;try{await cloudUnwrap(CUR)}catch(e){return}
+ try{if(CUR.cloud.pending){const s=await sbSignup(CUR.cloud.tel,SYN.pw).catch(async e=>{if(sbExists(e))return sbLogin(CUR.cloud.tel,SYN.pw);throw e});Object.assign(SYN,s);CUR.cloud.uid=s.uid;delete CUR.cloud.pending;await regSave()}
+  else{Object.assign(SYN,await sbLogin(CUR.cloud.tel,SYN.pw))}
+  await cloudPull();if(CUR.cloud.dirty||!CUR.cloud.rev)cloudLater(1500)}
+ catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',sbBadPw(e)?'code changé sur un autre appareil ?':e.message)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CUR&&CUR.cloud&&CUR.cloud.dirty&&SYN.k)cloudPush()}else if(SYN.k)cloudPull()});
+addEventListener('online',()=>{if(SYN.k)CUR.cloud.dirty?cloudPush():cloudPull()});
+setInterval(()=>{if(SYN.k&&!document.hidden)CUR.cloud.dirty?cloudPush():cloudPull()},60e3);
+{const _ba=bootAccount;bootAccount=async function(){const r=await _ba.apply(this,arguments);setTimeout(()=>{cloudStart();cloudPing()},800);return r}}
+/* ---------- comptage anonyme des installations (pour le tableau de bord administrateur) ---------- */
+function cloudPing(){if(!SB_ON())return;let id=null;try{id=localStorage.getItem('vigie_install');if(!id){id=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('vigie_install',id)}
+ const j=today();if(localStorage.getItem('vigie_ping')===j)return;localStorage.setItem('vigie_ping',j)}catch(e){return}
+ const mode=matchMedia('(display-mode: standalone)').matches||navigator.standalone?'appli':location.protocol==='file:'?'fichier':'navigateur';
+ sbReq('/rest/v1/rpc/vigie_ping',{json:{p_id:id,p_plat:cloudPlat(),p_ver:typeof APP_VER!=='undefined'?APP_VER:'',p_mode:mode}},SYN.tok||null).catch(()=>{try{localStorage.removeItem('vigie_ping')}catch(e){}})}
+/* ---------- création du compte : numéro facultatif mais conseillé ---------- */
+function cloudFieldHTML(){return SB_ON()?`<div class="f"><label for="na_t">📞 Votre numéro de téléphone <small style="font-weight:500">(pour retrouver vos données sur un autre téléphone ou un ordinateur)</small></label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>`:''}
+/* prépare le compte en ligne avant la création locale ; renvoie l'objet a.cloud (ou null) */
+async function cloudPrepare(telRaw,pin,errFn){if(!SB_ON()||!telRaw||!String(telRaw).trim())return null;const t=telNorm(telRaw);if(!t){errFn('Numéro de téléphone non reconnu (10 chiffres, ex. 07 07 07 07 07).');return false}
+ if(!pin){errFn('Pour retrouver vos données ailleurs, choisissez un code à 6 chiffres.');return false}
+ if(ACC.list.some(a=>a.cloud&&a.cloud.tel===t)){errFn('Ce numéro est déjà relié à un compte sur cet appareil.');return false}
+ errFn('Préparation du compte en ligne…');const pw=await cloudPw(t,pin),sel=rndB64(16),k=await cloudKey(pin,sel),c={tel:t,sel,rev:0,dirty:true,pending:true};
+ try{const s=await sbSignup(t,pw);c.uid=s.uid;delete c.pending;Object.assign(SYN,s)}
+ catch(e){if(sbExists(e)){errFn('Ce numéro a déjà un compte VIGIE. Touchez « Retrouver mon compte » pour récupérer vos données.');return false}/* hors ligne : on créera le compte en ligne plus tard */}
+ c._pw=pw;c._k=k;return c}
+async function cloudSeal(a){if(!a.cloud)return;a.cloud.w=await cloudWrap(a.cloud._pw,a.cloud._k);delete a.cloud._pw;delete a.cloud._k}
+/* ---------- « Retrouver mon compte » sur un nouvel appareil ---------- */
+function cloudFindBtn(){return SB_ON()?`<button class="btn l ez-big cl-find" onclick="cloudFind()">📲 Retrouver mon compte<small>déjà créé sur un autre téléphone ou un ordinateur</small></button>`:''}
+function cloudFind(){lockHTML(`<h1>Retrouver mon compte</h1><p class="s">Entrez le numéro de téléphone et le code à 6 chiffres de votre compte VIGIE. Vos données reviennent sur cet appareil.</p><div class="card">
+ <div class="f"><label for="cf_t">📞 Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="cf_p">🔒 Code (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudFindGo()"></div>
+ <div class="err" id="cf_e"></div><div class="actions"><button class="btn l" onclick="ACC.list.length?showPicker():showCreate()">Retour</button><button class="btn" id="cf_go" onclick="cloudFindGo()">Retrouver</button></div></div>`)}
+async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e');if(x)x.textContent=m},t=telNorm(val('cf_t')),p=val('cf_p');
+ if(!t)return e('Numéro de téléphone non reconnu.');if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');if(!cryptoOK())return e('Ce navigateur ne permet pas le chiffrement. Utilisez Chrome, Edge ou Safari à jour.');
+ const ex=ACC.list.find(a=>a.cloud&&a.cloud.tel===t);if(ex)return e('Ce compte est déjà sur cet appareil : « '+ex.name+' ». Retournez à la liste des comptes.');
+ const b=document.getElementById('cf_go');if(b)b.disabled=true;e('Connexion…');
+ try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw);e('Récupération de vos données… (cela peut prendre une minute)');
+  const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
+  let x,sel,rev=0;if(row){sel=row.sel;rev=+row.rev;const k=await cloudKey(p,sel);let raw;try{raw=JSON.parse(await decStr(row.blob,k))}catch(err){throw new Error('déchiffrement')}x=sanitizeData((await phResolve(raw,s.tok,s.uid,k)).o)}
+  else{sel=rndB64(16);x=null}
+  const fiche=(await sbReq('/rest/v1/comptes?select=nom,boutique&id=eq.'+s.uid,{},s.tok).catch(()=>[]))[0]||{};
+  ACC=cleanReg(await regLoad0());let base=S_(fiche.nom||(x&&x.entreprise&&x.entreprise.nom)||'Mon compte',60).trim()||'Mon compte',n=base,i=2;
+  while(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))n=base.slice(0,55)+' ('+(i++)+')';
+  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
+  const a={id,name:n,biz:S_(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:x?'vide':'vide',created:new Date().toISOString()};
+  e('Enregistrement sur cet appareil…');const m=await makePin(p);CK=m.k;
+  if(x){DB_NAME=a.db;KEY=a.key;D=x;idb=await idbOpen();await idbWrite();try{idb.close()}catch(_){}idb=null}
+  const k=await cloudKey(p,sel);a.cloud={tel:t,uid:s.uid,sel,rev,dirty:!x,w:await cloudWrap(pw,k)};
+  ACC.list.push(a);await commitPin(a,m);try{sessionStorage.setItem('vigie_cl_ok',x?String((x.produits||[]).length)+'|'+String((x.ventes||[]).length):'0|0')}catch(_){}
+  await enterAcc(a)}
+ catch(err){if(b)b.disabled=false;e(sbBadPw(err)?'Numéro ou code incorrect.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':err.message==='déchiffrement'?'Code incorrect pour ces données.':'Impossible pour le moment : '+err.message)}}
+/* ---------- comptes déjà existants : relier au compte en ligne (Paramètres) ---------- */
+function cloudCard(){if(!SB_ON()||!CUR)return'';
+ if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3>
+ <div class="srow"><div><div class="t">Compte en ligne : <b>${esc(telAff(CUR.cloud.tel))}</b></div><div class="hint" id="cl_st" style="font-weight:600">${cloudTxt()}</div></div><button class="btn l s" onclick="cloudPush()">Synchroniser</button></div>
+ <span class="hint">Sur votre autre téléphone ou ordinateur : ouvrez VIGIE, touchez « Retrouver mon compte », puis entrez ce numéro et votre code. Vos données sont chiffrées : personne d'autre ne peut les lire.</span></div>`;
+ return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3><span class="hint">Retrouvez les mêmes produits, ventes et clients sur votre téléphone et votre ordinateur. Vos données partent chiffrées avec votre code : personne d'autre ne peut les lire.</span>
+ ${CUR.pin&&CUR.enc===2?`<button class="btn ez-big" onclick="cloudLink()">☁️ Activer avec mon numéro</button>`:`<p class="ez-warn">Mettez d'abord un code à 6 chiffres à ce compte (Paramètres → Comptes).</p>`}</div>`}
+function cloudLink(){modal(`<h2>Activer la synchronisation ${typeof vx==='function'?vx('Entrez votre numéro de téléphone et votre code VIGIE. Si vous avez déjà un compte VIGIE avec ce numéro sur un autre appareil, les données des deux appareils sont réunies.'):''}</h2>
+ <p class="hint" style="margin-bottom:10px">Si ce numéro a déjà un compte VIGIE sur un autre appareil, les données des deux appareils sont <b>réunies</b> (rien n'est effacé).</p>
+ <div class="f"><label for="cl_t">📞 Votre numéro de téléphone</label><input id="cl_t" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="cl_p">🔒 Le code de ce compte (6 chiffres)</label><input id="cl_p" type="password" inputmode="numeric" maxlength="6"></div>
+ <div class="err" id="cl_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="cl_go" onclick="cloudLinkGo()">Activer</button></div>`)}
+async function cloudLinkGo(){const e=m=>{const x=document.getElementById('cl_e');if(x)x.textContent=m},t=telNorm(val('cl_t')),p=val('cl_p');if(!t)return e('Numéro de téléphone non reconnu.');
+ if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');const k0=await verifyPin(CUR,p);if(!k0||k0==='legacy')return e('Ce n\'est pas le code de ce compte.');
+ if(ACC.list.some(a=>a!==CUR&&a.cloud&&a.cloud.tel===t))return e('Ce numéro est déjà relié à un autre compte de cet appareil.');
+ const b=document.getElementById('cl_go');if(b)b.disabled=true;e('Connexion…');
+ try{const pw=await cloudPw(t,p);let s,sel,rev=0,remote=null;
+  try{s=await sbLogin(t,pw)}catch(err){if(!sbBadPw(err))throw err;try{s=await sbSignup(t,pw)}catch(e2){if(sbExists(e2))throw Object.assign(new Error('existe'),{x:1});throw e2}}
+  const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
+  if(row){sel=row.sel;rev=+row.rev;const k=await cloudKey(p,sel);e('Réunion des données des deux appareils…');remote=sanitizeData((await phResolve(JSON.parse(await decStr(row.blob,k)),s.tok,s.uid,k)).o)}else sel=rndB64(16);
+  const k=await cloudKey(p,sel);CUR.cloud={tel:t,uid:s.uid,sel,rev,dirty:true,w:await cloudWrap(pw,k)};Object.assign(SYN,s,{pw,k});await regSave();
+  if(remote)cloudApply(sanitizeData(cloudMerge(D,remote)));closeM();toast('Synchronisation activée ✓');cloudPush();if(view==='params')render()}
+ catch(err){if(b)b.disabled=false;e(err.x?'Ce numéro a déjà un compte VIGIE avec un autre code. Entrez le code utilisé sur l\'autre appareil.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':'Impossible pour le moment : '+err.message)}}
+addEventListener('load',()=>{let v=null;try{v=sessionStorage.getItem('vigie_cl_ok');sessionStorage.removeItem('vigie_cl_ok')}catch(e){}if(!v)return;const [p,s]=v.split('|').map(Number);
+ setTimeout(()=>toast(p||s?`Vos données sont revenues ✓ (${pl(p,'produit')}, ${pl(s,'vente')})`:'Compte retrouvé ✓'),1500)});
+/* contrôle des informations du compte en ligne gardées dans la liste des comptes de l'appareil */
+function CLOUD_(c){if(!c||typeof c!=='object')return null;const t=String(c.tel||'');if(!/^\d{8,15}$/.test(t))return null;
+ const o={tel:t,sel:String(c.sel||''),rev:Math.max(0,Math.floor(+c.rev||0)),dirty:!!c.dirty};if(!/^[A-Za-z0-9+/=]{16,64}$/.test(o.sel))return null;
+ if(/^[0-9a-f-]{36}$/i.test(String(c.uid||'')))o.uid=String(c.uid);if(c.pending===true)o.pending=true;
+ if(typeof c.w!=='string'||!c.w.startsWith(ENC_PFX)||c.w.length>4000)return null;o.w=c.w;return o}
 let _cmdSrc='',_cmdCat='';
 /* ================= RAPPORTS ================= */
 function vRap(){
@@ -2206,7 +2379,7 @@ function vParams(){
  const KP=[['caM',"Chiffre d'affaires du mois"],['caJ',"Chiffre d'affaires du jour"],['depJ','Dépenses du jour'],['depM','Dépenses du mois'],['benef','Bénéfice estimé'],['caisse','Caisse du mois'],['stock','Valeur du stock'],['cre','Créances clients']];
  return head('Paramètres','Personnalisez VIGIE. Chaque réglage est enregistré tout de suite.')+
  `<div class="set-grid"><div style="display:grid;gap:16px">
- ${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
+ ${cloudCard()}${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
   ${isStandalone()?'<div class="snap"><span><b>Installée</b> sur cet appareil</span><span class="tag ok">Active</span></div>':`<button class="btn" style="width:100%;justify-content:center;min-height:46px" onclick="installApp()">Installer l'application</button>`}
  </div>
 ${matchMedia("(pointer:fine)").matches?`<div class="card set-sec"><h3>Installer sur un téléphone</h3><span class="hint">Scannez ce code avec l'appareil photo du téléphone, puis touchez « Installer ». Fonctionne sur Android et iPhone.</span><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="data:image/png;base64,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" width="140" height="140" alt="QR code du lien VIGIE" style="border-radius:12px;background:#fff;padding:6px"><div><b>paul-alabou.github.io/vigie</b><br><span class="hint">Ou ouvrez ce lien dans Chrome (Android) ou Safari (iPhone).</span></div></div></div>`:""}
@@ -2340,7 +2513,7 @@ function regSave(){ACC.ts=Math.max(Date.now(),(ACC.ts||0)+1);try{localStorage.se
  return new Promise(res=>{try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');
   r.onsuccess=()=>{try{const t=r.result.transaction('reg','readwrite');t.objectStore('reg').put(JSON.parse(JSON.stringify(ACC)),'reg');t.oncomplete=()=>{r.result.close();res()};t.onerror=t.onabort=()=>{r.result.close();res()}}catch(e){res()}};
   r.onerror=()=>res();setTimeout(res,3000)}catch(e){res()}})}
-function cleanReg(v){if(!v||!Array.isArray(v.list))return{list:[],last:null};v.list=v.list.filter(a=>a&&ID_(a.id)&&typeof a.name==='string');v.list.forEach(a=>{a.color=COL_(a.color);a.name=S_(a.name,60);a.biz=S_(a.biz,80);if(!/^vigie_db(_[A-Za-z0-9_-]+)?$/.test(a.db))a.db='vigie_db_'+a.id;if(!/^vigie_data_[A-Za-z0-9_-]+$/.test(a.key))a.key='vigie_data_'+a.id});return v}
+function cleanReg(v){if(!v||!Array.isArray(v.list))return{list:[],last:null};v.list=v.list.filter(a=>a&&ID_(a.id)&&typeof a.name==='string');v.list.forEach(a=>{const _c=CLOUD_(a.cloud);if(_c)a.cloud=_c;else delete a.cloud;a.color=COL_(a.color);a.name=S_(a.name,60);a.biz=S_(a.biz,80);if(!/^vigie_db(_[A-Za-z0-9_-]+)?$/.test(a.db))a.db='vigie_db_'+a.id;if(!/^vigie_data_[A-Za-z0-9_-]+$/.test(a.key))a.key='vigie_data_'+a.id});return v}
 function regLoad(){return regLoad0().then(cleanReg)}
 function regLoad0(){return new Promise(res=>{let ls=null;try{ls=JSON.parse(localStorage.getItem('vigie_accounts')||'null')}catch(e){}
  try{const r=indexedDB.open('vigie_accounts',1);r.onupgradeneeded=()=>r.result.createObjectStore('reg');
@@ -2352,7 +2525,7 @@ async function hashPin(pin,salt){const txt=salt+':'+pin;try{if(crypto.subtle){co
 async function oldDataExists(){if(localStorage.getItem('vigie_data_v1'))return true;try{if(indexedDB.databases){const l=await indexedDB.databases();return l.some(d=>d.name==='vigie_db')}}catch(e){}return false}
 function lockHTML(inner){let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
  el.innerHTML=`<div class="lk"><div class="brandL"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="#5046E5"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
-function showPicker(){lockHTML(`<h1>Qui utilise VIGIE ?</h1><p class="s">Chaque compte a ses propres données.</p>${recupBlock()}
+function showPicker(){lockHTML(`<h1>Qui utilise VIGIE ?</h1><p class="s">Chaque compte a ses propres données.</p>${cloudFindBtn()}${recupBlock()}
  <div class="accs">${ACC.list.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><b>${esc(a.name)}</b><small>${esc(a.biz||'')}</small></button>`).join('')}
  <button class="acc add" onclick="showCreate()"><span class="av">+</span><b>Nouveau compte</b><small>Données séparées</small></button></div>`)}
 let pinBuf='',pinCb=null,pinLen=4,pinBusy=false;
@@ -2385,9 +2558,9 @@ function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'C
 function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.id,'1')}catch(e){}return enterAcc(a)}
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
 async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
-function showCreate(){lockHTML(`<h1>Nouveau compte</h1><p class="s">Ses données seront séparées des autres comptes.</p>${recupBlock()}<div class="card">
+function showCreate(){lockHTML(`<h1>Nouveau compte</h1><p class="s">Ses données seront séparées des autres comptes.</p>${cloudFindBtn()}${recupBlock()}<div class="card">
  <div class="f"><label for="na_n">👤 Votre prénom</label><input id="na_n" autocomplete="name" placeholder="Ex. Awa"></div>
- <div class="f"><label for="na_b">🏪 Nom de votre boutique</label><input id="na_b" autocomplete="organization" placeholder="Ex. Boutique Awa"></div>
+ <div class="f"><label for="na_b">🏪 Nom de votre boutique</label><input id="na_b" autocomplete="organization" placeholder="Ex. Boutique Awa"></div>${cloudFieldHTML()}
  <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
  <p class="hint" style="margin:-4px 0 10px">Les données du compte sont chiffrées avec ce code. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
  ${location.protocol==='file:'?'':'<label class="trow"><span>Sans code PIN (déconseillé)<small>Tout le monde pourra ouvrir ce compte et lire vos ventes et vos clients</small></span><input type="checkbox" class="tg" id="na_nopin" onchange="na_p.disabled=na_p2.disabled=this.checked"></label>'}
@@ -2399,9 +2572,10 @@ async function createAcc(){if(_creating)return;_creating=true;const btn=document
 async function createAcc0(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=!!(document.getElementById('na_nopin')||{}).checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
  if(!n)return e('Indiquez un nom.');ACC=cleanReg(await regLoad0());if(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))return e('Un compte « '+n+' » existe déjà sur cet appareil. Choisissez un autre nom, ou touchez Annuler pour l\'ouvrir.');
  if(!nop){if(!/^\d{6}$/.test(p))return e('Le code doit contenir exactement 6 chiffres.');if(p!==p2)return e('Les deux codes sont différents.');if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données. Ouvrez VIGIE dans Chrome, Edge ou Safari à jour.')}
+ const cl=await cloudPrepare(val('na_t'),nop?null:p,e);if(cl===false)return;
  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
  const a={id,name:S_(n,60),biz:S_(b||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:dem?'demo':'vide',created:new Date().toISOString()};
- if(!nop){e('Création du compte et chiffrement… (quelques secondes)');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m)}else{ACC.list.push(a);await regSave()}await enterAcc(a)}
+ if(!nop){e('Création du compte et chiffrement… (quelques secondes)');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m);if(cl){a.cloud=cl;await cloudSeal(a);await regSave()}}else{ACC.list.push(a);await regSave()}await enterAcc(a)}
 function curAcc(){return CUR}
 function accMenu(){if(!CUR)return;modal(`<h2>${esc(CUR.name)}</h2><p class="hint" style="margin-bottom:14px">${esc(CUR.biz||'')} · ${pl(ACC.list.length,'compte')} sur cet appareil</p>
  <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" style="justify-content:center;min-height:46px" onclick="lockApp()">Changer d'utilisateur</button>

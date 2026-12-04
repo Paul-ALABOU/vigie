@@ -1,5 +1,5 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.14.0';
+const VERSION='vigie-v1.15.0';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 const APP=new URL('./',location).pathname;
 // 1.13.0 : la nouvelle version prend la main tout de suite (mise à jour automatique)
@@ -15,6 +15,8 @@ self.addEventListener('fetch',e=>{
   if(url.pathname.endsWith('.apk')||url.pathname.endsWith('.mobileconfig'))return;
   // fichiers de données (numéro de version, liste des catalogues retirés...) : toujours lus sur internet
   if(url.pathname.endsWith('.json'))return;
+  // 1.15 : serveur des comptes (connexion, données, photos) : jamais de copie locale
+  if(r.headers.has('authorization')||/^\/(rest|auth|storage)\/v1\//.test(url.pathname))return;
   if(r.mode==='navigate'){
     const isApp=url.pathname===APP||url.pathname===APP+'index.html';
     // application : réseau d'abord (mises à jour), copie locale si hors ligne
