@@ -47,9 +47,12 @@ td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fon
 <main>
  <div class="card login" id="login">
   <h1>Connexion administrateur</h1><p>Réservé à l'équipe VIGIE.</p>
-  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username">
+  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" placeholder="vous@exemple.com">
+  <div class="err" id="le"></div><button id="lk" style="width:100%;margin-top:6px">Recevoir un lien de connexion</button>
+  <p class="note" id="ln">Un lien vous est envoyé par e-mail : ouvrez-le sur cet appareil pour entrer, sans mot de passe.</p>
+  <details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Avec un mot de passe</summary>
   <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
-  <div class="err" id="le"></div><button id="go" style="width:100%;margin-top:6px">Se connecter</button>
+  <button id="go" class="l" style="width:100%;margin-top:8px">Se connecter</button></details>
  </div>
  <div id="app" hidden>
   <div class="kpis" id="kpis"></div>
@@ -73,6 +76,13 @@ let TOK=null,EXP=0,C=[],I=[],sortK='cree_le',sortD=-1;
 async function req(path,o={}){const r=await fetch(SB.url+path,{method:o.m||(o.json?'POST':'GET'),headers:Object.assign({apikey:SB.key},TOK?{Authorization:'Bearer '+TOK}:{},o.json?{'Content-Type':'application/json'}:{},o.h||{}),body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description))||('Erreur '+r.status));e.status=r.status;throw e}return j}
 async function all(path){let out=[],from=0;for(;;){const part=await req(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+from);out=out.concat(part||[]);if(!part||part.length<1000)break;from+=1000}return out}
+async function link(){const e=$('le'),m=$('em').value.trim();e.textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return e.textContent='Entrez une adresse e-mail.';$('lk').disabled=true;
+ try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:true}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez le lien.'}
+ catch(err){e.textContent=/rate|many|seconds/i.test(err.message)?'Trop de demandes : réessayez dans quelques minutes.':'Envoi impossible : '+err.message}finally{$('lk').disabled=false}}
+async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('error_description')){$('le').textContent='Lien expiré ou déjà utilisé : demandez-en un nouveau.';history.replaceState(null,'',location.pathname);return false}
+ const t=h.get('access_token');if(!t)return false;history.replaceState(null,'',location.pathname);TOK=t;EXP=Date.now()+((+h.get('expires_in')||3600)-60)*1000;
+ try{const u=await req('/auth/v1/user');const ad=await req('/rest/v1/admins?select=id');if(!ad||!ad.length){TOK=null;$('le').textContent='Ce compte n\'est pas administrateur.';return true}
+  try{sessionStorage.setItem('vigie_admin',JSON.stringify({t:TOK,e:EXP,m:u.email}))}catch(_){}show(u.email)}catch(err){TOK=null;$('le').textContent='Connexion impossible : '+err.message}return true}
 async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
  try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});TOK=j.access_token;EXP=Date.now()+(j.expires_in-60)*1000;
   const ad=await req('/rest/v1/admins?select=id');if(!ad||!ad.length){TOK=null;throw new Error('Ce compte n\'est pas administrateur.')}
@@ -103,9 +113,9 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
 function csv(){const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
 function out(){TOK=null;try{sessionStorage.removeItem('vigie_admin')}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent=''}
-$('go').onclick=login;$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('csv').onclick=csv;$('rf').onclick=load;
+$('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('csv').onclick=csv;$('rf').onclick=load;
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
-try{const s=JSON.parse(sessionStorage.getItem('vigie_admin')||'null');if(s&&s.e>Date.now()){TOK=s.t;EXP=s.e;show(s.m)}}catch(_){}
+fromLink().then(done=>{if(done)return;try{const s=JSON.parse(sessionStorage.getItem('vigie_admin')||'null');if(s&&s.e>Date.now()){TOK=s.t;EXP=s.e;show(s.m)}}catch(_){}});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
 </body>
