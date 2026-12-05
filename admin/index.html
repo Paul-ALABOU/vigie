@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .tw{overflow-x:auto}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.don{background:#16A34A;box-shadow:0 0 0 3px #16A34A33}.dday{background:#F59E0B}.doff{background:#C9C8D3}select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
-.ok{color:var(--ok);font-weight:700}.mut{color:var(--mut)}
+.ok{color:var(--ok);font-weight:700}.warn{color:#B45309;font-weight:700}.mut{color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 [hidden]{display:none!important}
 </style>
@@ -64,7 +64,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fon
    <h2>Appareils connectés <span class="mut" id="dn" style="font-weight:500;text-transform:none"></span></h2>
    <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select></div>
    <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
-   <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1.</p>
+   <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
   </div>
   <div class="card">
    <h2>Comptes commerçants</h2>
@@ -118,12 +118,14 @@ function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I
  $('plat').innerHTML=bars(grp(I,'plateforme'));$('vers').innerHTML=bars(grp(I,'version'));table();devs()}
 const PLAT={android:'Téléphone Android',iphone:'iPhone',ordinateur:'Ordinateur','pc-fichier':'PC (fichier)'},MODE={appli:'Application installée',navigateur:'Navigateur',fichier:'Fichier sur PC'};
 function rel(d){const m=Math.round((Date.now()-new Date(d))/60e3);if(m<1)return"à l'instant";if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function btqCell(x){const n=(x.b&&(x.b.boutique||x.b.nom))||x.boutique||'',ok=!!x.b;
+ return(n?'<b>'+esc(n)+'</b>':'<span class="mut">boutique non transmise</span>')+'<br><small class="'+(ok?'ok':'warn')+'">'+(ok?'☁️ synchronisée':'⚠️ synchronisation non activée')+'</small>'}
 function devs(){const q=$('dq').value.trim().toLowerCase(),f=$('df').value,cm={};C.forEach(x=>cm[x.id]=x);
  const lim={on:Date.now()-15*60e3,day:new Date(new Date().toDateString()).getTime(),7:ago(7),all:0}[f];
- const L=I.filter(x=>new Date(x.dernier)>=lim).map(x=>Object.assign({},x,{b:cm[x.compte]})).filter(x=>!q||[x.appareil,x.systeme,x.plateforme,x.b&&x.b.boutique,x.b&&x.b.nom].join(' ').toLowerCase().includes(q));
+ const L=I.filter(x=>new Date(x.dernier)>=lim).map(x=>Object.assign({},x,{b:cm[x.compte]})).filter(x=>!q||[x.appareil,x.systeme,x.plateforme,x.boutique,x.b&&x.b.boutique,x.b&&x.b.nom].join(' ').toLowerCase().includes(q));
  $('dn').textContent='· '+L.length+' appareil(s)';
  $('db').innerHTML=L.map(x=>{const t=new Date(x.dernier),on=t>Date.now()-15*60e3,td=day(t)===day(Date.now());
-  return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${x.b?esc(x.b.boutique||x.b.nom||''):'<span class="mut">sans compte</span>'}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
+  return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${btqCell(x)}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
 function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q||[x.boutique,x.nom,x.tel,x.ville].join(' ').toLowerCase().includes(q));
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
