@@ -2042,7 +2042,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.15.4',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.15.5',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2273,7 +2273,7 @@ async function cloudStart(){if(!SB_ON()||!CUR||!CUR.cloud||!CK)return;try{await 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CUR&&CUR.cloud&&CUR.cloud.dirty&&SYN.k)cloudPush()}else if(SYN.k)cloudPull()});
 addEventListener('online',()=>{if(SYN.k)CUR.cloud.dirty?cloudPush():cloudPull()});
 setInterval(()=>{if(SYN.k&&!document.hidden)CUR.cloud.dirty?cloudPush():cloudPull()},60e3);
-{const _ba=bootAccount;bootAccount=async function(){const r=await _ba.apply(this,arguments);setTimeout(()=>{cloudStart();cloudPing();setTimeout(async()=>{try{await cloudAuto()}catch(e){}cloudAsk()},1500)},800);return r}}
+{const _ba=bootAccount;bootAccount=async function(){const r=await _ba.apply(this,arguments);setTimeout(()=>{cloudStart();cloudPing();setTimeout(async()=>{try{await cloudJoinPending()}catch(e){}try{await cloudAuto()}catch(e){}cloudAsk()},1500)},800);return r}}
 /* ---------- comptage anonyme des installations (pour le tableau de bord administrateur) ---------- */
 /* ---------- nom de l'appareil (affiché dans le tableau de bord administrateur) ---------- */
 const DEV_SM={A022:'A02',A025:'A02s',A035:'A03',A037:'A03s',A045:'A04',A047:'A04s',A055:'A05',A057:'A05s',A105:'A10',A107:'A10s',A125:'A12',A127:'A12',A135:'A13',A137:'A13',A145:'A14',A146:'A14 5G',A155:'A15',A156:'A15 5G',A165:'A16',A166:'A16 5G',A205:'A20',A207:'A20s',A217:'A21s',A225:'A22',A226:'A22 5G',A235:'A23',A236:'A23 5G',A245:'A24',A253:'A25',A256:'A25 5G',A305:'A30',A307:'A30s',A315:'A31',A325:'A32',A336:'A33 5G',A346:'A34 5G',A356:'A35 5G',A505:'A50',A507:'A50s',A515:'A51',A525:'A52',A536:'A53 5G',A546:'A54 5G',A556:'A55 5G',A715:'A71',A725:'A72',G991:'S21',G996:'S21+',G998:'S21 Ultra',S901:'S22',S906:'S22+',S908:'S22 Ultra',S911:'S23',S916:'S23+',S918:'S23 Ultra',S921:'S24',S926:'S24+',S928:'S24 Ultra',S931:'S25',S936:'S25+',S938:'S25 Ultra',N986:'Note20 Ultra',N981:'Note20',N975:'Note10+',N970:'Note10',M145:'M14',M346:'M34 5G',F145:'F14',X200:'Tab A8',X110:'Tab A9'};
@@ -2339,6 +2339,10 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
   let x,sel,rev=0;if(row){sel=row.sel;rev=+row.rev;const k=await cloudKey(p,sel);let raw;try{raw=JSON.parse(await decStr(row.blob,k))}catch(err){throw new Error('déchiffrement')}x=sanitizeData((await phResolve(raw,s.tok,s.uid,k)).o)}
   else{sel=rndB64(16);x=null}
   const fiche=(await sbReq('/rest/v1/comptes?select=nom,boutique&id=eq.'+s.uid,{},s.tok).catch(()=>[]))[0]||{};
+  {const rb=btqKey(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||'');ACC=cleanReg(await regLoad0());const dup=rb&&ACC.list.find(a=>btqKey(a.biz)===rb||btqKey(a.name)===rb);
+   if(dup){if(b)b.disabled=false;if(dup.cloud)return e('La boutique « '+dup.biz+' » existe déjà sur cet appareil (reliée à un autre numéro). Un seul compte par boutique.');
+    try{sessionStorage.setItem('vigie_join',JSON.stringify({id:dup.id,t,p,x:Date.now()+15*60e3}))}catch(_){}
+    pickAcc(dup.id);setTimeout(()=>{const q=document.querySelector('p.s');if(q)q.innerHTML='<b>« '+esc(dup.biz||dup.name)+' » est déjà sur cet appareil.</b> Entrez le code de <b>cet appareil</b> : les données des deux appareils seront réunies dans ce compte.'},60);return}}
   ACC=cleanReg(await regLoad0());let base=S_(fiche.nom||(x&&x.entreprise&&x.entreprise.nom)||'Mon compte',60).trim()||'Mon compte',n=base,i=2;
   {const bz=S_(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||'',40).trim();if(bz&&ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))n=S_(base+' · '+bz,60)}while(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))n=base.slice(0,55)+' ('+(i++)+')';
   const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
@@ -2359,6 +2363,12 @@ function cloudAsk(){if(_askDone||!SB_ON()||!CUR||CUR.cloud||!CUR.pin||CUR.enc!==
  <p class="hint" style="margin-bottom:12px">Si « ${esc((D.entreprise&&D.entreprise.nom)||CUR.biz||CUR.name)} » est aussi ouverte sur un autre téléphone ou un ordinateur, VIGIE réunit les produits, les ventes et le catalogue. Rien n'est effacé.</p>
  <button class="btn ez-big" onclick="closeM();cloudLink()">✅ Oui, réunir mes données</button>
  <button class="btn l" style="width:100%;margin-top:8px" onclick="try{localStorage.setItem('vigie_clq_'+CUR.id,String(Date.now()))}catch(e){};closeM()">Non, seulement cet appareil</button>`)}
+
+/* « Retrouver mon compte » alors que la même boutique existe déjà ici : on ouvre ce compte avec son code, puis on le relie (pas de doublon) */
+async function cloudJoinPending(){let j=null;try{j=JSON.parse(sessionStorage.getItem('vigie_join')||'null');sessionStorage.removeItem('vigie_join')}catch(e){}
+ if(!j||!CUR||j.id!==CUR.id||Date.now()>j.x||CUR.cloud||!SB_ON())return;
+ try{const r=await cloudJoin(j.t,j.p,{loginOnly:1});toast(r.reunies?'Données réunies avec votre autre appareil ✓':'Partage des données activé ✓')}
+ catch(err){toast(err.code_faux?'Numéro ou code incorrect : réessayez depuis « Activer avec mon numéro ».':'Réunion impossible pour le moment : '+err.message)}}
 /* ---------- comptes déjà existants : relier au compte en ligne (Paramètres) ---------- */
 function cloudCard(){if(!SB_ON()||!CUR)return'';
  if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3>
@@ -2638,6 +2648,7 @@ async function createAcc(){if(_creating)return;_creating=true;const btn=document
  try{await createAcc0()}finally{_creating=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Créer le compte'}}}
 async function createAcc0(){const n=val('na_n').trim(),b=val('na_b').trim(),p=val('na_p'),p2=val('na_p2'),nop=!!(document.getElementById('na_nopin')||{}).checked,dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
  if(!n)return e('Indiquez un nom.');ACC=cleanReg(await regLoad0());if(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))return e('Un compte « '+n+' » existe déjà sur cet appareil. Choisissez un autre nom, ou touchez Annuler pour l\'ouvrir.');
+ {const bk=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''),bz=bk(b||n);const d=ACC.list.find(a=>bk(a.biz)===bz||bk(a.name)===bz);if(bz&&d)return e('La boutique « '+(b||n)+' » existe déjà sur cet appareil (compte « '+d.name+' »). Un seul compte par boutique : touchez Annuler et ouvrez-la.')}
  if(!nop){if(!/^\d{6}$/.test(p))return e('Le code doit contenir exactement 6 chiffres.');if(p!==p2)return e('Les deux codes sont différents.');if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données. Ouvrez VIGIE dans Chrome, Edge ou Safari à jour.')}
  const cl=await cloudPrepare(val('na_t'),nop?null:p,e);if(cl===false)return;
  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
