@@ -2042,7 +2042,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.15.3',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.15.4',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2273,7 +2273,7 @@ async function cloudStart(){if(!SB_ON()||!CUR||!CUR.cloud||!CK)return;try{await 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CUR&&CUR.cloud&&CUR.cloud.dirty&&SYN.k)cloudPush()}else if(SYN.k)cloudPull()});
 addEventListener('online',()=>{if(SYN.k)CUR.cloud.dirty?cloudPush():cloudPull()});
 setInterval(()=>{if(SYN.k&&!document.hidden)CUR.cloud.dirty?cloudPush():cloudPull()},60e3);
-{const _ba=bootAccount;bootAccount=async function(){const r=await _ba.apply(this,arguments);setTimeout(()=>{cloudStart();cloudPing();setTimeout(cloudAuto,1500)},800);return r}}
+{const _ba=bootAccount;bootAccount=async function(){const r=await _ba.apply(this,arguments);setTimeout(()=>{cloudStart();cloudPing();setTimeout(async()=>{try{await cloudAuto()}catch(e){}cloudAsk()},1500)},800);return r}}
 /* ---------- comptage anonyme des installations (pour le tableau de bord administrateur) ---------- */
 /* ---------- nom de l'appareil (affiché dans le tableau de bord administrateur) ---------- */
 const DEV_SM={A022:'A02',A025:'A02s',A035:'A03',A037:'A03s',A045:'A04',A047:'A04s',A055:'A05',A057:'A05s',A105:'A10',A107:'A10s',A125:'A12',A127:'A12',A135:'A13',A137:'A13',A145:'A14',A146:'A14 5G',A155:'A15',A156:'A15 5G',A165:'A16',A166:'A16 5G',A205:'A20',A207:'A20s',A217:'A21s',A225:'A22',A226:'A22 5G',A235:'A23',A236:'A23 5G',A245:'A24',A253:'A25',A256:'A25 5G',A305:'A30',A307:'A30s',A315:'A31',A325:'A32',A336:'A33 5G',A346:'A34 5G',A356:'A35 5G',A505:'A50',A507:'A50s',A515:'A51',A525:'A52',A536:'A53 5G',A546:'A54 5G',A556:'A55 5G',A715:'A71',A725:'A72',G991:'S21',G996:'S21+',G998:'S21 Ultra',S901:'S22',S906:'S22+',S908:'S22 Ultra',S911:'S23',S916:'S23+',S918:'S23 Ultra',S921:'S24',S926:'S24+',S928:'S24 Ultra',S931:'S25',S936:'S25+',S938:'S25 Ultra',N986:'Note20 Ultra',N981:'Note20',N975:'Note10+',N970:'Note10',M145:'M14',M346:'M34 5G',F145:'F14',X200:'Tab A8',X110:'Tab A9'};
@@ -2340,7 +2340,7 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
   else{sel=rndB64(16);x=null}
   const fiche=(await sbReq('/rest/v1/comptes?select=nom,boutique&id=eq.'+s.uid,{},s.tok).catch(()=>[]))[0]||{};
   ACC=cleanReg(await regLoad0());let base=S_(fiche.nom||(x&&x.entreprise&&x.entreprise.nom)||'Mon compte',60).trim()||'Mon compte',n=base,i=2;
-  while(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))n=base.slice(0,55)+' ('+(i++)+')';
+  {const bz=S_(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||'',40).trim();if(bz&&ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))n=S_(base+' · '+bz,60)}while(ACC.list.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))n=base.slice(0,55)+' ('+(i++)+')';
   const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
   const a={id,name:n,biz:S_(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:x?'vide':'vide',created:new Date().toISOString()};
   e('Enregistrement sur cet appareil…');const m=await makePin(p);CK=m.k;
@@ -2349,6 +2349,16 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
   ACC.list.push(a);await commitPin(a,m);try{sessionStorage.setItem('vigie_cl_ok',x?String((x.produits||[]).length)+'|'+String((x.ventes||[]).length):'0|0')}catch(_){}
   await enterAcc(a)}
  catch(err){if(b)b.disabled=false;e(sbBadPw(err)?'Numéro ou code incorrect.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':err.message==='déchiffrement'?'Code incorrect pour ces données.':'Impossible pour le moment : '+err.message)}}
+
+/* question simple à l'ouverture d'une boutique pas encore partagée (pas de numéro WhatsApp connu, ou partage auto impossible) :
+   « Cette boutique est-elle aussi sur un autre téléphone ou ordinateur ? » → Oui : numéro + code de l'autre appareil → données réunies */
+let _askDone=false;
+function cloudAsk(){if(_askDone||!SB_ON()||!CUR||CUR.cloud||!CUR.pin||CUR.enc!==2||navigator.onLine===false)return;if(document.querySelector('#ov.on'))return;
+ const k='vigie_clq_'+CUR.id;try{const t=+localStorage.getItem(k)||0;if(Date.now()-t<30*864e5)return}catch(e){return}_askDone=true;
+ modal(`<h2>📱 💻 Votre boutique sur un autre appareil ? ${typeof vx==='function'?vx('Si cette boutique est aussi ouverte sur un autre téléphone ou un ordinateur, touchez Oui, puis entrez le numéro et le code de la boutique. Les produits, les ventes et le catalogue seront les mêmes partout.'):''}</h2>
+ <p class="hint" style="margin-bottom:12px">Si « ${esc((D.entreprise&&D.entreprise.nom)||CUR.biz||CUR.name)} » est aussi ouverte sur un autre téléphone ou un ordinateur, VIGIE réunit les produits, les ventes et le catalogue. Rien n'est effacé.</p>
+ <button class="btn ez-big" onclick="closeM();cloudLink()">✅ Oui, réunir mes données</button>
+ <button class="btn l" style="width:100%;margin-top:8px" onclick="try{localStorage.setItem('vigie_clq_'+CUR.id,String(Date.now()))}catch(e){};closeM()">Non, seulement cet appareil</button>`)}
 /* ---------- comptes déjà existants : relier au compte en ligne (Paramètres) ---------- */
 function cloudCard(){if(!SB_ON()||!CUR)return'';
  if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3>
@@ -2359,9 +2369,9 @@ function cloudCard(){if(!SB_ON()||!CUR)return'';
 function devNomHTML(){return`<div class="f" style="margin-top:12px"><label for="cl_nom">📱 Nom de cet appareil <small style="font-weight:500">(facultatif, ex. « PC de la boutique »)</small></label><input id="cl_nom" maxlength="30" value="${esc(devNom())}" placeholder="Ex. Téléphone de Awa" onchange="devNomSet(this.value)"></div>`}
 function cloudLink(){modal(`<h2>Activer la synchronisation ${typeof vx==='function'?vx('Entrez votre numéro de téléphone et votre code VIGIE. Si vous avez déjà un compte VIGIE avec ce numéro sur un autre appareil, les données des deux appareils sont réunies.'):''}</h2>
  <p class="hint" style="margin-bottom:10px">Si ce numéro a déjà un compte VIGIE sur un autre appareil, les données des deux appareils sont <b>réunies</b> (rien n'est effacé).</p>
- <div class="f"><label for="cl_t">📞 Votre numéro de téléphone</label><input id="cl_t" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
- <div class="f"><label for="cl_p">🔒 Le code de ce compte (6 chiffres)</label><input id="cl_p" type="password" inputmode="numeric" maxlength="6"></div>
- <div class="err" id="cl_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="cl_go" onclick="cloudLinkGo()">Activer</button></div>`)}
+ <div class="f"><label for="cl_t">📞 Le numéro de la boutique (celui de l'autre appareil)</label><input id="cl_t" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="cl_p">🔒 Le code de la boutique (6 chiffres)</label><input id="cl_p" type="password" inputmode="numeric" maxlength="6"></div>
+ <div class="err" id="cl_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="cl_go" onclick="cloudLinkGo()">Activer</button></div>`);try{const w=D.entreprise&&(D.entreprise.wa||D.entreprise.tel),i=document.getElementById('cl_t');if(w&&i&&!i.value)i.value=w}catch(e){}}
 /* cœur commun : relier le compte ouvert au compte en ligne (numéro + code) et réunir les données.
    opts.auto : partage automatique ; on refuse si le compte en ligne porte une autre boutique */
 const btqKey=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
