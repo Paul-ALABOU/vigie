@@ -968,6 +968,33 @@ body.t-nuit:not(.dark) .hero2 .h2-d.down i{color:#FCB4B4}
 body.t-nuit:not(.dark) .hero2 .h2-mini{background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(226,207,183,.32);color:#F3EEE8;box-shadow:none}
 body.t-nuit:not(.dark) .hero2 .h2-mini b{color:#E2CFB7}
 body.t-nuit:not(.dark) .hero2 .h2-row{border-top:1px solid rgba(239,234,229,.16)}
+/* ===== Corrections de l'audit (14 h 39) ===== */
+/* icônes fines à la place des émojis */
+.ic{display:inline-flex;flex:none;width:18px;height:18px;vertical-align:-3px;margin-right:7px;color:var(--primary)}.ic svg{width:100%;height:100%}
+.aw>span:first-child{display:flex;align-items:flex-start;gap:0;min-width:0}.aw>span:first-child>.ic{margin-top:1px}
+.aw .ic{width:20px;height:20px;padding:5px;box-sizing:content-box;border-radius:10px;background:var(--primary-soft);margin-right:10px;margin-top:-4px!important}
+.acc-off{display:inline-flex;align-items:center}.acc-off .ic{color:var(--muted)}
+.vx svg{width:18px;height:18px}
+.ez-c svg{width:24px;height:24px;color:var(--primary)}.ez-row li.ok .ez-c svg{color:#fff}
+.ez-big .ic{width:20px;height:20px;color:inherit}
+.ez-warn .ic,.pin-al .ic{color:inherit}
+/* accueil : encarts plus compacts sous le chiffre d'affaires */
+.acc-ban{margin-top:16px}.acc-ban>*{margin-bottom:12px}
+.acc-ban .ez-steps{padding:14px 16px;border-width:1px}.acc-ban .ez-steps h3{font-size:16px}
+.acc-ban .ez-row{margin:10px 0 2px}.acc-ban .ez-row li{padding:8px 4px}.acc-ban .ez-c{width:42px;height:42px}
+.acc-ban .ez-big{min-height:46px;font-size:15.5px;font-weight:700;border-radius:14px;margin-top:8px}
+.acc-ban .alert{padding:11px 14px;font-size:14px}
+/* bénéfice et caisse : rouge si perte, vert si gain */
+.h2-row b.neg{color:var(--down)}.h2-row b.pos{color:var(--up)}
+body.dark .h2-row b.neg{color:#FCA5A5}body.dark .h2-row b.pos{color:#86EFAC}
+body.t-nuit:not(.dark) .hero2 .h2-row b.neg{color:#FCB4B4}body.t-nuit:not(.dark) .hero2 .h2-row b.pos{color:#9BF0B8}
+.h2-row>div[title]{cursor:help}
+/* bouton secondaire : contour net, sans reflet */
+body.t-nuit:not(.dark) .btn.o{background:#FFFFFF;color:var(--primary);border:1.5px solid rgba(37,42,71,.38);box-shadow:none;text-shadow:none}
+body.t-nuit:not(.dark) .btn.o:hover{border-color:var(--primary);background:#FBF8F4}
+/* pastille du compte aux couleurs de la charte */
+body.t-nuit:not(.dark) .topbar .av{background:linear-gradient(135deg,#E2CFB7,#C79C63)!important;color:#1E2240;font-weight:800;box-shadow:0 0 0 2px rgba(226,207,183,.35)}
+body.t-nuit:not(.dark) .aw .ic{background:#F4EEE6;color:#9A7039}
 </style>
 </head>
 <body>
@@ -1181,15 +1208,22 @@ const SI={
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>',
  shop:'<path d="M3 9 4.5 4h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/>',
+ lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+ cam:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/>',
+ send:'<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/>',
+ wifioff:'<path d="M3 3l18 18"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 4.3-2.4M14.7 10.5A10 10 0 0 1 19 12.9"/><path d="M2 9.3a15 15 0 0 1 5-2.9M11 5.6a15 15 0 0 1 11 3.7"/><circle cx="12" cy="20" r=".6"/>',
+ speaker:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17v.5"/>'};
+const ico=k=>`<span class="ic" aria-hidden="true">${si(k)}</span>`;
 const si=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[k]||''}</svg>`;
 const prenom=()=>{const n=(CUR&&CUR.name)||'';const f=n.trim().split(/\s+/)[0]||'';return /^boutique$/i.test(f)?'':f};
 const AVC=[['#E6F2EB','#0B5D3B'],['#FFF1E6','#C2410C'],['#E8F1FD','#1D4ED8'],['#F1ECFD','#6D28D9'],['#FDECF3','#BE185D'],['#FEF7E0','#A16207'],['#E3F6F4','#0F766E']];
 const avc=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length]};
 function pAv(p,nom){const n=nom||(p&&p.nom)||'?',[bg,fg]=avc(n);return`<span class="tx-a" style="background:${bg};color:${fg}">${p&&p.photo?`<img src="${p.photo}" alt="" loading="lazy">`:esc(n.trim().charAt(0).toUpperCase()||'?')}</span>`}
 function dLab(ds){const t=today();if(ds===t)return"Aujourd'hui";const y=new Date();y.setDate(y.getDate()-1);if(ds===iso(y))return'Hier';return new Date(ds+'T00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}
-function hiHead(sub,btns=''){const h=new Date().getHours(),nm=prenom(),av=CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:'';
- return`<div class="hi"><div class="t"><small>${h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir'}${nm?', '+esc(nm):''} 👋</small><h1>${esc(D.entreprise.nom||'Ma boutique')}</h1><p>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div><div class="act2">${btns}${av}</div></div>`}
+function hiHead(sub,btns=''){const h=new Date().getHours(),nm=prenom();
+ return`<div class="hi"><div class="t"><small>${h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir'}${nm?', '+esc(nm):''}</small><h1>${esc(D.entreprise.nom||'Ma boutique')}</h1><p>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div><div class="act2">${btns}</div></div>`}
 /* chiffre d'affaires du mois précédent, jusqu'au même jour (comparaison juste) */
 function caPrev(){const d=new Date(),pm=iso(new Date(d.getFullYear(),d.getMonth()-1,1)).slice(0,7),j=d.getDate();
  return D.ventes.filter(v=>v.date.slice(0,7)===pm&&+v.date.slice(8,10)<=j).reduce((s,v)=>s+vt(v).total,0)}
@@ -1201,7 +1235,7 @@ function heroCA(k){const mois=new Date().toLocaleDateString('fr-FR',{month:'long
  return`<div class="card hero2 ${hid?'hid':''}"><div class="h2-top"><div style="min-width:0"><span class="h2-lab">Chiffre d'affaires réalisé · ${mois}<button class="h2-eye" onclick="caEye(this)" aria-label="${hid?'Afficher':'Masquer'} les montants">${si(hid?'eyeoff':'eye')}</button></span>
  <b class="h2-v"><span class="n" data-cu="${Math.round(k.caM)}">${num(k.caM)}</span> <small>FCFA</small></b>${evo(k.caM,pv)||`<span class="h2-d">${pl(k.nbM,'vente')} ce mois</span>`}</div>
  <div class="h2-mini"><span>Aujourd'hui</span><b>${num(k.caJ)} F</b><small>${pl(k.nbJ,'vente')}</small></div></div>
- <div class="h2-row"><div><span>Dépenses</span><b>${num(k.depM)} F</b></div><div><span>Bénéfice estimé</span><b>${num(k.benef)} F</b></div><div><span>Caisse</span><b>${num(k.caisse)} F</b></div></div></div>`}
+ <div class="h2-row"><div><span>Dépenses</span><b>${num(k.depM)} F</b></div><div title="Ventes du mois, moins le prix d'achat des produits vendus, moins les dépenses"><span>Bénéfice estimé</span><b class="${k.benef<0?'neg':k.benef>0?'pos':''}">${num(k.benef)} F</b></div><div title="Argent encaissé ce mois, moins les dépenses"><span>Caisse</span><b class="${k.caisse<0?'neg':''}">${num(k.caisse)} F</b></div></div></div>`}
 const qa=(i,l,fn,c='')=>`<button class="qa ${c}" onclick="${fn}"><span class="qa-i">${si(i)}</span><span>${l}</span></button>`;
 function txList(list,group){if(!list.length)return'<div class="empty">Aucune vente pour le moment</div>';let last='',h='';
  list.forEach(v=>{const t=vt(v),p=P_(v.produit),cl=(C_(v.client)||{}).nom;
@@ -1814,7 +1848,7 @@ function catStatsCard(){const{C,by,top}=catStats();if(!C.length)return'';const L
 let CSALL=false;
 /* 1.10.1 (sécurité) : rappel tant que le compte n'a pas de code PIN (données non chiffrées) */
 function pinBanner(){try{if(!CUR||CUR.pin||!cryptoOK())return'';const l=P().pinLater;if(l&&today()<l)return''}catch(e){return''}
- return`<div class="alert pin-al"><span>🔒 <b>Vos données ne sont pas protégées.</b> Sans code PIN, toute personne qui prend ce téléphone ou cet ordinateur peut voir vos ventes et vos clients.</span><span class="pin-al-b"><button class="btn s" onclick="changePin()">Ajouter un code</button><button class="btn l s" onclick="P().pinLater=addDays(today(),7);save();render()">Plus tard</button></span></div>`}
+ return`<div class="alert pin-al"><span>${ico('lock')}<b>Vos données ne sont pas protégées.</b> Sans code PIN, toute personne qui prend ce téléphone ou cet ordinateur peut voir vos ventes et vos clients.</span><span class="pin-al-b"><button class="btn o s" onclick="changePin()">Ajouter un code</button><button class="btn l s" onclick="P().pinLater=addDays(today(),7);save();render()">Plus tard</button></span></div>`}
 /* ================= STUDIO STATUT ================= */
 const THEMES={sel:['Sélection du jour','SÉLECTION','DU JOUR','#5046E5'],nouv:['Nouveautés','NOUVEAUTÉS','ARRIVAGE','#16A34A'],promo:['Promo','PROMOS','DU JOUR','#DC2626'],flash:['Vente flash','VENTE','FLASH','#EA580C'],last:['Dernières pièces','DERNIÈRES','PIÈCES','#C2410C'],top:['Les plus demandés','LES PLUS','DEMANDÉS','#7C3AED']};
 const DEF_PROG={'0':'last','1':'nouv','2':'sel','3':'promo','4':'sel','5':'top','6':'sel'};
@@ -1859,7 +1893,7 @@ function fProg(){const g=prog();
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="sProg()">Enregistrer</button></div>`)}
 function sProg(){const o={};for(let d=0;d<7;d++)o[d]=val('pg_'+d);P().prog=o;ST.t=null;save();closeM();render();toast('Programme enregistré')}
 function statutBanner(){if(!D.produits.length||!stPool().length)return'';const t=todayTheme();if(!t||pubToday())return'';
- return`<div class="alert st-ban"><span>Votre statut du jour est prêt : <b>${esc(themeLabel(t))}</b>.</span><button class="btn s" onclick="go('catalogue');setTimeout(studioGo,60)">Préparer le statut</button></div>`}
+ return`<div class="alert st-ban"><span>Votre statut du jour est prêt : <b>${esc(themeLabel(t))}</b>.</span><button class="btn o s" onclick="go('catalogue');setTimeout(studioGo,60)">Préparer le statut</button></div>`}
 /* --- dessins couverture / clôture --- */
 function hdr(x,e,W,y,logo){x.textAlign='left';x.font=`700 56px ${FONT}`;const nm=wrap(x,e.nom,logo?820:960,1)[0]||'',nw=x.measureText(nm).width,tw=(logo?88+22:0)+nw,sx=(W-tw)/2;
  if(logo){x.save();x.beginPath();x.arc(sx+44,y-18,44,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(74/logo.naturalWidth,74/logo.naturalHeight);x.drawImage(logo,sx+44-logo.naturalWidth*k/2,y-18-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
@@ -2296,20 +2330,20 @@ function vAccueil(){const k=kpis(),e=D.entreprise;
  const big=P().texte==='grand';
  const recent=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,5);
  return hiHead('')+`
- ${ezSteps()}${typeof cloudBanner==='function'?cloudBanner():''}${pinBanner()}${statutBanner()}
  <div class="dgrid"><div><div>${heroCA(k)}
  <div class="qas">${qa('cart','Vendre','fVente()','main')}${qa('book','Mon catalogue',"go('catalogue')")}${qa('box','Ajouter un produit','fProd()')}${qa('out','Noter une dépense','fDep()')}
  ${qa('img','Mon statut WhatsApp',"go('catalogue');setTimeout(studioGo,60)")}${qa('msg','Commande reçue','fPaste()')}${qa('tag','Mes produits',"go('stocks')")}${qa('chart','Mes chiffres',"go('rapports')")}</div></div>
+ <div class="acc-ban">${ezSteps()}${typeof cloudBanner==='function'?cloudBanner():''}${pinBanner()}${statutBanner()}</div>
  <div class="card"><div class="sec-h"><h3>Ventes récentes</h3><button class="lnk" onclick="go('ventes')">Tout voir ${si('arrow').replace('<svg','<svg width="14" height="14"')}</button></div>${txList(recent,false)}</div>
  </div><div>
  <div class="card acc-watch"><h3>À surveiller</h3>
- ${low.length?`<div class="aw"><span>⚠️ <b>${pl(low.length,'produit')}</b> presque fini${low.length>1?'s':''} : ${low.slice(0,3).map(p=>esc(p.nom)).join(', ')}${low.length>3?'…':''}</span><button class="btn l s" onclick="go('stocks')">Voir</button></div>`:''}
- ${dus.length?`<div class="aw"><span>💰 <b>${pl(dus.length,'client')}</b> vous doi${dus.length>1?'vent':'t'} <b>${num(tot)} F</b></span><button class="btn l s" onclick="go('clients')">Voir</button></div>`:''}
- ${att?`<div class="aw"><span>📋 <b>${pl(att,'commande')}</b> en attente</span><button class="btn l s" onclick="go('commandes')">Voir</button></div>`:''}
- ${!low.length&&!dus.length&&!att?'<div class="aw"><span>✅ Tout va bien : pas de rupture, pas de dette, pas de commande en attente.</span></div>':''}</div>
+ ${low.length?`<div class="aw"><span>${ico('alert')}<span><b>${pl(low.length,'produit')}</b> presque fini${low.length>1?'s':''} : ${low.slice(0,3).map(p=>esc(p.nom)).join(', ')}${low.length>3?'…':''}</span></span><button class="btn l s" onclick="go('stocks')">Voir</button></div>`:''}
+ ${dus.length?`<div class="aw"><span>${ico('coin')}<span><b>${pl(dus.length,'client')}</b> vous doi${dus.length>1?'vent':'t'} <b>${num(tot)} F</b></span></span><button class="btn l s" onclick="go('clients')">Voir</button></div>`:''}
+ ${att?`<div class="aw"><span>${ico('clip')}<span><b>${pl(att,'commande')}</b> en attente</span></span><button class="btn l s" onclick="go('commandes')">Voir</button></div>`:''}
+ ${!low.length&&!dus.length&&!att?'<div class="aw"><span>'+ico('check')+'<span>Tout va bien : pas de rupture, pas de dette, pas de commande en attente.</span></span></div>':''}</div>
  ${topCard(k)}
  </div></div>
- <div class="acc-foot"><span class="hint">📴 VIGIE marche sans internet. Vos données restent sur ce téléphone.</span>
+ <div class="acc-foot"><span class="hint acc-off">${ico('wifioff')}VIGIE marche sans internet. Vos données restent sur ce téléphone.</span>
  <div class="acc-links"><button class="btn l s" onclick="setPref('texte','${big?'normal':'grand'}')">${big?'Texte normal':'Texte plus grand'}</button><button class="btn l s" onclick="go('aide')">Aide : comment faire ?</button><button class="btn l s" onclick="setSimple(false)">Mode complet</button></div></div>`}
 function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class="tiles">
  ${tile('📋','Commandes','Commandes des clients',"go('commandes')")}
@@ -2511,19 +2545,19 @@ function qrCanvas(text,px,fg,bg){const M=qrMatrix(text),n=M.length+8,c=document.
 const VX_OK=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
 function dire(t){if(!VX_OK)return toast('Lecture à voix haute indisponible sur ce téléphone');
  try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang='fr-FR';u.rate=.92;const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){toast('Lecture à voix haute indisponible sur ce téléphone')}}
-const vx=t=>VX_OK?`<button type="button" class="vx" onclick="event.stopPropagation();event.preventDefault();dire(this.dataset.t)" data-t="${esc(t)}" aria-label="Écouter la consigne" title="Écouter">🔊</button>`:'';
+const vx=t=>VX_OK?`<button type="button" class="vx" onclick="event.stopPropagation();event.preventDefault();dire(this.dataset.t)" data-t="${esc(t)}" aria-label="Écouter la consigne" title="Écouter">${si('speaker')}</button>`:'';
 /* ---------- les 3 étapes du catalogue, sur l'accueil ---------- */
 function ezState(){const prods=D.produits.filter(p=>p.actif),ph=prods.filter(p=>p.photo).length,made=(P().cats||[]).length>0,sent=!!(P().sent||P().livre);
  return{n:prods.length,ph,s1:prods.length>0&&ph>0,s2:made,s3:sent}}
 function ezSteps(){const s=ezState();if(s.s1&&s.s2&&s.s3)return'';
- const st=[['📷','Mes produits','photo et prix',s.s1],['📖','Mon catalogue','créé par VIGIE',s.s2],['📲','Envoyer','sur WhatsApp',s.s3]],next=!s.s1?0:!s.s2?1:2;
- const act=[['📷 Ajouter un produit','fProd()','Étape 1 : touchez le bouton, prenez la photo de votre produit, écrivez son nom et son prix.'],
-  ['📖 Créer mon catalogue','fPdf()','Étape 2 : touchez le bouton vert. VIGIE fabrique votre catalogue avec vos produits.'],
-  ['📲 Envoyer mon catalogue',"go('catalogue');setTimeout(fPdf,60)",'Étape 3 : créez le catalogue puis touchez Livre numérique. Envoyez le lien à vos clients sur WhatsApp.']][next];
+ const st=[[si('cam'),'Mes produits','photo et prix',s.s1],[si('book'),'Mon catalogue','créé par VIGIE',s.s2],[si('send'),'Envoyer','sur WhatsApp',s.s3]],next=!s.s1?0:!s.s2?1:2;
+ const act=[[ico('cam')+'Ajouter un produit','fProd()','Étape 1 : touchez le bouton, prenez la photo de votre produit, écrivez son nom et son prix.'],
+  [ico('book')+'Créer mon catalogue','fPdf()','Étape 2 : touchez le bouton vert. VIGIE fabrique votre catalogue avec vos produits.'],
+  [ico('send')+'Envoyer mon catalogue',"go('catalogue');setTimeout(fPdf,60)",'Étape 3 : créez le catalogue puis touchez Livre numérique. Envoyez le lien à vos clients sur WhatsApp.']][next];
  return`<div class="card ez-steps"><div class="ez-h"><h3>Votre catalogue en 3 étapes</h3>${vx('Votre catalogue en trois étapes. '+act[2])}</div>
  <ol class="ez-row">${st.map(([e,t,sub,ok],i)=>`<li class="${ok?'ok':i===next?'cur':''}"><span class="ez-c" aria-hidden="true">${ok?'✓':e}</span><b>${i+1}. ${t}</b><small>${ok?'fait':sub}</small></li>`).join('')}</ol>
- ${next===0&&s.n&&!s.ph?'<p class="ez-warn">📷 Vos produits n\'ont pas encore de photo : ouvrez un produit et ajoutez sa photo.</p>':''}
- <button class="btn ez-big" onclick="${act[1]}">${act[0]}</button></div>`}
+ ${next===0&&s.n&&!s.ph?'<p class="ez-warn">'+ico('cam')+'Vos produits n\'ont pas encore de photo : ouvrez un produit et ajoutez sa photo.</p>':''}
+ <button class="btn o ez-big" onclick="${act[1]}">${act[0]}</button></div>`}
 function ezSent(){if(!P().sent){P().sent=true;save()}}
 /* ---------- faire connaître VIGIE (QR code d'installation) ---------- */
 const VIGIE_INST='https://paul-alabou.github.io/vigie/installer/';
@@ -3183,7 +3217,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  CUR={id:'apercu',name:'Awa Koné',biz:'Boutique Awa',color:'#0F766E'};D=demo();initPrefs();
  const q=new URLSearchParams(location.search);if(q.get('mode')==='complet')D.prefs.simple=false;else D.prefs.simple=true;if(q.get('theme')==='sombre')D.prefs.theme='sombre';
  applyPrefs();view=q.get('vue')||(simple()?'accueil':'dash');render(true);setStatus('ok');
- const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:11.5px;white-space:nowrap;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.appendChild(b)}
+ const b=document.createElement('div');b.style.cssText='display:block;text-align:center;background:#FEF3C7;color:#7C2D12;font-size:11.5px;font-weight:700;padding:4px 10px;line-height:1.3';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.insertBefore(b,document.body.firstChild)}
 {const q=new URLSearchParams(location.search),c=q.get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c);const pal=q.get('palette')||'nuit';if(pal==='creme')document.body.classList.add('f-creme');else if(pal!=='bleu')document.body.classList.add('t-nuit')}
 if(/[?&]demo\b/.test(location.search))bootDemo();else boot();
 </script>
