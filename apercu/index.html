@@ -935,6 +935,39 @@ body.dark .h2-row{border-top-color:rgba(255,255,255,.1)}
 body.f-creme:not(.dark){--bg1:#EEE5DC;--bg2:#EEE5DC;--bg:#EEE5DC;background:#EEE5DC}
 body.f-creme:not(.dark) .topbar{background:rgba(238,229,220,.92);border-bottom-color:rgba(60,40,20,.10)}
 body.f-creme:not(.dark) .card,body.f-creme:not(.dark) .kpi,body.f-creme:not(.dark) .st,body.f-creme:not(.dark) .tile,body.f-creme:not(.dark) .alert{box-shadow:0 1px 2px rgba(60,40,20,.06),0 12px 28px -18px rgba(60,40,20,.35)}
+/* ===== Thème « Nuit et or » (charte choisie par Paul, 14 h 30) : body.t-nuit.
+   Isabelline #EFEAE5 (fond), Almond #E2CFB7, Lion #C79C63 (or chaud), Powder blue #BCC7E2, Dusk #47567D, Space cadet #252A47 (bleu nuit). ===== */
+body.t-nuit:not(.dark){--bg1:#EFEAE5;--bg2:#EFEAE5;--bg:#EFEAE5;background:#EFEAE5;
+ --prgb:37,42,71;--primary:#252A47;--primary-h:#1A1E36;--primary-2:#47567D;--primary-soft:#E7EAF4;--focus:#C79C63;
+ --line:#E4D9CB;--line2:#F4EFE9;--ink:#1E2240;--navy:#252A47;--text:#252A47;--muted:#6B6878;
+ --gold:linear-gradient(120deg,#DDBB86 0%,#C79C63 42%,#B6884D 68%,#DDBB86 100%);--on-gold:#1E2240;--gold-ts:0 1px 0 rgba(255,255,255,.35);
+ --gline:#E2CFB7;--gline2:#D5BB93;--gedge:#B6884D;--ghot:199,156,99;--ghot2:188,199,226;--hero-end:#F6F1EA;--alert-ink:#2E3558;--warn-bg:#F6F1EA;
+ --sh:0 1px 2px rgba(37,42,71,.06),0 12px 28px -18px rgba(37,42,71,.38)}
+/* boutons or : ombre dorée */
+body.t-nuit:not(.dark) .btn:not(.o):not(.l):not(.d):not(.ez-go):not(.ez-wa):not(.cl-find),body.t-nuit:not(.dark) .qa.main .qa-i,body.t-nuit:not(.dark) .install,body.t-nuit:not(.dark) nav#nav button.on{
+ box-shadow:0 10px 22px -12px rgba(150,105,45,.85),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12)}
+/* barre du haut bleu nuit, texte crème, accents or */
+body.t-nuit:not(.dark) .topbar{background:rgba(37,42,71,.97);border-bottom:1px solid rgba(199,156,99,.35)}
+body.t-nuit:not(.dark) .brand{color:#F3EEE8;--primary-2:#E2CFB7;--primary-h:#C79C63}
+body.t-nuit:not(.dark) nav#nav button{color:rgba(239,234,229,.72)}
+body.t-nuit:not(.dark) nav#nav button:hover{color:#FFFFFF}
+body.t-nuit:not(.dark) nav#nav button.on{color:var(--on-gold)}
+body.t-nuit:not(.dark) .topbar .ibtn,body.t-nuit:not(.dark) .topbar .loBtn{background:rgba(255,255,255,.06);border-color:rgba(239,234,229,.28);color:#EFEAE5}
+body.t-nuit:not(.dark) .topbar .loBtn:hover{background:rgba(255,255,255,.12)}
+body.t-nuit:not(.dark) .topbar .dbst{background:rgba(255,255,255,.08);border-color:rgba(239,234,229,.22);color:#EFEAE5}
+/* carte du chiffre d'affaires : verre bleu nuit, chiffres crème, reflets or */
+body.t-nuit:not(.dark) .hero2{color:#F3EEE8;border:1px solid rgba(199,156,99,.38);background:linear-gradient(150deg,#323A62 0%,#252A47 52%,#1C2039 100%);box-shadow:0 20px 40px -24px rgba(37,42,71,.85),inset 0 1px 0 rgba(255,255,255,.10)}
+body.t-nuit:not(.dark) .hero2::before{background:radial-gradient(circle,rgba(199,156,99,.42) 0%,rgba(199,156,99,0) 66%)}
+body.t-nuit:not(.dark) .hero2::after{background:radial-gradient(circle,rgba(188,199,226,.22) 0%,rgba(188,199,226,0) 70%)}
+body.t-nuit:not(.dark) .hero2 .h2-v small{color:#E2CFB7;opacity:1}
+body.t-nuit:not(.dark) .hero2 .h2-eye:hover{background:rgba(255,255,255,.12)}
+body.t-nuit:not(.dark) .hero2 .h2-d{background:rgba(74,222,128,.14);color:#9BF0B8}
+body.t-nuit:not(.dark) .hero2 .h2-d.up i{color:#9BF0B8}
+body.t-nuit:not(.dark) .hero2 .h2-d.down{background:rgba(252,165,165,.15);color:#FCB4B4}
+body.t-nuit:not(.dark) .hero2 .h2-d.down i{color:#FCB4B4}
+body.t-nuit:not(.dark) .hero2 .h2-mini{background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(226,207,183,.32);color:#F3EEE8;box-shadow:none}
+body.t-nuit:not(.dark) .hero2 .h2-mini b{color:#E2CFB7}
+body.t-nuit:not(.dark) .hero2 .h2-row{border-top:1px solid rgba(239,234,229,.16)}
 </style>
 </head>
 <body>
@@ -3151,7 +3184,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  const q=new URLSearchParams(location.search);if(q.get('mode')==='complet')D.prefs.simple=false;else D.prefs.simple=true;if(q.get('theme')==='sombre')D.prefs.theme='sombre';
  applyPrefs();view=q.get('vue')||(simple()?'accueil':'dash');render(true);setStatus('ok');
  const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:11.5px;white-space:nowrap;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.appendChild(b)}
-{const q=new URLSearchParams(location.search),c=q.get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c);if(q.get('fond')!=='blanc')document.body.classList.add('f-creme')}
+{const q=new URLSearchParams(location.search),c=q.get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c);const pal=q.get('palette')||'nuit';if(pal==='creme')document.body.classList.add('f-creme');else if(pal!=='bleu')document.body.classList.add('t-nuit')}
 if(/[?&]demo\b/.test(location.search))bootDemo();else boot();
 </script>
 </body>
