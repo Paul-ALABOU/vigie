@@ -184,6 +184,7 @@ body.dark #lock{background:linear-gradient(160deg,#0E0D1A,#1C1936)}
 .accBtn{all:unset;cursor:pointer;border-radius:50%}
 .loBtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);font-weight:600;font-size:14px}.loBtn:hover{border-color:var(--primary);color:var(--primary)}.loBtn svg{flex:none}
 @media(max-width:700px){.loBtn span{display:none}.loBtn{padding:0 9px}}
+#lock.land,body.dark #lock.land{background:#fff}#lock.land .lk h1{color:#1E1B3A}#lock.land .lk p.s{color:#5B5876}
 .lg-land{display:flex;flex-direction:column;gap:12px;margin-top:8px}.lg-land .btn{width:100%;justify-content:center;min-height:56px;font-size:17px}
 .lg-card{text-align:left}.lg-card .btn{width:100%;justify-content:center;min-height:48px}.lg-new{margin-top:14px;text-align:center}.lg-new button{all:unset;cursor:pointer;color:var(--primary);font-weight:700}.lg-old{margin-top:18px}.lg-old summary{cursor:pointer;color:var(--muted);font-size:14px}
 /* ---- paramètres ---- */
@@ -2046,7 +2047,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.18.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.18.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2406,10 +2407,21 @@ async function cloudJoin(t,p,opts={}){const pw=await cloudPw(t,p);let s,sel,rev=
  if(remote)cloudApply(sanitizeData(cloudMerge(D,remote)));cloudPush();cloudPing();{const bn=document.getElementById('cl_ban');if(bn)bn.remove()}return{neuf,reunies:!!remote}}
 async function cloudLinkGo(){const e=m=>{const x=document.getElementById('cl_e');if(x)x.textContent=m},t=telNorm(val('cl_t')),p=val('cl_p');if(!t)return e('Numéro de téléphone non reconnu.');
  if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');const k0=await verifyPin(CUR,p),local=!!k0&&k0!=='legacy';
- if(ACC.list.some(a=>a!==CUR&&a.cloud&&a.cloud.tel===t))return e('Ce numéro est déjà relié à un autre compte de cet appareil.');
+ const o=ACC.list.find(a=>a!==CUR&&a.cloud&&a.cloud.tel===t);
  const b=document.getElementById('cl_go');if(b)b.disabled=true;e('Connexion…');
+ if(o)return cloudFoldGo(o,t,p,e,b);
  try{await cloudJoin(t,p,{msg:e,loginOnly:!local});closeM();toast('Partage des données activé ✓');if(view==='params')render()}
  catch(err){if(b)b.disabled=false;e(err.code_faux?'Code incorrect : entrez le code de cette boutique, ou celui de votre autre appareil.':err.x?'Ce numéro a déjà un compte VIGIE avec un autre code. Entrez le code utilisé sur l\'autre appareil.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':'Impossible pour le moment : '+err.message)}}
+/* 1.18.1 : ce numéro a déjà son compte ouvert sur cet appareil. Les données de l'ancienne boutique sont envoyées
+   sur le compte en ligne de ce numéro (réunies, rien n'est effacé), puis on ouvre ce compte. L'ancienne copie locale
+   n'est plus affichée mais n'est pas effacée. */
+async function cloudFoldGo(o,t,p,e,b){try{await cloudJoin(t,p,{msg:e,loginOnly:1});e('Envoi des données de cette boutique…');
+  for(let n=0;n<120&&CUR.cloud&&CUR.cloud.dirty;n++){if(!SYN.busy)cloudPush();await new Promise(r=>setTimeout(r,1000))}
+  if(CUR.cloud&&CUR.cloud.dirty)throw new Error('envoi non terminé');
+  if(saveTimer)await flush();const old=CUR;ACC=cleanReg(await regLoad0());ACC.list=ACC.list.filter(a=>a.id!==old.id);const oo=ACC.list.find(a=>a.id===o.id)||o;
+  _mustLink=false;closeM();toast('Données réunies ✓');const k=await verifyPin(oo,p);
+  try{sessionStorage.removeItem('vigie_session')}catch(_){}dropKeys();if(k&&k!=='legacy'){await keepKey(oo,k);return enterAcc(oo)}await regSave();location.reload()}
+ catch(err){if(b)b.disabled=false;e(err.code_faux?'Code incorrect : entrez le code de votre compte '+telAff(t)+'.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':'Impossible pour le moment : '+err.message)}}
 /* ---------- partage automatique (1.15.3) ----------
    Une même boutique = même numéro WhatsApp de la boutique + même code. Dès que le code est tapé à l'ouverture,
    VIGIE relie la boutique au compte en ligne de ce numéro et réunit les données, sans rien demander.
@@ -2612,14 +2624,14 @@ function regLoad0(){return new Promise(res=>{let ls=null;try{ls=JSON.parse(local
 async function hashPin(pin,salt){const txt=salt+':'+pin;try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
  let h=5381;for(const c of txt)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+(h>>>0).toString(16)}
 async function oldDataExists(){if(localStorage.getItem('vigie_data_v1'))return true;try{if(indexedDB.databases){const l=await indexedDB.databases();return l.some(d=>d.name==='vigie_db')}}catch(e){}return false}
-function lockHTML(inner){let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
+function lockHTML(inner,cls){let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}el.className=cls||'';
  el.innerHTML=`<div class="lk"><div class="brandL"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="#5046E5"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
 /* 1.17 : page de connexion. On entre avec son numéro de téléphone et son code personnel.
    - boutique déjà sur cet appareil : le code est vérifié sur place (marche aussi sans internet) ;
    - sinon : la boutique est téléchargée depuis le compte en ligne de ce numéro. */
 /* 1.18 : page d'accueil (ouverture sans session, après Déconnexion) : deux choix seulement. */
 function showLanding(){lockHTML(`<h1>Bienvenue sur VIGIE</h1><p class="s">Votre boutique sur votre téléphone et votre ordinateur.</p>
- <div class="lg-land"><button class="btn" onclick="showPicker()">🔑 Se reconnecter</button><button class="btn l" onclick="showCreate()">🏪 Créer un compte</button></div>`)}
+ <div class="lg-land"><button class="btn" onclick="showPicker()">🔑 Se reconnecter</button><button class="btn l" onclick="showCreate()">🏪 Créer un compte</button></div>`,'land')}
 function showPicker(){const old=ACC.list.filter(a=>!a.cloud);
  lockHTML(`<h1>Se connecter</h1><p class="s">Entrez le numéro de téléphone et le code personnel de votre boutique.</p><div class="card lg-card">
  <div class="f"><label for="cf_t">📞 Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
@@ -2627,7 +2639,7 @@ function showPicker(){const old=ACC.list.filter(a=>!a.cloud);
  <div class="err" id="cf_e"></div><button class="btn" id="cf_go" onclick="loginGo()">Se connecter</button>
  <div class="lg-new">Pas encore de compte ? <button onclick="showCreate()">Créer ma boutique</button></div></div>
  <button class="back" onclick="showLanding()">← Retour</button>
- ${old.length?`<details class="lg-old"><summary>Boutiques de cet appareil pas encore reliées à un numéro (${old.length})</summary><div class="accs" style="margin-top:12px">${old.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><b>${esc(a.biz||a.name)}</b><small>à relier</small></button>`).join('')}</div></details>`:''}`);
+ ${old.length?`<details class="lg-old"><summary>Ancienne boutique sur cet appareil, à réunir à votre compte (${old.length})</summary><div class="accs" style="margin-top:12px">${old.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><b>${esc(a.biz||a.name)}</b><small>à relier</small></button>`).join('')}</div></details>`:''}`);
  try{const l=ACC.list.find(a=>a.id===ACC.last&&a.cloud),i=document.getElementById('cf_t');if(l&&i)i.value=telAff(l.cloud.tel)}catch(e){}}
 async function loginGo(){const e=m=>{const x=document.getElementById('cf_e');if(x)x.textContent=m},t=telNorm(val('cf_t')),p=val('cf_p');
  if(!t)return e('Numéro de téléphone non reconnu (10 chiffres, ex. 07 07 07 07 07).');if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');
@@ -2745,8 +2757,7 @@ async function boot(){
  CUR=ACC.list.find(a=>a.id===sid)||null;
  /* un identifiant de session ne suffit plus : il faut la clé (compte chiffré) ou le code (ancien compte) */
  if(CUR&&CUR.pin){const a=CUR;if(a.enc===2){CK=await loadKey(a);if(!CK){CUR=null;askPin(a);return}}else{let lv=null;try{lv=sessionStorage.getItem('vigie_lv_'+a.id)}catch(e){}if(!lv){CUR=null;askPin(a);return}}}
- if(!CUR){if(!ACC.list.length){showLanding();return}
-  if(ACC.list.length===1&&!ACC.list[0].pin&&!ACC.list[0].cloud){CUR=ACC.list[0];try{sessionStorage.setItem('vigie_session',CUR.id)}catch(e){}}else{showLanding();return}}
+ if(!CUR){showLanding();return}
  DB_NAME=CUR.db;KEY=CUR.key;setupBC(CUR.id);
  await bootAccount()}
 async function bootAccount(){
