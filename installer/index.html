@@ -60,16 +60,16 @@ h1{font-size:25px;line-height:1.2}
    <ul class="why"><li>Une icône VIGIE sur votre écran d'accueil</li><li>S'ouvre comme une vraie application</li><li>Vos données restent sur votre téléphone</li></ul>
   </div>
   <div class="card hide" id="aDone"><div class="ok">✅ C'est fait !<br>Fermez cette page et touchez l'icône <b>VIGIE</b> sur votre écran d'accueil.</div></div>
-  <div class="card hide" id="aApk">
-   <div class="h2">Le téléchargement a commencé</div>
+  <div class="card hide" id="aMan">
+   <div class="h2">Installer en 3 gestes dans Chrome</div>
    <ol class="steps">
-    <li>Quand le téléchargement est fini, touchez <b>Ouvrir</b> (en bas de l'écran).<small>Sinon : ouvrez l'application <b>Fichiers</b> → <b>Téléchargements</b> → touchez <b>VIGIE.apk</b>.</small></li>
-    <li>Si le téléphone affiche un message de sécurité : touchez <b>Paramètres</b>, activez <b>Autoriser</b>, puis revenez en arrière.<small>C'est normal : VIGIE ne vient pas du Play Store.</small></li>
-    <li>Touchez <b>Installer</b>, puis <b>Ouvrir</b>.<small>Si « Play Protect » s'affiche, touchez <b>Plus de détails</b> → <b>Installer quand même</b>.</small></li>
+    <li>Touchez <span class="k">⋮</span> en haut à droite de Chrome.<small>Vous êtes dans WhatsApp ou Facebook ? Touchez d'abord <b>Ouvrir dans Chrome</b>.</small></li>
+    <li>Touchez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li>
+    <li>Touchez <b>Installer</b>. L'icône VIGIE apparaît sur votre écran d'accueil.</li>
    </ol>
-   <a class="big v" href="../VIGIE.apk" download="VIGIE.apk">Télécharger à nouveau</a>
+   <a class="big v" href="../">Ouvrir VIGIE</a>
   </div>
-  <button class="link" id="aAlt" onclick="apk()">Le bouton ne marche pas ? Installer avec le fichier</button>
+  <button class="link" id="aAlt" onclick="manual()">Le bouton ne marche pas ? Installer à la main</button>
  </section>
 
  <!-- ============ IPHONE ============ -->
@@ -120,13 +120,12 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 function $(i){return document.getElementById(i)}
 function show(w){['android','iphone','desk'].forEach(x=>$(x).classList.toggle('hide',x!==w));$('tA').classList.toggle('on',w==='android');$('tI').classList.toggle('on',w==='iphone');
  if(w==='iphone'){$('iSafari').classList.toggle('hide',!iosSafari&&isIOS);$('iNotSafari').classList.toggle('hide',iosSafari||!isIOS)}}
-function done(){$('aStart').classList.add('hide');$('aApk').classList.add('hide');$('aAlt').classList.add('hide');$('aDone').classList.remove('hide')}
+function done(){$('aStart').classList.add('hide');$('aMan').classList.add('hide');$('aAlt').classList.add('hide');$('aDone').classList.remove('hide')}
 async function androidInstall(){
  if(!bip){await new Promise(r=>setTimeout(r,1200))}
  if(bip){const p=bip;bip=null;p.prompt();const r=await p.userChoice;if(r.outcome==='accepted')done();return}
- apk()}
-function apk(){$('aStart').classList.add('hide');$('aApk').classList.remove('hide');$('aAlt').classList.add('hide');
- const a=document.createElement('a');a.href='../VIGIE.apk';a.download='VIGIE.apk';document.body.appendChild(a);a.click();a.remove();scrollTo({top:0,behavior:'smooth'})}
+ manual()}
+function manual(){$('aStart').classList.add('hide');$('aMan').classList.remove('hide');$('aAlt').classList.add('hide');scrollTo({top:0,behavior:'smooth'})}
 function copyLink(){const u='https://paul-alabou.github.io/vigie/installer/';
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>alertOk()).catch(()=>prompt('Copiez ce lien :',u))}
 function alertOk(){const b=document.querySelector('#iNotSafari .big');b.textContent='✅ Lien copié : collez-le dans Safari';setTimeout(()=>b.innerHTML='📋&nbsp; Copier le lien',4000)}
