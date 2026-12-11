@@ -931,6 +931,10 @@ body.dark .hero2{color:#EEF3FF;border-color:rgba(90,164,255,.25);background:line
 body.dark .h2-mini{background:rgba(90,164,255,.08);border-color:rgba(90,164,255,.22);color:#EEF3FF}
 body.dark .h2-row{border-top-color:rgba(255,255,255,.1)}
 
+/* ===== Essai fond beige crème #EEE5DC (demande de Paul, 14 h 19) : body.f-creme. Cartes et encadrés restent blancs, en verre, sur le fond crème. ===== */
+body.f-creme:not(.dark){--bg1:#EEE5DC;--bg2:#EEE5DC;--bg:#EEE5DC;background:#EEE5DC}
+body.f-creme:not(.dark) header.top{background:rgba(238,229,220,.94);border-bottom-color:rgba(10,19,40,.08)}
+body.f-creme:not(.dark) .card,body.f-creme:not(.dark) .kpi,body.f-creme:not(.dark) .st,body.f-creme:not(.dark) .tile,body.f-creme:not(.dark) .alert{box-shadow:0 1px 2px rgba(60,40,20,.06),0 12px 28px -18px rgba(60,40,20,.35)}
 </style>
 </head>
 <body>
@@ -3147,7 +3151,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  const q=new URLSearchParams(location.search);if(q.get('mode')==='complet')D.prefs.simple=false;else D.prefs.simple=true;if(q.get('theme')==='sombre')D.prefs.theme='sombre';
  applyPrefs();view=q.get('vue')||(simple()?'accueil':'dash');render(true);setStatus('ok');
  const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:11.5px;white-space:nowrap;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.appendChild(b)}
-{const c=new URLSearchParams(location.search).get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c)}
+{const q=new URLSearchParams(location.search),c=q.get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c);if(q.get('fond')!=='blanc')document.body.classList.add('f-creme')}
 if(/[?&]demo\b/.test(location.search))bootDemo();else boot();
 </script>
 </body>
