@@ -995,6 +995,27 @@ body.t-nuit:not(.dark) .btn.o:hover{border-color:var(--primary);background:#FBF8
 /* pastille du compte aux couleurs de la charte */
 body.t-nuit:not(.dark) .topbar .av{background:linear-gradient(135deg,#E2CFB7,#C79C63)!important;color:#1E2240;font-weight:800;box-shadow:0 0 0 2px rgba(226,207,183,.35)}
 body.t-nuit:not(.dark) .aw .ic{background:#F4EEE6;color:#9A7039}
+/* Audit UX/UI (14 h 50) */
+body.t-nuit:not(.dark) header.top,body.f-creme:not(.dark) header.top{background:transparent}
+body:not(.dark) .card.hl{background:linear-gradient(135deg,var(--primary-h),var(--primary-2));box-shadow:var(--sh)}
+body.t-nuit:not(.dark) .card.hl{background:linear-gradient(140deg,#323A62 0%,#252A47 55%,#1C2039 100%);color:#F6EFE6}
+body.t-nuit:not(.dark) .card.hl .ring b{color:#F6EFE6}
+body.t-nuit:not(.dark) .pf .av{background:linear-gradient(135deg,#E2CFB7,#C79C63)!important;color:#1E2240}
+a[href^="tel:"]{color:var(--primary);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(var(--prgb),.3)}
+body.dark a[href^="tel:"]{color:#9CC4FF}
+.tile .ti{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--primary-soft);color:var(--primary);margin-bottom:10px}
+.tile .ti svg{width:24px;height:24px}
+body.t-nuit:not(.dark) .tile .ti{background:#F4EEE6;color:#9A7039}
+body.dark .tile .ti{background:rgba(255,255,255,.08);color:#9CC4FF}
+.aide summary .ic{width:20px;height:20px;margin-right:2px}
+.cat-pts b{color:var(--primary)}.cat-pts b svg{width:17px;height:17px}
+body.t-nuit:not(.dark) .cat-pts b{background:#F4EEE6;color:#9A7039}
+.cat-noph .ic,.cf-t b .ic{width:17px;height:17px}
+.ez-cam .ic,.ph-empty svg{width:20px;height:20px}.ph-empty svg{width:32px;height:32px;opacity:.55}
+body.t-nuit:not(.dark) .st-i,body.t-nuit:not(.dark) .st-i.b,body.t-nuit:not(.dark) .st-i.v{background:#E7EAF4;color:#252A47}
+body.t-nuit:not(.dark) .st-i.o{background:#F4EEE6;color:#9A7039}
+body.t-nuit:not(.dark) #lock.land{background:#EFEAE5}
+.btn .ic,.cat-go .ic{color:inherit}
 </style>
 </head>
 <body>
@@ -1214,6 +1235,17 @@ const SI={
  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/>',
  wifioff:'<path d="M3 3l18 18"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 4.3-2.4M14.7 10.5A10 10 0 0 1 19 12.9"/><path d="M2 9.3a15 15 0 0 1 5-2.9M11 5.6a15 15 0 0 1 11 3.7"/><circle cx="12" cy="20" r=".6"/>',
  speaker:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+ mega:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+ cloud:'<path d="M17.5 19H8a5 5 0 1 1 .9-9.9A6 6 0 0 1 20.5 11a4 4 0 0 1-3 8z"/>',
+ mobile:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+ store:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M5 12v9h14v-9"/><path d="M10 21v-5h4v5"/>',
+ qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"/>',
+ pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17v.5"/>'};
 const ico=k=>`<span class="ic" aria-hidden="true">${si(k)}</span>`;
 const si=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[k]||''}</svg>`;
@@ -1487,7 +1519,7 @@ function vStocks(){
  const q=(filt.sq||'').toLowerCase();
  const L=D.produits.filter(p=>(!q||p.nom.toLowerCase().includes(q))&&(filt.sa!=='1'||(p.actif&&stock(p)<=p.seuil))).sort((a,b)=>a.nom.localeCompare(b.nom));
  const val=L.reduce((s,p)=>s+Math.max(stock(p),0)*p.achat,0);
- return head('Stocks','Stock actuel = stock initial + entrées − ventes.',`<button class="btn l" onclick="fEntree()">+ Entrée de stock</button><button class="btn" onclick="fProd()">+ Produit</button>`)+
+ return head('Mes produits','Stock actuel = stock initial + entrées − ventes.',`<button class="btn l" onclick="fEntree()">+ Entrée de stock</button><button class="btn" onclick="fProd()">+ Produit</button>`)+
  `<div class="card"><div class="bar"><input placeholder="Rechercher un produit" value="${esc(filt.sq||'')}" oninput="filt.sq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><select onchange="filt.sa=this.value;render()"><option value="">Tous les produits</option><option value="1" ${filt.sa==='1'?'selected':''}>Stock faible seulement</option></select><span class="hint" style="margin-left:auto">${pl(L.length,'produit')} · valeur <b>${fmt(val)}</b></span></div>
  ${L.length?`<div class="scroll"><table><tr><th>Produit</th><th class="hide-m">Catégorie</th><th class="n hide-m">Prix achat</th><th class="n hide-m">Prix vente</th><th class="n">Stock</th><th class="n hide-m">Valeur</th><th>État</th><th class="act"></th></tr>${L.map(p=>{const s=stock(p);return`<tr ${rc(`fProd('${p.id}')`)}><td><b>${esc(p.nom)}</b>${p.actif?'':' <span class="tag">inactif</span>'}<div class="ref-h">${esc(p.ref||'')}${p.photo?' · photo':''}${p.cata===false?' · hors catalogue':''}</div></td><td class="hide-m">${esc(p.cat)}</td><td class="n hide-m">${num(p.achat)}</td><td class="n hide-m">${num(p.vente)}</td><td class="n">${num(s)} ${esc(p.unite)}</td><td class="n hide-m">${num(Math.max(s,0)*p.achat)}</td><td>${s<=0?'<span class="tag r">Rupture</span>':s<=p.seuil?'<span class="tag w">Stock faible</span>':'<span class="tag ok">OK</span>'}</td><td class="n act" style="white-space:nowrap"><button class="btn l s" onclick="event.stopPropagation();fEntree('${p.id}')">+ Entrée</button> <button class="btn l s" tabindex="-1">Modifier</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Aucun produit</div>'}</div>
  <div class="card" style="margin-top:14px"><h3>Dernières entrées de stock</h3>${D.entrees.length?`<div class="scroll"><table><tr><th>Date</th><th>Produit</th><th class="n">Quantité</th><th class="n">Coût unitaire</th><th class="hide-m">Fournisseur</th><th></th></tr>${[...D.entrees].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(x=>`<tr><td>${fd(x.date)}</td><td>${esc((P_(x.produit)||{}).nom)}</td><td class="n">${num(x.qte)}</td><td class="n">${num(x.cout)}</td><td class="hide-m">${esc(x.fournisseur)}</td><td class="n"><button class="btn d s" onclick="del('entrees','${x.id}')">Supprimer</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Aucune entrée</div>'}</div>`;
@@ -1496,10 +1528,10 @@ function fProd(id){
  const p=id?P_(id):{nom:'',cat:'',unite:'pièce',achat:'',vente:'',init:0,seuil:P().seuil,actif:true,desc:'',photo:'',promo:null,cata:true,ref:''};
  PH=p.photo||'';PHD=false;
  modal(`<h2>${id?'Modifier le produit':'Nouveau produit'}${p.ref?` <span class="tag">${esc(p.ref)}</span>`:''}</h2>
- ${id?'':`<p class="ez-intro">${vx('Un : prenez la photo du produit. Deux : écrivez son nom. Trois : écrivez son prix. Puis touchez Enregistrer.')}<span>📷 Photo · ✏️ Nom · 💰 Prix</span></p>`}
- <div class="f ez-ph"><div class="ph-row"><div class="ph-box" id="p_phb"></div><div class="ph-btns"><label class="btn ez-cam" for="p_phf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('p_phf').click()">📷 ${p.photo?'Changer la photo':'Prendre la photo'}</label><input type="file" id="p_phf" accept="image/*" style="display:none" onchange="phPick(this)"><button type="button" class="btn d s" id="p_phd" onclick="phDel()">Retirer la photo</button></div></div><p class="hint ph-tip">Conseil : fond clair, lumière du jour, produit en entier.</p></div>
- <div class="f"><label for="p_nom">✏️ Nom du produit</label><input id="p_nom" value="${esc(p.nom)}" placeholder="Ex. Riz parfumé 5 kg"></div>
- <div class="row2"><div class="f"><label for="p_ven">💰 Prix de vente (F)</label><input type="number" min="0" inputmode="numeric" id="p_ven" value="${p.vente}" placeholder="Ex. 4200"></div><div class="f"><label for="p_ini">📦 ${id?'Stock de départ':'Quantité'}</label><input type="number" min="0" inputmode="numeric" id="p_ini" value="${p.init}"></div></div>
+ ${id?'':`<p class="ez-intro">${vx('Un : prenez la photo du produit. Deux : écrivez son nom. Trois : écrivez son prix. Puis touchez Enregistrer.')}<span>${ico('cam')}Photo · ${ico('pen')}Nom · ${ico('coin')}Prix</span></p>`}
+ <div class="f ez-ph"><div class="ph-row"><div class="ph-box" id="p_phb"></div><div class="ph-btns"><label class="btn ez-cam" for="p_phf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('p_phf').click()">${ico('cam')}${p.photo?'Changer la photo':'Prendre la photo'}</label><input type="file" id="p_phf" accept="image/*" style="display:none" onchange="phPick(this)"><button type="button" class="btn d s" id="p_phd" onclick="phDel()">Retirer la photo</button></div></div><p class="hint ph-tip">Conseil : fond clair, lumière du jour, produit en entier.</p></div>
+ <div class="f"><label for="p_nom">${ico('pen')}Nom du produit</label><input id="p_nom" value="${esc(p.nom)}" placeholder="Ex. Riz parfumé 5 kg"></div>
+ <div class="row2"><div class="f"><label for="p_ven">${ico('coin')}Prix de vente (F)</label><input type="number" min="0" inputmode="numeric" id="p_ven" value="${p.vente}" placeholder="Ex. 4200"></div><div class="f"><label for="p_ini">${ico('box')}${id?'Stock de départ':'Quantité'}</label><input type="number" min="0" inputmode="numeric" id="p_ini" value="${p.init}"></div></div>
  <details class="more" ${simple()?'':'open'}><summary>Plus d'options : prix d'achat, promo, description…</summary>
  <div class="f"><label for="p_ach">Prix d'achat (F) : pour calculer votre bénéfice</label><input type="number" min="0" inputmode="numeric" id="p_ach" value="${p.achat}" placeholder="Facultatif"></div>
  <div class="f"><label for="p_desc">Description courte (facultatif)</label><input id="p_desc" maxlength="160" value="${esc(p.desc||'')}" placeholder="Ex. Taille 38 à 44, 3 couleurs"></div>
@@ -1546,7 +1578,7 @@ function vDep(){
  const byCat={};k.dm.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+ +x.montant);
  const cmax=Math.max(1,...Object.values(byCat));
  const reg=D.reglements.filter(r=>r.date.slice(0,7)===m).reduce((s,r)=>s+ +r.montant,0);
- return head('Dépenses et caisse','Encaissements − décaissements = solde de caisse du mois.',`<button class="btn o" onclick="fDep()">+ Dépense</button>`)+
+ return head('Dépenses et caisse','Encaissements − décaissements = solde de caisse du mois.',`<button class="btn" onclick="fDep()">+ Dépense</button>`)+
  `<div class="grid k4"><div class="card kpi pos"><div class="l">Encaissements</div><div class="v">${fmt(k.encM)}</div><div class="s">dont règlements de dettes : ${num(reg)}</div></div><div class="card kpi neg"><div class="l">Décaissements</div><div class="v">${fmt(k.depM)}</div><div class="s">${pl(k.dm.length,'dépense')}</div></div><div class="card kpi ${k.caisse>=0?'pos':'neg'}"><div class="l">Solde de caisse</div><div class="v">${fmt(k.caisse)}</div><div class="s">Sur le mois choisi</div></div><div class="card kpi"><div class="l">Ventes à crédit non payées</div><div class="v">${fmt(k.creances)}</div><div class="s">Total, tous mois</div></div></div>
  <div class="grid c2" style="margin-top:14px"><div class="card"><div class="bar"><input type="month" value="${m}" onchange="filt.dm=this.value;render()"><select onchange="filt.dc=this.value;render()"><option value="">Toutes catégories</option>${withCur(cats(),filt.dc).map(c=>`<option ${filt.dc===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
  ${L.length?`<div class="scroll"><table><tr><th>Date</th><th>Libellé</th><th class="hide-m">Catégorie</th><th class="n">Montant</th><th class="hide-m">Mode</th><th class="act"></th></tr>${L.map(x=>`<tr ${rc(`fDep('${x.id}')`)}><td>${fd(x.date)}</td><td>${esc(x.libelle)}</td><td class="hide-m"><span class="tag">${esc(x.cat)}</span></td><td class="n">${num(x.montant)}</td><td class="hide-m">${esc(x.mode)}</td><td class="n act"><button class="btn l s" tabindex="-1">Modifier</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Aucune dépense ce mois</div>'}</div>
@@ -1677,8 +1709,8 @@ function catCard(p){const sel=CS.has(p.id),b=catBadges(p);
 function catTile(img){try{const f=imgInfo(img);if(!f)return;const ph=img.parentElement;ph.style.background=f.tile;ph.classList.toggle('cut',!!f.cut)}catch(e){}}
 function catHero(all){const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0];
  return`<section class="card cat-hero"><div class="cat-hero-t"><span class="cat-kick">Votre catalogue ${vx('Touchez le bouton Créer mon catalogue. VIGIE fabrique un catalogue avec vos produits, à envoyer sur WhatsApp.')}</span><h2>Un magazine de vos produits, prêt à envoyer</h2>
- <ul class="cat-pts"><li><b>📖</b>Vos clients le feuillettent comme un magazine</li><li><b>🟢</b>Ils commandent sur WhatsApp en un geste</li><li><b>🔒</b>Prix datés et photos à votre nom</li></ul>
- <div class="cat-hero-b"><button class="btn cat-go" onclick="fPdf()">📖 Créer mon catalogue</button><button class="btn l" onclick="fVitrine()">🏪 Ma vitrine</button>${P().livre?`<button class="btn l" onclick="ezAffiche()">🔳 Affiche QR code</button>`:''}</div>
+ <ul class="cat-pts"><li><b>${si('book')}</b>Vos clients le feuillettent comme un magazine</li><li><b>${si('msg')}</b>Ils commandent sur WhatsApp en un geste</li><li><b>${si('lock')}</b>Prix datés et photos à votre nom</li></ul>
+ <div class="cat-hero-b"><button class="btn cat-go" onclick="fPdf()">${ico('book')}Créer mon catalogue</button><button class="btn l" onclick="fVitrine()">${ico('store')}Ma vitrine</button>${P().livre?`<button class="btn l" onclick="ezAffiche()">${ico('qr')}Affiche QR code</button>`:''}</div>
  <p class="cat-hero-s"><span>${w.on?'✓ Filigrane activé':'Photos sans filigrane'} · <a href="#" onclick="event.preventDefault();fWm()">${w.on?'Modifier':'Activer'}</a></span>${last?`<span>Dernier envoi : « ${esc(last.t)} », ${fd(last.d)}</span>`:''}</p></div>
  <div class="cat-hero-v" aria-hidden="true">${[0,1,2].map(i=>{const p=ph[i];return`<div class="cat-pg cat-pg${i}"><div class="cat-pg-ph">${p?`<img src="${p.photo}" alt="" onload="catTile(this)">`:''}</div><i></i><i></i><span class="cat-pg-btn"></span></div>`}).join('')}</div></section>`}
 function catSelBar(){const n=CS.size,f=catFmt();
@@ -1697,9 +1729,9 @@ function vCat(){
  <input class="cat-q" type="text" inputmode="search" enterkeyhint="search" placeholder="Rechercher un article ou une référence" aria-label="Rechercher" value="${esc(catF.q)}" oninput="catF.q=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"></div>
  <div class="cat-chips" role="tablist" aria-label="Catégories"><button role="tab" aria-selected="${!catF.cat}" class="${!catF.cat?'on':''}" onclick="catF.cat='';render()">Tout</button>${cats.map(c=>`<button role="tab" aria-selected="${catF.cat===c}" class="${catF.cat===c?'on':''}" onclick="catF.cat=this.dataset.c;render()" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
  <span class="cat-chips-r"><label class="cat-chk"><input type="checkbox" ${catF.hideOut?'checked':''} onchange="catF.hideOut=this.checked;render()"> Masquer les ruptures</label><button class="cat-lk" onclick="catAll(1)">Tout choisir</button></span></div>
- ${noPh?`<p class="cat-noph">📷 ${pl(noPh,'article')} sans photo : un article avec photo se vend mieux. Touchez « + Photo ».</p>`:''}
+ ${noPh?`<p class="cat-noph">${ico('cam')}${pl(noPh,'article')} sans photo : un article avec photo se vend mieux. Touchez « + Photo ».</p>`:''}
  ${L.length?`<div class="cat-grid">${L.map(catCard).join('')}</div>`:'<div class="empty">Aucun article ne correspond.</div>'}</section>`+
- (st?`<details class="card cat-fold"${statutBanner()?' open':''}><summary><span class="cf-t"><b>📲 Statut WhatsApp du jour</b><small>Des images prêtes pour votre statut et TikTok, chaque jour</small></span></summary>${st}</details>`:'')+
+ (st?`<details class="card cat-fold"${statutBanner()?' open':''}><summary><span class="cf-t"><b>${ico('send')}Statut WhatsApp du jour</b><small>Des images prêtes pour votre statut et TikTok, chaque jour</small></span></summary>${st}</details>`:'')+
  catSelBar()}
 function catCount(){const n=CS.size,b=document.getElementById('cat_sel');if(!b)return;b.classList.toggle('show',n>0);const e=b.querySelector('.cat-sel-n');if(e)e.innerHTML=`<b id="cat_n">${n}</b> article${n>1?'s':''} choisi${n>1?'s':''}`}
 function catTog(id,el){CS.has(id)?CS.delete(id):CS.add(id);const on=CS.has(id);if(el){el.classList.toggle('on',on);el.setAttribute('aria-checked',on)}catCount()}
@@ -1821,7 +1853,7 @@ function poGo(){const r=parseOrder(val('po_txt'));if(!r.ok.length){document.getE
  const k=r.cat?catById(r.cat):null;fCmd(null,{src:'wa',cat:k?r.cat:'',lignes:r.ok.map(x=>({produit:x.p.id,qte:x.qte,prix:poPrix(x.p,k)})),note:'Commande WhatsApp'+(r.cat?' · '+r.cat:'')+(r.bad.length?' · réf. inconnues : '+r.bad.join(', '):'')})}
 /* --- photo produit --- */
 let PH='',PHD=false;
-function phShow(){const b=document.getElementById('p_phb');if(b)b.innerHTML=PH?`<img src="${PH}" alt="Photo du produit">`:'<label for="p_phf" class="ph-empty" aria-label="Prendre la photo">📷</label>';const cm=document.querySelector('#modal .ez-cam');if(cm)cm.textContent=PH?'📷 Changer la photo':'📷 Prendre la photo';const d=document.getElementById('p_phd');if(d)d.style.display=PH?'':'none'}
+function phShow(){const b=document.getElementById('p_phb');if(b)b.innerHTML=PH?`<img src="${PH}" alt="Photo du produit">`:'<label for="p_phf" class="ph-empty" aria-label="Prendre la photo">'+si('cam')+'</label>';const cm=document.querySelector('#modal .ez-cam');if(cm)cm.innerHTML=ico('cam')+(PH?'Changer la photo':'Prendre la photo');const d=document.getElementById('p_phd');if(d)d.style.display=PH?'':'none'}
 async function phPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(f.type&&!/^image\//.test(f.type))return toast('Choisissez une image');
  const b=document.getElementById('p_phb');if(b)b.innerHTML='<span>Préparation…</span>';
  try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
@@ -2346,16 +2378,16 @@ function vAccueil(){const k=kpis(),e=D.entreprise;
  <div class="acc-foot"><span class="hint acc-off">${ico('wifioff')}VIGIE marche sans internet. Vos données restent sur ce téléphone.</span>
  <div class="acc-links"><button class="btn l s" onclick="setPref('texte','${big?'normal':'grand'}')">${big?'Texte normal':'Texte plus grand'}</button><button class="btn l s" onclick="go('aide')">Aide : comment faire ?</button><button class="btn l s" onclick="setSimple(false)">Mode complet</button></div></div>`}
 function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class="tiles">
- ${tile('📋','Commandes','Commandes des clients',"go('commandes')")}
- ${tile('💸','Dépenses et caisse','Ce qui sort de la caisse',"go('depenses')")}
- ${tile('👥','Clients','Qui me doit de l\'argent',"go('clients')")}
- ${tile('📊','Mes chiffres','Rapports et export Excel',"go('rapports')")}
- ${tile('📈','Tableau de bord détaillé','Graphiques du mois',"go('dash')")}
- ${tile('📥','Récupérer mes données','Depuis l\'ancienne VIGIE',"recupGo()")}
- ${tile('📣','Faire connaître VIGIE','QR code à faire scanner','fPartageVigie()')}
- ${tile('⚙️','Paramètres','Boutique, sauvegarde, compte',"go('params')")}
- ${tile('❓','Aide','Comment faire ?',"go('aide')")}
- ${tile('🧭','Mode complet','Tous les menus',"setSimple(false)")}
+ ${tile(si('clip'),'Commandes','Commandes des clients',"go('commandes')")}
+ ${tile(si('wallet'),'Dépenses et caisse','Ce qui sort de la caisse',"go('depenses')")}
+ ${tile(si('users'),'Clients','Qui me doit de l\'argent',"go('clients')")}
+ ${tile(si('chart'),'Mes chiffres','Rapports et export Excel',"go('rapports')")}
+ ${tile(si('trend'),'Tableau de bord détaillé','Graphiques du mois',"go('dash')")}
+ ${tile(si('dl'),'Récupérer mes données','Depuis l\'ancienne VIGIE',"recupGo()")}
+ ${tile(si('mega'),'Faire connaître VIGIE','QR code à faire scanner','fPartageVigie()')}
+ ${tile(si('gear'),'Paramètres','Boutique, sauvegarde, compte',"go('params')")}
+ ${tile(si('help'),'Aide','Comment faire ?',"go('aide')")}
+ ${tile(si('grid'),'Mode complet','Tous les menus',"setSimple(false)")}
  </div>`}
 const AIDE=[
  ['🛒','Enregistrer une vente','Touchez <b>Vendre</b>. Choisissez le produit, la quantité et le mode de paiement (espèces, Wave, Orange Money…), puis <b>Enregistrer</b>. Le stock baisse tout seul.','fVente()','Faire une vente'],
@@ -2369,7 +2401,7 @@ const AIDE=[
  ['💾','Ne pas perdre mes données','VIGIE garde vos données sur ce téléphone. Faites une sauvegarde de temps en temps : <b>Plus → Paramètres → Sauvegarde</b>, et gardez le fichier sur WhatsApp ou par e-mail.',"go('params')",'Ouvrir les paramètres'],
  ['📴','Sans internet ?','Pas de problème : VIGIE marche sans connexion. Internet sert seulement pour envoyer vos images et votre catalogue sur WhatsApp.','',''],
 ];
-function vAide(){return head('Aide','Touchez une question pour voir la réponse.')+`<div class="card aide">${AIDE.map(([e,t,txt,fn,b],i)=>`<details ${i===0?'open':''}><summary><span aria-hidden="true">${e}</span>${t}</summary><p>${txt}</p>${fn?`<button class="btn s" onclick="${fn}">${b}</button>`:''}</details>`).join('')}</div>`}
+function vAide(){return head('Aide','Touchez une question pour voir la réponse.')+`<div class="card aide">${AIDE.map(([e,t,txt,fn,b],i)=>`<details ${i===0?'open':''}><summary>${ico(({'🛒':'cart','📥':'dl','📦':'box','💸':'wallet','📲':'send','📖':'book','💬':'msg','🤝':'users','💾':'lock','📴':'wifioff'})[e]||'help')}${t}</summary><p>${txt}</p>${fn?`<button class="btn s" onclick="${fn}">${b}</button>`:''}</details>`).join('')}</div>`}
 function simpleVente(edit){if(edit)return;const g=id=>{const e=document.getElementById(id);return e?e.closest('.f'):null};const f=[g('v_date'),g('v_prix'),g('v_cli')].filter(Boolean);if(!f.length)return;
  const d=document.createElement('details');d.id='v_more';d.className='more';d.innerHTML='<summary>Plus d\'options : date, prix négocié, client</summary>';const tot=document.querySelector('#modal .total-box');
  f.forEach(x=>d.appendChild(x));tot.parentNode.insertBefore(d,tot);const md=g('v_mode');if(md)tot.parentNode.insertBefore(md,d);document.querySelectorAll('#modal .row2').forEach(r=>{if(r.children.length===1)r.classList.add('one')})}
@@ -2378,7 +2410,7 @@ function simpleVente(edit){if(edit)return;const g=id=>{const e=document.getEleme
    On choisit le fichier de sauvegarde (.json) de l'ancienne VIGIE (APK 1.4 ou autre) :
    le compte est créé automatiquement avec toutes les données, sans rien ressaisir. */
 let _recupEnv=null;
-function recupBlock(){return`<details class="recup"><summary>📥 J'avais déjà VIGIE sur un autre téléphone</summary><button class="btn recup-btn" onclick="recupGo()">Récupérer mes données</button><small>Choisissez le fichier de sauvegarde (.json) de votre ancienne VIGIE. Vos produits, clients, ventes et commandes reviennent tels quels.</small></details>`}
+function recupBlock(){return`<details class="recup"><summary>${ico('dl')}J'avais déjà VIGIE sur un autre téléphone</summary><button class="btn recup-btn" onclick="recupGo()">Récupérer mes données</button><small>Choisissez le fichier de sauvegarde (.json) de votre ancienne VIGIE. Vos produits, clients, ventes et commandes reviennent tels quels.</small></details>`}
 function recupGo(){const i=document.createElement('input');i.type='file';i.style.display='none';
  i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)recupRead(f)};document.body.appendChild(i);i.click()}
 function recupErr(t){lockHTML(`<h1>Fichier non reconnu</h1><p class="s">${t}</p><div class="actions" style="justify-content:center"><button class="btn l" onclick="recupBack()">Retour</button><button class="btn" onclick="recupGo()">Choisir un autre fichier</button></div>`)}
@@ -2745,7 +2777,7 @@ async function cloudPing(){if(!SB_ON())return;let id=null;try{id=localStorage.ge
 function cloudBanner(){return'';try{if(!SB_ON()||!CUR||CUR.cloud||!CUR.pin||CUR.enc!==2)return'';const k='vigie_clb_'+CUR.id,t=+localStorage.getItem(k)||0;if(Date.now()-t<5*864e5)return''}catch(e){return''}
  return`<div class="card ez-steps" id="cl_ban"><h3>☁️ Mêmes données sur tous vos appareils ${typeof vx==='function'?vx('Touchez le bouton vert et entrez le numéro de la boutique et votre code. Vos produits, ventes et clients seront les mêmes sur votre téléphone et votre ordinateur.'):''}</h3>
  <p class="hint">Téléphone 📱 ↔ ordinateur 💻 : vos produits, ventes et clients partout, à jour.</p>
- <button class="btn ez-big" onclick="cloudLink()">☁️ Activer avec mon numéro</button>
+ <button class="btn ez-big" onclick="cloudLink()">${ico('cloud')}Activer avec mon numéro</button>
  <button class="btn l s" style="margin-top:8px" onclick="try{localStorage.setItem('vigie_clb_'+CUR.id,String(Date.now()))}catch(e){};var b=document.getElementById('cl_ban');if(b)b.remove()">Plus tard</button></div>`}
 if(typeof window!=='undefined'&&!window.__vigiePingT){setTimeout(cloudPing,4000);window.__vigiePingT=setInterval(()=>{if(document.visibilityState==='visible')cloudPing()},10*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPing()})}
 /* ---------- création du compte : numéro facultatif mais conseillé ---------- */
@@ -2762,8 +2794,8 @@ async function cloudSeal(a){if(!a.cloud)return;a.cloud.w=await cloudWrap(a.cloud
 /* ---------- « Retrouver mon compte » sur un nouvel appareil ---------- */
 function cloudFindBtn(){return SB_ON()?`<button class="btn l ez-big cl-find" onclick="showPicker()">📲 J'ai déjà un compte<small>ouvrir ma boutique avec mon numéro et mon code</small></button>`:''}
 function cloudFind(){return showPicker();lockHTML(`<h1>J'ai déjà un compte</h1><p class="s">Entrez le numéro de téléphone et le code à 6 chiffres de votre boutique. Vos données reviennent sur cet appareil.</p><div class="card">
- <div class="f"><label for="cf_t">📞 Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
- <div class="f"><label for="cf_p">🔒 Code (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudFindGo()"></div>
+ <div class="f"><label for="cf_t">${ico('phone')}Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="cf_p">${ico('lock')}Code (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudFindGo()"></div>
  <div class="err" id="cf_e"></div><div class="actions"><button class="btn l" onclick="ACC.list.length?showPicker():showCreate()">Retour</button><button class="btn" id="cf_go" onclick="cloudFindGo()">Retrouver</button></div></div>`)}
 async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e');if(x)x.textContent=m},t=telNorm(val('cf_t')),p=val('cf_p');
  if(!t)return e('Numéro de téléphone non reconnu.');if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');if(!cryptoOK())return e('Ce navigateur ne permet pas le chiffrement. Utilisez Chrome, Edge ou Safari à jour.');
@@ -2813,16 +2845,16 @@ async function cloudJoinPending(){let j=null;try{j=JSON.parse(sessionStorage.get
  catch(err){toast(err.code_faux?'Numéro ou code incorrect : réessayez depuis « Activer avec mon numéro ».':'Réunion impossible pour le moment : '+err.message)}}
 /* ---------- comptes déjà existants : relier au compte en ligne (Paramètres) ---------- */
 function cloudCard(){if(!SB_ON()||!CUR)return'';
- if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3>
+ if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>${ico('cloud')}Mes données sur tous mes appareils</h3>
  <div class="srow"><div><div class="t">Compte en ligne : <b>${esc(telAff(CUR.cloud.tel))}</b></div><div class="hint" id="cl_st" style="font-weight:600">${cloudTxt()}</div></div><button class="btn l s" onclick="cloudPush()">Synchroniser</button></div>
  <span class="hint">Sur votre autre téléphone ou ordinateur : ouvrez VIGIE, touchez « Retrouver mon compte », puis entrez ce numéro et votre code. Vos données sont chiffrées : personne d'autre ne peut les lire.</span>${devNomHTML()}</div>`;
- return`<div class="card set-sec" id="cl_card"><h3>☁️ Mes données sur tous mes appareils</h3><span class="hint">Retrouvez les mêmes produits, ventes et clients sur votre téléphone et votre ordinateur. Vos données partent chiffrées avec votre code : personne d'autre ne peut les lire.</span>
- ${CUR.pin&&CUR.enc===2?`<button class="btn ez-big" onclick="cloudLink()">☁️ Activer avec mon numéro</button>`:`<p class="ez-warn">Mettez d'abord un code à 6 chiffres à ce compte (Paramètres → Comptes).</p>`}${devNomHTML()}</div>`}
-function devNomHTML(){return`<div class="f" style="margin-top:12px"><label for="cl_nom">📱 Nom de cet appareil <small style="font-weight:500">(facultatif, ex. « PC de la boutique »)</small></label><input id="cl_nom" maxlength="30" value="${esc(devNom())}" placeholder="Ex. Téléphone de Awa" onchange="devNomSet(this.value)"></div>`}
+ return`<div class="card set-sec" id="cl_card"><h3>${ico('cloud')}Mes données sur tous mes appareils</h3><span class="hint">Retrouvez les mêmes produits, ventes et clients sur votre téléphone et votre ordinateur. Vos données partent chiffrées avec votre code : personne d'autre ne peut les lire.</span>
+ ${CUR.pin&&CUR.enc===2?`<button class="btn ez-big" onclick="cloudLink()">${ico('cloud')}Activer avec mon numéro</button>`:`<p class="ez-warn">Mettez d'abord un code à 6 chiffres à ce compte (Paramètres → Comptes).</p>`}${devNomHTML()}</div>`}
+function devNomHTML(){return`<div class="f" style="margin-top:12px"><label for="cl_nom">${ico('mobile')}Nom de cet appareil <small style="font-weight:500">(facultatif, ex. « PC de la boutique »)</small></label><input id="cl_nom" maxlength="30" value="${esc(devNom())}" placeholder="Ex. Téléphone de Awa" onchange="devNomSet(this.value)"></div>`}
 function cloudLink(must){_mustLink=!!must;modal(`<h2>${must?'📞 Reliez cette boutique à votre numéro':'Activer la synchronisation'} ${typeof vx==='function'?vx('Entrez votre numéro de téléphone et votre code VIGIE. Si vous avez déjà un compte VIGIE avec ce numéro sur un autre appareil, les données des deux appareils sont réunies.'):''}</h2>
  ${must?'<p class="hint" style="margin-bottom:10px">Désormais, une boutique VIGIE = un numéro de téléphone, la même sur votre téléphone et votre ordinateur. Entrez le numéro de la boutique et son code. Si ce numéro a déjà un compte sur un autre appareil, entrez le code de cet autre appareil : les données sont <b>réunies</b> (rien n\'est effacé).</p>':'<p class="hint" style="margin-bottom:10px">Si ce numéro a déjà un compte VIGIE sur un autre appareil, les données des deux appareils sont <b>réunies</b> (rien n\'est effacé).</p>'}
- <div class="f"><label for="cl_t">📞 Le numéro de la boutique (celui de l'autre appareil)</label><input id="cl_t" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
- <div class="f"><label for="cl_p">🔒 Le code de la boutique (6 chiffres)</label><input id="cl_p" type="password" inputmode="numeric" maxlength="6"></div>
+ <div class="f"><label for="cl_t">${ico('phone')}Le numéro de la boutique (celui de l'autre appareil)</label><input id="cl_t" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="cl_p">${ico('lock')}Le code de la boutique (6 chiffres)</label><input id="cl_p" type="password" inputmode="numeric" maxlength="6"></div>
  <div class="err" id="cl_e"></div><div class="actions">${must?'<button class="btn l" onclick="lockApp()">Changer de boutique</button>':'<button class="btn l" onclick="closeM()">Annuler</button>'}<button class="btn" id="cl_go" onclick="cloudLinkGo()">${must?'Relier':'Activer'}</button></div>`);try{const w=D.entreprise&&(D.entreprise.wa||D.entreprise.tel),i=document.getElementById('cl_t');if(w&&i&&!i.value)i.value=w}catch(e){}}
 /* cœur commun : relier le compte ouvert au compte en ligne (numéro + code) et réunir les données.
    opts.auto : partage automatique ; on refuse si le compte en ligne porte une autre boutique */
@@ -3070,8 +3102,8 @@ function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-l
  <div class="ld-alt">Vous avez déjà un compte ?<button onclick="showPicker()">Se reconnecter</button></div>`,'land')}
 function showPicker(){const old=ACC.list.filter(a=>!a.cloud);
  lockHTML(`<h1>Se connecter</h1><p class="s">Entrez le numéro de téléphone et le code personnel de votre boutique.</p><div class="card lg-card">
- <div class="f"><label for="cf_t">📞 Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
- <div class="f"><label for="cf_p">🔒 Code personnel (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginGo()"></div>
+ <div class="f"><label for="cf_t">${ico('phone')}Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="cf_p">${ico('lock')}Code personnel (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginGo()"></div>
  <div class="err" id="cf_e"></div><button class="btn" id="cf_go" onclick="loginGo()">Se connecter</button>
  <div class="lg-new">Pas encore de compte ? <button onclick="showCreate()">Créer ma boutique</button></div></div>
  <button class="back" onclick="showLanding()">← Retour</button>
@@ -3116,8 +3148,8 @@ function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
 async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
 function showCreate(){lockHTML(`<h1>Créer un compte</h1><p class="s">Un numéro de téléphone = un seul compte, le même sur votre téléphone et votre ordinateur.</p>${recupBlock()}<div class="card">
- <div class="f"><label for="na_t">📞 Numéro de téléphone de la boutique</label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
- <div class="f"><label for="na_b">🏪 Nom de la boutique</label><input id="na_b" autocomplete="organization" maxlength="80" placeholder="Ex. Boutique Awa"></div>
+ <div class="f"><label for="na_t">${ico('phone')}Numéro de téléphone de la boutique</label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="na_b">${ico('store')}Nom de la boutique</label><input id="na_b" autocomplete="organization" maxlength="80" placeholder="Ex. Boutique Awa"></div>
  <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
  <p class="hint" style="margin:-4px 0 10px">Ce code ouvre la boutique sur tous vos appareils et chiffre vos données. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
@@ -3139,14 +3171,14 @@ async function createAcc0(){const b=S_(val('na_b').trim(),80),p=val('na_p'),p2=v
  e('Création de la boutique et chiffrement… (quelques secondes)');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m);a.cloud=cl;await cloudSeal(a);await regSave();await enterAcc(a)}
 function curAcc(){return CUR}
 function accMenu(){if(!CUR)return;modal(`<h2>${esc(CUR.name)}</h2><p class="hint" style="margin-bottom:14px">${esc(CUR.biz||'')} · ${pl(ACC.list.length,'compte')} sur cet appareil</p>
- <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" style="justify-content:center;min-height:46px" onclick="closeM();logoutAsk()">🚪 Déconnexion</button>
+ <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" style="justify-content:center;min-height:46px" onclick="closeM();logoutAsk()">${ico('logout')}Déconnexion</button>
  <button class="btn l" style="justify-content:center;min-height:46px" onclick="closeM();go('params');setTimeout(()=>document.getElementById('secacc')?.scrollIntoView({behavior:'smooth'}),400)">Gérer les comptes</button>
  <button class="btn l" style="justify-content:center;min-height:46px" onclick="closeM()">Fermer</button></div>`)}
 /* 1.17 : Déconnexion. Les changements partent d'abord sur le compte en ligne.
    Par défaut la copie de la boutique reste sur l'appareil, chiffrée avec le code (illisible sans lui) : reconnexion rapide, même sans internet.
    Sur un appareil partagé, on peut l'effacer ; elle reviendra du compte en ligne à la prochaine connexion. */
 function logoutAsk(){if(!CUR)return;const cl=!!CUR.cloud;
- modal(`<h2>🚪 Se déconnecter ?</h2><p class="hint" style="margin-bottom:12px">Pour revenir, il faudra entrer le numéro de téléphone et le code personnel de la boutique.</p>
+ modal(`<h2>Se déconnecter ?</h2><p class="hint" style="margin-bottom:12px">Pour revenir, il faudra entrer le numéro de téléphone et le code personnel de la boutique.</p>
  ${cl?`<label class="trow"><span>Effacer la boutique de cet appareil<small>Pour un ordinateur ou un téléphone partagé. Vos données restent sur votre compte en ligne et reviennent à la prochaine connexion (internet nécessaire).</small></span><input type="checkbox" class="tg" id="lo_del"></label>`:''}
  <div class="err" id="lo_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="lo_go" onclick="logoutGo()">Se déconnecter</button></div>`)}
 async function logoutGo(){const e=m=>{const x=document.getElementById('lo_e');if(x)x.textContent=m},del=!!(document.getElementById('lo_del')||{}).checked,b=document.getElementById('lo_go');if(b)b.disabled=true;
@@ -3163,8 +3195,8 @@ setInterval(()=>{if(CUR&&CUR.pin&&Date.now()-_idle>15*60000)lockApp()},30000);
 function accSection(){if(!CUR)return'';return`<div class="card set-sec" id="secacc"><h3>Comptes</h3><span class="hint">Plusieurs personnes peuvent utiliser VIGIE sur cet appareil, chacune avec ses propres données.</span>
  ${ACC.list.map(a=>`<div class="snap"><span style="display:flex;gap:10px;align-items:center"><span class="av sm" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><span><b>${esc(a.name)}</b>${a.id===CUR.id?' <span class="tag ok">Ouvert</span>':''}<br><span class="hint">${esc(a.biz||'')}${a.pin?' · code PIN':' · sans code'}</span></span></span></div>`).join('')}
  <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
- <button class="btn" style="justify-content:center" onclick="logoutAsk()">🚪 Déconnexion</button>
- <button class="btn l" style="justify-content:center" onclick="changePin()">${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</button>
+ <button class="btn l" style="justify-content:center" onclick="logoutAsk()">${ico('logout')}Déconnexion</button>
+ <button class="btn ${CUR.pin?'l':''}" style="justify-content:center" onclick="changePin()">${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</button>
  <button class="btn l" style="justify-content:center" onclick="renameAcc()">Renommer mon compte</button>
  <button class="btn d" style="justify-content:center" onclick="deleteAccAsk()">Supprimer mon compte et ses données</button></div></div>`}
 function changePin(){modal(`<h2>${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</h2>
