@@ -872,49 +872,59 @@ body.dark .bottom button.on,body.dark nav#nav button.on,body.dark .lnk,body.dark
 body.dark .tile{background:#1A1914}
 body.dark .cat-card{background:#1A1914}
 body.dark .bc-h .h2-d{color:#E2C259}
-/* ===== Palette « Blanc et or » v2 (Paul, 11 déc. 13:36) : blanc pur éclatant, or brillant qui scintille ===== */
+/* ===== Palette « Blanc et or » v3 (Paul, 11 déc.) : blanc pur éclatant, couleur vive qui scintille.
+   Variantes d'essai : body.c-orange et body.c-bleu (aperçu ?couleur=orange|bleu) ===== */
 :root{--prgb:245,183,0;--primary:#C99700;--primary-h:#A67C00;--primary-2:#FFD34D;--primary-soft:#FFF9E0;--bg1:#FFFFFF;--bg2:#FFFFFF;--focus:#F5B700;
  --bg:#FFFFFF;--line:#F7EDC8;--line2:#FBF4DA;--ink:#1A1405;--navy:#1A1405;--text:#241C06;--muted:#7C6F4E;--up:#15803D;--down:#DC2626;
- --gold:linear-gradient(120deg,#FFE680 0%,#FFD700 30%,#F5B700 60%,#FFE680 100%);--on-gold:#3A2A00;
- --sh:0 1px 2px rgba(245,183,0,.06),0 10px 26px -18px rgba(245,183,0,.38)}
+ --gold:linear-gradient(120deg,#FFE680 0%,#FFD700 30%,#F5B700 60%,#FFE680 100%);--on-gold:#3A2A00;--gold-ts:0 1px 0 rgba(255,255,255,.45);
+ --gline:#FBEFC2;--gline2:#FFE38A;--gedge:#F5B700;--ghot:255,215,0;--ghot2:255,230,128;--hero-end:#FFFBEA;--alert-ink:#6B4E00;--warn-bg:#FFFBEA;
+ --sh:0 1px 2px rgba(var(--prgb),.06),0 10px 26px -18px rgba(var(--prgb),.38)}
+body.c-orange{--prgb:255,122,0;--primary:#F26B00;--primary-h:#D95A00;--primary-2:#FFB04D;--primary-soft:#FFF3E6;--focus:#FF7A00;
+ --line:#FFE4CC;--line2:#FFF0E0;--ink:#1F1206;--navy:#1F1206;--text:#26170A;--muted:#7D6450;
+ --gold:linear-gradient(120deg,#FF9A1F 0%,#FF7A00 35%,#FF6A00 60%,#FFA640 100%);--on-gold:#FFFFFF;--gold-ts:0 1px 1px rgba(150,60,0,.35);
+ --gline:#FFE0C2;--gline2:#FFC690;--gedge:#FF7A00;--ghot:255,138,31;--ghot2:255,176,77;--hero-end:#FFF6EC;--alert-ink:#9A3D00;--warn-bg:#FFF6EC}
+body.c-bleu{--prgb:0,102,255;--primary:#0066FF;--primary-h:#0050CC;--primary-2:#5AA4FF;--primary-soft:#EBF3FF;--focus:#0066FF;
+ --line:#D9E8FF;--line2:#EDF4FF;--ink:#0A1328;--navy:#0A1328;--text:#111C33;--muted:#5D6B85;
+ --gold:linear-gradient(120deg,#2E8BFF 0%,#0066FF 40%,#0057E6 65%,#4FA0FF 100%);--on-gold:#FFFFFF;--gold-ts:0 1px 1px rgba(0,40,120,.35);
+ --gline:#D6E6FF;--gline2:#A9CBFF;--gedge:#0066FF;--ghot:46,139,255;--ghot2:120,180,255;--hero-end:#F2F7FF;--alert-ink:#0A3FA0;--warn-bg:#F2F7FF}
 body:not(.dark){background:#FFFFFF}
 body:not(.dark) header.top{background:rgba(255,255,255,.96)}
 body:not(.dark) .card,body:not(.dark) .kpi,body:not(.dark) .st,body:not(.dark) .tile{background:#FFFFFF;box-shadow:var(--sh)}
-/* Or brillant sur tout ce qui est rempli d'or */
+/* Couleur brillante sur tout ce qui est rempli */
 body:not(.dark) .btn:not(.o):not(.l):not(.d):not(.ez-go):not(.ez-wa):not(.cl-find),
 body:not(.dark) .qa.main .qa-i,body:not(.dark) .cat-n,body:not(.dark) .cat-card.on .cat-ck,body:not(.dark) .mchips button.on,
 body:not(.dark) .cat-card.on .cat-plus,body:not(.dark) .pd-opt em,body:not(.dark) .install,body:not(.dark) .tile.cat,body:not(.dark) .tile.main,body:not(.dark) .kpi.hero{
- background:var(--gold);background-size:220% 220%;background-position:0% 50%;color:var(--on-gold);border-color:#F5B700;
- text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:0 10px 24px -10px rgba(245,183,0,.75),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(166,124,0,.25)}
-body:not(.dark) .btn:not(.o):not(.l):not(.d):not(.ez-go):not(.ez-wa):not(.cl-find):hover{background-position:100% 50%;filter:brightness(1.04) saturate(1.1)}
+ background:var(--gold);background-size:220% 220%;background-position:0% 50%;color:var(--on-gold);border-color:var(--gedge);
+ text-shadow:var(--gold-ts);box-shadow:0 10px 24px -10px rgba(var(--prgb),.75),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12)}
+body:not(.dark) .btn:not(.o):not(.l):not(.d):not(.ez-go):not(.ez-wa):not(.cl-find):hover{background-position:100% 50%;filter:brightness(1.05) saturate(1.1)}
 body:not(.dark) .qa.main .qa-i svg,body:not(.dark) .install *,body:not(.dark) .tile.cat *,body:not(.dark) .tile.main *{color:var(--on-gold)}
-body:not(.dark) input.tg:checked,body:not(.dark) .pinDots i.f,body:not(.dark) #ind{background:linear-gradient(90deg,#FFD700,#F5B700)}
+body:not(.dark) input.tg:checked,body:not(.dark) .pinDots i.f,body:not(.dark) #ind{background:var(--gold)}
 /* Reflet lumineux qui glisse sur les boutons principaux */
 body:not(.dark) .btn:not(.o):not(.l):not(.d):not(.ez-go):not(.ez-wa):not(.cl-find),body:not(.dark) .qa.main .qa-i,body:not(.dark) .install{position:relative;overflow:hidden}
 body:not(.dark) .btn:not(.o):not(.l):not(.d):not(.ez-go):not(.ez-wa):not(.cl-find)::after,body:not(.dark) .qa.main .qa-i::after,body:not(.dark) .install::after{
  content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;pointer-events:none;
- background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:vgShine 3.6s ease-in-out infinite}
+ background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:vgShine 3.6s ease-in-out infinite}
 @keyframes vgShine{0%,55%{left:-60%}85%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){body:not(.dark) .btn::after,body:not(.dark) .qa.main .qa-i::after,body:not(.dark) .install::after{animation:none;display:none}}
-/* Onglets actifs : pastille dorée */
-body:not(.dark) nav#nav button.on{background:var(--gold);background-size:220% 220%;color:var(--on-gold);box-shadow:0 6px 16px -8px rgba(245,183,0,.8)}
-body:not(.dark) .bottom button.on{color:#A67C00!important}
+/* Onglets actifs */
+body:not(.dark) nav#nav button.on{background:var(--gold);background-size:220% 220%;color:var(--on-gold);text-shadow:var(--gold-ts);box-shadow:0 6px 16px -8px rgba(var(--prgb),.8)}
+body:not(.dark) .bottom button.on{color:var(--primary-h)!important}
 body:not(.dark) .bottom button.on svg{background:var(--gold);color:var(--on-gold)}
-body:not(.dark) .seg button.on{background:var(--gold);color:var(--on-gold)}
-/* Encadrés : blanc pur avec liseré doré, plus de fond pêche */
-body:not(.dark) .alert{background:#FFFFFF;border:1px solid #FFE38A;color:#6B4E00;box-shadow:0 6px 18px -14px rgba(245,183,0,.6)}
-body:not(.dark) .alert.cmd{background:#FFFFFF;color:#6B4E00}
-body:not(.dark) .ez-warn{background:#FFFBEA;color:#7A5600}
-/* Carte du chiffre d'affaires : verre blanc, reflets dorés */
-.hero2{color:var(--ink);border:1px solid #FBEFC2;background:linear-gradient(150deg,#FFFFFF 0%,#FFFFFF 55%,#FFFBEA 100%);box-shadow:0 16px 36px -24px rgba(245,183,0,.6),inset 0 1px 0 #fff;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
-.hero2::before{border:0;width:300px;height:300px;right:-120px;top:-140px;background:radial-gradient(circle,rgba(255,215,0,.45) 0%,rgba(255,215,0,0) 66%)}
-.hero2::after{width:180px;height:180px;right:80px;bottom:-110px;background:radial-gradient(circle,rgba(255,230,128,.30) 0%,rgba(255,230,128,0) 70%)}
+body:not(.dark) .seg button.on{background:var(--gold);color:var(--on-gold);text-shadow:var(--gold-ts)}
+/* Encadrés : blanc pur avec liseré coloré */
+body:not(.dark) .alert{background:#FFFFFF;border:1px solid var(--gline2);color:var(--alert-ink);box-shadow:0 6px 18px -14px rgba(var(--prgb),.6)}
+body:not(.dark) .alert.cmd{background:#FFFFFF;color:var(--alert-ink)}
+body:not(.dark) .ez-warn{background:var(--warn-bg);color:var(--alert-ink)}
+/* Carte du chiffre d'affaires : verre blanc, reflets colorés */
+.hero2{color:var(--ink);border:1px solid var(--gline);background:linear-gradient(150deg,#FFFFFF 0%,#FFFFFF 55%,var(--hero-end) 100%);box-shadow:0 16px 36px -24px rgba(var(--prgb),.6),inset 0 1px 0 #fff;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+.hero2::before{border:0;width:300px;height:300px;right:-120px;top:-140px;background:radial-gradient(circle,rgba(var(--ghot),.40) 0%,rgba(var(--ghot),0) 66%)}
+.hero2::after{width:180px;height:180px;right:80px;bottom:-110px;background:radial-gradient(circle,rgba(var(--ghot2),.28) 0%,rgba(var(--ghot2),0) 70%)}
 .h2-eye:hover{background:var(--primary-soft)}
 .h2-d{background:rgba(21,128,61,.10);color:var(--up)}.h2-d.up i{color:var(--up)}
 .h2-d.down{background:#FEECEC;color:var(--down)}.h2-d.down i{color:var(--down)}
-.h2-mini{background:#FFFFFF;border:1px solid #FBEFC2;color:var(--ink);box-shadow:0 8px 20px -16px rgba(245,183,0,.7)}
-.h2-row{border-top:1px solid #FBF1CF}
-body:not(.dark) .qa-i{background:#FFFFFF;border-color:#FBEFC2;box-shadow:0 10px 22px -16px rgba(245,183,0,.7)}
+.h2-mini{background:#FFFFFF;border:1px solid var(--gline);color:var(--ink);box-shadow:0 8px 20px -16px rgba(var(--prgb),.7)}
+.h2-row{border-top:1px solid var(--gline)}
+body:not(.dark) .qa-i{background:#FFFFFF;border-color:var(--gline);box-shadow:0 10px 22px -16px rgba(var(--prgb),.7)}
 body.dark{--bg:#0D0D0B}
 body.dark .hero2{color:#F5F1E6;border-color:rgba(226,194,89,.25);background:linear-gradient(150deg,#1C1A13 0%,#14130E 100%)}
 body.dark .h2-mini{background:rgba(226,194,89,.08);border-color:rgba(226,194,89,.22);color:#F5F1E6}
@@ -3136,6 +3146,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  const q=new URLSearchParams(location.search);if(q.get('mode')==='complet')D.prefs.simple=false;else D.prefs.simple=true;if(q.get('theme')==='sombre')D.prefs.theme='sombre';
  applyPrefs();view=q.get('vue')||(simple()?'accueil':'dash');render(true);setStatus('ok');
  const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:11.5px;white-space:nowrap;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.appendChild(b)}
+{const c=new URLSearchParams(location.search).get('couleur');if(/^(orange|bleu)$/.test(c||''))document.body.classList.add('c-'+c)}
 if(/[?&]demo\b/.test(location.search))bootDemo();else boot();
 </script>
 </body>
