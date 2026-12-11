@@ -1087,7 +1087,7 @@ body.t-blue.dark #lock.land{background:#00152B}body.t-blue.dark #lock.land .lk h
 body.t-blue.dark .ld-art{background:linear-gradient(180deg,#0A2E52 0%,#003366 100%)}body.t-blue.dark .ld-logo{color:#EAF4FF}
 </style>
 </head>
-<body>
+<body class="t-blue">
 <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="topbar"><div class="topin">
  <a class="brand" href="#" onclick="go('dash');return false"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--primary-2)"/><stop offset="1" style="stop-color:var(--primary-h)"/></linearGradient></defs><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="url(#lg)"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><b>VIGIE</b><small>Votre activité sous contrôle</small></div></a>
@@ -2549,7 +2549,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.20.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.21.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
