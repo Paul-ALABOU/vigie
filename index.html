@@ -117,6 +117,9 @@ tr.day td{background:rgba(var(--prgb),.05);font-size:12px;font-weight:600;color:
 .welcome{border-left:4px solid var(--primary)}.welcome ol{margin:10px 0 14px 18px;line-height:1.9}
 .empty-chart{height:180px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center}
 @media(max-width:1100px){nav#nav button{padding:0 9px}.co{display:none}}
+/* 1.19 : en-tête sur une ligne (menus non coupés, Déconnexion entier) */
+nav#nav button{white-space:nowrap}.topr{flex-shrink:0}.topin{max-width:1440px}.co{display:none}
+@media(max-width:1600px){.loBtn span{display:none}.loBtn{padding:0 9px}.brand small{display:none}nav#nav button{padding:0 10px}.dbst span{display:none}.dbst{padding:9px}}
 @media(max-width:900px){
  nav#nav{display:none}.topin{height:56px;padding:0 14px}main{padding:16px 14px 92px}
  .k4{grid-template-columns:repeat(2,1fr)}.k3,.c2{grid-template-columns:1fr}
@@ -728,8 +731,8 @@ const COL_=v=>/^#[0-9A-Fa-f]{6}$/.test(String(v))?String(v):'#5046E5';
 function cleanRows(arr,fn){const out=[],seen=new Set();(Array.isArray(arr)?arr:[]).slice(0,500000).forEach(r=>{if(!r||typeof r!=='object')return;const x=fn(r);if(!x.id||seen.has(x.id))return;seen.add(x.id);out.push(x)});return out}
 function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)||!Array.isArray(d.ventes))throw new Error('format');
  const e=d.entreprise&&typeof d.entreprise==='object'?d.entreprise:{};
- const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),wm:WM_(e.wm)}};
- o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),photo:PHOTO_(p.photo),promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
+ const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),logor:PHOTO_(e.logo)?undefined:PHR_(e.logor),wm:WM_(e.wm)}};
+ o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),photo:PHOTO_(p.photo),phr:PHOTO_(p.photo)?undefined:PHR_(p.phr),promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
  o.clients=cleanRows(d.clients,c=>({id:ID_(c.id),nom:S_(c.nom,100)||'Client',tel:S_(c.tel,40),quartier:S_(c.quartier,80)}));
  o.ventes=cleanRows(d.ventes,v=>({id:ID_(v.id),date:DT_(v.date)||today(),produit:ID_(v.produit),qte:N_(v.qte,1),prix:NN_(v.prix),client:ID_(v.client),mode:S_(v.mode,40)||'Espèces',avance:NN_(v.avance),cmd:ID_(v.cmd)}));
  o.commandes=cleanRows(d.commandes,c=>({id:ID_(c.id),num:S_(c.num,20)||'CMD',date:DT_(c.date)||today(),echeance:DT_(c.echeance),client:ID_(c.client),
@@ -1239,6 +1242,7 @@ var XLSX=(()=>{
  return{utils,writeFile,version:'vigie-1'}})();
 /* ================= CATALOGUE ================= */
 const PH_MAX=350000;
+const PHR_=v=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v)?v:undefined;
 const PHOTO_=v=>typeof v==='string'&&v.length<=PH_MAX&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v)?v:'';
 const REF_=v=>/^REF-\d{3,5}$/.test(String(v??''))?String(v):'';
 function nextRef(){const n=D.produits.reduce((m,p)=>Math.max(m,+((String(p.ref||'').match(/(\d+)$/)||[0,0])[1])),0)+1;return'REF-'+String(n).padStart(3,'0')}
@@ -2047,7 +2051,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.18.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.19.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2223,19 +2227,31 @@ function phSent(){try{return new Set(JSON.parse(localStorage.getItem('vigie_ph_'
 function phSave(s){try{localStorage.setItem('vigie_ph_'+CUR.id,JSON.stringify([...s].slice(-3000)))}catch(e){}}
 async function cloudLite(x){const o=JSON.parse(JSON.stringify(x)),up=[];
  const conv=async v=>{if(typeof v!=='string'||!v.startsWith('data:image'))return v;const h=await phHash(v);up.push([h,v]);return'ph:'+h};
- for(const p of o.produits||[])p.photo=await conv(p.photo);if(o.entreprise)o.entreprise.logo=await conv(o.entreprise.logo);return{o,up}}
+ for(const p of o.produits||[]){if(!p)continue;p.photo=p.photo?await conv(p.photo):(p.phr?'ph:'+p.phr:p.photo);delete p.phr}
+ if(o.entreprise){const e=o.entreprise;e.logo=e.logo?await conv(e.logo):(e.logor?'ph:'+e.logor:e.logo);delete e.logor}return{o,up}}
 async function phUpload(list,tok){const sent=phSent();let n=0;
  for(const [h,v] of list){if(sent.has(h))continue;const body=await encStr(v,SYN.k);
   try{await sbReq(`/storage/v1/object/photos/${SYN.uid}/${h}`,{body,h:{'Content-Type':'text/plain','x-upsert':'false'}},tok)}catch(e){if(!(e.status===409||/exist|duplicate/i.test(e.message)))throw e}
   sent.add(h);if(++n%10===0)phSave(sent)}phSave(sent)}
-async function phResolve(o,tok,uid,k){const loc=new Map();
- if(typeof D!=='undefined'&&D){for(const p of D.produits||[])if(p.photo&&p.photo.startsWith('data:image'))loc.set(await phHash(p.photo),p.photo);const l=D.entreprise&&D.entreprise.logo;if(l&&l.startsWith('data:image'))loc.set(await phHash(l),l)}
- const get=async v=>{if(typeof v!=='string'||!v.startsWith('ph:'))return v;const h=v.slice(3);if(!/^[0-9a-f]{32}$/.test(h))return'';if(loc.has(h))return loc.get(h);
-  try{const r=await fetch(`${SB.url}/storage/v1/object/authenticated/photos/${uid}/${h}`,{headers:{apikey:SB.key,Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)return'';const d=await decStr(await r.text(),k);if(!d.startsWith('data:image'))return'';loc.set(h,d);return d}catch(e){return''}};
- for(const p of o.produits||[])p.photo=await get(p.photo);if(o.entreprise)o.entreprise.logo=await get(o.entreprise.logo);const sent=new Set(loc.keys());return{o,sent}}
+async function phResolve(o,tok,uid,k,lazy){const loc=new Map();
+ if(typeof D!=='undefined'&&D){for(const p of D.produits||[])if(p&&p.photo&&p.photo.startsWith('data:image'))loc.set(await phHash(p.photo),p.photo);const l=D.entreprise&&D.entreprise.logo;if(l&&l.startsWith('data:image'))loc.set(await phHash(l),l)}
+ const miss=[],items=[];for(const p of o.produits||[])if(p)items.push([p,'photo','phr']);if(o.entreprise)items.push([o.entreprise,'logo','logor']);
+ for(const [r,f,rf] of items){const v=r[f];if(typeof v!=='string'||!v.startsWith('ph:'))continue;const h=v.slice(3);r[f]='';if(!/^[0-9a-f]{32}$/.test(h))continue;
+  if(loc.has(h)){r[f]=loc.get(h);continue}r[rf]=h;miss.push([r,f,rf,h])}
+ if(!lazy&&miss.length)await phFetchAll(miss,tok,uid,k,loc);return{o,sent:new Set(loc.keys())}}
+/* 1.19 : photos téléchargées 4 à la fois ; en cas d'échec la référence reste (rien n'est perdu, nouvel essai plus tard) */
+async function phGet(h,tok,uid,k){try{const r=await fetch(`${SB.url}/storage/v1/object/authenticated/photos/${uid}/${h}`,{headers:{apikey:SB.key,Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)return'';return PHOTO_(await decStr(await r.text(),k))}catch(e){return''}}
+async function phFetchAll(miss,tok,uid,k,loc,step){let i=0;const w=async()=>{while(i<miss.length){const [r,f,rf,h]=miss[i++];const d=loc.get(h)||await phGet(h,tok,uid,k);if(d){loc.set(h,d);if(r[rf]===h){r[f]=d;delete r[rf]}if(step)step(h)}}};await Promise.all([w(),w(),w(),w()])}
+/* après l'ouverture du compte : les photos arrivent en arrière-plan, sans bloquer l'écran */
+let _phFill=false;
+function phQuiet(){_clApply=true;try{save()}finally{_clApply=false}if(view==='catalogue'&&!document.querySelector('#ov.on'))render()}
+async function phFill(){if(_phFill||!CUR||!CUR.cloud||!SYN.k||!SYN.uid||!D)return;const miss=[];
+ for(const p of D.produits||[])if(p&&!p.photo&&p.phr)miss.push([p,'photo','phr',p.phr]);const e=D.entreprise;if(e&&!e.logo&&e.logor)miss.push([e,'logo','logor',e.logor]);if(!miss.length)return;
+ _phFill=true;let n=0;const st=phSent();try{const tok=await sbTok();await phFetchAll(miss,tok,SYN.uid,SYN.k,new Map(),h=>{st.add(h);if(++n%4===0){phSave(st);phQuiet()}});if(n){phSave(st);phQuiet()}}catch(err){}finally{_phFill=false}}
 /* ---------- fusion (deux appareils modifiés hors ligne) : on garde toutes les lignes ---------- */
 function cloudMerge(a,b){const o=Object.assign({},b,a,{entreprise:Object.assign({},b.entreprise,a.entreprise),prefs:Object.assign({},b.prefs,a.prefs)});
- TABLES.forEach(t=>{const m=new Map();(b[t]||[]).forEach(r=>r&&m.set(r.id,r));(a[t]||[]).forEach(r=>r&&m.set(r.id,r));o[t]=[...m.values()]});
+ TABLES.forEach(t=>{const m=new Map();(b[t]||[]).forEach(r=>r&&m.set(r.id,r));(a[t]||[]).forEach(r=>{if(!r)return;const q=m.get(r.id);if(t==='produits'&&q&&!r.photo&&!r.phr&&(q.photo||q.phr))r=Object.assign({},r,{photo:q.photo,phr:q.phr});m.set(r.id,r)});o[t]=[...m.values()]});
+ {const ea=a.entreprise||{},eb=b.entreprise||{};if(!ea.logo&&!ea.logor&&(eb.logo||eb.logor)){o.entreprise.logo=eb.logo;o.entreprise.logor=eb.logor}}
  const ca=(a.prefs&&a.prefs.cats)||[],cb=(b.prefs&&b.prefs.cats)||[];if(ca.length||cb.length){const m=new Map();cb.concat(ca).forEach(c=>c&&m.set(c.c,c));o.prefs.cats=[...m.values()].slice(-30)}
  return o}
 /* ---------- état et statistiques du compte ---------- */
@@ -2260,9 +2276,9 @@ async function cloudPull(inPush,force){if(!CUR||!CUR.cloud||!SYN.k)return false;
   if(!force&&rr<=(CUR.cloud.rev||0)){if(!inPush)cloudSet('ok');return true}
   if(!rr)return true;
   const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+SYN.uid,{},tok))[0];if(!row)return true;
-  const raw=JSON.parse(await decStr(row.blob,SYN.k)),{o}=await phResolve(raw,tok,SYN.uid,SYN.k);
+  const raw=JSON.parse(await decStr(row.blob,SYN.k)),{o}=await phResolve(raw,tok,SYN.uid,SYN.k,true);
   let x=sanitizeData(o);const loc=CUR.cloud.dirty||saveTimer;if(loc)x=sanitizeData(cloudMerge(D,x));
-  cloudApply(x);CUR.cloud.rev=+row.rev;CUR.cloud.dirty=!!loc;await regSave();if(!inPush){cloudSet('ok');if(loc)cloudLater(500)}return true}
+  cloudApply(x);CUR.cloud.rev=+row.rev;CUR.cloud.dirty=!!loc;await regSave();if(!inPush){cloudSet('ok');if(loc)cloudLater(500)}setTimeout(phFill,50);return true}
  catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.message);return false}}
 let _clApply=false;
 function cloudApply(x){_clApply=true;try{const v=view;D=x;initPrefs();applyPrefs();save();flush();view=v;if(!document.querySelector('#ov.on'))render()}finally{_clApply=false}}
@@ -2273,7 +2289,10 @@ const _saveBase=save;save=function(){_saveBase.apply(this,arguments);if(_autoPin
 async function cloudStart(){if(!SB_ON()||!CUR||!CUR.cloud||!CK)return;try{await cloudUnwrap(CUR)}catch(e){return}
  try{if(CUR.cloud.pending){const s=await sbSignup(CUR.cloud.tel,SYN.pw).catch(async e=>{if(sbExists(e))return sbLogin(CUR.cloud.tel,SYN.pw);throw e});Object.assign(SYN,s);CUR.cloud.uid=s.uid;delete CUR.cloud.pending;await regSave()}
   else{Object.assign(SYN,await sbLogin(CUR.cloud.tel,SYN.pw))}
-  cloudPing();await cloudPull();if(CUR.cloud.dirty||!CUR.cloud.rev)cloudLater(1500)}
+  cloudPing();await cloudPull();if(CUR.cloud.dirty||!CUR.cloud.rev)cloudLater(1500)
+  {const fk='vigie_phfix_'+CUR.id,bare=(D.produits||[]).some(p=>p&&p.actif!==false&&!p.photo&&!p.phr);let done=null;try{done=sessionStorage.getItem(fk)}catch(_){}
+   if(bare&&!done&&CUR.cloud.rev){try{sessionStorage.setItem(fk,'1')}catch(_){}await cloudPull(false,true)}}
+  phFill()}
  catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',sbBadPw(e)?'code changé sur un autre appareil ?':e.message)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CUR&&CUR.cloud&&CUR.cloud.dirty&&SYN.k)cloudPush()}else if(SYN.k)cloudPull()});
 addEventListener('online',()=>{if(SYN.k)CUR.cloud.dirty?cloudPush():cloudPull();else if(CUR&&!CUR.cloud&&typeof cloudRequire==='function')setTimeout(cloudRequire,1500)});
@@ -2339,9 +2358,9 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
  if(!t)return e('Numéro de téléphone non reconnu.');if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');if(!cryptoOK())return e('Ce navigateur ne permet pas le chiffrement. Utilisez Chrome, Edge ou Safari à jour.');
  const ex=ACC.list.find(a=>a.cloud&&a.cloud.tel===t);if(ex)return loginGo();
  const b=document.getElementById('cf_go');if(b)b.disabled=true;e('Connexion…');
- try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw);e('Récupération de vos données… (cela peut prendre une minute)');
+ try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw);e('Récupération de vos données…');
   const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
-  let x,sel,rev=0;if(row){sel=row.sel;rev=+row.rev;const k=await cloudKey(p,sel);let raw;try{raw=JSON.parse(await decStr(row.blob,k))}catch(err){throw new Error('déchiffrement')}x=sanitizeData((await phResolve(raw,s.tok,s.uid,k)).o)}
+  let x,sel,rev=0,kc=null;if(row){sel=row.sel;rev=+row.rev;const k=kc=await cloudKey(p,sel);let raw;try{raw=JSON.parse(await decStr(row.blob,k))}catch(err){throw new Error('déchiffrement')}x=sanitizeData((await phResolve(raw,s.tok,s.uid,k,true)).o)}
   else{sel=rndB64(16);x=null}
   const fiche=(await sbReq('/rest/v1/comptes?select=nom,boutique&id=eq.'+s.uid,{},s.tok).catch(()=>[]))[0]||{};
   {const rb=btqKey(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||'');ACC=cleanReg(await regLoad0());const dup=rb&&ACC.list.find(a=>btqKey(a.biz)===rb||btqKey(a.name)===rb);
@@ -2354,7 +2373,7 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
   const a={id,name:n,biz:S_(fiche.boutique||(x&&x.entreprise&&x.entreprise.nom)||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:x?'vide':'vide',created:new Date().toISOString()};
   e('Enregistrement sur cet appareil…');const m=await makePin(p);CK=m.k;
   if(x){DB_NAME=a.db;KEY=a.key;D=x;idb=await idbOpen();await idbWrite();try{idb.close()}catch(_){}idb=null}
-  const k=await cloudKey(p,sel);a.cloud={tel:t,uid:s.uid,sel,rev,dirty:!x,w:await cloudWrap(pw,k)};
+  const k=kc||await cloudKey(p,sel);a.cloud={tel:t,uid:s.uid,sel,rev,dirty:!x,w:await cloudWrap(pw,k)};
   ACC.list.push(a);await commitPin(a,m);try{sessionStorage.setItem('vigie_cl_ok',x?String((x.produits||[]).length)+'|'+String((x.ventes||[]).length):'0|0')}catch(_){}
   await enterAcc(a)}
  catch(err){if(b)b.disabled=false;e(sbBadPw(err)?'Numéro ou code incorrect.':/confirm/i.test(err.message)?'Numéro ou code incorrect.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':err.message==='déchiffrement'?'Code incorrect pour ces données.':'Impossible pour le moment : '+err.message)}}
@@ -2402,9 +2421,9 @@ async function cloudJoin(t,p,opts={}){const pw=await cloudPw(t,p);let s,sel,rev=
  if(opts.auto&&!neuf){const f=(await sbReq('/rest/v1/comptes?select=boutique&id=eq.'+s.uid,{},s.tok).catch(()=>[]))[0];const loc=btqKey((D.entreprise&&D.entreprise.nom)||CUR.biz);
   if(f&&f.boutique&&loc&&btqKey(f.boutique)!==loc)throw Object.assign(new Error('autre boutique'),{autre:f.boutique})}
  const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
- if(row){sel=row.sel;rev=+row.rev;const k=await cloudKey(p,sel);if(opts.msg)opts.msg('Réunion des données des appareils…');remote=sanitizeData((await phResolve(JSON.parse(await decStr(row.blob,k)),s.tok,s.uid,k)).o)}else sel=rndB64(16);
+ if(row){sel=row.sel;rev=+row.rev;const k=await cloudKey(p,sel);if(opts.msg)opts.msg('Réunion des données des appareils…');remote=sanitizeData((await phResolve(JSON.parse(await decStr(row.blob,k)),s.tok,s.uid,k,true)).o)}else sel=rndB64(16);
  const k=await cloudKey(p,sel);CUR.cloud={tel:t,uid:s.uid,sel,rev,dirty:true,w:await cloudWrap(pw,k)};Object.assign(SYN,s,{pw,k});await regSave();
- if(remote)cloudApply(sanitizeData(cloudMerge(D,remote)));cloudPush();cloudPing();{const bn=document.getElementById('cl_ban');if(bn)bn.remove()}return{neuf,reunies:!!remote}}
+ if(remote)cloudApply(sanitizeData(cloudMerge(D,remote)));cloudPush();setTimeout(phFill,300);cloudPing();{const bn=document.getElementById('cl_ban');if(bn)bn.remove()}return{neuf,reunies:!!remote}}
 async function cloudLinkGo(){const e=m=>{const x=document.getElementById('cl_e');if(x)x.textContent=m},t=telNorm(val('cl_t')),p=val('cl_p');if(!t)return e('Numéro de téléphone non reconnu.');
  if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');const k0=await verifyPin(CUR,p),local=!!k0&&k0!=='legacy';
  const o=ACC.list.find(a=>a!==CUR&&a.cloud&&a.cloud.tel===t);
