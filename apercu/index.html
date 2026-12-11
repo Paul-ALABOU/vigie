@@ -698,7 +698,7 @@ nav#nav #ind,nav#nav #hov{display:none}
 .btn.l.s,.btn.o.s{border-radius:999px}
 header.top h1{font-size:24px;font-weight:800;letter-spacing:-.5px}
 .kpi .v{font-weight:800}
-.kpi.hero{background:linear-gradient(135deg,#0B5D3B,#127A4E)}
+.kpi.hero{background:linear-gradient(135deg,var(--primary),var(--primary-2))}
 .tag{border-radius:999px;font-weight:700}
 .tag.ok{background:#DCF5E5;color:#11603A}
 .alert{background:#FFF8EC;border-radius:16px}
@@ -712,8 +712,8 @@ tr.day td{background:#F4F8F5;color:var(--primary)}
 .toast{background:#0F1F17;border-radius:14px}
 .seg{border-radius:14px}.seg button{border-radius:11px}
 .tile{background:#fff;border-radius:20px}
-.tile.main{background:linear-gradient(135deg,#0B5D3B,#127A4E)}
-.install{background:linear-gradient(135deg,#0B5D3B,#127A4E);border-radius:20px}
+.tile.main{background:linear-gradient(135deg,var(--primary),var(--primary-2))}
+.install{background:linear-gradient(135deg,var(--primary),var(--primary-2));border-radius:20px}
 .cat-card{border-radius:18px;background:#fff;border-color:var(--line2)}
 .cat-ph{background:linear-gradient(135deg,#EEF5F0,#E3EEE7)}
 /* en-tête de page avec salutation */
@@ -724,7 +724,7 @@ tr.day td{background:#F4F8F5;color:var(--primary)}
 .hi .av{width:46px;height:46px;font-size:17px;flex:none;box-shadow:0 0 0 3px #fff,0 6px 16px -6px rgba(0,0,0,.35)}
 .hi .act2{display:flex;gap:8px;align-items:center}
 /* grande carte verte : chiffre d'affaires réalisé */
-.hero2{position:relative;overflow:hidden;color:#fff;border:0;padding:22px;background:radial-gradient(120% 140% at 100% 0%,#1E8A5A 0%,rgba(30,138,90,0) 55%),linear-gradient(135deg,#0A5236 0%,#0E6A45 100%);box-shadow:0 22px 40px -22px rgba(8,71,45,.9)}
+.hero2{position:relative;overflow:hidden;color:#fff;border:0;padding:22px;background:radial-gradient(120% 140% at 100% 0%,var(--primary-2) 0%,transparent 55%),linear-gradient(135deg,var(--primary-h) 0%,var(--primary) 100%);box-shadow:0 22px 40px -22px rgba(8,71,45,.9)}
 .hero2::before,.hero2::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 .hero2::before{width:220px;height:220px;right:-70px;top:-90px;border:28px solid rgba(255,255,255,.06)}
 .hero2::after{width:140px;height:140px;right:90px;bottom:-80px;background:rgba(255,255,255,.05)}
@@ -817,7 +817,7 @@ tr.day td{background:#F4F8F5;color:var(--primary)}
 .pf{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .pf .av{width:68px;height:68px;font-size:24px}
 .pf .pf-t{flex:1;min-width:0}.pf .pf-t b{display:block;font-size:19px;color:var(--ink)}.pf .pf-t span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.hl{display:flex;align-items:center;gap:16px;color:#fff;border:0;background:linear-gradient(135deg,#0A5236,#127A4E)}
+.hl{display:flex;align-items:center;gap:16px;color:#fff;border:0;background:linear-gradient(135deg,var(--primary-h),var(--primary-2))}
 .hl .hl-t{flex:1;min-width:0}.hl .hl-t small{display:block;opacity:.85;font-weight:600;font-size:12.5px}.hl .hl-t b{display:block;font-size:20px;margin:2px 0}.hl .hl-t span{font-size:12.5px;opacity:.85}
 .ring{width:74px;height:74px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -833,9 +833,9 @@ tr.day td{background:#F4F8F5;color:var(--primary)}
 .lg-land .btn{border-radius:999px!important;min-height:56px}
 .lg-land .btn svg{width:18px;height:18px}
 .ld-alt{text-align:center;margin-top:16px;color:#66756C;font-size:14.5px}
-.ld-alt button{all:unset;cursor:pointer;color:#0B5D3B;font-weight:800;margin-left:4px}
+.ld-alt button{all:unset;cursor:pointer;color:var(--primary);font-weight:800;margin-left:4px}
 .ld-pts{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 22px}
-.ld-pts span{font-size:12.5px;font-weight:700;color:#0B5D3B;background:#E6F2EB;border-radius:999px;padding:6px 11px}
+.ld-pts span{font-size:12.5px;font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:6px 11px}
 #lock{background:var(--bg)}
 .lk .card{border-radius:24px}
 /* barre du bas (mobile) */
@@ -1128,24 +1128,24 @@ function chartCard(k){const now=new Date(),nd=now.getDate(),days=[];
  return`<div class="card chart"><div class="bc-h"><div><small>Ventes par jour · ${mois}</small><b>${num(k.caM)} F</b></div>${evo(k.caM,caPrev())}</div>${k.nbM?barChart(days):'<div class="empty-chart">Le graphique apparaîtra après votre première vente du mois.</div>'}</div>`}
 function cuRun(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!P().anim)return;document.querySelectorAll('#main [data-cu]').forEach(el=>{const tgt=+el.dataset.cu;if(!tgt)return;el.textContent=num(0);const t0=performance.now()+120;const st=n=>{const p=Math.max(0,Math.min(1,(n-t0)/1100)),e=1-Math.pow(1-p,4);el.textContent=num(tgt*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 /* illustration de la page d'accueil (dessinée pour VIGIE) */
-const LAND_ART=`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="ldS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF5EE"/><stop offset="1" stop-color="#CBE5D5"/></linearGradient><linearGradient id="ldP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E6A45"/><stop offset="1" stop-color="#0A4F34"/></linearGradient></defs>
+const LAND_ART=`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="ldS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--primary-soft)"/><stop offset="1" style="stop-color:var(--primary-2);stop-opacity:.28"/></linearGradient><linearGradient id="ldP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--primary)"/><stop offset="1" style="stop-color:var(--primary-h)"/></linearGradient></defs>
 <rect width="400" height="400" fill="url(#ldS)"/><circle cx="318" cy="88" r="34" fill="#FDE68A" opacity=".85"/><circle cx="318" cy="88" r="52" fill="#FDE68A" opacity=".25"/>
-<path d="M0 300c60-26 120-30 200-14s140 10 200-12v126H0z" fill="#B7DAC5"/><path d="M0 330c80-20 150-18 230-4s120 6 170-6v80H0z" fill="#9FCDB2"/>
-<g transform="translate(46 128)"><rect x="0" y="40" width="190" height="168" rx="8" fill="#fff"/><rect x="0" y="40" width="190" height="168" rx="8" fill="none" stroke="#0B5D3B" stroke-opacity=".12" stroke-width="2"/>
-<path d="M-8 40h206l-12-34H4z" fill="#0B5D3B"/><path d="M-8 40c0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0" fill="#0B5D3B"/>
+<path d="M0 300c60-26 120-30 200-14s140 10 200-12v126H0z" style="fill:var(--primary-2);fill-opacity:.32"/><path d="M0 330c80-20 150-18 230-4s120 6 170-6v80H0z" style="fill:var(--primary-2);fill-opacity:.5"/>
+<g transform="translate(46 128)"><rect x="0" y="40" width="190" height="168" rx="8" fill="#fff"/><rect style="stroke:var(--primary)" x="0" y="40" width="190" height="168" rx="8" fill="none" stroke-opacity=".12" stroke-width="2"/>
+<path style="fill:var(--primary)" d="M-8 40h206l-12-34H4z"/><path style="fill:var(--primary)" d="M-8 40c0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0 0 14 17 14 17 0"/>
 <path d="M9 40c0 14 17 14 17 0M43 40c0 14 17 14 17 0M77 40c0 14 17 14 17 0M111 40c0 14 17 14 17 0M145 40c0 14 17 14 17 0M179 40c0 14 17 14 17 0" fill="#fff" opacity=".9"/>
-<rect x="18" y="76" width="96" height="84" rx="6" fill="#EAF5EE"/><path d="M24 104h84M24 132h84" stroke="#0B5D3B" stroke-opacity=".25" stroke-width="3"/>
-<rect x="30" y="86" width="14" height="18" rx="3" fill="#F59E0B"/><rect x="50" y="90" width="12" height="14" rx="3" fill="#EF4444"/><rect x="68" y="84" width="16" height="20" rx="3" fill="#1E8A5A"/><rect x="90" y="88" width="12" height="16" rx="3" fill="#38BDF8"/>
-<rect x="30" y="116" width="18" height="16" rx="3" fill="#1E8A5A"/><rect x="54" y="112" width="12" height="20" rx="3" fill="#F59E0B"/><rect x="72" y="118" width="22" height="14" rx="3" fill="#0B5D3B"/>
-<rect x="128" y="86" width="46" height="122" rx="5" fill="#E3EFE7"/><circle cx="165" cy="150" r="3" fill="#0B5D3B"/>
-<rect x="18" y="172" width="96" height="8" rx="4" fill="#E3EFE7"/><text x="95" y="26" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="15" font-weight="800" fill="#fff" letter-spacing="2">MA BOUTIQUE</text></g>
+<rect style="fill:var(--primary-soft)" x="18" y="76" width="96" height="84" rx="6"/><path style="stroke:var(--primary)" d="M24 104h84M24 132h84" stroke-opacity=".25" stroke-width="3"/>
+<rect x="30" y="86" width="14" height="18" rx="3" fill="#F59E0B"/><rect x="50" y="90" width="12" height="14" rx="3" fill="#EF4444"/><rect style="fill:var(--primary-2)" x="68" y="84" width="16" height="20" rx="3"/><rect x="90" y="88" width="12" height="16" rx="3" fill="#38BDF8"/>
+<rect style="fill:var(--primary-2)" x="30" y="116" width="18" height="16" rx="3"/><rect x="54" y="112" width="12" height="20" rx="3" fill="#F59E0B"/><rect style="fill:var(--primary)" x="72" y="118" width="22" height="14" rx="3"/>
+<rect style="fill:var(--primary-soft)" x="128" y="86" width="46" height="122" rx="5"/><circle style="fill:var(--primary)" cx="165" cy="150" r="3"/>
+<rect style="fill:var(--primary-soft)" x="18" y="172" width="96" height="8" rx="4"/><text x="95" y="26" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="15" font-weight="800" fill="#fff" letter-spacing="2">MA BOUTIQUE</text></g>
 <g transform="translate(232 150) rotate(6)"><rect x="0" y="0" width="118" height="208" rx="20" fill="#0F1F17"/><rect x="7" y="9" width="104" height="190" rx="14" fill="#fff"/>
 <rect x="15" y="20" width="88" height="54" rx="10" fill="url(#ldP)"/><rect x="23" y="30" width="38" height="5" rx="2.5" fill="#fff" opacity=".7"/><rect x="23" y="42" width="58" height="10" rx="4" fill="#fff"/><path d="M23 64l10-5 8 3 12-8 10 4" stroke="#86EFAC" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<g fill="#E6F2EB"><circle cx="27" cy="92" r="9"/><circle cx="51" cy="92" r="9"/><circle cx="75" cy="92" r="9"/><circle cx="99" cy="92" r="9"/></g>
-<rect x="15" y="112" width="40" height="44" rx="7" fill="#FFF1E6"/><rect x="61" y="112" width="40" height="44" rx="7" fill="#E8F1FD"/><rect x="15" y="162" width="40" height="28" rx="7" fill="#E6F2EB"/><rect x="61" y="162" width="40" height="28" rx="7" fill="#F1ECFD"/>
+<g style="fill:var(--primary-soft)"><circle cx="27" cy="92" r="9"/><circle cx="51" cy="92" r="9"/><circle cx="75" cy="92" r="9"/><circle cx="99" cy="92" r="9"/></g>
+<rect x="15" y="112" width="40" height="44" rx="7" fill="#FFF1E6"/><rect x="61" y="112" width="40" height="44" rx="7" fill="#E8F1FD"/><rect style="fill:var(--primary-soft)" x="15" y="162" width="40" height="28" rx="7"/><rect x="61" y="162" width="40" height="28" rx="7" fill="#F1ECFD"/>
 <rect x="23" y="120" width="24" height="20" rx="4" fill="#F59E0B"/><rect x="69" y="120" width="24" height="20" rx="4" fill="#2563EB"/></g>
-<g transform="translate(196 92)"><rect x="0" y="0" width="98" height="44" rx="14" fill="#fff"/><circle cx="22" cy="22" r="12" fill="#E6F2EB"/><path d="M16 22l4 4 8-8" stroke="#0B5D3B" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="13" width="44" height="6" rx="3" fill="#0F1F17" opacity=".8"/><rect x="40" y="25" width="30" height="5" rx="2.5" fill="#1E8A5A"/></g>
-<g fill="#1E8A5A" opacity=".9"><path d="M28 300c-4-26 6-46 20-56-2 22-6 40-20 56z"/><path d="M32 300c8-20 24-30 40-30-8 16-22 26-40 30z" fill="#0B5D3B"/><path d="M370 312c2-24-8-42-22-50 2 20 8 36 22 50z"/></g></svg>`;
+<g transform="translate(196 92)"><rect x="0" y="0" width="98" height="44" rx="14" fill="#fff"/><circle style="fill:var(--primary-soft)" cx="22" cy="22" r="12"/><path style="stroke:var(--primary)" d="M16 22l4 4 8-8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="13" width="44" height="6" rx="3" fill="#0F1F17" opacity=".8"/><rect style="fill:var(--primary-2)" x="40" y="25" width="30" height="5" rx="2.5"/></g>
+<g style="fill:var(--primary-2)" opacity=".9"><path d="M28 300c-4-26 6-46 20-56-2 22-6 40-20 56z"/><path style="fill:var(--primary)" d="M32 300c8-20 24-30 40-30-8 16-22 26-40 30z"/><path d="M370 312c2-24-8-42-22-50 2 20 8 36 22 50z"/></g></svg>`;
 
 /* ================= NAVIGATION ================= */
 const ICONS={
@@ -1194,7 +1194,7 @@ function barChart(days){
  const t=new Date().getDate(),best=days.reduce((b,d)=>d.v>b.v?d:b,days[0]);
  const w=Math.max(4,Math.min(bw*.62,26)),r=Math.min(w/2,8);
  const b=days.map((d,i)=>{const h=Math.max(d.v?6:0,(d.v/top)*(H-pb-pt)),x=pl+i*bw+(bw-w)/2,hi=d===best&&d.v>0;
-  return`<rect x="${x}" y="${H-pb-h}" width="${w}" height="${h}" rx="${r}" class="b" style="--b:${i}" fill="${hi?'#0B5D3B':d.d===t?'#1E8A5A':'#BFE0CC'}"><title>${d.d} : ${fmt(d.v)}</title></rect>${(d.d%5===0||d.d===1||d.d===t)?`<text x="${x+w/2}" y="${H-8}" font-size="11" fill="#8A978F" text-anchor="middle">${d.d}</text>`:''}${hi?`<g transform="translate(${Math.min(Math.max(x+w/2,pl+34),W-40)} ${H-pb-h-12})"><rect x="-34" y="-17" width="68" height="20" rx="10" fill="#0B5D3B"/><text y="-3" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${d.v>=1e6?(d.v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':d.v>=1000?num(d.v/1000)+' k':num(d.v)}</text></g>`:''}`}).join('');
+  return`<rect x="${x}" y="${H-pb-h}" width="${w}" height="${h}" rx="${r}" class="b" style="--b:${i};fill:${hi?'var(--primary)':'var(--primary-2)'};fill-opacity:${hi||d.d===t?1:.3}"><title>${d.d} : ${fmt(d.v)}</title></rect>${(d.d%5===0||d.d===1||d.d===t)?`<text x="${x+w/2}" y="${H-8}" font-size="11" fill="#8A978F" text-anchor="middle">${d.d}</text>`:''}${hi?`<g transform="translate(${Math.min(Math.max(x+w/2,pl+34),W-40)} ${H-pb-h-12})"><rect x="-34" y="-17" width="68" height="20" rx="10" fill="#0B5D3B"/><text y="-3" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${d.v>=1e6?(d.v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':d.v>=1000?num(d.v/1000)+' k':num(d.v)}</text></g>`:''}`}).join('');
  return`<svg viewBox="0 0 ${W} ${H}">${g}${b}</svg>`;
 }
 function niceStep(m){const r=m/4,p=Math.pow(10,Math.floor(Math.log10(r))),n=r/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p}
@@ -2928,12 +2928,12 @@ async function hashPin(pin,salt){const txt=salt+':'+pin;try{if(crypto.subtle){co
  let h=5381;for(const c of txt)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+(h>>>0).toString(16)}
 async function oldDataExists(){if(localStorage.getItem('vigie_data_v1'))return true;try{if(indexedDB.databases){const l=await indexedDB.databases();return l.some(d=>d.name==='vigie_db')}}catch(e){}return false}
 function lockHTML(inner,cls){let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}el.className=cls||'';
- el.innerHTML=`<div class="lk"><div class="brandL"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="#0B5D3B"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
+ el.innerHTML=`<div class="lk"><div class="brandL"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" style="fill:var(--primary)"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
 /* 1.17 : page de connexion. On entre avec son numéro de téléphone et son code personnel.
    - boutique déjà sur cet appareil : le code est vérifié sur place (marche aussi sans internet) ;
    - sinon : la boutique est téléchargée depuis le compte en ligne de ce numéro. */
 /* 1.18 : page d'accueil (ouverture sans session, après Déconnexion) : deux choix seulement. */
-function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-logo"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="#0B5D3B"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/></svg>VIGIE</div></div>
+function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-logo"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" style="fill:var(--primary)"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/></svg>VIGIE</div></div>
  <h1>Gardez le contrôle de votre commerce</h1><p class="s">Ventes, stock, dépenses et un catalogue que vos clients feuillettent comme un livre.</p>
  <div class="ld-pts"><span>Chiffre d'affaires en direct</span><span>Catalogue numérique</span><span>Marche sans internet</span></div>
  <div class="lg-land"><button class="btn" onclick="showCreate()">Créer un compte ${si('arrow')}</button></div>
@@ -3087,7 +3087,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  CUR={id:'apercu',name:'Awa Koné',biz:'Boutique Awa',color:'#0F766E'};D=demo();initPrefs();
  const q=new URLSearchParams(location.search);if(q.get('mode')==='complet')D.prefs.simple=false;else D.prefs.simple=true;if(q.get('theme')==='sombre')D.prefs.theme='sombre';
  applyPrefs();view=q.get('vue')||(simple()?'accueil':'dash');render(true);setStatus('ok');
- const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu avec une boutique d'exemple : rien n'est enregistré";document.body.appendChild(b)}
+ const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:11.5px;white-space:nowrap;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.appendChild(b)}
 if(/[?&]demo\b/.test(location.search))bootDemo();else boot();
 </script>
 </body>
