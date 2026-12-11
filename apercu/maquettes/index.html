@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIGIE – maquettes style verre</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#F1F2F6;color:#111827;-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 8px}
+.top h1{font-size:26px;letter-spacing:-.02em}
+.top p{color:#4B5563;margin-top:6px;font-size:15px;line-height:1.5;max-width:720px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.jump a{display:flex;align-items:center;gap:8px;text-decoration:none;color:#111827;background:#fff;border:1px solid #E5E7EB;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.jump i{width:14px;height:14px;border-radius:50%;display:inline-block}
+section.pal{max-width:1180px;margin:22px auto 0;padding:0 20px}
+.ph{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.ph h2{font-size:21px;letter-spacing:-.01em}
+.sw{display:flex;gap:6px}.sw i{width:22px;height:22px;border-radius:7px;border:1px solid rgba(0,0,0,.08)}
+.pd{color:#4B5563;font-size:14.5px;line-height:1.5;margin-bottom:14px;max-width:760px}
+.row{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 22px}
+.cap{font-size:13px;font-weight:700;color:#374151;text-align:center;margin-top:10px}
+.fr{scroll-snap-align:center;flex:0 0 auto}
+/* ---------- téléphone ---------- */
+.phone{width:340px;height:720px;border-radius:44px;padding:10px;background:#0B0B0F;box-shadow:0 30px 60px -25px rgba(0,0,0,.45),inset 0 0 0 2px #2A2A31}
+.scr{position:relative;width:100%;height:100%;border-radius:35px;overflow:hidden;color:var(--ink);background:var(--bg);isolation:isolate}
+.scr:before,.scr:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(36px);opacity:.85}
+.scr:before{width:260px;height:260px;left:-80px;top:80px;background:var(--blob1)}
+.scr:after{width:240px;height:240px;right:-90px;top:390px;background:var(--blob2)}
+.blob3{position:absolute;z-index:-1;width:180px;height:180px;border-radius:50%;filter:blur(40px);right:-30px;top:-40px;background:var(--blob3);opacity:.7}
+.sb{display:flex;justify-content:space-between;padding:12px 24px 0;font-size:12px;font-weight:700;opacity:.9}
+.cnt{position:absolute;inset:34px 0 0;padding:6px 16px 96px;overflow:hidden}
+.g{background:var(--glass);border:1px solid var(--gline);border-radius:22px;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 30px -14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.hd small{display:block;font-size:12px;opacity:.75;font-weight:600}
+.hd b{font-size:19px;letter-spacing:-.01em}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--glass2);border:1px solid var(--gline)}
+.hero{padding:16px 16px 14px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:var(--acc);opacity:.28;filter:blur(8px)}
+.lab{font-size:12px;font-weight:600;opacity:.8}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0 8px}
+.big span{font-size:14px;font-weight:700;opacity:.75;margin-left:4px}
+.up{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:999px;padding:4px 9px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid var(--gline)}
+.trio div{font-size:11px;opacity:.85}.trio b{display:block;font-size:13.5px;margin-top:2px;opacity:1}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.qa div{text-align:center;font-size:11px;font-weight:700}
+.qa span{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;font-size:21px}
+.qa div:first-child span{background:var(--acc);color:var(--onacc);border:0;box-shadow:0 10px 20px -8px var(--acc)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;font-size:14px;font-weight:800}
+.sec a{font-size:12px;color:var(--link);text-decoration:none}
+.list{padding:4px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gline)}
+.it:last-child{border:0}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--glass2);flex:0 0 auto}
+.it .t{flex:1;min-width:0}.it .t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .t small{font-size:11px;opacity:.7}
+.it .m{font-size:13px;font-weight:800;white-space:nowrap}
+.chart{padding:12px 14px;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:70px;margin-top:8px}
+.bars i{flex:1;border-radius:6px 6px 3px 3px;background:var(--acc);opacity:.35}
+.bars i.hi{opacity:1}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;display:flex;justify-content:space-around;padding:9px 6px;border-radius:24px}
+.nav div{font-size:10px;font-weight:700;text-align:center;opacity:.7;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav div span{font-size:17px;line-height:1;width:40px;height:28px;display:grid;place-items:center;border-radius:12px}
+.nav .on{opacity:1}.nav .on span{background:var(--acc);color:var(--onacc)}
+/* ventes */
+.seg{display:flex;padding:4px;gap:4px;border-radius:14px;margin-bottom:12px}
+.seg div{flex:1;text-align:center;font-size:12px;font-weight:700;padding:7px 0;border-radius:10px;opacity:.75}
+.seg .on{background:var(--acc);color:var(--onacc);opacity:1}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sum .g{padding:11px 12px}.sum b{display:block;font-size:17px;margin-top:3px}
+.day{font-size:11.5px;font-weight:800;opacity:.7;margin:10px 4px 6px;text-transform:uppercase;letter-spacing:.06em}
+.pill{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--glass2);margin-left:4px;opacity:.95}
+/* catalogue */
+.cover{padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.book{width:62px;height:80px;border-radius:6px 12px 12px 6px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:26px;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 8px 18px -8px rgba(0,0,0,.5);flex:0 0 auto}
+.cover b{font-size:15px}.cover small{display:block;font-size:11.5px;opacity:.75;margin:3px 0 8px}
+.btn{display:inline-block;font-size:12px;font-weight:800;padding:8px 12px;border-radius:12px;background:var(--acc);color:var(--onacc)}
+.srch{padding:10px 14px;font-size:12.5px;opacity:.9;margin-bottom:10px;border-radius:14px}
+.chips{display:flex;gap:6px;margin-bottom:12px;overflow:hidden}
+.chips span{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;white-space:nowrap}
+.chips .on{background:var(--acc);color:var(--onacc);border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{padding:8px;border-radius:18px}
+.pim{height:86px;border-radius:13px;display:grid;place-items:center;font-size:40px;background:var(--glass2);position:relative}
+.tag{position:absolute;left:6px;top:6px;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--acc2);color:var(--onacc2)}
+.pc b{display:block;font-size:12px;margin:7px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .pr{display:flex;justify-content:space-between;align-items:center;margin:0 2px}
+.pc .pr span{font-size:12.5px;font-weight:800}
+.pc .pr i{font-style:normal;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--acc);color:var(--onacc);font-weight:800}
+.note{max-width:1180px;margin:10px auto 40px;padding:0 20px;color:#4B5563;font-size:14px;line-height:1.55}
+/* ---------- palettes ---------- */
+.p1{--bg:linear-gradient(160deg,#1E293B 0%,#0F172A 60%,#111827 100%);--blob1:#F97316;--blob2:#FB923C;--blob3:#38BDF8;--ink:#F8FAFC;--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.14);--gline:rgba(255,255,255,.18);--acc:#F97316;--acc2:#FDBA74;--onacc:#fff;--onacc2:#431407;--link:#FDBA74;--ok:#4ADE80;--okbg:rgba(74,222,128,.16);--bad:#FCA5A5}
+.p2{--bg:linear-gradient(160deg,#1D4ED8 0%,#1E3A8A 55%,#172554 100%);--blob1:#F59E0B;--blob2:#60A5FA;--blob3:#FCD34D;--ink:#F8FAFC;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.16);--gline:rgba(255,255,255,.22);--acc:#F59E0B;--acc2:#FDE68A;--onacc:#1E1B4B;--onacc2:#422006;--link:#FCD34D;--ok:#4ADE80;--okbg:rgba(74,222,128,.18);--bad:#FCA5A5}
+.p3{--bg:linear-gradient(160deg,#9F1239 0%,#6B0F2A 55%,#3B0716 100%);--blob1:#D4A017;--blob2:#F43F5E;--blob3:#FDE68A;--ink:#FFF7ED;--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.14);--gline:rgba(255,228,180,.22);--acc:#D4A017;--acc2:#F5D77A;--onacc:#3B0716;--onacc2:#3B0716;--link:#F5D77A;--ok:#86EFAC;--okbg:rgba(134,239,172,.16);--bad:#FDA4AF}
+@media(max-width:640px){.phone{width:300px;height:640px}.top h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="top">
+ <h1>Maquettes VIGIE, style verre</h1>
+ <p>Trois palettes « commerciales » avec des cartes en verre dépoli. Pour chacune : le tableau de bord avec le chiffre d'affaires réalisé, la liste des ventes et le catalogue. Le vert sert aux gains, le rouge aux dépenses. Ce sont des images de travail avec une boutique d'exemple : l'application elle-même n'a pas changé.</p>
+ <div class="jump">
+  <a href="#p1"><i style="background:#F97316"></i>1. Orange et bleu nuit</a>
+  <a href="#p2"><i style="background:#1D4ED8"></i>2. Bleu roi et or</a>
+  <a href="#p3"><i style="background:#9F1239"></i>3. Bordeaux et or</a>
+ </div>
+</div>
+<div id="all"></div>
+<p class="note">Sur téléphone, faites glisser chaque rangée vers la gauche pour voir les trois écrans.</p>
+<script>
+const PALS=[
+ {id:'p1',name:'1. Orange vif et bleu nuit',sw:['#F97316','#1E293B','#4ADE80','#F87171'],d:"L'orange donne envie d'acheter et fait ressortir les boutons Vendre et Commander. Le bleu nuit apporte le sérieux. Ambiance proche de Jumia ou d'Orange Money."},
+ {id:'p2',name:'2. Bleu roi et jaune or',sw:['#1D4ED8','#F59E0B','#4ADE80','#F87171'],d:"La confiance et l'argent. Rendu plus posé, proche d'une banque ou d'un grossiste."},
+ {id:'p3',name:'3. Bordeaux et or',sw:['#9F1239','#D4A017','#86EFAC','#FDA4AF'],d:"Rendu haut de gamme, proche d'une boutique de mode. Très beau pour le catalogue, plus chargé pour un usage de tous les jours."}
+];
+const SB='<div class="sb"><span>9:41</span><span>●●● 100%</span></div><div class="blob3"></div>';
+const NAV=on=>'<div class="nav g">'+[['🏠','Accueil'],['🛒','Ventes'],['📦','Produits'],['📖','Catalogue'],['☰','Plus']].map(([i,l],k)=>`<div class="${k===on?'on':''}"><span>${i}</span>${l}</div>`).join('')+'</div>';
+function dash(){return `<div class="scr">${SB}<div class="cnt">
+ <div class="hd"><div><small>Bonjour, Awa 👋</small><b>Boutique Awa</b></div><div class="av">AK</div></div>
+ <div class="g hero"><div class="lab">Chiffre d'affaires réalisé · décembre &nbsp;👁</div>
+  <div class="big">316 450<span>FCFA</span></div>
+  <span class="up">▲ +18 % vs novembre</span>
+  <div class="trio"><div>Dépenses<b class="neg">− 104 500</b></div><div>Bénéfice<b class="pos">+ 82 300</b></div><div>Caisse<b>190 600</b></div></div></div>
+ <div class="qa"><div><span>＋</span>Vendre</div><div><span class="g">📖</span>Catalogue</div><div><span class="g">💸</span>Dépense</div><div><span class="g">📋</span>Commande</div></div>
+ <div class="g chart"><div class="sec" style="margin:0"><span>Ventes de la semaine</span><a>Rapports</a></div>
+  <div class="bars"><i style="height:40%"></i><i style="height:62%"></i><i style="height:48%"></i><i class="hi" style="height:96%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:44%"></i></div></div>
+ <div class="sec"><span>Ventes récentes</span><a>Tout voir</a></div>
+ <div class="g list">
+  <div class="it"><div class="ic">🍚</div><div class="t"><b>Riz parfumé 5 kg × 2</b><small>Aujourd'hui · Espèces</small></div><div class="m pos">+ 9 000</div></div>
+  <div class="it"><div class="ic">🥛</div><div class="t"><b>Lait en poudre × 3</b><small>Aujourd'hui · MTN MoMo</small></div><div class="m pos">+ 6 300</div></div>
+ </div></div>${NAV(0)}</div>`}
+function ventes(){return `<div class="scr">${SB}<div class="cnt">
+ <div class="hd"><div><small>Décembre 2026</small><b>Ventes et dépenses</b></div><div class="av">＋</div></div>
+ <div class="g seg"><div>Aujourd'hui</div><div class="on">Semaine</div><div>Mois</div></div>
+ <div class="sum"><div class="g"><span class="lab">Encaissé</span><b class="pos">+ 84 250</b></div><div class="g"><span class="lab">Dépensé</span><b class="neg">− 27 000</b></div><div class="g"><span class="lab">Ventes</span><b>42</b></div><div class="g"><span class="lab">Panier moyen</span><b>2 006 F</b></div></div>
+ <div class="day">Aujourd'hui</div>
+ <div class="g list">
+  <div class="it"><div class="ic">🧼</div><div class="t"><b>Savon de ménage × 3</b><small>10:42 <span class="pill">Moov Money</span></small></div><div class="m pos">+ 1 050</div></div>
+  <div class="it"><div class="ic">🚚</div><div class="t"><b>Transport marchandise</b><small>09:15 <span class="pill">Dépense</span></small></div><div class="m neg">− 5 000</div></div>
+  <div class="it"><div class="ic">🥛</div><div class="t"><b>Lait en poudre 400 g</b><small>08:50 <span class="pill">Crédit · M. Yao</span></small></div><div class="m pos">+ 2 100</div></div>
+ </div>
+ <div class="day">Hier</div>
+ <div class="g list">
+  <div class="it"><div class="ic">🍚</div><div class="t"><b>Riz parfumé 5 kg × 2</b><small>18:20 <span class="pill">Espèces</span></small></div><div class="m pos">+ 9 000</div></div>
+  <div class="it"><div class="ic">💡</div><div class="t"><b>Facture d'électricité</b><small>12:05 <span class="pill">Dépense</span></small></div><div class="m neg">− 12 000</div></div>
+ </div></div>${NAV(1)}</div>`}
+function cata(){const P=[['🍚','Riz parfumé 5 kg','4 500','Promo'],['🥛','Lait en poudre 400 g','2 100',''],['🫒','Huile 1 L','1 500','Nouveau'],['🍝','Spaghetti 500 g','500','']];
+ return `<div class="scr">${SB}<div class="cnt">
+ <div class="hd"><div><small>24 produits</small><b>Mon catalogue</b></div><div class="av">⚙</div></div>
+ <div class="g cover"><div class="book">📖</div><div><b>Catalogue Boutique Awa</b><small>Vos clients le feuillettent comme un livre et commandent directement.</small><span class="btn">Envoyer sur WhatsApp</span></div></div>
+ <div class="g srch">🔍 &nbsp;Chercher un produit</div>
+ <div class="chips"><span class="on">Tout</span><span class="g">Épicerie</span><span class="g">Boissons</span><span class="g">Entretien</span></div>
+ <div class="grid">${P.map(([e,n,p,t])=>`<div class="g pc"><div class="pim">${e}${t?`<span class="tag">${t}</span>`:''}</div><b>${n}</b><div class="pr"><span>${p} F</span><i>＋</i></div></div>`).join('')}</div>
+ </div>${NAV(3)}</div>`}
+document.getElementById('all').innerHTML=PALS.map(p=>`<section class="pal ${p.id}" id="${p.id}"><div class="ph"><h2>${p.name}</h2><div class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div><p class="pd">${p.d}</p>
+<div class="row"><div class="fr"><div class="phone">${dash()}</div><div class="cap">Tableau de bord</div></div><div class="fr"><div class="phone">${ventes()}</div><div class="cap">Ventes et dépenses</div></div><div class="fr"><div class="phone">${cata()}</div><div class="cap">Catalogue</div></div></div></section>`).join('');
+</script>
+</body>
+</html>
