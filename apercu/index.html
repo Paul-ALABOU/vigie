@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.cloudinary.com https://efuflqmlyeyfuwxzpcpq.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B5D3B">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="VIGIE – ventes, stocks, dépenses et clients pour commerçants et PME.">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
@@ -862,16 +862,37 @@ tr.day td{background:#F4F8F5;color:var(--primary)}
 }
 @media(max-width:380px){.qa{font-size:11.5px}.qa-i{width:50px;height:50px}.h2-row{grid-template-columns:1fr 1fr}.h2-row>div:last-child{display:none}}
 /* thème sombre */
-body.dark{--bg:#0C1411;--card:#141F1A;--glass:#141F1A;--glass-b:#141F1A;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.07);--ink:#ECF3EF;--navy:#ECF3EF;--text:#DCE6E0;--muted:#97A69D;--primary-soft:rgba(46,160,105,.18);background:var(--bg)}
-body.dark .topbar,body.dark .bottom{background:#111B16!important}
+body.dark{--bg:#0D0D0B;--card:#171612;--glass:#171612;--glass-b:#171612;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.07);--ink:#ECF3EF;--navy:#ECF3EF;--text:#DCE6E0;--muted:#97A69D;--primary-soft:rgba(226,194,89,.16);background:var(--bg)}
+body.dark .topbar,body.dark .bottom{background:#121210!important}
 body.dark .btn.o,body.dark .btn.l,body.dark .ibtn,body.dark .loBtn{background:rgba(255,255,255,.05)}
-body.dark .modal{background:#16221C}
-body.dark .qa-i{background:#16221C}
+body.dark .modal{background:#1A1914}
+body.dark .qa-i{background:#1A1914}
 body.dark tr.day td{background:rgba(255,255,255,.04);color:#86D4A8}
-body.dark .bottom button.on,body.dark nav#nav button.on,body.dark .lnk,body.dark .qa-i,body.dark .tx-a,body.dark .st-i:not(.o):not(.r):not(.b):not(.v){color:#7FD3A4}
-body.dark .tile{background:#16221C}
-body.dark .cat-card{background:#16221C}
-body.dark .bc-h .h2-d{color:#7FD3A4}
+body.dark .bottom button.on,body.dark nav#nav button.on,body.dark .lnk,body.dark .qa-i,body.dark .tx-a,body.dark .st-i:not(.o):not(.r):not(.b):not(.v){color:#E2C259}
+body.dark .tile{background:#1A1914}
+body.dark .cat-card{background:#1A1914}
+body.dark .bc-h .h2-d{color:#E2C259}
+/* ===== Palette « Blanc et or » (choix de Paul, 11 déc.) : fond blanc éclatant, or sur les boutons, cartes en verre ===== */
+:root{--prgb:184,146,31;--primary:#B8921F;--primary-h:#977612;--primary-2:#E2C259;--primary-soft:#FBF3DC;--bg1:#FFFFFF;--bg2:#FFFFFF;--focus:#B8921F;
+ --bg:#FFFFFF;--line:#F0E6C8;--line2:#F6EFDC;--ink:#1F1A0E;--navy:#1F1A0E;--text:#2B2516;--muted:#7A7160;--up:#15803D;--down:#DC2626;
+ --sh:0 1px 2px rgba(120,90,10,.05),0 12px 30px -16px rgba(120,90,10,.24)}
+body:not(.dark){background:#FFFFFF}
+.card,.kpi,.st,.tile{box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.9)}
+.hero2{color:var(--ink);border:1px solid var(--line);background:linear-gradient(150deg,rgba(255,255,255,.92) 0%,rgba(255,250,236,.88) 100%);box-shadow:0 18px 40px -22px rgba(120,90,10,.45),inset 0 1px 0 #fff;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+.hero2::before{border:0;width:280px;height:280px;right:-110px;top:-130px;background:radial-gradient(circle,rgba(226,194,89,.42) 0%,rgba(226,194,89,0) 68%)}
+.hero2::after{width:180px;height:180px;right:80px;bottom:-110px;background:radial-gradient(circle,rgba(226,194,89,.20) 0%,rgba(226,194,89,0) 70%)}
+.h2-eye:hover{background:var(--primary-soft)}
+.h2-d{background:rgba(21,128,61,.10);color:var(--up)}.h2-d.up i{color:var(--up)}
+.h2-d.down{background:#FEECEC;color:var(--down)}.h2-d.down i{color:var(--down)}
+.h2-mini{background:linear-gradient(140deg,#FFFFFF,#FBF3DC);border:1px solid var(--line);color:var(--ink)}
+.h2-row{border-top:1px solid var(--line)}
+.qa-i{border-color:var(--line);box-shadow:0 10px 22px -14px rgba(120,90,10,.45),inset 0 1px 0 #fff}
+.qa.main .qa-i{background:linear-gradient(135deg,#E2C259,#B8921F);border-color:#B8921F;box-shadow:0 12px 22px -10px rgba(184,146,31,.7)}
+body.dark{--bg:#0D0D0B}
+body.dark .hero2{color:#F5F1E6;border-color:rgba(226,194,89,.25);background:linear-gradient(150deg,#1C1A13 0%,#14130E 100%)}
+body.dark .h2-mini{background:rgba(226,194,89,.08);border-color:rgba(226,194,89,.22);color:#F5F1E6}
+body.dark .h2-row{border-top-color:rgba(255,255,255,.1)}
+
 </style>
 </head>
 <body>
@@ -893,7 +914,7 @@ const PAY=['Espèces','Orange Money','MTN MoMo','Moov Money','Wave','Crédit'];
 const DEP_CAT=['Loyer','Salaire','Transport','Électricité','Eau','Marchandises hors stock','Taxes et impôts','Communication','Divers'];
 let D=null, view='dash', filt={};
 const DEF_PREFS={accent:'violet',theme:'clair',texte:'normal',densite:'confort',anim:true,accueil:'dash',modes:['Espèces','Orange Money','MTN MoMo','Moov Money','Wave','Crédit'],depCat:['Loyer','Salaire','Transport','Électricité','Eau','Marchandises hors stock','Taxes et impôts','Communication','Divers'],seuil:5,kpis:{caJ:1,depJ:1,caM:1,depM:1,benef:1,caisse:1,stock:1,cre:1}};
-const ACCENTS={violet:['Vert VIGIE','#0B5D3B','#08472D','#1E8A5A','#E6F2EB','11,93,59','#F3F7F4','#EAF2ED'],indigo:['Violet','#5046E5','#4338CA','#7C6CF6','#EEF0FF','80,70,229','#F1EEFF','#E9E5FF'],bleu:['Bleu nuit','#1D4ED8','#1E3A8A','#3B82F6','#E8F0FF','29,78,216','#EEF3FF','#E0EAFF'],emeraude:['Émeraude','#047857','#065F46','#10B981','#E6F7EF','4,120,87','#ECF8F2','#DDF3E8'],canard:['Bleu canard','#0F766E','#115E59','#14B8A6','#E3F6F4','15,118,110','#EAF7F6','#D9F0EE'],orange:['Orange','#C2410C','#9A3412','#F97316','#FFF0E5','194,65,12','#FFF4EC','#FFE8D9'],rose:['Framboise','#BE185D','#9D174D','#EC4899','#FDE8F2','190,24,93','#FDF0F6','#FBE2EE']};
+const ACCENTS={violet:['Blanc et or','#B8921F','#977612','#E2C259','#FBF3DC','184,146,31','#FFFFFF','#FFFFFF'],indigo:['Violet','#5046E5','#4338CA','#7C6CF6','#EEF0FF','80,70,229','#F1EEFF','#E9E5FF'],bleu:['Bleu nuit','#1D4ED8','#1E3A8A','#3B82F6','#E8F0FF','29,78,216','#EEF3FF','#E0EAFF'],emeraude:['Émeraude','#047857','#065F46','#10B981','#E6F7EF','4,120,87','#ECF8F2','#DDF3E8'],canard:['Bleu canard','#0F766E','#115E59','#14B8A6','#E3F6F4','15,118,110','#EAF7F6','#D9F0EE'],orange:['Orange','#C2410C','#9A3412','#F97316','#FFF0E5','194,65,12','#FFF4EC','#FFE8D9'],rose:['Framboise','#BE185D','#9D174D','#EC4899','#FDE8F2','190,24,93','#FDF0F6','#FBE2EE']};
 const P=()=>D.prefs;
 const modes=()=>{const m=PAY.filter(x=>P().modes.includes(x));return m.length?m:['Espèces']};
 const modesCash=()=>{const m=modes().filter(x=>x!=='Crédit');return m.length?m:['Espèces']};
@@ -904,7 +925,7 @@ const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function applyPrefs(){const p=P(),a=ACCENTS[p.accent]||ACCENTS.violet,r=document.documentElement.style;
  [['--primary',a[1]],['--primary-h',a[2]],['--primary-2',a[3]],['--primary-soft',a[4]],['--prgb',a[5]],['--bg1',a[6]],['--bg2',a[7]],['--focus',a[1]]].forEach(([k,v])=>r.setProperty(k,v));
  const B=document.body.classList;B.toggle('dark',p.theme==='sombre'||(p.theme==='auto'&&darkMQ.matches));B.toggle('big',p.texte==='grand');B.toggle('compact',p.densite==='compact');B.toggle('noanim',!p.anim);
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=a[1];}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=(ACCENTS[p.accent]&&p.accent!=='violet')?a[1]:(document.body.classList.contains('dark')?'#0D0D0B':'#FFFFFF');}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{if(D&&P().theme==='auto')applyPrefs()});
 function setPref(k,v){P()[k]=v;save();applyPrefs();const y=scrollY;render(false);scrollTo(0,y);toast('Préférence enregistrée')}
 function togList(k,item,on){const l=P()[k];if(on&&!l.includes(item))l.push(item);if(!on){if(k==='modes'&&modes().length===1&&l.includes(item)){toast('Gardez au moins un mode de paiement');render(false);return}P()[k]=l.filter(x=>x!==item)}save();toast('Préférence enregistrée');const y=scrollY;render(false);scrollTo(0,y)}
