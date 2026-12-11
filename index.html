@@ -184,6 +184,7 @@ body.dark #lock{background:linear-gradient(160deg,#0E0D1A,#1C1936)}
 .accBtn{all:unset;cursor:pointer;border-radius:50%}
 .loBtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);font-weight:600;font-size:14px}.loBtn:hover{border-color:var(--primary);color:var(--primary)}.loBtn svg{flex:none}
 @media(max-width:700px){.loBtn span{display:none}.loBtn{padding:0 9px}}
+.lg-land{display:flex;flex-direction:column;gap:12px;margin-top:8px}.lg-land .btn{width:100%;justify-content:center;min-height:56px;font-size:17px}
 .lg-card{text-align:left}.lg-card .btn{width:100%;justify-content:center;min-height:48px}.lg-new{margin-top:14px;text-align:center}.lg-new button{all:unset;cursor:pointer;color:var(--primary);font-weight:700}.lg-old{margin-top:18px}.lg-old summary{cursor:pointer;color:var(--muted);font-size:14px}
 /* ---- paramètres ---- */
 .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -2045,7 +2046,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.17.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.18.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2616,12 +2617,16 @@ function lockHTML(inner){let el=document.getElementById('lock');if(!el){el=docum
 /* 1.17 : page de connexion. On entre avec son numéro de téléphone et son code personnel.
    - boutique déjà sur cet appareil : le code est vérifié sur place (marche aussi sans internet) ;
    - sinon : la boutique est téléchargée depuis le compte en ligne de ce numéro. */
+/* 1.18 : page d'accueil (ouverture sans session, après Déconnexion) : deux choix seulement. */
+function showLanding(){lockHTML(`<h1>Bienvenue sur VIGIE</h1><p class="s">Votre boutique sur votre téléphone et votre ordinateur.</p>
+ <div class="lg-land"><button class="btn" onclick="showPicker()">🔑 Se reconnecter</button><button class="btn l" onclick="showCreate()">🏪 Créer un compte</button></div>`)}
 function showPicker(){const old=ACC.list.filter(a=>!a.cloud);
  lockHTML(`<h1>Se connecter</h1><p class="s">Entrez le numéro de téléphone et le code personnel de votre boutique.</p><div class="card lg-card">
  <div class="f"><label for="cf_t">📞 Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
  <div class="f"><label for="cf_p">🔒 Code personnel (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginGo()"></div>
  <div class="err" id="cf_e"></div><button class="btn" id="cf_go" onclick="loginGo()">Se connecter</button>
  <div class="lg-new">Pas encore de compte ? <button onclick="showCreate()">Créer ma boutique</button></div></div>
+ <button class="back" onclick="showLanding()">← Retour</button>
  ${old.length?`<details class="lg-old"><summary>Boutiques de cet appareil pas encore reliées à un numéro (${old.length})</summary><div class="accs" style="margin-top:12px">${old.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><b>${esc(a.biz||a.name)}</b><small>à relier</small></button>`).join('')}</div></details>`:''}`);
  try{const l=ACC.list.find(a=>a.id===ACC.last&&a.cloud),i=document.getElementById('cf_t');if(l&&i)i.value=telAff(l.cloud.tel)}catch(e){}}
 async function loginGo(){const e=m=>{const x=document.getElementById('cf_e');if(x)x.textContent=m},t=telNorm(val('cf_t')),p=val('cf_p');
@@ -2662,13 +2667,13 @@ function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'C
 function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.id,'1')}catch(e){}return enterAcc(a)}
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
 async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
-function showCreate(){lockHTML(`<h1>Créer ma boutique</h1><p class="s">Un numéro de téléphone = un seul compte, le même sur votre téléphone et votre ordinateur.</p>${cloudFindBtn()}${recupBlock()}<div class="card">
+function showCreate(){lockHTML(`<h1>Créer un compte</h1><p class="s">Un numéro de téléphone = un seul compte, le même sur votre téléphone et votre ordinateur.</p>${recupBlock()}<div class="card">
  <div class="f"><label for="na_t">📞 Numéro de téléphone de la boutique</label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
  <div class="f"><label for="na_b">🏪 Nom de la boutique</label><input id="na_b" autocomplete="organization" maxlength="80" placeholder="Ex. Boutique Awa"></div>
  <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
  <p class="hint" style="margin:-4px 0 10px">Ce code ouvre la boutique sur tous vos appareils et chiffre vos données. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
- <div class="err" id="na_err"></div><div class="actions"><button class="btn l" onclick="showPicker()">Retour</button><button class="btn" id="na_go" onclick="createAcc()">Créer ma boutique</button></div></div>`)}
+ <div class="err" id="na_err"></div><div class="actions"><button class="btn l" onclick="showLanding()">Retour</button><button class="btn" id="na_go" onclick="createAcc()">Créer ma boutique</button></div></div>`)}
 let _creating=false;
 async function createAcc(){if(_creating)return;_creating=true;const btn=document.getElementById('na_go');if(btn){btn.disabled=true;btn.textContent='Création…'}
  try{await createAcc0()}finally{_creating=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Créer ma boutique'}}}
@@ -2740,8 +2745,8 @@ async function boot(){
  CUR=ACC.list.find(a=>a.id===sid)||null;
  /* un identifiant de session ne suffit plus : il faut la clé (compte chiffré) ou le code (ancien compte) */
  if(CUR&&CUR.pin){const a=CUR;if(a.enc===2){CK=await loadKey(a);if(!CK){CUR=null;askPin(a);return}}else{let lv=null;try{lv=sessionStorage.getItem('vigie_lv_'+a.id)}catch(e){}if(!lv){CUR=null;askPin(a);return}}}
- if(!CUR){if(!ACC.list.length){showPicker();return}
-  if(ACC.list.length===1&&!ACC.list[0].pin&&!ACC.list[0].cloud){CUR=ACC.list[0];try{sessionStorage.setItem('vigie_session',CUR.id)}catch(e){}}else{showPicker();return}}
+ if(!CUR){if(!ACC.list.length){showLanding();return}
+  if(ACC.list.length===1&&!ACC.list[0].pin&&!ACC.list[0].cloud){CUR=ACC.list[0];try{sessionStorage.setItem('vigie_session',CUR.id)}catch(e){}}else{showLanding();return}}
  DB_NAME=CUR.db;KEY=CUR.key;setupBC(CUR.id);
  await bootAccount()}
 async function bootAccount(){
