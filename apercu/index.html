@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="VIGIE – ventes, stocks, dépenses et clients pour commerçants et PME.">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIGIE">
@@ -862,31 +862,32 @@ tr.day td{background:#F4F8F5;color:var(--primary)}
 }
 @media(max-width:380px){.qa{font-size:11.5px}.qa-i{width:50px;height:50px}.h2-row{grid-template-columns:1fr 1fr}.h2-row>div:last-child{display:none}}
 /* thème sombre */
-body.dark{--bg:#0D0D0B;--card:#171612;--glass:#171612;--glass-b:#171612;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.07);--ink:#ECF3EF;--navy:#ECF3EF;--text:#DCE6E0;--muted:#97A69D;--primary-soft:rgba(226,194,89,.16);background:var(--bg)}
-body.dark .topbar,body.dark .bottom{background:#121210!important}
+body.dark{--bg:#0B1020;--card:#131A2E;--glass:#131A2E;--glass-b:#131A2E;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.07);--ink:#ECF3EF;--navy:#ECF3EF;--text:#DCE6E0;--muted:#97A69D;--primary-soft:rgba(90,164,255,.16);background:var(--bg)}
+body.dark .topbar,body.dark .bottom{background:#0F1526!important}
 body.dark .btn.o,body.dark .btn.l,body.dark .ibtn,body.dark .loBtn{background:rgba(255,255,255,.05)}
-body.dark .modal{background:#1A1914}
-body.dark .qa-i{background:#1A1914}
+body.dark .modal{background:#172036}
+body.dark .qa-i{background:#172036}
 body.dark tr.day td{background:rgba(255,255,255,.04);color:#86D4A8}
-body.dark .bottom button.on,body.dark nav#nav button.on,body.dark .lnk,body.dark .qa-i,body.dark .tx-a,body.dark .st-i:not(.o):not(.r):not(.b):not(.v){color:#E2C259}
-body.dark .tile{background:#1A1914}
-body.dark .cat-card{background:#1A1914}
-body.dark .bc-h .h2-d{color:#E2C259}
+body.dark .bottom button.on,body.dark nav#nav button.on,body.dark .lnk,body.dark .qa-i,body.dark .tx-a,body.dark .st-i:not(.o):not(.r):not(.b):not(.v){color:#5AA4FF}
+body.dark .tile{background:#172036}
+body.dark .cat-card{background:#172036}
+body.dark .bc-h .h2-d{color:#5AA4FF}
 /* ===== Palette « Blanc et or » v3 (Paul, 11 déc.) : blanc pur éclatant, couleur vive qui scintille.
-   Variantes d'essai : body.c-orange et body.c-bleu (aperçu ?couleur=orange|bleu) ===== */
-:root{--prgb:245,183,0;--primary:#C99700;--primary-h:#A67C00;--primary-2:#FFD34D;--primary-soft:#FFF9E0;--bg1:#FFFFFF;--bg2:#FFFFFF;--focus:#F5B700;
- --bg:#FFFFFF;--line:#F7EDC8;--line2:#FBF4DA;--ink:#1A1405;--navy:#1A1405;--text:#241C06;--muted:#7C6F4E;--up:#15803D;--down:#DC2626;
- --gold:linear-gradient(120deg,#FFE680 0%,#FFD700 30%,#F5B700 60%,#FFE680 100%);--on-gold:#3A2A00;--gold-ts:0 1px 0 rgba(255,255,255,.45);
- --gline:#FBEFC2;--gline2:#FFE38A;--gedge:#F5B700;--ghot:255,215,0;--ghot2:255,230,128;--hero-end:#FFFBEA;--alert-ink:#6B4E00;--warn-bg:#FFFBEA;
- --sh:0 1px 2px rgba(var(--prgb),.06),0 10px 26px -18px rgba(var(--prgb),.38)}
-body.c-orange{--prgb:255,122,0;--primary:#F26B00;--primary-h:#D95A00;--primary-2:#FFB04D;--primary-soft:#FFF3E6;--focus:#FF7A00;
- --line:#FFE4CC;--line2:#FFF0E0;--ink:#1F1206;--navy:#1F1206;--text:#26170A;--muted:#7D6450;
- --gold:linear-gradient(120deg,#FF9A1F 0%,#FF7A00 35%,#FF6A00 60%,#FFA640 100%);--on-gold:#FFFFFF;--gold-ts:0 1px 1px rgba(150,60,0,.35);
- --gline:#FFE0C2;--gline2:#FFC690;--gedge:#FF7A00;--ghot:255,138,31;--ghot2:255,176,77;--hero-end:#FFF6EC;--alert-ink:#9A3D00;--warn-bg:#FFF6EC}
-body.c-bleu{--prgb:0,102,255;--primary:#0066FF;--primary-h:#0050CC;--primary-2:#5AA4FF;--primary-soft:#EBF3FF;--focus:#0066FF;
+   Bleu vif par défaut (choix de Paul, 14 h 04). Variantes d'essai : body.c-or et body.c-orange (aperçu ?couleur=or|orange) ===== */
+:root{--bg1:#FFFFFF;--bg2:#FFFFFF;--bg:#FFFFFF;--up:#15803D;--down:#DC2626;
+ --sh:0 1px 2px rgba(var(--prgb),.06),0 10px 26px -18px rgba(var(--prgb),.38);
+ --prgb:0,102,255;--primary:#0066FF;--primary-h:#0050CC;--primary-2:#5AA4FF;--primary-soft:#EBF3FF;--focus:#0066FF;
  --line:#D9E8FF;--line2:#EDF4FF;--ink:#0A1328;--navy:#0A1328;--text:#111C33;--muted:#5D6B85;
  --gold:linear-gradient(120deg,#2E8BFF 0%,#0066FF 40%,#0057E6 65%,#4FA0FF 100%);--on-gold:#FFFFFF;--gold-ts:0 1px 1px rgba(0,40,120,.35);
  --gline:#D6E6FF;--gline2:#A9CBFF;--gedge:#0066FF;--ghot:46,139,255;--ghot2:120,180,255;--hero-end:#F2F7FF;--alert-ink:#0A3FA0;--warn-bg:#F2F7FF}
+body.c-or{--prgb:245,183,0;--primary:#C99700;--primary-h:#A67C00;--primary-2:#FFD34D;--primary-soft:#FFF9E0;--focus:#F5B700;
+ --line:#F7EDC8;--line2:#FBF4DA;--ink:#1A1405;--navy:#1A1405;--text:#241C06;--muted:#7C6F4E;
+ --gold:linear-gradient(120deg,#FFE680 0%,#FFD700 30%,#F5B700 60%,#FFE680 100%);--on-gold:#3A2A00;--gold-ts:0 1px 0 rgba(255,255,255,.45);
+ --gline:#FBEFC2;--gline2:#FFE38A;--gedge:#F5B700;--ghot:255,215,0;--ghot2:255,230,128;--hero-end:#FFFBEA;--alert-ink:#6B4E00;--warn-bg:#FFFBEA;--sh:0 1px 2px rgba(var(--prgb),.06),0 10px 26px -18px rgba(var(--prgb),.38)}
+body.c-orange{--prgb:255,122,0;--primary:#F26B00;--primary-h:#D95A00;--primary-2:#FFB04D;--primary-soft:#FFF3E6;--focus:#FF7A00;
+ --line:#FFE4CC;--line2:#FFF0E0;--ink:#1F1206;--navy:#1F1206;--text:#26170A;--muted:#7D6450;
+ --gold:linear-gradient(120deg,#FF9A1F 0%,#FF7A00 35%,#FF6A00 60%,#FFA640 100%);--on-gold:#FFFFFF;--gold-ts:0 1px 1px rgba(150,60,0,.35);
+ --gline:#FFE0C2;--gline2:#FFC690;--gedge:#FF7A00;--ghot:255,138,31;--ghot2:255,176,77;--hero-end:#FFF6EC;--alert-ink:#9A3D00;--warn-bg:#FFF6EC;--sh:0 1px 2px rgba(var(--prgb),.06),0 10px 26px -18px rgba(var(--prgb),.38)}
 body:not(.dark){background:#FFFFFF}
 body:not(.dark) header.top{background:rgba(255,255,255,.96)}
 body:not(.dark) .card,body:not(.dark) .kpi,body:not(.dark) .st,body:not(.dark) .tile{background:#FFFFFF;box-shadow:var(--sh)}
@@ -925,9 +926,9 @@ body:not(.dark) .ez-warn{background:var(--warn-bg);color:var(--alert-ink)}
 .h2-mini{background:#FFFFFF;border:1px solid var(--gline);color:var(--ink);box-shadow:0 8px 20px -16px rgba(var(--prgb),.7)}
 .h2-row{border-top:1px solid var(--gline)}
 body:not(.dark) .qa-i{background:#FFFFFF;border-color:var(--gline);box-shadow:0 10px 22px -16px rgba(var(--prgb),.7)}
-body.dark{--bg:#0D0D0B}
-body.dark .hero2{color:#F5F1E6;border-color:rgba(226,194,89,.25);background:linear-gradient(150deg,#1C1A13 0%,#14130E 100%)}
-body.dark .h2-mini{background:rgba(226,194,89,.08);border-color:rgba(226,194,89,.22);color:#F5F1E6}
+body.dark{--bg:#0B1020}
+body.dark .hero2{color:#EEF3FF;border-color:rgba(90,164,255,.25);background:linear-gradient(150deg,#152038 0%,#0F182C 100%)}
+body.dark .h2-mini{background:rgba(90,164,255,.08);border-color:rgba(90,164,255,.22);color:#EEF3FF}
 body.dark .h2-row{border-top-color:rgba(255,255,255,.1)}
 
 </style>
@@ -951,7 +952,7 @@ const PAY=['Espèces','Orange Money','MTN MoMo','Moov Money','Wave','Crédit'];
 const DEP_CAT=['Loyer','Salaire','Transport','Électricité','Eau','Marchandises hors stock','Taxes et impôts','Communication','Divers'];
 let D=null, view='dash', filt={};
 const DEF_PREFS={accent:'violet',theme:'clair',texte:'normal',densite:'confort',anim:true,accueil:'dash',modes:['Espèces','Orange Money','MTN MoMo','Moov Money','Wave','Crédit'],depCat:['Loyer','Salaire','Transport','Électricité','Eau','Marchandises hors stock','Taxes et impôts','Communication','Divers'],seuil:5,kpis:{caJ:1,depJ:1,caM:1,depM:1,benef:1,caisse:1,stock:1,cre:1}};
-const ACCENTS={violet:['Blanc et or','#C99700','#A67C00','#FFD34D','#FFF9E0','245,183,0','#FFFFFF','#FFFFFF'],indigo:['Violet','#5046E5','#4338CA','#7C6CF6','#EEF0FF','80,70,229','#F1EEFF','#E9E5FF'],bleu:['Bleu nuit','#1D4ED8','#1E3A8A','#3B82F6','#E8F0FF','29,78,216','#EEF3FF','#E0EAFF'],emeraude:['Émeraude','#047857','#065F46','#10B981','#E6F7EF','4,120,87','#ECF8F2','#DDF3E8'],canard:['Bleu canard','#0F766E','#115E59','#14B8A6','#E3F6F4','15,118,110','#EAF7F6','#D9F0EE'],orange:['Orange','#C2410C','#9A3412','#F97316','#FFF0E5','194,65,12','#FFF4EC','#FFE8D9'],rose:['Framboise','#BE185D','#9D174D','#EC4899','#FDE8F2','190,24,93','#FDF0F6','#FBE2EE']};
+const ACCENTS={violet:['Bleu vif','#0066FF','#0050CC','#5AA4FF','#EBF3FF','0,102,255','#FFFFFF','#FFFFFF'],indigo:['Violet','#5046E5','#4338CA','#7C6CF6','#EEF0FF','80,70,229','#F1EEFF','#E9E5FF'],bleu:['Bleu nuit','#1D4ED8','#1E3A8A','#3B82F6','#E8F0FF','29,78,216','#EEF3FF','#E0EAFF'],emeraude:['Émeraude','#047857','#065F46','#10B981','#E6F7EF','4,120,87','#ECF8F2','#DDF3E8'],canard:['Bleu canard','#0F766E','#115E59','#14B8A6','#E3F6F4','15,118,110','#EAF7F6','#D9F0EE'],orange:['Orange','#C2410C','#9A3412','#F97316','#FFF0E5','194,65,12','#FFF4EC','#FFE8D9'],rose:['Framboise','#BE185D','#9D174D','#EC4899','#FDE8F2','190,24,93','#FDF0F6','#FBE2EE']};
 const P=()=>D.prefs;
 const modes=()=>{const m=PAY.filter(x=>P().modes.includes(x));return m.length?m:['Espèces']};
 const modesCash=()=>{const m=modes().filter(x=>x!=='Crédit');return m.length?m:['Espèces']};
@@ -962,7 +963,7 @@ const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function applyPrefs(){const p=P(),a=ACCENTS[p.accent]||ACCENTS.violet,r=document.documentElement.style;
  [['--primary',a[1]],['--primary-h',a[2]],['--primary-2',a[3]],['--primary-soft',a[4]],['--prgb',a[5]],['--bg1',a[6]],['--bg2',a[7]],['--focus',a[1]]].forEach(([k,v])=>r.setProperty(k,v));
  const B=document.body.classList;B.toggle('dark',p.theme==='sombre'||(p.theme==='auto'&&darkMQ.matches));B.toggle('big',p.texte==='grand');B.toggle('compact',p.densite==='compact');B.toggle('noanim',!p.anim);
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=(ACCENTS[p.accent]&&p.accent!=='violet')?a[1]:(document.body.classList.contains('dark')?'#0D0D0B':'#FFFFFF');}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=(ACCENTS[p.accent]&&p.accent!=='violet')?a[1]:(document.body.classList.contains('dark')?'#0B1020':'#FFFFFF');}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{if(D&&P().theme==='auto')applyPrefs()});
 function setPref(k,v){P()[k]=v;save();applyPrefs();const y=scrollY;render(false);scrollTo(0,y);toast('Préférence enregistrée')}
 function togList(k,item,on){const l=P()[k];if(on&&!l.includes(item))l.push(item);if(!on){if(k==='modes'&&modes().length===1&&l.includes(item)){toast('Gardez au moins un mode de paiement');render(false);return}P()[k]=l.filter(x=>x!==item)}save();toast('Préférence enregistrée');const y=scrollY;render(false);scrollTo(0,y)}
@@ -2944,7 +2945,7 @@ function closeSheet(){document.querySelector('.sheet-ov')?.remove();document.que
 function sheet(inner,pointer){closeSheet();const o=document.createElement('div');o.className='sheet-ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Installer VIGIE">${inner}</div>`;o.addEventListener('click',e=>{if(e.target===o)laterInstall()});document.body.appendChild(o);
  if(pointer){const a=document.createElement('div');a.className='pointer';a.textContent='👇';document.body.appendChild(a)}}
 function laterInstall(){try{sessionStorage.setItem('vigie_sheet','1');sessionStorage.removeItem('vigie_iosinst')}catch(e){}closeSheet()}
-const HEAD=`<div class="hd"><img src="../icons/icon-192.png" alt=""><div><h2>Installer VIGIE</h2><div class="sub">Gratuit · moins de 10 secondes</div></div></div>`;
+const HEAD=`<div class="hd"><img src="icons/icon-192.png" alt=""><div><h2>Installer VIGIE</h2><div class="sub">Gratuit · moins de 10 secondes</div></div></div>`;
 async function installApp(){
  if(inAppBrowser()){sheet(HEAD+`<p style="margin-bottom:12px">Vous êtes dans le navigateur d'une autre application (Facebook, TikTok…). L'installation n'y est pas possible.</p><div class="steps"><div>Touchez <span class="kbd">⋮</span> ou <span class="kbd">•••</span> en haut à droite.</div><div>Choisissez <b>Ouvrir dans ${isIOS()?'Safari':'Chrome'}</b>.</div><div>Touchez ensuite <b>Installer</b>.</div></div><button class="btn big" onclick="copyLink()">Copier le lien de l'application</button><button class="later" onclick="laterInstall()">Plus tard</button>`);return}
  if(deferredPrompt){closeSheet();deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r.outcome!=='accepted')toast('Installation annulée');render(false);return}
@@ -2961,7 +2962,7 @@ function autoInstallSheet(){
  if(deferredPrompt||isIOS()||inAppBrowser())setTimeout(show,900);else setTimeout(show,2500)}
 const volatileStore=()=>{const pr=location.protocol;return pr==='content:'||(location.origin==='null'&&pr!=='file:')||(/android|iphone|ipad/i.test(navigator.userAgent)&&pr!=='https:'&&location.hostname!=='localhost')};
 function volatileBanner(){return'';return`<div class="alert" style="border-color:#FCA5A5;background:#FEF2F2;color:#991B1B"><b>Attention : vos données ne seront pas gardées sur ce téléphone.</b> VIGIE est ouvert comme un simple fichier (depuis WhatsApp ou Fichiers) : le navigateur efface tout à la fermeture. Ouvrez VIGIE depuis son adresse internet puis touchez « Installer » pour garder vos données sur le téléphone, même sans connexion.</div>`}
-function installBanner(){if(!canInstall()||P().hideInstall)return'';return`<div class="install"><img src="../icons/icon-192.png" alt=""><div><b>Installer VIGIE sur ce téléphone</b><small>Icône sur l'écran d'accueil, plein écran, fonctionne sans internet.</small></div><button class="btn s" onclick="installApp()">Installer</button><button class="x" aria-label="Masquer" onclick="P().hideInstall=true;save();render(false)">×</button></div>`}
+function installBanner(){if(!canInstall()||P().hideInstall)return'';return`<div class="install"><img src="icons/icon-192.png" alt=""><div><b>Installer VIGIE sur ce téléphone</b><small>Icône sur l'écran d'accueil, plein écran, fonctionne sans internet.</small></div><button class="btn s" onclick="installApp()">Installer</button><button class="x" aria-label="Masquer" onclick="P().hideInstall=true;save();render(false)">×</button></div>`}
 function swUpdateBar(reg){const w=reg.waiting;if(w)w.postMessage('skipWaiting')}
 if(false&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');MAJ_REG=reg;if(reg.waiting)swUpdateBar(reg);
@@ -3146,7 +3147,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  const q=new URLSearchParams(location.search);if(q.get('mode')==='complet')D.prefs.simple=false;else D.prefs.simple=true;if(q.get('theme')==='sombre')D.prefs.theme='sombre';
  applyPrefs();view=q.get('vue')||(simple()?'accueil':'dash');render(true);setStatus('ok');
  const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;background:#FEF3C7;color:#7C2D12;font-size:11.5px;white-space:nowrap;font-weight:700;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);pointer-events:none';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";document.body.appendChild(b)}
-{const c=new URLSearchParams(location.search).get('couleur');if(/^(orange|bleu)$/.test(c||''))document.body.classList.add('c-'+c)}
+{const c=new URLSearchParams(location.search).get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c)}
 if(/[?&]demo\b/.test(location.search))bootDemo();else boot();
 </script>
 </body>
