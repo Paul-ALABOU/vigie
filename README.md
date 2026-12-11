@@ -17,6 +17,6 @@ Application de gestion commerciale (ventes, stocks, dépenses, clients) et de **
 | `livre/bloques.json` | catalogues retirés après signalement |
 
 ## Version
-1.16.0 (11/12/2026) : un numéro de téléphone = une seule boutique, la même sur téléphone et ordinateur (numéro, nom de la boutique et code à 6 chiffres).
+1.17.0 (11/12/2026) : page de connexion (numéro de téléphone + code personnel) et bouton Déconnexion ; un numéro = une seule boutique, la même sur téléphone et ordinateur.
 
 Les données des commerçants sont chiffrées sur leur appareil avec leur code ; la synchronisation entre appareils passe par un serveur qui ne peut pas les lire. VIGIE ne fait aucune transaction en monnaie électronique.
