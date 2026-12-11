@@ -96,12 +96,15 @@ section.pal{max-width:1180px;margin:22px auto 0;padding:0 20px}
 .p1{--tint:rgba(15,23,42,.30);--bg:linear-gradient(160deg,#1E293B 0%,#0F172A 60%,#111827 100%);--blob1:#F97316;--blob2:#FB923C;--blob3:#38BDF8;--ink:#F8FAFC;--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.14);--gline:rgba(255,255,255,.18);--acc:#F97316;--acc2:#FDBA74;--onacc:#fff;--onacc2:#431407;--link:#FDBA74;--ok:#4ADE80;--okbg:rgba(74,222,128,.16);--bad:#FCA5A5}
 .p2{--tint:rgba(23,37,84,.30);--bg:linear-gradient(160deg,#1D4ED8 0%,#1E3A8A 55%,#172554 100%);--blob1:#F59E0B;--blob2:#60A5FA;--blob3:#FCD34D;--ink:#F8FAFC;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.16);--gline:rgba(255,255,255,.22);--acc:#F59E0B;--acc2:#FDE68A;--onacc:#1E1B4B;--onacc2:#422006;--link:#FCD34D;--ok:#4ADE80;--okbg:rgba(74,222,128,.18);--bad:#FCA5A5}
 .p3{--tint:rgba(59,7,22,.32);--bg:linear-gradient(160deg,#9F1239 0%,#6B0F2A 55%,#3B0716 100%);--blob1:#D4A017;--blob2:#F43F5E;--blob3:#FDE68A;--ink:#FFF7ED;--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.14);--gline:rgba(255,228,180,.22);--acc:#D4A017;--acc2:#F5D77A;--onacc:#3B0716;--onacc2:#3B0716;--link:#F5D77A;--ok:#86EFAC;--okbg:rgba(134,239,172,.16);--bad:#FDA4AF}
-.p4{--tint:rgba(255,255,255,.35);--bg:#FFFFFF;--blob1:#F5D77A;--blob2:#E8C766;--blob3:#FFF1C9;--ink:#2B2310;--glass:rgba(255,255,255,.55);--glass2:rgba(201,162,39,.14);--gline:rgba(201,162,39,.28);--acc:#C9A227;--acc2:#F3DE8A;--onacc:#FFFFFF;--onacc2:#4A3A06;--link:#9A7A12;--ok:#15803D;--okbg:rgba(21,128,61,.10);--bad:#DC2626}
+.p4{--tint:#FFFFFF;--bg:#FFFFFF;--blob1:#FFE680;--blob2:#FFD700;--blob3:#FFF6CC;--ink:#1A1405;--glass:rgba(255,255,255,.96);--glass2:rgba(255,215,0,.12);--gline:#FBEFC2;--acc:#F5B700;--acc2:#FFE680;--onacc:#3A2A00;--onacc2:#3A2A00;--link:#B38600;--ok:#15803D;--okbg:rgba(21,128,61,.10);--bad:#DC2626;--goldg:linear-gradient(120deg,#FFE680 0%,#FFD700 30%,#F5B700 60%,#FFE680 100%)}
+.p4 .scr{background:#FFFFFF}
 .p4 .scr:before,.p4 .scr:after,.p4 .blob3{display:none}
-.p4 .hero:before{opacity:.22}
-.p4 .g{box-shadow:0 12px 30px -16px rgba(120,90,10,.35),inset 0 1px 0 rgba(255,255,255,.9)}
-.p4 .qa div:first-child span{background:linear-gradient(135deg,#E2C259,#B8921F)}
-.p4 .phone{background:linear-gradient(145deg,#E9D9A6,#B8921F);box-shadow:0 30px 60px -25px rgba(120,90,10,.5),inset 0 0 0 2px rgba(255,255,255,.5)}
+.p4 .hero:before{background:radial-gradient(circle,#FFD700 0%,rgba(255,215,0,0) 70%);opacity:.5;filter:none}
+.p4 .g{background:#FFFFFF;box-shadow:0 10px 26px -18px rgba(245,183,0,.55);border-color:#FBEFC2}
+.p4 .qa div:first-child span,.p4 .btn,.p4 .chips .on,.p4 .seg .on,.p4 .nav .on span,.p4 .pc .pr i,.p4 .book{background:var(--goldg);color:#3A2A00;text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:0 8px 18px -8px rgba(245,183,0,.85),inset 0 1px 0 rgba(255,255,255,.7);position:relative;overflow:hidden}
+.p4 .qa div:first-child span:after,.p4 .btn:after{content:"";position:absolute;top:-20%;bottom:-20%;left:22%;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));transform:skewX(-18deg)}
+.p4 .bars i{background:linear-gradient(180deg,#FFE680,#F5B700)}
+.p4 .phone{background:linear-gradient(135deg,#FFF3B0 0%,#FFD700 35%,#F5B700 60%,#FFE680 100%);box-shadow:0 30px 60px -25px rgba(245,183,0,.6),inset 0 0 0 2px rgba(255,255,255,.7)}
 @media(max-width:640px){.phone{width:300px;height:640px}.top h1{font-size:22px}}
 </style>
 </head>
@@ -113,7 +116,7 @@ section.pal{max-width:1180px;margin:22px auto 0;padding:0 20px}
   <a href="#p1"><i style="background:#F97316"></i>1. Orange et bleu nuit</a>
   <a href="#p2"><i style="background:#1D4ED8"></i>2. Bleu roi et or</a>
   <a href="#p3"><i style="background:#9F1239"></i>3. Bordeaux et or</a>
-  <a href="#p4"><i style="background:#C9A227"></i>4. Blanc et or</a>
+  <a href="#p4"><i style="background:linear-gradient(120deg,#FFE680,#FFD700,#F5B700)"></i>4. Blanc et or</a>
  </div>
 </div>
 <div id="all"></div>
@@ -123,7 +126,7 @@ const PALS=[
  {id:'p1',name:'1. Orange vif et bleu nuit',sw:['#F97316','#1E293B','#4ADE80','#F87171'],d:"L'orange donne envie d'acheter et fait ressortir les boutons Vendre et Commander. Le bleu nuit apporte le sérieux. Ambiance proche de Jumia ou d'Orange Money."},
  {id:'p2',name:'2. Bleu roi et jaune or',sw:['#1D4ED8','#F59E0B','#4ADE80','#F87171'],d:"La confiance et l'argent. Rendu plus posé, proche d'une banque ou d'un grossiste."},
  {id:'p3',name:'3. Bordeaux et or',sw:['#9F1239','#D4A017','#86EFAC','#FDA4AF'],d:"Rendu haut de gamme, proche d'une boutique de mode. Très beau pour le catalogue, plus chargé pour un usage de tous les jours."},
- {id:'p4',name:'4. Blanc et or',sw:['#FFFFFF','#C9A227','#15803D','#DC2626'],d:"Fond blanc éclatant et or sur les boutons : lumineux, élégant et très lisible en plein jour. C'est la palette choisie pour l'appli."}
+ {id:'p4',name:'4. Blanc et or',sw:['#FFFFFF','#FFD700','#15803D','#DC2626'],d:"Blanc pur éclatant et or brillant sur les boutons : lumineux, accrocheur et très lisible en plein jour. C'est la palette choisie pour l'appli."}
 ];
 const SB='<div class="sb"><span>9:41</span><span>●●● 100%</span></div><div class="blob3"></div>';
 const NAV=on=>'<div class="nav g">'+[['🏠','Accueil'],['🛒','Ventes'],['📦','Produits'],['📖','Catalogue'],['☰','Plus']].map(([i,l],k)=>`<div class="${k===on?'on':''}"><span>${i}</span>${l}</div>`).join('')+'</div>';
