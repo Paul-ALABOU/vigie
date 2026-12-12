@@ -1,9 +1,10 @@
-// VIGIE 1.26 : fonction serveur « compte » (sans frais : aucun SMS)
+// VIGIE 1.27 : fonction serveur « compte » (sans frais : aucun SMS)
 // Création de boutique, connexion numéro + code vérifiée par le serveur (blocage après 5 erreurs),
 // double vérification sur un nouvel appareil : empreinte, clé de secours (montrée à la création)
 // ou code de déblocage donné par l'administrateur ; empreintes (3 au plus par boutique) ;
 // vérification gratuite du numéro par un message WhatsApp envoyé depuis ce numéro ;
-// ajout d'un membre de l'équipe du back office par le chef d'agence.
+// ajout d'un membre de l'équipe du back office par le chef d'agence ;
+// 1.27 : changement du numéro de la boutique (code actuel + clé de secours, empreinte ou code de déblocage).
 //
 // Secret facultatif (Edge Functions > Secrets) :
 //   GRACE_JUSQU (ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
@@ -29,7 +30,8 @@ const CORS = {
   'Vary': 'Origin',
 };
 const rep = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
-const err = (code: string, s = 400, extra: Record<string, unknown> = {}) => rep({ err: code, ...extra }, s);
+// 1.27 : le code d'erreur passe toujours en dernier (avant, le « faux » renvoyé par la base remplaçait « secours_faux »)
+const err = (code: string, s = 400, extra: Record<string, unknown> = {}) => rep({ ...extra, err: code }, s);
 
 const mail = (tel: string) => `t${tel}@comptes.vigie.app`;
 const telOk = (t: unknown): t is string => typeof t === 'string' && /^225\d{10}$/.test(t);
@@ -105,6 +107,8 @@ Deno.serve(async (req) => {
       // 1. Création : numéro + code de la boutique -> compte, appareil de confiance, clé de secours, session
       case 'creer': {
         if (!telOk(b.tel) || !pwOk(b.pw)) return err('donnees');
+        // 1.27 : numéro quitté il y a moins de 90 jours par une autre boutique : gardé pour elle
+        if (await rpc<boolean>('vg_tel_reserve', { p_tel: b.tel })) return err('existe');
         const lim = await rpc<string>('vg_creation_ok', { p_ip: ip });
         if (lim !== 'ok') return err(lim, 429);
         const secret = crypto.getRandomValues(new Uint8Array(32));
@@ -122,6 +126,12 @@ Deno.serve(async (req) => {
         if (!telOk(b.tel) || !pwOk(b.pw)) return err('donnees');
         const r = await rpc<{ err?: string; compte?: string; confiance?: boolean; secours?: boolean; verifie?: boolean; empreintes?: number; reste?: number; echecs?: number }>(
           'vg_connexion', { p_tel: b.tel, p_pw: b.pw, p_jeton: typeof b.jeton === 'string' ? b.jeton : null });
+        if (r.err === 'inconnu') {
+          // 1.27 : ancien numéro d'une boutique qui en a changé : avec le bon code, l'appareil apprend le nouveau numéro
+          const o = await rpc<{ err?: string; nouveau?: string; reste?: number; echecs?: number }>('vg_tel_ancien', { p_tel: b.tel, p_pw: b.pw });
+          if (o.nouveau) return err('numero_change', 409, { nouveau: o.nouveau });
+          if (o.err && o.err !== 'inconnu') return err(o.err, o.err === 'bloque' ? 429 : 401, o);
+        }
         if (r.err) return err(r.err, r.err === 'bloque' ? 429 : 401, r);
         const uid = r.compte!;
         // compte sans clé de secours (créé avant la 1.25, ou clé utilisée) : une nouvelle clé est remise une fois
@@ -163,6 +173,50 @@ Deno.serve(async (req) => {
       case 'secours_nouvelle': {
         const u = await utilisateur(req); if (!u) return err('session', 401);
         return rep({ secours: await rpc<string>('vg_secours_nouvelle', { p_compte: u.id }) });
+      }
+      // 1.27 : changer le numéro de la boutique sans la perdre. Deux preuves : le code actuel (mêmes erreurs et même
+      // blocage que la connexion) PUIS la clé de secours, l'empreinte ou un code de déblocage donné par VIGIE.
+      // b.pw : sha256('vigie|numéro actuel|code') ; b.pw2 : sha256('vigie|nouveau numéro|code'), calculés par l'appli.
+      case 'tel_changer': {
+        const u = await utilisateur(req); if (!u) return err('session', 401);
+        if (!telOk(b.nouveau) || !pwOk(b.pw) || !pwOk(b.pw2)) return err('donnees');
+        const actuel = await rpc<string | null>('vg_tel', { p_compte: u.id });
+        if (!actuel) return err('compte', 403);
+        const libre = await rpc<string>('vg_tel_libre', { p_compte: u.id, p_tel: b.nouveau });
+        if (libre !== 'ok') return err(libre, libre === 'existe' ? 409 : libre === 'limite' ? 429 : 400);
+        const r = await rpc<{ err?: string; compte?: string; secours?: boolean; empreintes?: number; reste?: number; echecs?: number }>(
+          'vg_connexion', { p_tel: actuel, p_pw: b.pw, p_jeton: null });
+        if (r.err) return err(r.err === 'inconnu' ? 'faux' : r.err, r.err === 'bloque' ? 429 : 401, r);
+        if (r.compte !== u.id) return err('compte', 403);
+        let moyen = '';
+        if (b.etape === 'empreinte' && typeof b.defi === 'string' && b.reponse) {
+          if (!(await verifierEmpreinte(u.id, b.defi, b.reponse))) return err('empreinte', 401);
+          moyen = 'empreinte';
+        } else if (b.etape === 'secours' && typeof b.cle === 'string') {
+          const v = await rpc<{ ok?: boolean; reste?: number; echecs?: number }>('vg_secours_verif', { p_compte: u.id, p_cle: b.cle });
+          if (!v.ok) return v.reste ? err('bloque', 429, v) : err('secours_faux', 401, v);
+          moyen = 'secours';
+        } else if (b.etape === 'deblocage' && typeof b.code === 'string') {
+          const v = await rpc<{ ok?: boolean; reste?: number; echecs?: number }>('vg_deblocage_verif', { p_compte: u.id, p_code: b.code });
+          if (!v.ok) return v.reste ? err('bloque', 429, v) : err('deblocage_faux', 401, v);
+          moyen = 'deblocage';
+        } else {
+          const o = (r.empreintes || 0) > 0 ? await optionsConnexion(u.id) : null;
+          return rep({ etape: 'verif', empreinte: o, secours: !!r.secours });
+        }
+        // la clé de secours utilisée ne marche plus : une nouvelle est remise, même si la suite échoue
+        const cle = moyen === 'secours' ? { secours: await rpc<string>('vg_secours_nouvelle', { p_compte: u.id }) } : {};
+        const { error: eu } = await admin.auth.admin.updateUserById(u.id, { email: mail(b.nouveau), email_confirm: true, user_metadata: { tel: b.nouveau } });
+        if (eu) return err(/already|exists|registered/i.test(eu.message || '') ? 'existe' : 'serveur', /already|exists|registered/i.test(eu.message || '') ? 409 : 500, cle);
+        try {
+          await rpc('vg_tel_changer', { p_compte: u.id, p_nouveau: b.nouveau, p_pw: b.pw2, p_moyen: moyen });
+        } catch (e) {
+          await admin.auth.admin.updateUserById(u.id, { email: mail(actuel), email_confirm: true, user_metadata: { tel: actuel } });
+          const c = /existe|limite|meme|donnees/.exec(String(e))?.[0];
+          return err(c || 'serveur', c ? 409 : 500, cle);
+        }
+        await rpc('vg_succes', { p_compte: u.id });
+        return rep({ ...(await session(u.id, b.nouveau)), tel: b.nouveau, ancien: actuel, ...cle });
       }
       // Vérification du numéro par WhatsApp (gratuite) : code à envoyer depuis le numéro de la boutique
       case 'verif_demande': {
