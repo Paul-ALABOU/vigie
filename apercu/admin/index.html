@@ -168,7 +168,12 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
    <div data-min="2"><h2 style="margin-top:18px">Code de déblocage</h2>
    <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
-   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div></div>
+   <p class="note" style="margin:0 0 10px"><b>Changement de numéro :</b> ce code sert aussi au commerçant qui change le numéro de sa boutique (dans l'appli, avec son code personnel). Entrez ici l'<b>ancien</b> numéro, celui de la boutique. S'il écrit depuis son nouveau numéro parce qu'il a perdu l'ancien, vérifiez d'abord que c'est bien lui (nom de la boutique, articles, dernières ventes, appel), car ce code lui permet de prendre le nouveau numéro.</p>
+   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div>
+   <h2 style="margin-top:18px">Changements de numéro</h2>
+   <p class="note" style="margin:0 0 10px">Chaque changement fait depuis l'appli, avec la preuve utilisée. L'ancien numéro reste réservé 90 jours ; le nouveau numéro doit être vérifié à nouveau.</p>
+   <div class="tools"><input id="tcq" placeholder="Rechercher : numéro, boutique, VG-…"></div>
+   <div class="tw"><table><thead><tr><th>Boutique</th><th>Ancien numéro</th><th>Nouveau numéro</th><th>Preuve</th><th>Date</th><th>Nouveau vérifié</th></tr></thead><tbody id="tcb"></tbody></table></div></div>
   </div>
   <div class="card sec" id="catalogues">
    <h2>Catalogues et paiements <span class="mut" id="ctn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
@@ -278,7 +283,7 @@ async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp
   document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
    try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
  }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();cats();if(NIV>=2)equipe()}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();cats();if(NIV>=2){equipe();telch()}}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
@@ -434,6 +439,13 @@ $('cts').onclick=async()=>{const t=CT.map(r=>[parseInt(r[0],10),parseInt(r[1],10
 $('cws').onclick=async()=>{const t=telN($('cww').value);if(!t)return alert('Numéro invalide.');if(!confirm('Les vendeurs paieront désormais au '+telA(t)+' par Wave. Confirmer ?'))return;try{await rpc('admin_wave',{p_tel:t});alert('Numéro Wave enregistré ✓');cats()}catch(e){alert(e.message)}};
 {let ct;const deb=()=>{clearTimeout(ct);ct=setTimeout(cats,350)};$('cq').oninput=deb;$('cvq').oninput=deb;$('cs').onchange=cats}
 $('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
+
+/* 1.27 : changements de numéro (manager et chef d'agence) */
+const TCM={secours:'Clé de secours',empreinte:'Empreinte',deblocage:'Code de déblocage VIGIE'};
+async function telch(){try{const L=await rpc('admin_tel_changements',{p_q:($('tcq').value||'').trim()})||[];const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+ $('tcb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique||'')}</b><br><span class="mut">${esc(x.client||'')}</span></td><td>${esc(telA(x.ancien))}</td><td>${esc(telA(x.nouveau))}</td><td>${esc(TCM[x.moyen]||x.moyen)}</td><td>${esc(fd(x.le))}</td><td>${x.verifie?'Oui':'Pas encore'}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucun changement de numéro pour le moment.</td></tr>'}
+ catch(e){$('tcb').innerHTML=`<tr><td colspan="6" class="mut">${esc(/does not exist|introuvable|function/i.test(e.message)?'Disponible après la mise en ligne de la 1.27.':e.message)}</td></tr>`}}
+{let tt;$('tcq').oninput=()=>{clearTimeout(tt);tt=setTimeout(telch,350)}}
 $('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
  try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
@@ -460,7 +472,7 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
   $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
   $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
   document.querySelectorAll('.vok').forEach(b=>b.onclick=()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;VOK[x.tel]=1;V.splice(+b.dataset.i,1);jn('numero_valide',x.tel);verifs();paint();if(NIV>=2)equipe()})};
- window.load=async function(){await verifs();paint();missions();cats();if(NIV>=2)equipe()};
+ window.load=async function(){await verifs();paint();missions();cats();if(NIV>=2){equipe();telch()}};
  /* ---- équipe d'exemple ; les règles du serveur sont rejouées ici pour l'aperçu ---- */
  let DR='chef';const ago_=m=>new Date(now-m*6e4).toISOString(),LVL=r=>({agent:1,manager:2,chef:3}[r]||0);
  const EQD=[{id:'m1',email:'admin@vigie.app',nom:'Paul',role:'chef',ajoute_le:new Date(now-30*Dd).toISOString(),vu_le:ago_(2)},
@@ -519,6 +531,7 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
   if(f==='admin_assistance'){const m=mb(MOI[DR]);FD.unshift({quand:new Date().toISOString(),par_id:m.id,par:m.nom,par_role:m.role,boutique:a.p_boutique,client:a.p_client,objet:a.p_objet,note:a.p_note});jn('assistance',a.p_objet+' · '+a.p_client);if(NIV>=2)equipe();return true}
   /* 1.26 aperçu : catalogues payants, rejoue les règles du serveur (niveaux, montant exact, motif) */
   if(/^admin_(wave|catalogues|vendeurs|catalogues_chiffres|paiement_confirmer|paiement_refuser|tarifs)$/.test(f))return CATD(f,a);
+  if(f==='admin_tel_changements'){if(NIV<1)non();const q=(a.p_q||'').toLowerCase();const h=Date.now();return[{client:'VG-00003',boutique:'Elegance Mode',ancien:'2250505050505',nouveau:'2250101020304',moyen:'deblocage',le:new Date(h-2*864e5).toISOString(),verifie:false},{client:'VG-00001',boutique:'Boutique Awa',ancien:'2250700000002',nouveau:'2250707070707',moyen:'secours',le:new Date(h-9*864e5).toISOString(),verifie:true}].filter(x=>!q||[x.client,x.boutique,x.ancien,x.nouveau].some(v=>String(v).toLowerCase().includes(q)))}
   if(f==='admin_commande_verifier'){const x=CMD[a.p_ref];return x?[Object.assign({ref:a.p_ref},x)]:[]}
   return null};
  window.commande=async function(id,nm,t){const b=BQ.find(x=>x.id===id),r='VIGIE-C-'+Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');

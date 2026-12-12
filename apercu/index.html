@@ -1354,6 +1354,15 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .pay-s{margin-top:10px}
 .pay-fr{all:unset;cursor:pointer;color:#0E4D3C;text-decoration:underline;font-size:13.5px;font-weight:600}
 body.dark .pay{background:#121a17;color:#F7F6F2}body.dark .pay-h small{color:#AEB8B2}body.dark .pay-n{color:#E3CFA0}
+.dsp-g{display:grid;gap:8px}
+.dsp-c{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line,#E4E1D8);border-radius:14px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dsp-c.on{border-color:var(--primary,#0E4D3C);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary,#0E4D3C) 14%,transparent)}
+.dsp-c.off{opacity:.5;cursor:not-allowed}
+.dsp-v{flex:0 0 38px;height:54px;display:grid;gap:3px;padding:4px;border-radius:7px;background:color-mix(in srgb,var(--primary,#0E4D3C) 10%,transparent)}
+.dsp-v i{display:block;border-radius:3px;background:var(--primary,#0E4D3C);opacity:.75}
+.dsp-v2{grid-template-rows:1fr 1fr}.dsp-v4{grid-template:1fr 1fr/1fr 1fr}
+.dsp-t{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.dsp-t b{font-size:14.5px}.dsp-t small{font-size:12.5px;color:var(--muted)}
+.dsp-p{font-weight:800;white-space:nowrap;color:var(--primary,#0E4D3C)}
 .cs-px{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
 .cs-px b{color:var(--ink)}
 .cat-st-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -1707,22 +1716,23 @@ const ST_LBL={a_payer:'À débloquer',declare:'Paiement en vérification',refuse
 function catSet(c,o){const k=(P().cats||[]).find(x=>x.c===c||(o&&o.id&&x.id===o.id));if(k){Object.assign(k,o);save()}return k}
 function catEtat(e){if(!e||!e.serie)return;catSet(e.serie,{st:e.statut,pr:e.prix,po:e.pages_ok})}
 /* plan des pages : couverture, sommaire, coups de cœur (facultatif), pages d'articles, dernière page */
-function pdfPlan(L,star){const groups=[];L.forEach(p=>{let g=groups.find(g=>g.cat===p.cat);if(!g)groups.push(g={cat:p.cat,items:[]});g.items.push(p)});
+function pdfPlan(L,star,per){per=DSP.includes(+per)?+per:PER;const groups=[];L.forEach(p=>{let g=groups.find(g=>g.cat===p.cat);if(!g)groups.push(g={cat:p.cat,items:[]});g.items.push(p)});
  const plan=[{t:'cover'},{t:'sum'}],toc=[];if(star.length)plan.push({t:'p',kicker:'À la une',title:'Coups de cœur',sub:'Promos, nouveautés et meilleures ventes',items:star});
- let cur=null;groups.forEach(g=>{const big=g.items.length>=PER/2;if(!cur||big||cur.items.length+g.items.length>PER){cur={t:'p',cats:[],items:[]};plan.push(cur)}
-  toc.push({cat:g.cat,nb:g.items.length,page:plan.length,p:g.items.find(q=>q.photo)||g.items[0]});g.items.forEach(p=>{if(cur.items.length>=PER){cur={t:'p',cats:[],items:[],suite:true};plan.push(cur)}if(!cur.cats.includes(g.cat))cur.cats.push(g.cat);cur.items.push(p)});if(big)cur=null});
+ let cur=null;groups.forEach(g=>{const big=g.items.length>=per/2;if(!cur||big||cur.items.length+g.items.length>per){cur={t:'p',cats:[],items:[]};plan.push(cur)}
+  toc.push({cat:g.cat,nb:g.items.length,page:plan.length,p:g.items.find(q=>q.photo)||g.items[0]});g.items.forEach(p=>{if(cur.items.length>=per){cur={t:'p',cats:[],items:[],suite:true};plan.push(cur)}if(!cur.cats.includes(g.cat))cur.cats.push(g.cat);cur.items.push(p)});if(big)cur=null});
  plan.forEach(pl=>{if(pl.t==='p'&&pl.cats){pl.kicker=pl.cats.length>1?'Sélection':'Rayon';pl.title=pl.cats.length>2?pl.cats.slice(0,-1).join(', ')+' et '+pl.cats.at(-1):pl.cats.join(' et ');pl.sub=(pl.suite&&pl.cats.length===1?'Suite · ':'')+pl.items.length+' article'+(pl.items.length>1?'s':'')}});plan.push({t:'back'});
  return{plan,toc,pp:plan.filter(q=>q.t==='p'&&q.cats).length}}
 /* devis : numéro de série et prix donnés par le serveur (gratuit et sans internet jusqu'à 3 pages d'articles) */
-async function catDevis(re,pp,title){const free=catFree(),local=()=>({id:'',serie:(re&&/^CAT-/.test(re.c||'')?re.c:catNewCode()),etat:null});
+async function catDevis(re,pp,title,dsp){const free=catFree(),local=()=>({id:'',serie:(re&&/^CAT-/.test(re.c||'')?re.c:catNewCode()),etat:null});
  if(!catOnline()){if(pp<=free)return local();
   modal(`<h2>Connexion nécessaire</h2><p style="margin-bottom:10px">Votre catalogue fait <b>${pp} pages d'articles</b>. Jusqu'à ${free} pages, il est gratuit et se crée sans internet.</p><p class="hint" style="margin-bottom:14px">Au-delà, il se règle par Wave : allumez internet${CUR&&CUR.cloud?'':' et reliez votre boutique à votre numéro (Paramètres)'}, puis réessayez. Vous pouvez aussi choisir moins d'articles.</p><div class="actions"><button class="btn" onclick="closeM()">Compris</button></div>`);return null}
  const id=(re&&re.id)||livreId();modal('<h2>Préparation du catalogue…</h2><p class="hint">Numéro de série et prix</p>');
- try{const e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title},await sbTok(true));catTarSet(e.tarifs);return{id,serie:e.serie,etat:e}}
+ try{const e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true));catTarSet(e.tarifs);return{id,serie:e.serie,etat:e}}
  catch(err){const e=err&&err.info&&err.info.etat;if(err&&err.code==='en_attente'&&e)return{id,serie:e.serie,etat:e};
   if(err&&err.code==='limite'){closeM();toast('Beaucoup de catalogues créés aujourd\'hui : réessayez demain.');return null}
   if(err&&err.code==='pages'){closeM();toast(`${catMax()} pages d'articles au plus : choisissez moins d'articles.`);return null}
   if(err&&err.code==='bloque'){closeM();toast('Ce catalogue a été retiré par VIGIE.');return null}
+  if(err&&err.code==='disposition'){closeM();const d=e&&DSP.includes(+e.disposition)?+e.disposition:0;toast('La mise en page de ce catalogue est fixée'+(d?' : '+DSP_LBL[d]:'')+'. Créez un nouveau catalogue pour en choisir une autre.');return null}
   console.warn(err);if(pp<=free)return local();closeM();toast('Le serveur ne répond pas. Réessayez dans un instant.');return null}}
 /* page floutée tant que le catalogue n'est pas débloqué */
 async function pgLock(blob,prix){const u=URL.createObjectURL(blob),im=new Image();im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
@@ -1755,9 +1765,9 @@ async function payCheck(){try{const r=await sbFn('catalogue',{action:'etat',ids:
  catch(err){toast('Vérification impossible : vérifiez internet et réessayez.')}}
 function payUnlock(){const F=PDFD.lock.full;PDFD.pages.forEach(p=>URL.revokeObjectURL(p.url));
  PDFD.blob=buildPdf(F,PDFD.title);PDFD.url=URL.createObjectURL(PDFD.blob);PDFD.pages=F.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}));delete PDFD.lock;pdfShow();toast('Catalogue débloqué ✓')}
-function payFree(){const r=PDFD&&PDFD.re;if(!r)return;const free=catFree(),star=r.s&&r.L.length>4?pdfStar(r.L):[];let n=r.L.length;
- while(n>1&&pdfPlan(r.L.slice(0,n),star.filter(p=>r.L.slice(0,n).includes(p))).pp>free)n--;
- pdfGo({c:PDFD.code,id:PDFD.id,t:r.t,k:r.k,s:r.s,w:r.w,vd:r.vd,px:r.L.slice(0,n).map(q=>[q.id,pPrix(q)])})}
+function payFree(){const r=PDFD&&PDFD.re;if(!r)return;const free=catFree(),dsp=dspOf(r),star=r.s&&r.L.length>4?pdfStar(r.L).slice(0,dsp):[];let n=r.L.length;
+ while(n>1&&pdfPlan(r.L.slice(0,n),star.filter(p=>r.L.slice(0,n).includes(p)),dsp).pp>free)n--;
+ pdfGo({c:PDFD.code,id:PDFD.id,d:dsp,t:r.t,k:r.k,s:r.s,w:r.w,vd:r.vd,px:r.L.slice(0,n).map(q=>[q.id,pPrix(q)])})}
 /* met à jour l'état des catalogues en attente (au plus une fois toutes les 2 minutes) */
 let CAT_RF=0;
 async function catRefresh(force){const L=(P().cats||[]).filter(k=>k.id&&(k.st==='a_payer'||k.st==='declare'||k.st==='refuse'));if(!L.length||!catOnline())return;if(!force&&Date.now()-CAT_RF<120000)return;CAT_RF=Date.now();
@@ -1771,7 +1781,7 @@ function bnInd(){const bn=document.getElementById('bnav'),ind=bn&&bn.querySelect
  ind.style.width=w+'px';ind.style.height=h+'px';ind.style.transform=`translate(${Math.round(cx-w/2)}px,${Math.round(cy-h/2)}px)`;ind.style.opacity=1}
 addEventListener('resize',()=>{clearTimeout(window._bni);window._bni=setTimeout(bnInd,120)});
 function catMark(x,T,o){x.save();x.globalAlpha=.75;bk(x,o?'Catalogue créé avec VIGIE':(PDFD_C&&/^VC-/.test(PDFD_C)?'Catalogue n° '+PDFD_C+'  ·  ':'')+'VIGIE',BW/2,1908,20,600,T?T.mu:PK.mut,BW-112,'center',1,0,2);x.restore()}
-function catSan(x){const o={};if(/^[a-z0-9]{12}$/.test(String(x.id||'')))o.id=String(x.id);if(x.k)o.k=S_(x.k,30);if(x.s)o.s=1;if(x.w)o.w=1;const vd=N_(x.vd);if(vd>=1&&vd<=30)o.vd=Math.round(vd);const pp=N_(x.pp);if(pp>=1&&pp<=40)o.pp=Math.round(pp);
+function catSan(x){const o={};if(/^[a-z0-9]{12}$/.test(String(x.id||'')))o.id=String(x.id);if(DSP.includes(+x.d))o.d=+x.d;if(x.k)o.k=S_(x.k,30);if(x.s)o.s=1;if(x.w)o.w=1;const vd=N_(x.vd);if(vd>=1&&vd<=30)o.vd=Math.round(vd);const pp=N_(x.pp);if(pp>=1&&pp<=40)o.pp=Math.round(pp);
  if(['a_payer','declare','refuse','paye','gratuit'].includes(x.st))o.st=x.st;const pr=N_(x.pr);if(pr>0&&pr<=1e6)o.pr=Math.round(pr);const po=N_(x.po,-1);if(po>=0&&po<=40)o.po=Math.round(po);
  if(/^https:\/\/paul-alabou\.github\.io\/vigie\/livre\/#c=eu6xveed\/[a-z0-9]{12}$/.test(String(x.u||'')))o.u=String(x.u);return o}
 function catAct(k){const st=k.st,pend=st==='a_payer'||st==='declare'||st==='refuse';
@@ -2447,7 +2457,9 @@ async function logoPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)
    Pages au format écran de téléphone (9:16) : une page = un écran, on feuillette d'un geste
    dans WhatsApp ou Messenger. Au plus 4 produits par page, page « Coups de cœur » pour mettre
    en avant les meilleurs articles, filigrane discret sur chaque photo. */
-const BW=1080,BH=1920,PER=4;
+const BW=1080,BH=1920,PER=4,DSP=[1,2,4];
+const DSP_LBL={1:'1 grande photo par page',2:'2 photos par page',4:'4 photos par page'},DSP_SUB={1:'Chaque article en grand, effet vitrine',2:'Grandes photos, bon équilibre',4:'Le plus d\'articles par page'};
+const dspOf=k=>DSP.includes(+(k&&k.d))?+k.d:4;
 let PDFD=null,BK=0,PDFWM=null;
 const PK={paper:'#EEF3F9',card:'#FFFFFF',ink:'#001F3F',mut:'#56677D',line:'#D3DEEA',wa:'#0F8A45',red:'#E5484D',grn:'#16A34A',org:'#F2780C'};
 const TILES=['#0047AB','#3399FF','#003366','#0066CC','#1F5C99','#2B7FD4','#00407A','#4A90D9'];
@@ -2473,6 +2485,14 @@ function pdfItem(p,r){if(!p||!p.ref||PDF_IT.some(q=>q.f===p.ref))return;PDF_IT.p
 /* produits les plus vendus sur 90 jours */
 function pdfSold(){const lim=new Date(Date.now()-90*864e5).toISOString().slice(0,10),m={};D.ventes.forEach(v=>{if(v.date>=lim)m[v.produit]=(m[v.produit]||0)+(+v.qte||0)});return m}
 function pdfStar(L){const sold=pdfSold(),sc=p=>(pPromo(p)?1e6:0)+(pNew(p)?5e5:0)+(p.photo?1e4:0)+(sold[p.id]||0);return L.slice().sort((a,b)=>sc(b)-sc(a)).filter(p=>pPromo(p)||pNew(p)||sold[p.id]).slice(0,4)}
+/* 1.27 : 3 formules de catalogue (1, 2 ou 4 photos par page), chacune avec son nombre de pages et son prix */
+function dspSel(){const b=pdfBase(),s=val('pd_s');let L=b;if(s==='sel')L=L.filter(p=>CS.has(p.id));else if(s&&s.startsWith('c:'))L=L.filter(p=>p.cat===s.slice(2));return L.slice(0,120)}
+function dspCards(L,cur){const fr=catFree(),mx=catMax(),st=(document.getElementById('pd_star')||{checked:true}).checked;
+ return DSP.map(d=>{const star=st&&L.length>4?pdfStar(L).slice(0,d):[],pp=pdfPlan(L,star,d).pp,px=catPrix(pp),trop=pp>mx;
+  return`<button type="button" role="radio" aria-checked="${d===cur}" class="dsp-c${d===cur?' on':''}${trop?' off':''}" ${trop?'aria-disabled="true"':''} onclick="dspPick(${d})"><span class="dsp-v dsp-v${d}" aria-hidden="true">${'<i></i>'.repeat(d)}</span><span class="dsp-t"><b>${DSP_LBL[d]}</b><small>${DSP_SUB[d]}</small><small>${pp} page${pp>1?'s':''} d'articles</small></span><span class="dsp-p">${trop?'Trop d\'articles':px?num(px)+' F':'Gratuit'}</span></button>`}).join('')}
+function dspMaj(){const g=document.getElementById('pd_dg');if(!g)return;const L=dspSel();let cur=dspOf({d:val('pd_d')});g.innerHTML=dspCards(L,cur);
+ const on=g.querySelector('.dsp-c.on');if(on&&on.classList.contains('off')){const ok=[...g.querySelectorAll('.dsp-c:not(.off)')].pop();if(ok)ok.click()}}
+function dspPick(d){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d');if(!g||!i)return;const c=g.querySelectorAll('.dsp-c')[DSP.indexOf(d)];if(c&&c.classList.contains('off'))return toast('Trop d\'articles pour cette formule : choisissez moins d\'articles');i.value=d;dspMaj()}
 function fPdf(){const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=b.filter(p=>CS.has(p.id)).length,mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w=wmCfg(),wa=waNum(),nph=b.filter(p=>p.photo).length,nld=b.filter(p=>!p.photo&&p.phr).length,nmq=b.length-nph-nld;
  if(!b.length)return modal(`<h2>Mon catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>Ajoutez d'abord vos produits, avec leur photo et leur prix.</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fProd()">${ico('cam')}Ajouter un produit</button></div>`);
  const n=sel||b.length;
@@ -2483,13 +2503,13 @@ function fPdf(){const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=
  <li class="${wa?'ok':'todo'}"><span class="cs-n">3</span><span class="cs-t"><b>Votre numéro WhatsApp</b><small>${wa?'Les commandes arriveront au '+esc(wa):'Vos clients commanderont à ce numéro'}</small>${accTel()?`<span class="cs-m cs-lock">${si('lock')}<span>Numéro de votre compte : lui seul reçoit les commandes.</span></span>`:''}
  ${accTel()?'':`<div class="f ${wa?'ez-hide':''}" id="pd_waf"><input id="pd_wa" type="tel" inputmode="tel" maxlength="20" aria-label="Votre numéro WhatsApp" placeholder="Ex. 07 07 07 07 07" value="${esc(wa||'')}"></div>`}</span>${wa?si('check'):''}</li>
  </ol>
- ${(()=>{const L0=sel?b.filter(p=>CS.has(p.id)):b,est=pdfPlan(L0.slice(0,120),[]).pp,fr=catFree(),px=catPrix(est),mx=catMax();return`<p class="cs-px">${est>mx?`Environ ${est} pages d'articles : c'est plus que ${mx}. Choisissez moins d'articles.`:px?`Environ ${est} pages d'articles : <b>${num(px)} F</b>, à régler par Wave. Jusqu'à ${fr} pages, c'est gratuit.`:`Environ ${est} page${est>1?'s':''} d'articles : <b>gratuit</b>${fr?' (jusqu\'à '+fr+' pages)':''}.`}</p>`})()}
+ <div class="f dsp-f"><span class="lbl" id="pd_dl">Choisissez votre formule</span><input type="hidden" id="pd_d" value="4"><div class="dsp-g" role="radiogroup" aria-labelledby="pd_dl" id="pd_dg">${dspCards(sel?b.filter(p=>CS.has(p.id)):b,4)}</div><span class="hint">${si('lock')} La mise en page ne pourra plus être changée pour ce catalogue. Le prix dépend du nombre de pages d'articles ; jusqu'à ${catFree()} pages, c'est gratuit.</span></div>
  <button class="btn ez-big ez-go" onclick="pdfGo()">${ico('book')}Créer mon catalogue</button>
  <details class="more ez-more"><summary>${ico('gear')}Changer les options</summary>
- <div class="f"><label for="pd_s">Articles</label><select id="pd_s">${sel?`<option value="sel" selected>Ma sélection (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous mes articles (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
+ <div class="f"><label for="pd_s">Articles</label><select id="pd_s" onchange="dspMaj()">${sel?`<option value="sel" selected>Ma sélection (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous mes articles (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
  <div class="f"><label for="pd_k">Accroche de la couverture</label><select id="pd_k">${["Catalogue","Nouvelle collection","Nos meilleures offres","Nouvel arrivage","Spécial fêtes","Spécial Tabaski","Rentrée","Promotions"].map(k=>`<option>${k}</option>`).join("")}</select></div><div class="f"><label for="pd_t">Titre du catalogue</label><input id="pd_t" maxlength="40" value="${esc(mois.charAt(0).toUpperCase()+mois.slice(1))}"></div>
  <div class="f"><span class="lbl" id="pd_vl">Prix valables pendant</span><input type="hidden" id="pd_v" value="7"><div class="seg pd-seg" role="radiogroup" aria-labelledby="pd_vl">${[3,7,15,30].map(n=>`<button type="button" role="radio" aria-checked="${n===7}" class="${n===7?'on':''}" onclick="pdV(this,${n})">${n} jours</button>`).join('')}</div><span class="hint">La date est écrite dans le catalogue ; VIGIE vous prévient si un client commande à un ancien prix.</span></div>
- <label class="trow"><span>Page « Coups de cœur »<small>Vos promos, nouveautés et meilleures ventes juste après la couverture</small></span><input type="checkbox" class="tg" id="pd_star" checked></label>
+ <label class="trow"><span>Page « Coups de cœur »<small>Vos promos, nouveautés et meilleures ventes juste après la couverture</small></span><input type="checkbox" class="tg" id="pd_star" checked onchange="dspMaj()"></label>
  <label class="trow"><span>Filigrane discret sur chaque photo<small>${w.on?'Votre filigrane : « '+esc(wmText(w))+' »':'Le nom de votre boutique, très léger, pour protéger vos photos'}</small></span><input type="checkbox" class="tg" id="pd_wm" checked></label>
  ${wa&&!accTel()?`<button type="button" class="btn l s" onclick="document.getElementById('pd_waf').classList.remove('ez-hide')">${ico('phone')}Changer le numéro WhatsApp (${esc(wa)})</button>`:''}
  </details>
@@ -2621,18 +2641,18 @@ function buildPdf(pages,title){const en=new TextEncoder(),parts=[],off=[];let le
  const xr=len;let t=`xref\n0 ${infoN+1}\n0000000000 65535 f \n`;for(let k=1;k<=infoN;k++)t+=String(off[k]).padStart(10,'0')+' 00000 n \n';
  put(t+`trailer\n<< /Size ${infoN+1} /Root 1 0 R /Info ${infoN} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})}
-async function pdfGo(re){let title,withStar,withWm,L,kick,vd;
- if(re&&re.px){title=S_(re.t,40)||'Catalogue';withStar=!!re.s;withWm=!!re.w;kick=S_(re.k,30)||'Catalogue';vd=Math.min(30,Math.max(1,+re.vd||7));
+async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp;
+ if(re&&re.px){title=S_(re.t,40)||'Catalogue';withStar=!!re.s;withWm=!!re.w;kick=S_(re.k,30)||'Catalogue';vd=Math.min(30,Math.max(1,+re.vd||7));dsp=dspOf(re);
   const B=pdfBase();L=re.px.map(a=>B.find(p=>p.id===a[0])).filter(Boolean);if(!L.length)return toast('Les articles de ce catalogue ne sont plus disponibles : créez-en un nouveau.')}
  else{const wn=val('pd_wa').trim();if(document.getElementById('pd_wa')){if(String(wn).replace(/\D/g,'').length<8){toast('Indiquez votre numéro WhatsApp : sans lui, les clients ne peuvent pas commander');document.getElementById('pd_wa').focus();return}if(wn!==waNum()){D.entreprise.wa=S_(wn,40);save()}}
   const s=val('pd_s');title=(val('pd_t').trim()||'Catalogue').slice(0,40);withStar=!!(document.getElementById('pd_star')||{}).checked;withWm=!!(document.getElementById('pd_wm')||{}).checked;L=pdfBase();
-  if(s==='sel')L=L.filter(p=>CS.has(p.id));else if(s.startsWith('c:'))L=L.filter(p=>p.cat===s.slice(2));kick=S_(val('pd_k'),30)||'Catalogue';vd=Math.min(30,Math.max(1,+val('pd_v')||7))}
+  if(s==='sel')L=L.filter(p=>CS.has(p.id));else if(s.startsWith('c:'))L=L.filter(p=>p.cat===s.slice(2));kick=S_(val('pd_k'),30)||'Catalogue';vd=Math.min(30,Math.max(1,+val('pd_v')||7));dsp=dspOf({d:val('pd_d')})}
  const sold=pdfSold(),rk=p=>(pPromo(p)?2:0)+(pNew(p)?1:0);
  L.sort((a,b)=>a.cat.localeCompare(b.cat)||rk(b)-rk(a)||(sold[b.id]||0)-(sold[a.id]||0)||a.nom.localeCompare(b.nom));if(!L.length)return toast('Aucun article à mettre dans le catalogue');if(L.length>120){L=L.slice(0,120);toast('Catalogue limité aux 120 premiers articles')}
  const w=wmCfg();PDFWM=withWm?(w.on?w:Object.assign({},w,{on:true,mode:'coin',op:1,logo:true})):null;
- const star=withStar&&L.length>4?pdfStar(L):[];
- const{plan,toc,pp}=pdfPlan(L,star);if(pp>catMax())return toast(`${catMax()} pages d'articles au plus : ce choix en fait ${pp}. Choisissez moins d'articles.`);
- const q=await catDevis(re,pp,title);if(!q)return;
+ const star=withStar&&L.length>4?pdfStar(L).slice(0,dsp):[];
+ const{plan,toc,pp}=pdfPlan(L,star,dsp);if(pp>catMax())return toast(`${catMax()} pages d'articles au plus : avec ${DSP_LBL[dsp].replace(' par page','')} par page, ce choix en fait ${pp}. Choisissez moins d'articles${dsp<4?' ou plus de photos par page':''}.`);
+ const q=await catDevis(re,pp,title,dsp);if(!q)return;
  const N=plan.length,ex=L[0].ref;PDFD_T=title;PDFD_K=kick;PDFD_C=q.serie;PDFD_EXP=addDays(today(),vd);
  modal(`<h2>Création du catalogue…</h2><p class="hint" id="pd_prog">Page 1 sur ${N}</p>`);
  const pages=[];PDF_IT=[];PDF_L=L;try{for(let i=0;i<N;i++){PDF_PG=i;const pl=plan[i],pe=document.getElementById('pd_prog');if(pe)pe.textContent=`Page ${i+1} sur ${N}`;
@@ -2640,9 +2660,9 @@ async function pdfGo(re){let title,withStar,withWm,L,kick,vd;
    const blob=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.8));pages.push({blob,jpg:new Uint8Array(await blob.arrayBuffer()),links:r.links})}}
  catch(e){console.error(e);closeM();return toast('Impossible de créer le catalogue sur cet appareil')}
  if(PDFD){URL.revokeObjectURL(PDFD.url);PDFD.pages.forEach(p=>URL.revokeObjectURL(p.url))}
- const e=q.etat,lk=!!(e&&e.pages_ok<pp);catLog(title,L,{id:q.id||undefined,k:kick,s:withStar?1:0,w:withWm?1:0,vd,pp,st:e?e.statut:undefined,pr:e?e.prix:undefined,po:e?e.pages_ok:undefined});
+ const e=q.etat,lk=!!(e&&e.pages_ok<pp);catLog(title,L,{id:q.id||undefined,d:dsp,k:kick,s:withStar?1:0,w:withWm?1:0,vd,pp,st:e?e.statut:undefined,pr:e?e.prix:undefined,po:e?e.pages_ok:undefined});
  let shown=pages;if(lk){const fr=catFree();let j=0;shown=[];try{for(let i=0;i<N;i++){const isP=plan[i].t==='p'&&plan[i].cats;if(isP)j++;shown.push(isP&&j>fr?{blob:await pgLock(pages[i].blob,e.prix),links:[]}:pages[i])}}catch(er){console.error(er);closeM();return toast('Impossible de préparer l\'aperçu sur cet appareil')}}
- const pdf=lk?null:buildPdf(pages,title);PDFD={code:PDFD_C,id:q.id||'',exp:PDFD_EXP,blob:pdf,url:pdf?URL.createObjectURL(pdf):'',name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,items:PDF_IT.sort((a,b)=>a.k-b.k).map(({k,...o})=>o),re:{t:title,k:kick,s:withStar?1:0,w:withWm?1:0,vd,L},pages:shown.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};
+ const pdf=lk?null:buildPdf(pages,title);PDFD={code:PDFD_C,id:q.id||'',exp:PDFD_EXP,blob:pdf,url:pdf?URL.createObjectURL(pdf):'',name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,items:PDF_IT.sort((a,b)=>a.k-b.k).map(({k,...o})=>o),re:{t:title,k:kick,s:withStar?1:0,w:withWm?1:0,vd,L,d:dsp},pages:shown.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};
  if(lk)PDFD.lock={etat:e,pp,full:pages};BK=0;pdfShow()}
 function pdfCanShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})]}))}catch(e){return false}}
 async function pdfShare(){try{ezSent();await navigator.share({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})],title:PDFD.title})}catch(e){if(e&&e.name!=='AbortError')toast('Envoi impossible : enregistrez le PDF puis envoyez-le depuis WhatsApp.')}}
@@ -2949,7 +2969,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.26.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.27.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3111,7 +3131,7 @@ async function sbReq(path,o={},tok){if(!SB_ON())throw new Error('off');if(naviga
 /* 1.25 : la connexion passe par la fonction serveur « compte » : le code est vérifié par le serveur (blocage après 5 erreurs),
    un nouvel appareil doit confirmer avec l'empreinte, la clé de secours ou un code de déblocage donné par VIGIE,
    puis reçoit un jeton d'appareil de confiance (gardé chiffré avec la clé du compte local). Sans aucun frais d'envoi. */
-const FN_ERR={inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',secours_faux:'Clé de secours incorrecte.',deblocage_faux:'Code de déblocage incorrect ou expiré.',trop:'Trop de boutiques créées depuis cette connexion. Réessayez dans une heure.',plafond:'Création de boutiques momentanément limitée. Réessayez demain.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.'};
+const FN_ERR={inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',secours_faux:'Clé de secours incorrecte.',deblocage_faux:'Code de déblocage incorrect ou expiré.',trop:'Trop de boutiques créées depuis cette connexion. Réessayez dans une heure.',plafond:'Création de boutiques momentanément limitée. Réessayez demain.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.',limite:'Le numéro de cette boutique a déjà changé il y a moins de 7 jours.',meme:'C\'est déjà le numéro de la boutique.',numero_change:'Le numéro de cette boutique a changé.'};
 async function sbFn(fn,body,tok){if(!SB_ON())throw new Error('off');if(navigator.onLine===false)throw new Error('horsligne');
  const r=await fetch(SB.url+'/functions/v1/'+fn,{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body),cache:'no-store'});
  let j=null;try{j=await r.json()}catch(e){}
@@ -3120,13 +3140,14 @@ async function sbFn(fn,body,tok){if(!SB_ON())throw new Error('off');if(navigator
 const devLbl=()=>{try{return(devNom()||devNav(navigator.userAgent||'')+' · '+(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':/Windows/i.test(navigator.userAgent)?'Windows':/Mac/i.test(navigator.userAgent)?'Mac':'appareil')).slice(0,60)}catch(e){return'appareil'}};
 const annule=()=>Object.assign(new Error('Opération annulée.'),{code:'annule'});
 const sesn=j=>Object.assign({tok:j.tok,exp:Date.now()+((+j.expire||3600)-120)*1000,uid:j.uid},j.jeton?{jeton:j.jeton}:{});
-async function sbLogin(t,pw,ui){let x={};
+async function sbLogin(t,pw,ui){let x={},mv=0;
  const jeton=(typeof CUR!=='undefined'&&CUR&&CUR.cloud&&CUR.cloud.tel===t&&SYN.jeton)||undefined;
  for(let i=0;i<10;i++){let j;
   try{j=await sbFn('compte',Object.assign({action:'connexion',tel:t,pw,jeton,appareil:devLbl()},x))}
-  catch(e){if(ui&&(e.code==='secours_faux'||e.code==='deblocage_faux')){x=await ui.cle(e.message+' Réessayez.');continue}
+  catch(e){if(e.code==='numero_change'&&!mv&&e.info&&telNorm(e.info.nouveau)){const nv=telNorm(e.info.nouveau);pw=await telSuivre(t,nv,ui);t=nv;mv=1;x={};continue}
+   if(ui&&(e.code==='secours_faux'||e.code==='deblocage_faux')){x=await ui.cle(e.message+' Réessayez.');continue}
    if(ui&&x.etape==='empreinte'&&e.code==='empreinte'){x=await ui.cle('Empreinte non reconnue. Entrez votre clé de secours.');continue}throw e}
-  if(j.tok){if(j.jeton)SYN.jeton=j.jeton;if(j.secours)secMontrer(j.secours,false,!!j.premier);if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;return sesn(j)}
+  if(j.tok){if(j.jeton)SYN.jeton=j.jeton;if(mv)await telAdopte(t,pw);if(j.secours)secMontrer(j.secours,false,!!j.premier);if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;return sesn(j)}
   if(!ui)throw Object.assign(new Error('Confirmez d\'abord que c\'est bien vous sur cet appareil.'),{code:'verif'});
   if(j.etape==='verif')x=await ui.verif(t,j);
   else throw new Error('réponse inattendue du serveur')}
@@ -3148,7 +3169,7 @@ function vfCle(msg){return new Promise(res=>{vfOpen(`<h2 style="margin-bottom:6p
   g('vf_e').textContent='La clé a 12 lettres et chiffres ; le code de déblocage a 8 chiffres.'};
  g('vf_ok').onclick=go;g('vf_c').onkeydown=e=>{if(e.key==='Enter')go()};g('vf_x').onclick=()=>{vfClose();res(null)}})}
 function vfChoix(j){return new Promise(res=>{const pk=!!(j.empreinte&&pkOK());
- vfOpen(`<h2 style="margin-bottom:6px">Confirmez que c'est bien vous</h2><p class="hint" style="margin-bottom:12px">Cette boutique s'ouvre pour la première fois sur cet appareil. ${pk?'Posez votre doigt, ou entrez votre clé de secours.':j.secours===false?'Votre boutique n\'a pas encore de clé de secours. Demandez un code de déblocage gratuit à VIGIE par WhatsApp, depuis le numéro de la boutique, puis entrez-le ici.':'Entrez la clé de secours notée à la création de la boutique.'}</p>
+ vfOpen(`<h2 style="margin-bottom:6px">Confirmez que c'est bien vous</h2><p class="hint" style="margin-bottom:12px">${j.but==='tel'?"Pour changer le numéro de la boutique, confirmez que c'est bien vous. ":"Cette boutique s'ouvre pour la première fois sur cet appareil. "}${pk?'Posez votre doigt, ou entrez votre clé de secours.':j.secours===false?'Votre boutique n\'a pas encore de clé de secours. Demandez un code de déblocage gratuit à VIGIE par WhatsApp, depuis le numéro de la boutique, puis entrez-le ici.':'Entrez la clé de secours notée à la création de la boutique.'}</p>
  <div style="display:flex;flex-direction:column;gap:8px">${pk?'<button class="btn" id="vf_pk">Utiliser mon empreinte</button>':''}<button class="btn${pk?' l':''}" id="vf_k">${!pk&&j.secours===false?'Entrer le code de déblocage':'Entrer ma clé de secours'}</button><button class="btn l" id="vf_x">Annuler</button></div>`);
  const g=id=>document.getElementById(id);if(g('vf_pk'))g('vf_pk').onclick=()=>{vfClose();res('empreinte')};g('vf_k').onclick=()=>{vfClose();res('cle')};g('vf_x').onclick=()=>{vfClose();res(null)}})}
 /* nouvelle clé de secours : montrée une seule fois (VIGIE ne la garde que chiffrée) */
@@ -3172,7 +3193,61 @@ async function verifOuvrir(){modal(`<h2>Numéro vérifié par VIGIE</h2><p class
   ${w?'':'<p class="err" style="margin-top:10px">VIGIE n\'a pas encore indiqué son numéro WhatsApp de vérification. Votre code est gardé : revenez un peu plus tard.</p>'}
   <div class="actions"><button class="btn l" onclick="closeM()">Plus tard</button>${w?`<a class="btn" href="https://wa.me/${w}?text=${txt}" target="_blank" rel="noopener noreferrer">${ico('send')}Envoyer sur WhatsApp</a>`:''}</div>`)}
  catch(e){if(e.code==='annule')return closeM();modal(`<h2>Numéro vérifié par VIGIE</h2><p class="err">${esc(e.message)}</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`)}}
-function secSection(){return`<div class="srow" style="margin-top:12px"><div><div class="t">${ico('lock')}Clé de secours</div><div class="hint">Elle prouve que la boutique est à vous sur un nouvel appareil. Clé perdue : créez-en une nouvelle.</div></div><button class="btn l s" onclick="secNouvelle()">Nouvelle clé</button></div>
+/* 1.27 : changer le numéro de la boutique sans la perdre. La boutique, ses données, ses catalogues et ses appareils restent les mêmes.
+   Preuves demandées : le code actuel, puis l'empreinte, la clé de secours ou un code de déblocage donné par VIGIE (back office).
+   L'ancien numéro ne peut plus ouvrir la boutique ; il reste réservé 90 jours pour qu'un autre appareil apprenne le nouveau numéro avec le bon code. */
+function telChanger(){if(!CUR||!CUR.cloud)return;const a=telAff(CUR.cloud.tel);
+ modal(`<h2>${ico('mobile')}Changer le numéro de la boutique</h2>
+ <p class="hint" style="margin-bottom:10px">Votre boutique reste la même : produits, ventes, clients, catalogues et appareils. Seul le numéro change. Ensuite, vous vous connecterez avec le nouveau numéro et <b>le même code</b>. L'ancien numéro (${esc(a)}) ne pourra plus ouvrir la boutique.</p>
+ <div class="f"><label for="tc_t">${ico('phone')}Nouveau numéro</label><input id="tc_t" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="tc_p">${ico('lock')}Votre code actuel (6 chiffres)</label><input id="tc_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')telChangerGo()"></div>
+ <p class="hint">Pour votre sécurité, VIGIE vous demandera aussi votre empreinte, votre clé de secours ou un code de déblocage donné par VIGIE. Un changement par semaine au plus.</p>
+ <div class="err" id="tc_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="tc_go" onclick="telChangerGo()">Changer le numéro</button></div>`)}
+async function telChangerGo(){const e=m=>{const x=document.getElementById('tc_e');if(x)x.textContent=m},b=document.getElementById('tc_go'),old=CUR&&CUR.cloud&&CUR.cloud.tel,nv=telNorm(val('tc_t')),p=val('tc_p');
+ if(!old)return e('Reliez d\'abord la boutique à son numéro.');
+ if(!nv||!/^225\d{10}$/.test(nv))return e('Numéro non reconnu : 10 chiffres, ex. 07 07 07 07 07.');
+ if(nv===old)return e('C\'est déjà le numéro de la boutique.');
+ if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');
+ let left=lockLeft(CUR);if(left)return e(waitMsg(left));
+ const pw=await cloudPw(old,p);
+ if(SYN.pw&&pw!==SYN.pw){noteFail(CUR);left=lockLeft(CUR);return e(left?waitMsg(left):'Code incorrect.'+((CUR.fails||0)>=3?' Essai '+CUR.fails+' (blocage après 5).':''))}
+ noteOk(CUR);if(b)b.disabled=true;e('Vérification…');const pw2=await cloudPw(nv,p);let x={};
+ try{for(let i=0;i<8;i++){let j;
+   try{j=await sbFn('compte',Object.assign({action:'tel_changer',nouveau:nv,pw,pw2,appareil:devLbl()},x),await sbTok(true))}
+   catch(er){if(er.info&&er.info.secours)secMontrer(er.info.secours);
+    if(er.code==='secours_faux'||er.code==='deblocage_faux'){x=await VF.cle(er.message+' Réessayez.');continue}
+    if(x.etape==='empreinte'&&er.code==='empreinte'){x=await VF.cle('Empreinte non reconnue. Entrez votre clé de secours ou un code de déblocage.');continue}
+    throw er}
+   if(j.etape==='verif'){e('Confirmez que c\'est bien vous…');x=await VF.verif(old,Object.assign({},j,{but:'tel'}));continue}
+   if(!j.tok)throw new Error('réponse inattendue du serveur');
+   CUR.cloud.tel=nv;SYN.pw=pw2;Object.assign(SYN,sesn(j));SYN.verifie=false;SYN.tn=0;await cloudRewrap();await regSave();
+   if(j.secours)secMontrer(j.secours);if(typeof notifDot==='function')notifDot();
+   modal(`<h2>✓ Numéro changé</h2><p class="hint" style="margin-bottom:10px">Votre boutique s'ouvre maintenant avec le <b>${esc(telAff(nv))}</b> et votre code habituel. Vos clients commanderont sur ce numéro.</p>
+   <p class="hint" style="margin-bottom:10px">Sur vos autres téléphones ou ordinateurs, VIGIE demandera votre code une fois. Les catalogues déjà envoyés gardent l'ancien numéro WhatsApp : remettez-les en ligne pour qu'ils affichent le nouveau.</p>
+   <p class="hint" style="margin-bottom:12px">Faites vérifier ce nouveau numéro : c'est gratuit et vos clients verront « Numéro vérifié par VIGIE ».</p>
+   <div class="actions"><button class="btn l" onclick="closeM();render()">Plus tard</button><button class="btn" onclick="verifOuvrir()">Vérifier mon nouveau numéro</button></div>`);
+   if(view==='params')setTimeout(()=>{try{const c=document.getElementById('cl_card');if(c&&!document.querySelector('#ov.on'))render()}catch(_){}},0);
+   cloudLater(800);return}
+  throw new Error('trop d\'étapes')}
+ catch(er){if(b)b.disabled=false;if(er.code==='annule')return e('Changement annulé : rien n\'a été modifié.');
+  e(er.code==='invalid_credentials'?'Code incorrect.':er.code==='existe'?'Ce numéro est déjà utilisé par une autre boutique VIGIE, ou réservé après un changement récent.':er.code==='limite'?'Le numéro de cette boutique a déjà changé il y a moins de 7 jours. Réessayez plus tard ou écrivez à VIGIE.':er.code==='meme'?'C\'est déjà le numéro de la boutique.':er.code==='donnees'?'Numéro non accepté : 10 chiffres, ex. 07 07 07 07 07.':/horsligne|fetch|network/i.test(er.message)?'Pas d\'internet : connectez-vous puis réessayez.':er.message)}}
+/* un autre appareil a changé le numéro : avec le bon code, cet appareil suit le nouveau numéro */
+function vfPin(nv,msg){return new Promise(res=>{vfOpen(`<h2 style="margin-bottom:6px">Votre numéro VIGIE a changé</h2><p class="hint" style="margin-bottom:12px">Le numéro de cette boutique est maintenant le <b>${esc(telAff(nv))}</b>. Entrez votre code à 6 chiffres une fois pour continuer sur cet appareil.</p>
+ <div class="f"><label for="vf_p">Code (6 chiffres)</label><input id="vf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div><div class="err" id="vf_e">${msg?esc(msg):''}</div>
+ <p class="hint" style="margin-top:8px">Vous n'avez pas fait ce changement ? Écrivez tout de suite à VIGIE sur WhatsApp.</p>
+ <div class="actions"><button class="btn l" id="vf_x">Annuler</button><button class="btn" id="vf_ok">Continuer</button></div>`);
+ const g=id=>document.getElementById(id),go=()=>{const v=(g('vf_p').value||'').trim();if(!/^\d{6}$/.test(v)){g('vf_e').textContent='Le code a 6 chiffres.';return}vfClose();res(v)};
+ g('vf_ok').onclick=go;g('vf_p').onkeydown=e=>{if(e.key==='Enter')go()};g('vf_x').onclick=()=>{vfClose();res(null)}})}
+async function telSuivre(old,nv,ui){
+ if(!(typeof CUR!=='undefined'&&CUR&&CUR.cloud&&CUR.cloud.tel===old&&SYN.pw))throw Object.assign(new Error('Le numéro de cette boutique est maintenant le '+telAff(nv)+'. Connectez-vous avec ce nouveau numéro et le même code.'),{code:'numero_change'});
+ SYN.tn=nv;if(typeof notifDot==='function')notifDot();
+ if(!ui)throw Object.assign(new Error('Le numéro de la boutique est devenu le '+telAff(nv)+' : entrez votre code une fois pour continuer (Notifications).'),{code:'numero_change'});
+ for(let i=0;i<5;i++){const pin=await vfPin(nv,i?'Code incorrect.':'');if(!pin)throw annule();if(await cloudPw(old,pin)===SYN.pw)return cloudPw(nv,pin)}
+ throw new Error('Code incorrect.')}
+async function telAdopte(nv,pw){if(!CUR||!CUR.cloud)return;CUR.cloud.tel=nv;SYN.pw=pw;SYN.tn=0;await cloudRewrap();try{await regSave()}catch(e){}
+ if(typeof notifDot==='function')notifDot();toast('Numéro de la boutique mis à jour : '+telAff(nv));try{if(view==='params')render()}catch(e){}}
+function secSection(){return`<div class="srow" style="margin-top:12px"><div><div class="t">${ico('mobile')}Numéro de la boutique : <b>${esc(telAff(CUR.cloud.tel))}</b></div><div class="hint">Nouveau numéro ? Changez-le sans perdre la boutique, ses données ni ses catalogues.</div></div><button class="btn l s" onclick="telChanger()">Changer</button></div>
+ <div class="srow" style="margin-top:12px"><div><div class="t">${ico('lock')}Clé de secours</div><div class="hint">Elle prouve que la boutique est à vous sur un nouvel appareil. Clé perdue : créez-en une nouvelle.</div></div><button class="btn l s" onclick="secNouvelle()">Nouvelle clé</button></div>
  <div class="srow" style="margin-top:12px"><div><div class="t">${ico('check')}Numéro vérifié par VIGIE</div><div class="hint">${SYN.verifie?'✓ Votre numéro est vérifié.':'Gratuit : un message WhatsApp suffit. Vos clients voient un badge de confiance.'}</div></div><button class="btn l s" onclick="verifOuvrir()">${SYN.verifie?'Voir':'Vérifier'}</button></div>`}
 /* empreinte : clés d'accès WebAuthn. Le doigt reste dans le téléphone ; VIGIE ne reçoit qu'une clé publique. */
 const pkOK=()=>!!(typeof window!=='undefined'&&window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
@@ -3213,7 +3288,7 @@ const sbExists=e=>/already|registered|exists|existe/i.test(e&&(e.message+' '+(e.
 const sbBadPw=e=>e&&(e.status===400||e.code==='invalid_credentials')&&/invalid|credentials/i.test(e.message+' '+(e.code||''));
 async function sbTok(ui){if(SYN.tok&&Date.now()<SYN.exp)return SYN.tok;if(!CUR||!CUR.cloud||!SYN.pw)throw Object.assign(new Error('Reliez d\'abord la boutique à son numéro (Paramètres).'),{code:'session'});
  const t=CUR.cloud.tel,j0=SYN.jeton;let s;
- try{s=await sbLogin(t,SYN.pw)}catch(e){if(e.code!=='verif')throw e;SYN.nv=1;if(typeof notifDot==='function')notifDot();if(!ui)throw e;s=await sbLogin(t,SYN.pw,ui===true?VF:ui)}
+ try{s=await sbLogin(t,SYN.pw)}catch(e){if(e.code!=='verif'&&e.code!=='numero_change')throw e;if(e.code==='verif')SYN.nv=1;if(typeof notifDot==='function')notifDot();if(!ui)throw e;s=await sbLogin(t,SYN.pw,ui===true?VF:ui)}
  Object.assign(SYN,s);SYN.nv=0;if(SYN.jeton&&SYN.jeton!==j0)await cloudRewrap();if(SYN.st==='err'){cloudSet('ok');if(typeof cloudLater==='function')cloudLater(800)}if(typeof notifDot==='function')notifDot();return SYN.tok}
 /* ---------- secrets du compte en ligne, gardés chiffrés avec la clé du compte local ---------- */
 async function cloudKey(pin,sel){return deriveKey(String(pin),sel)}
@@ -3373,6 +3448,9 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
  const ex=ACC.list.find(a=>a.cloud&&a.cloud.tel===t);if(ex)return loginGo();
  const b=document.getElementById('cf_go');if(b)b.disabled=true;e('Connexion…');
  try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw,VF);e('Récupération de vos données…');
+  {ACC=cleanReg(await regLoad0());const mm=ACC.list.find(a=>a.cloud&&a.cloud.uid===s.uid&&a.cloud.tel!==t);
+   if(mm){const k=mm.enc===2?await verifyPin(mm,p):null;if(k&&k!=='legacy'){CK=k;try{const o=JSON.parse(await decStr(mm.cloud.w));o.pw=pw;if(s.jeton)o.j=s.jeton;mm.cloud.w=await encStr(JSON.stringify(o));mm.cloud.tel=t;noteOk(mm);await regSave();await keepKey(mm,k);toast('Numéro de la boutique mis à jour : '+telAff(t));return enterAcc(mm)}catch(_){}}
+    if(b)b.disabled=false;return e('La boutique « '+(mm.biz||mm.name)+' » est déjà sur cet appareil avec son ancien numéro. Entrez le code de cet appareil, ou ouvrez-la avec l\'ancien numéro.')}}
   const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
   let x,sel,rev=0,kc=null;if(row){sel=row.sel;rev=+row.rev;const k=kc=await cloudKey(p,sel);let raw;try{raw=JSON.parse(await decStr(row.blob,k))}catch(err){throw new Error('déchiffrement')}x=sanitizeData((await phResolve(raw,s.tok,s.uid,k,true)).o)}
   else{sel=rndB64(16);x=null}
@@ -3855,6 +3933,7 @@ function notifList(){const L=[];if(!CUR)return L;
    else if(k.st==='declare')L.push({id:'cat:'+r+':declare',ic:'book',t:`Paiement du catalogue ${n} annoncé`,s:'VIGIE vérifie la réception sur Wave',a:'catalogue',w:0})});
   }catch(e){console.warn('notifications',e)}
  try{const td=today();
+  if(CUR.cloud&&SYN.tn)L.push({id:'tel:'+SYN.tn,ic:'lock',t:'Votre numéro VIGIE a changé',s:'Entrez votre code une fois pour continuer avec le '+telAff(SYN.tn),a:'verif',w:2});
   if(CUR.cloud&&SYN.nv)L.push({id:'verif:'+td,ic:'lock',t:'Confirmez que c\'est bien vous',s:'Cet appareil attend votre confirmation pour envoyer vos données',a:'verif',w:2});
   if(CUR.cloud&&SYN.uid&&SYN.verifie===false)L.push({id:'tel',ic:'check',t:'Faites vérifier votre numéro',s:'Gratuit : vos clients verront « Numéro vérifié par VIGIE »',a:'tel',w:0});
   if(typeof MAJ==='object'&&MAJ.st==='pc'&&MAJ.remote)L.push({id:'maj:'+MAJ.remote,ic:'dl',t:`Nouvelle version ${MAJ.remote} disponible`,s:'Vous avez la '+APP_VER,a:'maj',w:0})}
@@ -3957,6 +4036,28 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  const b=document.createElement('div');b.style.cssText='display:block;text-align:center;background:#FEF3C7;color:#7C2D12;font-size:11.5px;font-weight:700;padding:4px 10px;line-height:1.3';b.textContent="Aperçu · boutique d'exemple, rien n'est enregistré";{const cur=(q.get('palette')||'luxe'),lk=(v,t)=>{const u=new URLSearchParams(location.search);u.set('palette',v);return `<a href="?${u}" style="color:inherit;margin:0 5px;${cur===v?'text-decoration:underline;font-weight:900':'opacity:.8'}">${t}</a>`};b.innerHTML="Aperçu · rien n'est enregistré<br>Thème : "+lk('blue','Actuel')+lk('confiance','A · Banque privée')+lk('luxe','B · Maison émeraude')}document.body.insertBefore(b,document.body.firstChild)}
 {const q=new URLSearchParams(location.search),c=q.get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c);const pal=q.get('palette')||'luxe';if(pal==='confiance'){document.body.classList.add('th-a');pisteCat('a')}else if(pal==='luxe'){document.body.classList.add('th-b');pisteCat('b')}else if(pal==='creme')document.body.classList.add('f-creme');else if(pal==='nuit')document.body.classList.add('t-nuit');else if(pal==='bleu')document.body.classList.add('p-vif')}
 
+
+/* ===== APERÇU 1.27 : changement de numéro simulé (rien n'est envoyé) ===== */
+function demoTel(){const PIN='123456',CLE='ABCDEFGHJKMN',DEB='12345678';let cle=CLE;
+ accTel=function(){return CUR&&CUR.cloud?CUR.cloud.tel:'2250700000001'};
+ const bd0=bootDemo;bootDemo=async function(){await bd0();try{CUR.cloud={tel:'2250700000001',uid:'apercu',sel:'apercu',rev:0};SYN.pw=await cloudPw('2250700000001',PIN);SYN.tok='apercu';SYN.exp=Date.now()+864e5;SYN.uid='apercu';SYN.verifie=false;SYN.at=Date.now();
+  cloudTxt=function(){return'Aperçu : rien n\'est envoyé en ligne'};if(view==='params')render()}catch(e){console.warn('aperçu numéro',e)}};
+ const tc0=telChanger;telChanger=function(){tc0();const e=document.getElementById('tc_e');if(e)e.insertAdjacentHTML('beforebegin',`<p class="hint" style="margin:8px 0;padding:8px 10px;border:1px dashed #C2A46B;border-radius:12px;background:#FBF7EC;color:#6B4F1D"><b>Aperçu seulement :</b> code <b>${PIN}</b>, clé de secours <b>${cle.replace(/(.{4})(?=.)/g,'$1-')}</b> ou code de déblocage <b>${DEB}</b>. Le numéro 07 00 00 00 99 joue une autre boutique. Rien n'est envoyé.</p>`)};
+ const sb1=sbFn,E=(code,x)=>{const e=new Error(FN_ERR[code]||code);e.code=code==='faux'?'invalid_credentials':code;e.status=400;e.info=Object.assign({err:code},x||{});throw e};
+ sbFn=async function(fn,b,t){if(fn!=='compte')return sb1(fn,b,t);await new Promise(r=>setTimeout(r,350));
+  if(b.action==='tel_changer'){if(!/^225\d{10}$/.test(b.nouveau||''))E('donnees');if(b.nouveau===CUR.cloud.tel)E('meme');if(b.nouveau==='2250700000099')E('existe');
+   if(b.pw!==SYN.pw)E('faux');let k={};
+   if(b.etape==='secours'){if(b.cle!==cle)E('secours_faux');cle='NOUV'+Math.random().toString(36).slice(2,10).toUpperCase().padEnd(8,'X');k={secours:cle}}
+   else if(b.etape==='deblocage'){if(b.code!==DEB)E('deblocage_faux')}
+   else return{etape:'verif',empreinte:null,secours:true};
+   return Object.assign({tok:'apercu',expire:86400,uid:'apercu',tel:b.nouveau,ancien:CUR.cloud.tel},k)}
+  if(b.action==='verif_demande')return{verifie:false,code:'VIGIE-AP0127',whatsapp:'2250700000099'};
+  if(b.action==='secours_nouvelle'){cle='NOUV'+Math.random().toString(36).slice(2,10).toUpperCase().padEnd(8,'X');return{secours:cle}}
+  if(b.action==='empreintes')return{liste:[]};
+  E('aperçu : l\'empreinte s\'essaie dans l\'appli installée')}}
+function demoDsp(){const DS={},sb2=sbFn;sbFn=async function(fn,b,t){if(fn!=='catalogue'||!b||b.action!=='devis')return sb2(fn,b,t);const d=[1,2,4].includes(+b.disposition)?+b.disposition:4;
+ if(DS[b.id]&&DS[b.id]!==d){const e=new Error('disposition');e.code='disposition';e.status=409;e.info={err:'disposition',etat:{disposition:DS[b.id]}};throw e}
+ const r=await sb2(fn,b,t);DS[b.id]=d;return Object.assign({},r,{disposition:d})}}
 /* ===== APERÇU 1.26 : serveur de catalogue simulé (rien n'est envoyé) ===== */
 function demoVit(){const q=new URLSearchParams(location.search),v=q.get('vitrine'),e=D.entreprise,na=Math.min(60,parseInt(q.get('articles'),10)||0);
  /* aperçu : plus d'articles pour essayer un catalogue payant (?articles=30) */
@@ -3993,7 +4094,7 @@ function demoLivre(){accTel=function(){return'2250700000001'};
   localStorage.setItem('vigie_apercu_livre',JSON.stringify({data,imgs}));const u=new URL('livre/#apercu',location.href).href;
   modal(`<h2>Votre livre est prêt (aperçu)</h2><p class="hint" style="margin-bottom:12px">Ouvrez-le comme vos clients le verront : touchez + sous les articles, puis le panier en haut à gauche.</p><a class="btn ez-big" id="lv_open" href="${u}" target="_blank" rel="noopener">${ico('book')}Voir comme un client</a><div class="actions" style="margin-top:12px"><button class="btn l" onclick="pdfShow()">Retour</button></div>`)}
  catch(e){console.warn(e);closeM();toast('Livre trop lourd pour l\'aperçu sur ce téléphone')}}}
-if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();bootDemo()}else boot();
+if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();demoTel();demoDsp();bootDemo()}else boot();
 </script>
 </body>
 </html>
