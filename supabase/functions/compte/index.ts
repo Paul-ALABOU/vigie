@@ -1,13 +1,12 @@
-// VIGIE 1.25 : fonction serveur « compte »
-// Création de boutique avec code SMS, connexion numéro + code vérifiée par le serveur
-// (blocage après 5 erreurs), double vérification sur un nouvel appareil (empreinte ou SMS),
-// gestion des empreintes (3 au plus par boutique).
+// VIGIE 1.25 : fonction serveur « compte » (sans frais : aucun SMS)
+// Création de boutique, connexion numéro + code vérifiée par le serveur (blocage après 5 erreurs),
+// double vérification sur un nouvel appareil : empreinte, clé de secours (montrée à la création)
+// ou code de déblocage donné par l'administrateur ; empreintes (3 au plus par boutique) ;
+// vérification gratuite du numéro par un message WhatsApp envoyé depuis ce numéro.
 //
-// Secrets à régler dans Supabase (Edge Functions > Secrets), jamais dans l'appli :
-//   ORANGE_CLIENT_ID, ORANGE_CLIENT_SECRET, ORANGE_EXPEDITEUR (ex. 2250700000000), ORANGE_NOM (facultatif, nom approuvé)
-//   ou TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM
-//   GRACE_JUSQU (facultatif, ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
-//   « de confiance » à sa première connexion sans SMS (le temps que les appareils passent en 1.25).
+// Secret facultatif (Edge Functions > Secrets) :
+//   GRACE_JUSQU (ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
+//   « de confiance » à sa première connexion (le temps que les appareils passent en 1.25).
 // Déploiement : supabase functions deploy compte --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
@@ -42,48 +41,6 @@ async function rpc<T = unknown>(fn: string, args: Record<string, unknown>): Prom
   const { data, error } = await admin.rpc(fn, args);
   if (error) throw new Error(fn + ' : ' + error.message);
   return data as T;
-}
-
-// ---------- SMS ----------
-const smsPret = () => !!(Deno.env.get('ORANGE_CLIENT_ID') || Deno.env.get('TWILIO_SID'));
-async function envoyerSms(tel: string, code: string) {
-  const texte = `VIGIE : votre code est ${code}. Il expire dans 10 minutes. Ne le donnez a personne, meme a quelqu'un qui dit venir de VIGIE.`;
-  if (Deno.env.get('ORANGE_CLIENT_ID')) {
-    const id = Deno.env.get('ORANGE_CLIENT_ID')!, sec = Deno.env.get('ORANGE_CLIENT_SECRET')!, exp = Deno.env.get('ORANGE_EXPEDITEUR')!;
-    const t = await fetch('https://api.orange.com/oauth/v3/token', {
-      method: 'POST',
-      headers: { Authorization: 'Basic ' + btoa(id + ':' + sec), 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: 'grant_type=client_credentials',
-    }).then((r) => r.json());
-    if (!t.access_token) throw new Error('orange_jeton');
-    const corps: Record<string, unknown> = {
-      address: 'tel:+' + tel, senderAddress: 'tel:+' + exp, outboundSMSTextMessage: { message: texte },
-    };
-    const nom = Deno.env.get('ORANGE_NOM'); if (nom) corps.senderName = nom;
-    const r = await fetch(`https://api.orange.com/smsmessaging/v1/outbound/${encodeURIComponent('tel:+' + exp)}/requests`, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ outboundSMSMessageRequest: corps }),
-    });
-    if (!r.ok) throw new Error('orange_envoi ' + r.status);
-    return;
-  }
-  if (Deno.env.get('TWILIO_SID')) {
-    const sid = Deno.env.get('TWILIO_SID')!, tok = Deno.env.get('TWILIO_TOKEN')!;
-    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: 'POST', headers: { Authorization: 'Basic ' + btoa(sid + ':' + tok), 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ To: '+' + tel, From: Deno.env.get('TWILIO_FROM')!, Body: texte }),
-    });
-    if (!r.ok) throw new Error('twilio_envoi ' + r.status);
-    return;
-  }
-  throw new Error('sms_non_configure');
-}
-async function demanderSms(tel: string, but: 'creer' | 'appareil', ip: string | null) {
-  if (!smsPret()) return { err: 'sms_indisponible' };
-  const r = await rpc<{ code?: string; err?: string; reste?: number }>('vg_sms_demande', { p_tel: tel, p_but: but, p_ip: ip });
-  if (!r.code) return r;
-  await envoyerSms(tel, r.code);
-  return { ok: true };
 }
 
 // ---------- session Supabase pour un compte, sans mot de passe ----------
@@ -144,17 +101,11 @@ Deno.serve(async (req) => {
   const nomApp = typeof b.appareil === 'string' ? b.appareil.slice(0, 60) : '';
   try {
     switch (b.action) {
-      // 1. Création : envoi du code SMS au numéro
-      case 'sms_creer': {
-        if (!telOk(b.tel)) return err('numero');
-        const r = await demanderSms(b.tel, 'creer', ip);
-        return 'err' in r && r.err ? err(r.err, 400, r) : rep({ ok: true });
-      }
-      // 2. Création : code SMS + code de la boutique -> compte, appareil de confiance, session
+      // 1. Création : numéro + code de la boutique -> compte, appareil de confiance, clé de secours, session
       case 'creer': {
         if (!telOk(b.tel) || !pwOk(b.pw)) return err('donnees');
-        const v = await rpc<string>('vg_sms_verif', { p_tel: b.tel, p_but: 'creer', p_code: String(b.sms || '') });
-        if (v !== 'ok') return err('sms_' + v);
+        const lim = await rpc<string>('vg_creation_ok', { p_ip: ip });
+        if (lim !== 'ok') return err(lim, 429);
         const secret = crypto.getRandomValues(new Uint8Array(32));
         const { data, error } = await admin.auth.admin.createUser({
           email: mail(b.tel), password: b64(secret), email_confirm: true, user_metadata: { tel: b.tel },
@@ -162,33 +113,49 @@ Deno.serve(async (req) => {
         if (error || !data.user) return err(/already|exists|registered/i.test(error?.message || '') ? 'existe' : 'creation', 400);
         await rpc('vg_acces_creer', { p_compte: data.user.id, p_tel: b.tel, p_pw: b.pw });
         const jeton = await rpc<string>('vg_appareil_nouveau', { p_compte: data.user.id, p_nom: nomApp });
-        return rep({ ...(await session(data.user.id, b.tel)), jeton });
+        const secours = await rpc<string>('vg_secours_nouvelle', { p_compte: data.user.id });
+        return rep({ ...(await session(data.user.id, b.tel)), jeton, secours });
       }
-      // 3. Connexion : numéro + code, puis empreinte ou SMS si l'appareil n'est pas encore de confiance
+      // 2. Connexion : numéro + code, puis empreinte, clé de secours ou code de déblocage si l'appareil est nouveau
       case 'connexion': {
         if (!telOk(b.tel) || !pwOk(b.pw)) return err('donnees');
-        const r = await rpc<{ err?: string; compte?: string; confiance?: boolean; empreintes?: number; reste?: number; echecs?: number }>(
+        const r = await rpc<{ err?: string; compte?: string; confiance?: boolean; secours?: boolean; verifie?: boolean; empreintes?: number; reste?: number; echecs?: number }>(
           'vg_connexion', { p_tel: b.tel, p_pw: b.pw, p_jeton: typeof b.jeton === 'string' ? b.jeton : null });
         if (r.err) return err(r.err, r.err === 'bloque' ? 429 : 401, r);
         const uid = r.compte!;
-        if (r.confiance) return rep({ ...(await session(uid, b.tel)), jeton: b.jeton });
-        let verifie = false;
-        if (b.etape === 'empreinte' && typeof b.defi === 'string' && b.reponse) verifie = await verifierEmpreinte(uid, b.defi, b.reponse);
-        else if (b.etape === 'sms' && typeof b.sms === 'string') {
-          const v = await rpc<string>('vg_sms_verif', { p_tel: b.tel, p_but: 'appareil', p_code: b.sms });
-          if (v !== 'ok') return err('sms_' + v);
+        // compte sans clé de secours (créé avant la 1.25, ou clé utilisée) : une nouvelle clé est remise une fois
+        const cle = async (forcer: boolean) => (forcer || !r.secours) ? { secours: await rpc<string>('vg_secours_nouvelle', { p_compte: uid }) } : {};
+        if (r.confiance) return rep({ ...(await session(uid, b.tel)), jeton: b.jeton, verifie: r.verifie, ...(await cle(false)) });
+        let verifie = false, cleUsee = false;
+        if (b.etape === 'empreinte' && typeof b.defi === 'string' && b.reponse) {
+          verifie = await verifierEmpreinte(uid, b.defi, b.reponse);
+          if (!verifie) return err('empreinte', 401);
+        } else if (b.etape === 'secours' && typeof b.cle === 'string') {
+          const v = await rpc<{ ok?: boolean; err?: string; reste?: number; echecs?: number }>('vg_secours_verif', { p_compte: uid, p_cle: b.cle });
+          if (!v.ok) return v.reste ? err('bloque', 429, v) : err('secours_faux', 401, v);
+          verifie = cleUsee = true;
+        } else if (b.etape === 'deblocage' && typeof b.code === 'string') {
+          const v = await rpc<{ ok?: boolean; err?: string; reste?: number; echecs?: number }>('vg_deblocage_verif', { p_compte: uid, p_code: b.code });
+          if (!v.ok) return v.reste ? err('bloque', 429, v) : err('deblocage_faux', 401, v);
           verifie = true;
-        } else if (b.etape === 'sms_envoyer') {
-          const s = await demanderSms(b.tel, 'appareil', ip);
-          return 'err' in s && s.err ? err(s.err, 400, s) : rep({ etape: 'sms' });
         } else if (enGrace()) verifie = true;
-        if (b.etape === 'empreinte' && !verifie) return err('empreinte', 401);
         if (!verifie) {
           const o = (r.empreintes || 0) > 0 ? await optionsConnexion(uid) : null;
-          return rep({ etape: 'verif', empreinte: o, sms: smsPret() });
+          return rep({ etape: 'verif', empreinte: o, secours: !!r.secours });
         }
+        await rpc('vg_succes', { p_compte: uid });
         const jeton = await rpc<string>('vg_appareil_nouveau', { p_compte: uid, p_nom: nomApp });
-        return rep({ ...(await session(uid, b.tel)), jeton });
+        return rep({ ...(await session(uid, b.tel)), jeton, verifie: r.verifie, ...(await cle(cleUsee)) });
+      }
+      // 3. Clé de secours : en remettre une nouvelle (l'ancienne ne marche plus)
+      case 'secours_nouvelle': {
+        const u = await utilisateur(req); if (!u) return err('session', 401);
+        return rep({ secours: await rpc<string>('vg_secours_nouvelle', { p_compte: u.id }) });
+      }
+      // Vérification du numéro par WhatsApp (gratuite) : code à envoyer depuis le numéro de la boutique
+      case 'verif_demande': {
+        const u = await utilisateur(req); if (!u) return err('session', 401);
+        return rep(await rpc('vg_verif_demande', { p_compte: u.id }));
       }
       // 4. Empreintes de la boutique connectée (3 au plus)
       case 'empreinte_options': {

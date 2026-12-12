@@ -18,9 +18,12 @@ create table if not exists prive.acces(
   verif text not null,
   echecs int not null default 0,
   bloque_jusqu timestamptz,
+  tel_verifie boolean not null default false,   -- numéro confirmé par un message WhatsApp envoyé depuis ce numéro
+  verifie_le timestamptz,
+  secours text,                                 -- bcrypt de la clé de secours (montrée une seule fois au commerçant)
   maj_le timestamptz not null default now());
 
--- Appareils de confiance : jeton aléatoire remis après la double vérification (empreinte ou SMS).
+-- Appareils de confiance : jeton aléatoire remis après la double vérification (empreinte, clé de secours ou code de déblocage).
 create table if not exists prive.appareils(
   id uuid primary key default gen_random_uuid(),
   compte uuid not null references auth.users(id) on delete cascade,
@@ -59,23 +62,27 @@ create table if not exists prive.defis(
   but text not null check (but in ('connexion','ajout')),
   expire_le timestamptz not null default now() + interval '5 minutes');
 
--- Codes SMS (bcrypt, 10 minutes, 5 essais).
-create table if not exists prive.sms(
-  id uuid primary key default gen_random_uuid(),
-  tel text not null,
-  but text not null check (but in ('creer','appareil')),
+-- Vérification gratuite du numéro : le commerçant envoie un code par WhatsApp depuis son numéro au numéro
+-- de vérification de VIGIE ; l'administrateur voit le numéro d'envoi et valide (aucun SMS payant).
+create table if not exists prive.verifs(
+  compte uuid primary key references auth.users(id) on delete cascade,
   code text not null,
-  essais int not null default 0,
-  utilise boolean not null default false,
-  ip text,
-  cree_le timestamptz not null default now(),
-  expire_le timestamptz not null default now() + interval '10 minutes');
-create index if not exists sms_tel on prive.sms(tel, cree_le desc);
-create index if not exists sms_date on prive.sms(cree_le desc);
+  cree_le timestamptz not null default now());
 
--- Réglages (plafond quotidien de SMS pour protéger le budget).
+-- Codes de déblocage donnés par l'administrateur (clé de secours perdue) : bcrypt, 30 minutes, usage unique.
+create table if not exists prive.deblocages(
+  compte uuid primary key references auth.users(id) on delete cascade,
+  code text not null,
+  par uuid,
+  expire_le timestamptz not null default now() + interval '30 minutes');
+
+-- Créations de comptes (limite par connexion et par jour, contre le remplissage).
+create table if not exists prive.creations(ip text, cree_le timestamptz not null default now());
+create index if not exists creations_date on prive.creations(cree_le desc);
+
+-- Réglages : numéro WhatsApp de vérification (rempli par l'administrateur), plafond de créations par jour.
 create table if not exists prive.reglages(cle text primary key, valeur text not null);
-insert into prive.reglages values ('sms_par_jour','200') on conflict do nothing;
+insert into prive.reglages values ('comptes_par_jour','100') on conflict do nothing;
 
 -- ---------- 2. Registre des catalogues : identifiant -> boutique -> numéro vérifié ----------
 create table if not exists public.catalogues(
@@ -91,11 +98,14 @@ create policy catalogues_lire_les_miens on public.catalogues for select to authe
 revoke all on public.catalogues from anon, authenticated;
 grant select on public.catalogues to authenticated;
 
--- Lecture publique d'un seul catalogue : numéro et boutique seulement.
+-- Lecture publique d'un seul catalogue : numéro, boutique et numéro vérifié ou non.
+drop function if exists public.catalogue_info(text);
 create or replace function public.catalogue_info(p_id text)
-returns table(tel text, boutique text, bloque boolean)
+returns table(tel text, boutique text, bloque boolean, verifie boolean)
 language sql stable security definer set search_path = public as $$
-  select c.tel, c.boutique, c.bloque from public.catalogues c where c.id = p_id and p_id ~ '^[a-z0-9]{12}$'
+  select c.tel, c.boutique, c.bloque, coalesce(a.tel_verifie and a.tel = c.tel, false)
+  from public.catalogues c left join prive.acces a on a.compte = c.compte
+  where c.id = p_id and p_id ~ '^[a-z0-9]{12}$'
 $$;
 revoke all on function public.catalogue_info(text) from public;
 grant execute on function public.catalogue_info(text) to anon, authenticated;
@@ -189,43 +199,43 @@ end $$;
 -- =====================================================================
 -- 6. Fonctions appelées seulement par les fonctions serveur (clé secrète)
 -- =====================================================================
-create or replace function public.vg_sms_demande(p_tel text, p_but text, p_ip text)
-returns json language plpgsql security definer set search_path = public, extensions as $$
-declare c text; plafond int;
+-- Limite les créations de comptes : 5 par heure par connexion, plafond quotidien (réglage comptes_par_jour).
+create or replace function public.vg_creation_ok(p_ip text)
+returns text language plpgsql security definer set search_path = public as $$
+declare plafond int;
 begin
-  if p_tel !~ '^225\d{10}$' then return json_build_object('err','numero'); end if;
-  if p_but = 'creer' and exists (select 1 from prive.acces where tel = p_tel) then return json_build_object('err','existe'); end if;
-  if p_but = 'creer' and exists (select 1 from auth.users where email = 't'||p_tel||'@comptes.vigie.app') then return json_build_object('err','existe'); end if;
-  if exists (select 1 from prive.sms where tel = p_tel and cree_le > now() - interval '60 seconds') then return json_build_object('err','attendre','reste',60); end if;
-  if (select count(*) from prive.sms where tel = p_tel and cree_le > now() - interval '1 hour') >= 3
-     or (select count(*) from prive.sms where tel = p_tel and cree_le > now() - interval '1 day') >= 6 then
-    return json_build_object('err','trop'); end if;
-  if p_ip is not null and (select count(*) from prive.sms where ip = p_ip and cree_le > now() - interval '1 hour') >= 10 then
-    return json_build_object('err','trop'); end if;
-  select valeur::int into plafond from prive.reglages where cle = 'sms_par_jour';
-  if (select count(*) from prive.sms where cree_le > now() - interval '1 day') >= coalesce(plafond, 200) then
-    return json_build_object('err','plafond'); end if;
-  c := lpad(((('x'||encode(gen_random_bytes(4),'hex'))::bit(32)::bigint) % 1000000)::text, 6, '0');
-  update prive.sms set utilise = true where tel = p_tel and but = p_but and not utilise;
-  insert into prive.sms(tel, but, code, ip) values (p_tel, p_but, crypt(c, gen_salt('bf', 8)), p_ip);
-  return json_build_object('code', c);
+  if p_ip is not null and (select count(*) from prive.creations where ip = p_ip and cree_le > now() - interval '1 hour') >= 5 then
+    return 'trop'; end if;
+  select valeur::int into plafond from prive.reglages where cle = 'comptes_par_jour';
+  if (select count(*) from prive.creations where cree_le > now() - interval '1 day') >= coalesce(plafond, 100) then
+    return 'plafond'; end if;
+  delete from prive.creations where cree_le < now() - interval '2 days';
+  insert into prive.creations(ip) values (p_ip);
+  return 'ok';
 end $$;
 
--- Vérifie un code SMS. Renvoie ok, faux, expire ou trop (après 5 erreurs, il faut un nouveau code).
-create or replace function public.vg_sms_verif(p_tel text, p_but text, p_code text)
-returns text language plpgsql security definer set search_path = public, extensions as $$
-declare r prive.sms%rowtype;
+-- Erreur sur le code, la clé de secours ou le code de déblocage : même compteur et même blocage.
+create or replace function prive.echec(p_compte uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare n int; att interval;
 begin
-  select * into r from prive.sms where tel = p_tel and but = p_but and not utilise order by cree_le desc limit 1 for update;
-  if not found then return 'expire'; end if;
-  if r.expire_le < now() then update prive.sms set utilise = true where id = r.id; return 'expire'; end if;
-  if r.essais >= 5 then update prive.sms set utilise = true where id = r.id; return 'trop'; end if;
-  if p_code ~ '^\d{6}$' and crypt(p_code, r.code) = r.code then
-    update prive.sms set utilise = true where id = r.id; return 'ok';
+  update prive.acces set echecs = echecs + 1, maj_le = now() where compte = p_compte returning echecs into n;
+  if n >= 5 then
+    att := least(interval '15 minutes' * power(2, n - 5), interval '24 hours');
+    update prive.acces set bloque_jusqu = now() + att where compte = p_compte;
+    return json_build_object('err','faux','echecs',n,'reste',ceil(extract(epoch from att)));
   end if;
-  update prive.sms set essais = essais + 1, utilise = (essais + 1 >= 5) where id = r.id;
-  return 'faux';
+  return json_build_object('err','faux','echecs',n);
 end $$;
+revoke all on function prive.echec(uuid) from public, anon, authenticated;
+
+create or replace function prive.cle_aleatoire() returns text language plpgsql volatile set search_path = public, extensions as $$
+declare al text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; b bytea := gen_random_bytes(12); r text := ''; i int;
+begin
+  for i in 0..11 loop r := r || substr(al, (get_byte(b, i) % 31) + 1, 1); if i in (3,7) then r := r || '-'; end if; end loop;
+  return r;
+end $$;
+revoke all on function prive.cle_aleatoire() from public, anon, authenticated;
 
 -- Enregistre le code d'une boutique qui vient d'être créée.
 create or replace function public.vg_acces_creer(p_compte uuid, p_tel text, p_pw text)
@@ -261,14 +271,17 @@ begin
     if a.echecs >= 5 then
       att := least(interval '15 minutes' * power(2, a.echecs - 5), interval '24 hours');
       update prive.acces set echecs = a.echecs, bloque_jusqu = now() + att, maj_le = now() where compte = a.compte;
+      perform pg_sleep(0.2);
       return json_build_object('err','faux','echecs',a.echecs,'reste',ceil(extract(epoch from att)));
     end if;
     update prive.acces set echecs = a.echecs, maj_le = now() where compte = a.compte;
     return json_build_object('err','faux','echecs',a.echecs);
   end if;
-  update prive.acces set echecs = 0, bloque_jusqu = null, maj_le = now() where compte = a.compte;
-  return json_build_object('compte', a.compte, 'confiance', confiance,
-    'empreintes', (select count(*) from prive.empreintes where compte = a.compte));
+  -- appareil inconnu : le compteur reste tel quel jusqu'à la seconde vérification (sinon on pourrait
+  -- deviner la clé de secours sans fin en redonnant le bon code entre deux essais)
+  if confiance then update prive.acces set echecs = 0, bloque_jusqu = null, maj_le = now() where compte = a.compte; end if;
+  return json_build_object('compte', a.compte, 'confiance', confiance, 'secours', a.secours is not null,
+    'verifie', a.tel_verifie, 'empreintes', (select count(*) from prive.empreintes where compte = a.compte));
 end $$;
 
 -- Nouveau jeton d'appareil de confiance (10 appareils au plus : les plus anciens sortent).
@@ -348,6 +361,65 @@ begin
   return true;
 end $$;
 
+-- Seconde vérification réussie (empreinte, clé, déblocage) : le compteur repart à zéro.
+create or replace function public.vg_succes(p_compte uuid)
+returns void language sql security definer set search_path = public as $$
+  update prive.acces set echecs = 0, bloque_jusqu = null, maj_le = now() where compte = p_compte
+$$;
+
+-- Nouvelle clé de secours (l'ancienne ne marche plus). Renvoyée une seule fois, gardée chiffrée (bcrypt).
+create or replace function public.vg_secours_nouvelle(p_compte uuid)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare k text := prive.cle_aleatoire();
+begin
+  update prive.acces set secours = crypt(replace(k,'-',''), gen_salt('bf', 10)), maj_le = now() where compte = p_compte;
+  if not found then raise exception 'compte'; end if;
+  return k;
+end $$;
+
+-- Clé de secours sur un nouvel appareil : bonne -> usée (une nouvelle est remise) ; fausse -> compte comme une erreur.
+create or replace function public.vg_secours_verif(p_compte uuid, p_cle text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare h text; k text := upper(regexp_replace(coalesce(p_cle,''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  select secours into h from prive.acces where compte = p_compte for update;
+  if h is not null and length(k) = 12 and crypt(k, h) = h then
+    update prive.acces set secours = null where compte = p_compte;
+    return json_build_object('ok', true);
+  end if;
+  return prive.echec(p_compte);
+end $$;
+
+-- Code de déblocage (8 chiffres, 30 minutes, usage unique), même compteur d'erreurs.
+create or replace function public.vg_deblocage_verif(p_compte uuid, p_code text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare d prive.deblocages%rowtype;
+begin
+  select * into d from prive.deblocages where compte = p_compte for update;
+  if found and d.expire_le > now() and p_code ~ '^\d{8}$' and crypt(p_code, d.code) = d.code then
+    delete from prive.deblocages where compte = p_compte;
+    return json_build_object('ok', true);
+  end if;
+  return prive.echec(p_compte);
+end $$;
+
+-- Demande de vérification du numéro : code à envoyer par WhatsApp au numéro de vérification de VIGIE.
+create or replace function public.vg_verif_demande(p_compte uuid)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare a prive.acces%rowtype; c text; w text;
+begin
+  select * into a from prive.acces where compte = p_compte;
+  if not found then return json_build_object('err','compte'); end if;
+  if a.tel_verifie then return json_build_object('verifie', true, 'le', a.verifie_le); end if;
+  select valeur into w from prive.reglages where cle = 'whatsapp_verif';
+  select code into c from prive.verifs where compte = p_compte;
+  if c is null then
+    c := 'VIGIE-' || substr(replace(prive.cle_aleatoire(),'-',''), 1, 6);
+    insert into prive.verifs(compte, code) values (p_compte, c);
+  end if;
+  return json_build_object('verifie', false, 'code', c, 'whatsapp', w, 'tel', a.tel);
+end $$;
+
 create or replace function public.vg_tel(p_compte uuid)
 returns text language sql stable security definer set search_path = public as $$
   select tel from prive.acces where compte = p_compte
@@ -355,13 +427,91 @@ $$;
 
 do $$ declare f text; begin
   foreach f in array array[
-    'vg_sms_demande(text,text,text)','vg_sms_verif(text,text,text)','vg_acces_creer(uuid,text,text)',
+    'vg_creation_ok(text)','vg_succes(uuid)','vg_secours_nouvelle(uuid)','vg_secours_verif(uuid,text)',
+    'vg_deblocage_verif(uuid,text)','vg_verif_demande(uuid)','vg_acces_creer(uuid,text,text)',
     'vg_connexion(text,text,text)','vg_appareil_nouveau(uuid,text)','vg_acces_changer(uuid,text)',
     'vg_defi_creer(uuid,text,text)','vg_defi_prendre(uuid,uuid,text)','vg_empreintes(uuid)',
     'vg_empreinte_ajouter(uuid,text,text,bigint,text[],text)','vg_empreinte_vue(text,uuid,bigint)',
     'vg_empreinte_retirer(text,uuid)','vg_catalogue_reserver(uuid,text)','vg_tel(uuid)'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to service_role', f);
+  end loop;
+end $$;
+
+-- ---------- Administration (page admin) : réservé aux comptes de la table admins ----------
+create or replace function public.admin_verifs()
+returns table(tel text, boutique text, code text, cree_le timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin'; end if;
+  return query select a.tel, c.boutique, v.code, v.cree_le
+    from prive.verifs v join prive.acces a on a.compte = v.compte left join public.comptes c on c.id = v.compte
+    where not a.tel_verifie order by v.cree_le desc;
+end $$;
+
+-- Valide un numéro : le message WhatsApp reçu vient bien de ce numéro et contient ce code.
+create or replace function public.admin_verif_valider(p_tel text, p_code text)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare c uuid;
+begin
+  if not public.is_admin() then raise exception 'admin'; end if;
+  select v.compte into c from prive.verifs v join prive.acces a on a.compte = v.compte
+    where a.tel = p_tel and upper(v.code) = upper(trim(p_code));
+  if c is null then return false; end if;
+  update prive.acces set tel_verifie = true, verifie_le = now() where compte = c;
+  delete from prive.verifs where compte = c;
+  return true;
+end $$;
+
+-- Retire la vérification d'un numéro (erreur ou boutique douteuse).
+create or replace function public.admin_verif_retirer(p_tel text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin'; end if;
+  update prive.acces set tel_verifie = false, verifie_le = null where tel = p_tel;
+  return found;
+end $$;
+
+-- Code de déblocage pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte.
+-- À donner seulement après un message WhatsApp reçu depuis le numéro de la boutique.
+create or replace function public.admin_deblocage(p_tel text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare c uuid; k text := lpad(((('x'||encode(gen_random_bytes(4),'hex'))::bit(32)::bigint) % 100000000)::text, 8, '0');
+begin
+  if not public.is_admin() then raise exception 'admin'; end if;
+  select compte into c from prive.acces where tel = p_tel;
+  if c is null then return null; end if;
+  insert into prive.deblocages(compte, code, par) values (c, crypt(k, gen_salt('bf', 8)), auth.uid())
+    on conflict (compte) do update set code = excluded.code, par = excluded.par, expire_le = now() + interval '30 minutes';
+  return k;
+end $$;
+
+-- Numéro WhatsApp qui reçoit les messages de vérification.
+create or replace function public.admin_whatsapp(p_tel text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin'; end if;
+  if p_tel is not null and p_tel !~ '^\d{8,15}$' then raise exception 'numero'; end if;
+  if p_tel is not null then
+    insert into prive.reglages values ('whatsapp_verif', p_tel) on conflict (cle) do update set valeur = excluded.valeur;
+  end if;
+  return (select valeur from prive.reglages where cle = 'whatsapp_verif');
+end $$;
+
+-- Numéros vérifiés (pour la liste des comptes de la page admin).
+create or replace function public.admin_verifies()
+returns table(tel text, verifie_le timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin'; end if;
+  return query select a.tel, a.verifie_le from prive.acces a where a.tel_verifie;
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['admin_verifs()','admin_verif_valider(text,text)','admin_verif_retirer(text)',
+    'admin_deblocage(text)','admin_whatsapp(text)','admin_verifies()'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
 

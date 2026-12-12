@@ -66,6 +66,15 @@ td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fon
    <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
    <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
   </div>
+  <div class="card" style="margin-bottom:16px" id="vcard">
+   <h2>Vérification des numéros <span class="mut" id="vn" style="font-weight:500"></span></h2>
+   <p class="note" style="margin:0 0 10px">Le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
+   <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws">Enregistrer</button></div>
+   <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
+   <h2 style="margin-top:18px">Code de déblocage</h2>
+   <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
+   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div>
+  </div>
   <div class="card">
    <h2>Comptes commerçants</h2>
    <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv">Exporter (CSV)</button><button class="l" id="rf">Actualiser</button></div>
@@ -99,7 +108,17 @@ async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
  try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});$('pw').value='';await enter(j,j.user&&j.user.email)}
  catch(err){e.textContent=err.status===400?'E-mail ou mot de passe incorrect.':err.message}finally{$('go').disabled=false}}
 function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';load()}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);paint()}
+const rpc=(f,a)=>req('/rest/v1/rpc/'+f,{json:a||{}});
+const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null};
+let V=[],VOK={};
+async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp',{p_tel:null}),rpc('admin_verifs'),rpc('admin_verifies')]);V=l||[];VOK={};(ok||[]).forEach(x=>VOK[x.tel]=x.verifie_le);
+  if(document.activeElement!==$('vw'))$('vw').value=w||'';const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
+  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';
+  $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique||'')}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
+  document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
+   try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
+ }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)'}}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint()}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
@@ -130,11 +149,14 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
  const tel=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
- $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}</td><td>${esc(x.ville)}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Aucun compte pour le moment.</td></tr>'}
+ $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Aucun compte pour le moment.</td></tr>'}
 function csv(){const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
 function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent=''}
 $('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;setInterval(()=>{if(TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
+$('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
+$('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
+ try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;if(s.e>Date.now()){TOK=s.t;EXP=s.e;show(s.m)}else if(await refresh())show(s.m)});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';

@@ -2,7 +2,7 @@
 -- VIGIE 1.25 : partie B, à lancer quand tous les appareils sont en 1.25.
 -- Coupe l'ancienne connexion directe numéro + code : le mot de passe Supabase de chaque
 -- boutique devient un secret aléatoire que personne ne connaît. La connexion passe alors
--- uniquement par la fonction « compte » (blocage après 5 erreurs, empreinte ou SMS).
+-- uniquement par la fonction « compte » (blocage après 5 erreurs, empreinte ou clé de secours).
 -- Avant : Authentication > Sign In / Providers > désactiver « Allow new users to sign up ».
 -- =====================================================================
 update auth.users
