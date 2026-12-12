@@ -1,4 +1,4 @@
-// VIGIE 1.26 : fonction serveur « catalogue » (1.25 + catalogues payants)
+// VIGIE 1.27 : fonction serveur « catalogue » (1.25 + catalogues payants + mise en page figée)
 // Seule une boutique connectée peut mettre un catalogue en ligne. Le serveur réserve l'identifiant
 // du catalogue au nom de la boutique (et de son numéro vérifié), puis signe l'envoi vers Cloudinary.
 // Le lecteur (livre/) affiche le numéro enregistré ici, jamais celui écrit dans le fichier.
@@ -48,9 +48,20 @@ Deno.serve(async (req) => {
       // b.pages : pages d'articles (couverture, sommaire, coups de cœur et dernière page sont offerts)
       const n = Math.floor(Number(b.pages));
       if (!idOk(b.id) || !(n >= 1 && n <= 40)) return rep({ err: 'donnees' }, 400);
-      const { data: e, error } = await admin.rpc('vg_catalogue_devis', { p_compte: u.id, p_id: b.id, p_pages: n, p_titre: String(b.titre || '').slice(0, 60) });
+      // 1.27 : mise en page (1, 2 ou 4 photos par page), figée par le serveur pour chaque catalogue ; appli 1.26 : sans mise en page
+      const dsp = b.disposition === undefined ? null : Number(b.disposition);
+      if (dsp !== null && ![1, 2, 4].includes(dsp)) return rep({ err: 'donnees' }, 400);
+      const { data: e, error } = dsp === null
+        ? await admin.rpc('vg_catalogue_devis', { p_compte: u.id, p_id: b.id, p_pages: n, p_titre: String(b.titre || '').slice(0, 60) })
+        : await admin.rpc('vg_catalogue_devis', { p_compte: u.id, p_id: b.id, p_pages: n, p_titre: String(b.titre || '').slice(0, 60), p_disposition: dsp });
       if (error) throw error;
       return rep(e, (e as any)?.err ? 409 : 200);
+    }
+    if (b.action === 'tarifs') {
+      // 1.27 : tarifs à jour (prix par tranche de pages), demandés par l'appli à l'ouverture du catalogue
+      const { data: e, error } = await admin.rpc('vg_catalogue_tarifs');
+      if (error) throw error;
+      return rep(e);
     }
     if (b.action === 'declarer') {
       if (!idOk(b.id)) return rep({ err: 'donnees' }, 400);
