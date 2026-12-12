@@ -3513,7 +3513,7 @@ function askPin(a){const len=a.enc===2?6:4;
   const k=await verifyPin(a,v);if(!k){noteFail(a);left=lockLeft(a);return pinFail(left?waitMsg(left):'Code incorrect'+((a.fails||0)>=3?' – essai '+a.fails+' (blocage après 5)':''))}
   noteOk(a);if(k==='legacy')return upgradePin(a);await keepKey(a,k);if(typeof cloudAutoArm==='function')await cloudAutoArm(a,v);enterAcc(a)},'showPicker()',len);
  const left=lockLeft(a);if(left)pinErr(waitMsg(left))}
-function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'Confirmez le nouveau code',async v2=>{if(v1!==v2){newPinFlow(title,sub,done,back);return pinFail('Les deux codes sont différents. Recommencez.')}pinErr('Chiffrement de vos données…');await done(v1)},back,6)},back,6)}
+function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'Confirmez le nouveau code',async v2=>{if(v1!==v2){newPinFlow(title,sub,done,back);return pinFail('Les deux codes sont différents. Recommencez.')}pinErr('Chiffrement de vos données…');try{await done(v1)}catch(err){console.error(err);pinFail('Le code n\'a pas pu être enregistré. Réessayez.')}},back,6)},back,6)}
 function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.id,'1')}catch(e){}return enterAcc(a)}
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
 async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
@@ -3575,11 +3575,20 @@ function changePin(){modal(`<h2>${CUR.pin?'Changer mon code PIN':'Ajouter un cod
  <div class="row2"><div class="f"><label for="cp_n">Nouveau code (6 chiffres)</label><input id="cp_n" type="password" inputmode="numeric" maxlength="6"></div><div class="f"><label for="cp_n2">Confirmer</label><input id="cp_n2" type="password" inputmode="numeric" maxlength="6"></div></div>
  <p class="hint" style="margin-bottom:8px">Les données du compte seront chiffrées avec ce code. S'il est oublié, elles ne pourront pas être récupérées.</p>
  <div class="err" id="cp_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doChangePin()">Enregistrer</button></div>`)}
-async function doChangePin(){const e=m=>document.getElementById('cp_e').textContent=m;const a=ACC.list.find(x=>x.id===CUR.id),oldK=CK;
+async function doChangePin(){const e=m=>{const x=document.getElementById('cp_e');if(x)x.textContent=m};const a=ACC.list.find(x=>x.id===(CUR&&CUR.id)),oldK=CK;
+ if(!a)return e('Ce compte est introuvable sur cet appareil. Fermez puis rouvrez l\'application.');
  if(CUR.pin){let left=lockLeft(a);if(left)return e(waitMsg(left));e('Vérification…');if(!await verifyPin(a,val('cp_o'))){noteFail(a);left=lockLeft(a);return e(left?waitMsg(left):'Code actuel incorrect.')}noteOk(a)}
  const n=val('cp_n');if(!/^\d{6}$/.test(n))return e('Le code doit contenir 6 chiffres.');if(n!==val('cp_n2'))return e('Les deux codes sont différents.');
  if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données.');
- e('Chiffrement de vos données…');const m=await makePin(n);CK=m.k;await flush();await reencSnaps(oldK,m.k);await commitPin(a,m);CUR=a;closeM();render(false);toast('Code PIN enregistré : les données du compte sont chiffrées');setTimeout(()=>{if(typeof cloudRequire==='function')cloudRequire()},900)}
+ const btn=[...document.querySelectorAll('#modal .actions .btn')].pop();if(btn){if(btn.disabled)return;btn.disabled=true}
+ const avant={};['enc','ks','chk','pin','fails','lockUntil','salt'].forEach(k=>avant[k]=a[k]);let m=null;
+ const ecrire=async()=>{clearTimeout(saveTimer);saveTimer=null;if(!dbOK)return;await idbWrite();setStatus('ok')};
+ e('Chiffrement de vos données…');
+ try{m=await makePin(n);CK=m.k;await ecrire();await reencSnaps(oldK,m.k);await commitPin(a,m)}
+ catch(err){console.error(err);CK=oldK;Object.keys(avant).forEach(k=>{if(avant[k]===undefined)delete a[k];else a[k]=avant[k]});
+  try{await ecrire()}catch(_){}try{if(m)await reencSnaps(m.k,oldK)}catch(_){}try{await regSave()}catch(_){}
+  if(btn)btn.disabled=false;return e('Le code n\'a pas pu être enregistré ('+String(err&&err.message||err).slice(0,80)+'). Vos données restent protégées comme avant. Réessayez.')}
+ CUR=a;closeM();render(false);toast('Code PIN enregistré : les données du compte sont chiffrées');setTimeout(()=>{if(typeof cloudRequire==='function')cloudRequire()},900)}
 function renameAcc(){modal(`<h2>Renommer mon compte</h2><div class="f"><label for="rn">Nom affiché</label><input id="rn" value="${esc(CUR.name)}"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="(()=>{const v=val('rn').trim();if(!v)return;const a=ACC.list.find(x=>x.id===CUR.id);a.name=v;CUR=a;regSave();closeM();drawNav();render(false);toast('Compte renommé')})()">Enregistrer</button></div>`)}
 function deleteAccAsk(){modal(`<h2>Supprimer le compte « ${esc(CUR.name)} »</h2><p style="margin-bottom:12px">Toutes ses ventes, produits, dépenses et clients seront effacés de cet appareil. Cette action est définitive : téléchargez d'abord une sauvegarde si besoin.</p>
  ${CUR.pin?'<div class="f"><label for="da_p">Code PIN pour confirmer</label><input id="da_p" type="password" inputmode="numeric" maxlength="6"></div>':''}<div class="err" id="da_e"></div>
