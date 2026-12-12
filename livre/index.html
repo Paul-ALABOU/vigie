@@ -178,7 +178,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
  /* sécurité : catalogues retirés après signalement (liste tenue à jour sur le site) */
  if(src.id){try{const b=await fetch('bloques.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{});if(Array.isArray(b.ids)&&b.ids.includes(src.id))return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.')}catch(e){}}
- const shop=String(d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;
+ const shop=String(d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){const A=d.col.a,G=ok(d.col.g)?d.col.g:'#C2A46B';document.querySelectorAll('style').forEach(t=>{t.textContent=t.textContent.replace(/#0E4D3C/gi,A).replace(/#C2A46B/gi,G)});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=A}}catch(e){}
  const wa=safeUrl(d.wa);if(wa){$('wa').href=wa;$('wa').style.display=''}
  /* catalogue expiré : on prévient le client que les prix ont pu changer */
  const now=new Date(),td=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
