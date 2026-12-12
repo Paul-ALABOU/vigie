@@ -25,6 +25,8 @@ self.addEventListener('fetch',e=>{
     e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));
     return;
   }
+  // 1.25 : le manifeste (couleurs, icône) est toujours lu sur internet d'abord, pour qu'Android mette l'appli installée à jour
+  if(url.pathname.endsWith('.webmanifest')){e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r)));return}
   // autres fichiers (icônes, bibliothèque Excel) : cache d'abord, puis réseau
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c))}return res})));
 });
