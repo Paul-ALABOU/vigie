@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIGIE – aperçu sur un écran de téléphone</title>
+<style>body{margin:0;background:#E9E7E1;font:14px system-ui,sans-serif;color:#121614;text-align:center}p{margin:10px}
+.ph{display:inline-block;margin:8px;border:10px solid #121614;border-radius:28px;overflow:hidden;background:#121614}
+iframe{display:block;border:0;background:#F7F6F2}</style></head>
+<body><p>L'application telle qu'elle s'affiche sur un téléphone de 412 points de large (votre téléphone) et de 360 points (petit téléphone).</p>
+<div class="ph"><iframe id="a" width="412" height="820" title="Téléphone 412"></iframe></div>
+<div class="ph"><iframe id="b" width="360" height="760" title="Téléphone 360"></iframe></div>
+<script>const q=location.search||'?demo&palette=luxe';document.getElementById('a').src='../'+q;document.getElementById('b').src='../'+q;</script>
+</body></html>
