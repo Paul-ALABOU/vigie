@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E4D3C">
+<meta name="robots" content="noindex">
+<title>VIGIE – aperçu : connexion par empreinte</title>
+<style>
+:root{--bg:#F7F6F2;--ink:#121614;--mut:#6C716D;--em:#0E4D3C;--em2:#14614D;--gold:#C2A46B;--line:#E4E1D8;--red:#B42318;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ban{background:#FEF3C7;color:#7C2D12;font-size:12px;font-weight:700;text-align:center;padding:5px 10px}
+header{background:var(--em);color:#fff;padding:18px 18px 22px}header h1{margin:0;font:600 22px var(--serif)}header p{margin:4px 0 0;color:rgba(255,255,255,.82);font-size:13px}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font:600 18px var(--serif);color:var(--em)}
+.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#FCFBF8}
+input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;background:var(--em);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.l{background:#fff;color:var(--em);border:1.5px solid var(--em)}.btn.d{background:#fff;color:var(--red);border:1.5px solid #F0C9C5;min-height:40px;font-size:14px;width:auto;padding:0 14px;margin:0}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14px;display:none}.msg.on{display:block}
+.ok{background:#E8F3EE;color:var(--em)}.ko{background:#FDECEA;color:var(--red)}.info{background:#F4EFE3;color:#5B4A22}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--em);border-color:var(--em);color:#fff}
+.fp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fp:first-child{border-top:0}
+.fp b{display:block}.fp small{color:var(--mut)}
+ul.lim{margin:6px 0 0;padding-left:18px;font-size:13.5px}ul.lim li{margin:4px 0}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:14px 0 2px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="ban">Aperçu · rien n'est envoyé au serveur, tout reste sur cet appareil</div>
+<header><h1>Connexion par empreinte</h1><p>Vigie Business · essai de la correction de sécurité</p></header>
+<main>
+<div class="card info" id="nosup" hidden style="background:#F4EFE3;color:#5B4A22"><b>Ce téléphone ou ce navigateur ne gère pas l'empreinte.</b><br>Dans la vraie appli, la connexion se ferait alors avec le numéro et le code à 6 chiffres, protégés par un blocage après plusieurs erreurs.</div>
+<div class="tabs"><button data-t="creer" class="on">Créer ma boutique</button><button data-t="connexion">Se connecter</button><button data-t="empreintes">Mes empreintes</button></div>
+
+<section id="t-creer" class="card">
+ <h2>Créer ma boutique</h2>
+ <p class="hint">Le numéro et le code restent obligatoires. L'empreinte s'ajoute à la fin et sert ensuite pour se connecter.</p>
+ <label for="c_tel">Numéro de téléphone</label><input id="c_tel" inputmode="tel" placeholder="07 00 00 00 00" autocomplete="off">
+ <label for="c_nom">Nom de la boutique</label><input id="c_nom" placeholder="Boutique Awa" autocomplete="off">
+ <label for="c_pin">Code personnel (6 chiffres)</label><input id="c_pin" inputmode="numeric" maxlength="6" type="password" placeholder="••••••" autocomplete="off">
+ <button class="btn" id="c_go"><svg viewBox="0 0 24 24"><path d="M7 11a5 5 0 0 1 10 0v2a9 9 0 0 1-1.5 5"/><path d="M12 11v3a6 6 0 0 1-2 4.5"/><path d="M4.5 13.5V11a7.5 7.5 0 0 1 13.4-4.6"/><path d="M9.5 11a2.5 2.5 0 0 1 5 0v2.5"/></svg>Créer et enregistrer mon empreinte</button>
+ <div class="msg" id="c_m"></div>
+</section>
+
+<section id="t-connexion" class="card" hidden>
+ <h2>Se connecter</h2>
+ <p class="hint" id="l_who">Créez d'abord la boutique d'essai dans l'onglet « Créer ma boutique ».</p>
+ <button class="btn" id="l_fp"><svg viewBox="0 0 24 24"><path d="M7 11a5 5 0 0 1 10 0v2a9 9 0 0 1-1.5 5"/><path d="M12 11v3a6 6 0 0 1-2 4.5"/><path d="M4.5 13.5V11a7.5 7.5 0 0 1 13.4-4.6"/><path d="M9.5 11a2.5 2.5 0 0 1 5 0v2.5"/></svg>Me connecter avec mon empreinte</button>
+ <div class="or">ou, si l'empreinte ne marche pas</div>
+ <label for="l_pin">Code personnel (6 chiffres)</label><input id="l_pin" inputmode="numeric" maxlength="6" type="password" placeholder="••••••" autocomplete="off">
+ <button class="btn l" id="l_go">Me connecter avec mon code</button>
+ <div class="msg" id="l_m"></div>
+</section>
+
+<section id="t-empreintes" class="card" hidden>
+ <h2>Mes empreintes</h2>
+ <p class="hint">Jusqu'à 3 empreintes par boutique : par exemple votre téléphone, votre ordinateur et le téléphone d'un vendeur de confiance.</p>
+ <div id="e_list"></div>
+ <button class="btn l" id="e_add">Ajouter une empreinte</button>
+ <div class="msg" id="e_m"></div>
+</section>
+
+<section class="card">
+ <h2>Ce que l'empreinte change</h2>
+ <ul class="lim">
+  <li><b>Le serveur ne reçoit jamais l'empreinte.</b> Le téléphone la vérifie lui-même et envoie seulement une signature. Personne ne peut la voler sur le serveur.</li>
+  <li><b>Un pirate ne peut plus deviner le code à distance</b> : la vraie version demandera l'empreinte, ou le code avec un blocage côté serveur après 5 erreurs.</li>
+  <li><b>Chaque appareil a sa propre empreinte.</b> Un nouveau téléphone ou un ordinateur doit être ajouté (3 au maximum).</li>
+  <li><b>Téléphone perdu :</b> on se reconnecte avec le numéro et le code (blocage après 5 erreurs), puis on retire l'ancien téléphone de la liste.</li>
+  <li><b>Sans lecteur d'empreinte</b>, le téléphone demande son propre verrouillage (schéma ou code d'écran). Les très vieux navigateurs ne le gèrent pas : le code reste alors la seule voie.</li>
+  <li><b>L'empreinte ne prouve pas que le numéro appartient à la personne.</b> Pour ça, il faudrait un code envoyé par SMS ou WhatsApp à la création.</li>
+ </ul>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const K='vigie_apercu_empreinte',MAX=3;
+const load=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},store=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const telNorm=s=>{let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null};
+const telAff=t=>t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
+async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return b64(b)}
+function say(id,cls,txt){const e=$(id);e.className='msg on '+cls;e.textContent=txt}
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function devName(){const u=navigator.userAgent;return/Android/i.test(u)?'Téléphone Android':/iPhone|iPad/i.test(u)?'iPhone':/Windows/i.test(u)?'Ordinateur Windows':/Mac/i.test(u)?'Mac':'Cet appareil'}
+let SUP=false;
+(async()=>{try{SUP=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}if(!SUP)$('nosup').hidden=false;paint()})();
+/* l'empreinte : le téléphone crée une clé ; le serveur (vraie version) ne garde que la partie publique */
+async function enroll(acc){if(!SUP)throw new Error('nosup');
+ const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'VIGIE'},user:{id:unb64(acc.uid),name:telAff(acc.tel),displayName:acc.nom||telAff(acc.tel)},
+  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none',
+  excludeCredentials:(acc.fps||[]).map(f=>({type:'public-key',id:unb64(f.id)}))}});
+ return{id:b64(cred.rawId),nom:devName(),le:new Date().toLocaleDateString('fr-FR')}}
+function why(e){const n=e&&e.name;return n==='NotAllowedError'?"Empreinte annulée ou refusée. Vous pouvez réessayer.":n==='InvalidStateError'?'Cette empreinte est déjà enregistrée sur cet appareil.':e&&e.message==='nosup'?"Ce téléphone ne gère pas l'empreinte : utilisez le code.":'Empreinte impossible pour le moment ('+(n||'erreur')+').'}
+$('c_go').onclick=async()=>{const tel=telNorm($('c_tel').value),pin=$('c_pin').value,nom=$('c_nom').value.trim().slice(0,60);
+ if(!tel)return say('c_m','ko','Entrez un numéro de téléphone valide.');if(!/^\d{6}$/.test(pin))return say('c_m','ko','Le code doit avoir 6 chiffres.');
+ const acc={tel,nom,uid:b64(rnd(16)),pin:await hash('vigie|'+tel+'|'+pin),fps:[],fails:0,until:0};
+ if(!SUP){store(acc);paint();return say('c_m','info',"Boutique d'essai créée sans empreinte : ce téléphone ne la gère pas. La connexion se fera avec le code.")}
+ $('c_go').disabled=true;try{acc.fps.push(await enroll(acc));store(acc);paint();say('c_m','ok','Boutique créée et empreinte enregistrée ✓ Essayez maintenant l\'onglet « Se connecter ».')}
+ catch(e){store(acc);paint();say('c_m','info','Boutique créée, mais sans empreinte : '+why(e))}finally{$('c_go').disabled=false}};
+$('l_fp').onclick=async()=>{const acc=load();if(!acc)return say('l_m','ko','Créez d\'abord la boutique d\'essai.');if(!acc.fps.length)return say('l_m','ko','Aucune empreinte enregistrée : ajoutez-en une dans « Mes empreintes » ou utilisez le code.');
+ try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:acc.fps.map(f=>({type:'public-key',id:unb64(f.id)})),userVerification:'required',timeout:60000}});
+  const f=acc.fps.find(x=>x.id===b64(a.rawId));acc.fails=0;acc.until=0;store(acc);say('l_m','ok','Connecté avec l\'empreinte ✓'+(f?' ('+f.nom+')':'')+'. Dans la vraie version, le serveur vérifie la signature avant d\'ouvrir la boutique.')}
+ catch(e){say('l_m','ko',why(e))}};
+const wait=ms=>ms>=60000?Math.ceil(ms/60000)+' min':Math.ceil(ms/1000)+' s';
+$('l_go').onclick=async()=>{const acc=load();if(!acc)return say('l_m','ko','Créez d\'abord la boutique d\'essai.');const left=(acc.until||0)-Date.now();
+ if(left>0)return say('l_m','ko','Trop d\'erreurs : réessayez dans '+wait(left)+'. Dans la vraie version, ce blocage est tenu par le serveur : changer d\'appareil ou de navigateur n\'y change rien.');
+ const pin=$('l_pin').value;if(!/^\d{6}$/.test(pin))return say('l_m','ko','Le code doit avoir 6 chiffres.');
+ if(await hash('vigie|'+acc.tel+'|'+pin)===acc.pin){acc.fails=0;acc.until=0;store(acc);$('l_pin').value='';return say('l_m','ok','Connecté avec le code ✓')}
+ acc.fails=(acc.fails||0)+1;if(acc.fails>=5)acc.until=Date.now()+Math.min(60000*2**(acc.fails-5),24*3600e3);store(acc);
+ say('l_m','ko',acc.fails>=5?'Code incorrect. Boutique bloquée '+wait(acc.until-Date.now())+' (le délai double à chaque nouvelle erreur).':'Code incorrect. Essai '+acc.fails+' sur 5 avant blocage.')};
+$('e_add').onclick=async()=>{const acc=load();if(!acc)return say('e_m','ko','Créez d\'abord la boutique d\'essai.');if(acc.fps.length>=MAX)return say('e_m','ko','3 empreintes au maximum. Retirez-en une pour en ajouter une autre.');
+ try{acc.fps.push(await enroll(acc));store(acc);paint();say('e_m','ok','Empreinte ajoutée ✓')}catch(e){say('e_m','ko',why(e))}};
+function paint(){const acc=load();$('l_who').textContent=acc?`Boutique : ${acc.nom||'sans nom'} · ${telAff(acc.tel)}`:"Créez d'abord la boutique d'essai dans l'onglet « Créer ma boutique ».";
+ const L=$('e_list');L.textContent='';const fps=acc?acc.fps:[];
+ if(!fps.length){const p=document.createElement('p');p.className='hint';p.textContent='Aucune empreinte enregistrée.';L.appendChild(p)}
+ fps.forEach((f,i)=>{const r=document.createElement('div');r.className='fp';const t=document.createElement('div');const b=document.createElement('b');b.textContent=f.nom;const s=document.createElement('small');s.textContent='Ajoutée le '+f.le;t.append(b,s);
+  const x=document.createElement('button');x.className='btn d';x.textContent='Retirer';x.onclick=()=>{const a=load();a.fps.splice(i,1);store(a);paint();say('e_m','info','Empreinte retirée.')};r.append(t,x);L.appendChild(r)});
+ $('e_add').disabled=!!acc&&fps.length>=MAX}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['creer','connexion','empreintes'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
+</script>
+</body>
+</html>
