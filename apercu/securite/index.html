@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E4D3C">
+<meta name="robots" content="noindex">
+<title>VIGIE – aperçu : sécurité des comptes (1.25)</title>
+<style>
+:root{--bg:#F7F6F2;--ink:#121614;--mut:#6C716D;--em:#0E4D3C;--em2:#14614D;--gold:#C2A46B;--line:#E4E1D8;--red:#B42318;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ban{background:#FEF3C7;color:#7C2D12;font-size:12px;font-weight:700;text-align:center;padding:5px 10px}
+header{background:var(--em);color:#fff;padding:18px 18px 22px}header h1{margin:0;font:600 22px var(--serif)}header p{margin:4px 0 0;color:rgba(255,255,255,.82);font-size:13px}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font:600 18px var(--serif);color:var(--em)}
+.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#FCFBF8}
+input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;background:var(--em);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.l{background:#fff;color:var(--em);border:1.5px solid var(--em)}.btn.d{background:#fff;color:var(--red);border:1.5px solid #F0C9C5;min-height:40px;font-size:14px;width:auto;padding:0 14px;margin:0}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14px;display:none}.msg.on{display:block}
+.ok{background:#E8F3EE;color:var(--em)}.ko{background:#FDECEA;color:var(--red)}.info{background:#F4EFE3;color:#5B4A22}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--em);border-color:var(--em);color:#fff}
+.fp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fp:first-child{border-top:0}
+.fp b{display:block}.fp small{color:var(--mut)}
+ul.lim{margin:6px 0 0;padding-left:18px;font-size:13.5px}ul.lim li{margin:4px 0}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:14px 0 2px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.sms{position:fixed;left:12px;right:12px;top:12px;z-index:9;background:#121614;color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:none}.sms.on{display:block}.sms b{color:var(--gold)}
+.step{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="ban">Aperçu · rien n'est envoyé au serveur ni par SMS, tout reste sur cet appareil</div>
+<div class="sms" id="sms" role="status"></div>
+<header><h1>Sécurité des comptes</h1><p>Vigie Business 1.25 · essai avant publication</p></header>
+<main>
+<div class="card info" id="nosup" hidden style="background:#F4EFE3;color:#5B4A22"><b>Ce téléphone ou ce navigateur ne gère pas l'empreinte.</b><br>Vous pouvez tout essayer avec le code SMS à la place.</div>
+<div class="tabs"><button data-t="creer" class="on">Créer ma boutique</button><button data-t="connexion">Se connecter</button><button data-t="empreintes">Mes empreintes</button></div>
+
+<section id="t-creer" class="card">
+ <h2>Créer ma boutique</h2>
+ <div id="c1">
+  <p class="step">Étape 1 sur 2</p>
+  <p class="hint">Un code est envoyé par SMS au numéro. Seul le propriétaire du téléphone peut le recevoir. Ici, le SMS est simulé en haut de l'écran.</p>
+  <label for="c_tel">Numéro de téléphone</label><input id="c_tel" inputmode="tel" placeholder="07 00 00 00 00" autocomplete="off">
+  <button class="btn" id="c_sms">Recevoir le code par SMS</button>
+  <div id="c_sbox" hidden>
+   <label for="c_code">Code reçu par SMS (6 chiffres)</label><input id="c_code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
+   <button class="btn" id="c_ver">Vérifier le numéro</button>
+  </div>
+ </div>
+ <div id="c2" hidden>
+  <p class="step">Étape 2 sur 2</p>
+  <p class="hint" id="c_okn"></p>
+  <label for="c_nom">Nom de la boutique</label><input id="c_nom" placeholder="Boutique Awa" autocomplete="off">
+  <label for="c_pin">Code personnel (6 chiffres)</label><input id="c_pin" inputmode="numeric" maxlength="6" type="password" placeholder="••••••" autocomplete="off">
+  <button class="btn" id="c_go"><svg viewBox="0 0 24 24"><path d="M7 11a5 5 0 0 1 10 0v2a9 9 0 0 1-1.5 5"/><path d="M12 11v3a6 6 0 0 1-2 4.5"/><path d="M4.5 13.5V11a7.5 7.5 0 0 1 13.4-4.6"/><path d="M9.5 11a2.5 2.5 0 0 1 5 0v2.5"/></svg>Créer ma boutique et enregistrer mon empreinte</button>
+ </div>
+ <div class="msg" id="c_m"></div>
+</section>
+
+<section id="t-connexion" class="card" hidden>
+ <h2>Se connecter</h2>
+ <p class="hint" id="l_who">Créez d'abord la boutique d'essai dans l'onglet « Créer ma boutique ».</p>
+ <p class="hint" id="l_dev"></p>
+ <div id="l1">
+  <label for="l_pin">Code personnel (6 chiffres)</label><input id="l_pin" inputmode="numeric" maxlength="6" type="password" placeholder="••••••" autocomplete="off">
+  <button class="btn" id="l_go">Me connecter</button>
+ </div>
+ <div id="l2" hidden>
+  <p class="step">Nouvel appareil</p>
+  <p class="hint">Le code est bon. Comme c'est la première fois sur cet appareil, confirmez que c'est bien vous.</p>
+  <button class="btn" id="l_fp"><svg viewBox="0 0 24 24"><path d="M7 11a5 5 0 0 1 10 0v2a9 9 0 0 1-1.5 5"/><path d="M12 11v3a6 6 0 0 1-2 4.5"/><path d="M4.5 13.5V11a7.5 7.5 0 0 1 13.4-4.6"/><path d="M9.5 11a2.5 2.5 0 0 1 5 0v2.5"/></svg>Confirmer avec mon empreinte</button>
+  <button class="btn l" id="l_sms">Recevoir un code par SMS</button>
+  <div id="l_sbox" hidden>
+   <label for="l_code">Code reçu par SMS</label><input id="l_code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
+   <button class="btn" id="l_ver">Confirmer</button>
+  </div>
+ </div>
+ <div class="msg" id="l_m"></div>
+ <div class="or">pour l'essai</div>
+ <button class="btn l" id="l_new">Faire comme si j'étais sur un autre téléphone</button>
+</section>
+
+<section id="t-empreintes" class="card" hidden>
+ <h2>Mes empreintes</h2>
+ <p class="hint">Jusqu'à 3 empreintes par boutique : par exemple votre téléphone, votre ordinateur et le téléphone d'un vendeur de confiance.</p>
+ <div id="e_list"></div>
+ <button class="btn l" id="e_add">Ajouter une empreinte</button>
+ <div class="msg" id="e_m"></div>
+</section>
+
+<section class="card">
+ <h2>Ce qui change avec la 1.25</h2>
+ <ul class="lim">
+  <li><b>Le numéro est prouvé par SMS</b> à la création : on ne peut plus ouvrir une boutique au numéro de quelqu'un d'autre.</li>
+  <li><b>Le serveur vérifie le code</b> et bloque après 5 erreurs (15 min, puis le délai double, 24 h au plus). Changer de téléphone ou de navigateur n'y change rien.</li>
+  <li><b>Un nouvel appareil doit être confirmé</b> par l'empreinte ou par un SMS. Un pirate qui connaîtrait le code ne peut donc pas entrer depuis son propre téléphone.</li>
+  <li><b>Sur un appareil déjà confirmé</b>, le code suffit, comme aujourd'hui.</li>
+  <li><b>Le serveur ne reçoit jamais l'empreinte</b>, seulement une signature du téléphone.</li>
+  <li><b>Téléphone perdu :</b> on se connecte ailleurs avec le code et un SMS, puis on retire l'ancien appareil de la liste.</li>
+ </ul>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const K='vigie_apercu_securite',MAX=3;
+const load=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},store=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const telNorm=s=>{let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^225\d{10}$/.test(d)?d:null};
+const telAff=t=>t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 ');
+async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return b64(b)}
+function say(id,cls,txt){const e=$(id);e.className='msg on '+cls;e.textContent=txt}
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const code6=()=>String(new DataView(rnd(4).buffer).getUint32(0)%1e6).padStart(6,'0');
+function devName(){const u=navigator.userAgent;return/Android/i.test(u)?'Téléphone Android':/iPhone|iPad/i.test(u)?'iPhone':/Windows/i.test(u)?'Ordinateur Windows':/Mac/i.test(u)?'Mac':'Cet appareil'}
+let SUP=false,SMS=null,SMS_T=0,TEL=null;
+(async()=>{try{SUP=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}if(!SUP)$('nosup').hidden=false;paint()})();
+function sendSms(tel){if(Date.now()-SMS_T<60000)return false;SMS=code6();SMS_T=Date.now();const s=$('sms');s.textContent='';const t=document.createElement('div');t.textContent='SMS simulé · VIGIE vers '+telAff(tel)+' :';const b=document.createElement('b');b.textContent='Votre code VIGIE : '+SMS+'. Ne le donnez à personne.';s.append(t,b);s.classList.add('on');setTimeout(()=>s.classList.remove('on'),12000);return true}
+async function enroll(acc){if(!SUP)throw new Error('nosup');
+ const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'VIGIE'},user:{id:unb64(acc.uid),name:telAff(acc.tel),displayName:acc.nom||telAff(acc.tel)},
+  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none',
+  excludeCredentials:(acc.fps||[]).map(f=>({type:'public-key',id:unb64(f.id)}))}});
+ return{id:b64(cred.rawId),nom:devName(),le:new Date().toLocaleDateString('fr-FR')}}
+function why(e){const n=e&&e.name;return n==='NotAllowedError'?"Empreinte annulée ou refusée. Vous pouvez réessayer.":n==='InvalidStateError'?'Cette empreinte est déjà enregistrée sur cet appareil.':e&&e.message==='nosup'?"Ce téléphone ne gère pas l'empreinte : utilisez le code SMS.":'Empreinte impossible pour le moment ('+(n||'erreur')+').'}
+let SMS_ESS=0;
+function checkSms(v,id){if(!SMS)return say(id,'ko','Demandez d\'abord un code.'),false;if(Date.now()-SMS_T>600000){SMS=null;return say(id,'ko','Code expiré (10 minutes). Demandez-en un nouveau.'),false}
+ if(v.trim()===SMS){SMS=null;SMS_ESS=0;return true}SMS_ESS++;if(SMS_ESS>=5){SMS=null;SMS_ESS=0;say(id,'ko','5 erreurs : ce code ne marche plus. Demandez-en un nouveau.');return false}say(id,'ko','Code SMS incorrect. Essai '+SMS_ESS+' sur 5.');return false}
+$('c_sms').onclick=()=>{const tel=telNorm($('c_tel').value);if(!tel)return say('c_m','ko','Entrez un numéro ivoirien valide (10 chiffres).');const a=load();if(a&&a.tel===tel)return say('c_m','ko','Ce numéro a déjà une boutique. Utilisez « Se connecter ».');
+ if(!sendSms(tel))return say('c_m','info','Un code vient d\'être envoyé. Attendez une minute avant d\'en redemander un.');TEL=tel;$('c_sbox').hidden=false;say('c_m','info','Code envoyé par SMS au '+telAff(tel)+'.')};
+$('c_ver').onclick=()=>{if(!checkSms($('c_code').value,'c_m'))return;$('c1').hidden=true;$('c2').hidden=false;$('c_okn').textContent='✓ Numéro vérifié : '+telAff(TEL);$('c_m').className='msg'};
+$('c_go').onclick=async()=>{const pin=$('c_pin').value,nom=$('c_nom').value.trim().slice(0,60);if(!/^\d{6}$/.test(pin))return say('c_m','ko','Le code doit avoir 6 chiffres.');
+ const acc={tel:TEL,nom,uid:b64(rnd(16)),pin:await hash('vigie|'+TEL+'|'+pin),fps:[],fails:0,until:0,confiance:true};
+ $('c_go').disabled=true;try{if(SUP)acc.fps.push(await enroll(acc));store(acc);paint();say('c_m','ok',SUP?'Boutique créée et empreinte enregistrée ✓ Essayez maintenant « Se connecter ».':'Boutique créée ✓ Ce téléphone ne gère pas l\'empreinte : un nouvel appareil sera confirmé par SMS.')}
+ catch(e){store(acc);paint();say('c_m','info','Boutique créée, sans empreinte : '+why(e))}finally{$('c_go').disabled=false;$('c1').hidden=false;$('c2').hidden=true;$('c_sbox').hidden=true;['c_tel','c_code','c_nom','c_pin'].forEach(i=>$(i).value='')}};
+const wait=ms=>ms>=60000?Math.ceil(ms/60000)+' min':Math.ceil(ms/1000)+' s';
+function ouvert(acc,how){acc.confiance=true;acc.fails=0;acc.until=0;store(acc);$('l1').hidden=false;$('l2').hidden=true;$('l_sbox').hidden=true;$('l_pin').value='';paint();say('l_m','ok','Connecté ✓ '+how+' Cet appareil est maintenant de confiance : la prochaine fois, le code suffira.')}
+$('l_go').onclick=async()=>{const acc=load();if(!acc)return say('l_m','ko','Créez d\'abord la boutique d\'essai.');const left=(acc.until||0)-Date.now();
+ if(left>0)return say('l_m','ko','Trop d\'erreurs : réessayez dans '+wait(left)+'. Ce blocage est tenu par le serveur.');
+ const pin=$('l_pin').value;if(!/^\d{6}$/.test(pin))return say('l_m','ko','Le code doit avoir 6 chiffres.');
+ if(await hash('vigie|'+acc.tel+'|'+pin)===acc.pin){acc.fails=0;acc.until=0;store(acc);$('l_pin').value='';if(acc.confiance)return say('l_m','ok','Connecté avec le code ✓ (appareil déjà confirmé).');$('l1').hidden=true;$('l2').hidden=false;$('l_fp').hidden=!acc.fps.length||!SUP;$('l_m').className='msg';return}
+ const lim=acc.confiance?20:5;acc.fails=(acc.fails||0)+1;if(acc.fails>=lim)acc.until=Date.now()+Math.min(900000*2**(acc.fails-lim),24*3600e3);store(acc);
+ say('l_m','ko',acc.fails>=lim?'Code incorrect. Boutique bloquée '+wait(acc.until-Date.now())+' (le délai double à chaque nouvelle erreur, 24 h au plus).':'Code incorrect. Essai '+acc.fails+' sur '+lim+' avant blocage.')};
+$('l_fp').onclick=async()=>{const acc=load();try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:acc.fps.map(f=>({type:'public-key',id:unb64(f.id)})),userVerification:'required',timeout:60000}});
+ const f=acc.fps.find(x=>x.id===b64(a.rawId));ouvert(acc,'Empreinte reconnue'+(f?' ('+f.nom+')':'')+'.')}catch(e){say('l_m','ko',why(e))}};
+$('l_sms').onclick=()=>{const acc=load();if(!sendSms(acc.tel))return say('l_m','info','Un code vient d\'être envoyé. Attendez une minute.');$('l_sbox').hidden=false;say('l_m','info','Code envoyé par SMS au '+telAff(acc.tel)+'.')};
+$('l_ver').onclick=()=>{const acc=load();if(checkSms($('l_code').value,'l_m')){$('l_code').value='';ouvert(acc,'Numéro confirmé par SMS.')}};
+$('l_new').onclick=()=>{const acc=load();if(!acc)return say('l_m','ko','Créez d\'abord la boutique d\'essai.');acc.confiance=false;store(acc);$('l1').hidden=false;$('l2').hidden=true;paint();say('l_m','info','D\'accord : cet appareil est maintenant traité comme un téléphone inconnu. Entrez le code pour voir la suite.')};
+$('e_add').onclick=async()=>{const acc=load();if(!acc)return say('e_m','ko','Créez d\'abord la boutique d\'essai.');if(acc.fps.length>=MAX)return say('e_m','ko','3 empreintes au maximum. Retirez-en une pour en ajouter une autre.');
+ try{acc.fps.push(await enroll(acc));store(acc);paint();say('e_m','ok','Empreinte ajoutée ✓')}catch(e){say('e_m','ko',why(e))}};
+function paint(){const acc=load();$('l_who').textContent=acc?`Boutique : ${acc.nom||'sans nom'} · ${telAff(acc.tel)}`:"Créez d'abord la boutique d'essai dans l'onglet « Créer ma boutique ».";
+ $('l_dev').textContent=acc?(acc.confiance?'Cet appareil : déjà confirmé.':'Cet appareil : inconnu (il faudra le confirmer).'):'';
+ const L=$('e_list');L.textContent='';const fps=acc?acc.fps:[];
+ if(!fps.length){const p=document.createElement('p');p.className='hint';p.textContent='Aucune empreinte enregistrée.';L.appendChild(p)}
+ fps.forEach((f,i)=>{const r=document.createElement('div');r.className='fp';const t=document.createElement('div');const b=document.createElement('b');b.textContent=f.nom;const s=document.createElement('small');s.textContent='Ajoutée le '+f.le;t.append(b,s);
+  const x=document.createElement('button');x.className='btn d';x.textContent='Retirer';x.onclick=()=>{const a=load();a.fps.splice(i,1);store(a);paint();say('e_m','info','Empreinte retirée.')};r.append(t,x);L.appendChild(r)});
+ $('e_add').disabled=!!acc&&fps.length>=MAX}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['creer','connexion','empreintes'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
+</script>
+</body>
+</html>
