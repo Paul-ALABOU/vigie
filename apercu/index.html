@@ -1247,6 +1247,18 @@ body.mnOn{overflow:hidden}
 .mnOut svg{width:18px;height:18px}
 </style>
 <style id="v-logo">.vlogo{border-radius:22%;box-shadow:0 0 0 1px rgba(194,164,107,.45);flex-shrink:0}</style>
+<style id="v-catcol">
+.cc-h{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.sw.cc{border-radius:50%!important}
+.cc-p{position:relative;display:inline-block;cursor:pointer}
+.cc-p input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.cc-pv{display:flex;gap:8px;margin-top:12px}
+.cc-pv span{flex:1;height:74px;border-radius:12px;border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:8px}
+.cc-pv b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:14px}
+.cc-pv span>i{position:absolute;left:8px;top:10px;width:26px;height:3px;border-radius:2px}
+.cc-pv em{position:absolute;left:6px;right:6px;top:6px;height:40px;border-radius:9px}
+.cc-pv i.pl{position:absolute;right:7px;bottom:6px;width:18px;height:18px;border-radius:50%;color:#fff;font:800 13px/18px sans-serif;text-align:center;font-style:normal}
+</style>
 </head>
 <body class="t-blue">
 <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1276,7 +1288,7 @@ const cats=()=>P().depCat.length?P().depCat:['Divers'];
 const withCur=(list,cur)=>cur&&!list.includes(cur)?[...list,cur]:list;
 function initPrefs(){ensureRefs();D.prefs=Object.assign(JSON.parse(JSON.stringify(DEF_PREFS)),D.prefs||{});D.prefs.kpis=Object.assign({},DEF_PREFS.kpis,D.prefs.kpis||{})}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
-function applyPrefs(){const p=P(),a=ACCENTS[p.accent]||ACCENTS.violet,r=document.documentElement.style;
+function applyPrefs(){const p=Object.assign({},P(),{accent:'violet'}),a=ACCENTS.violet,r=document.documentElement.style;
  [['--primary',a[1]],['--primary-h',a[2]],['--primary-2',a[3]],['--primary-soft',a[4]],['--prgb',a[5]],['--bg1',a[6]],['--bg2',a[7]],['--focus',a[1]]].forEach(([k,v])=>r.setProperty(k,v));
  const B=document.body.classList;B.toggle('dark',p.theme==='sombre'||(p.theme==='auto'&&darkMQ.matches));B.toggle('big',p.texte==='grand');B.toggle('compact',p.densite==='compact');B.toggle('noanim',!p.anim);
  const mt=document.querySelector('meta[name=theme-color]');const B2=document.body.classList;B2.toggle('t-blue',!(ACCENTS[p.accent]&&p.accent!=='violet')&&!B2.contains('t-nuit')&&!B2.contains('f-creme')&&!B2.contains('p-vif'));if(mt)mt.content=(ACCENTS[p.accent]&&p.accent!=='violet')?a[1]:B2.contains('t-blue')?(B2.contains('dark')?'#00152B':(B2.contains('th-b')?'#121614':'#001F3F')):(B2.contains('dark')?'#0B1020':'#FFFFFF');}
@@ -1301,11 +1313,12 @@ const N_=(v,def=0)=>{const x=Number(v);return Number.isFinite(x)?x:def};
 const NN_=v=>v==null||v===''?null:(Number.isFinite(+v)?+v:null);
 const ID_=v=>{v=String(v??'');return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''};
 const DT_=v=>{v=String(v??'');return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''};
+const CATCOL_=v=>{v=String(v??'');return /^#[0-9A-Fa-f]{6}$/.test(v)||/^[a-z]{2,12}$/.test(v)?v:undefined};
 const COL_=v=>/^#[0-9A-Fa-f]{6}$/.test(String(v))?String(v):'#5046E5';
 function cleanRows(arr,fn){const out=[],seen=new Set();(Array.isArray(arr)?arr:[]).slice(0,500000).forEach(r=>{if(!r||typeof r!=='object')return;const x=fn(r);if(!x.id||seen.has(x.id))return;seen.add(x.id);out.push(x)});return out}
 function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)||!Array.isArray(d.ventes))throw new Error('format');
  const e=d.entreprise&&typeof d.entreprise==='object'?d.entreprise:{};
- const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),logor:PHOTO_(e.logo)?undefined:PHR_(e.logor),logox:!PHOTO_(e.logo)&&!PHR_(e.logor)&&e.logox===1?1:undefined,wm:WM_(e.wm)}};
+ const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),logor:PHOTO_(e.logo)?undefined:PHR_(e.logor),logox:!PHOTO_(e.logo)&&!PHR_(e.logor)&&e.logox===1?1:undefined,wm:WM_(e.wm),catCol:CATCOL_(e.catCol)}};
  o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),photo:PHOTO_(p.photo),phr:PHOTO_(p.photo)?undefined:PHR_(p.phr),phx:!PHOTO_(p.photo)&&!PHR_(p.phr)&&p.phx===1?1:undefined,promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
  o.clients=cleanRows(d.clients,c=>({id:ID_(c.id),nom:S_(c.nom,100)||'Client',tel:S_(c.tel,40),quartier:S_(c.quartier,80)}));
  o.ventes=cleanRows(d.ventes,v=>({id:ID_(v.id),date:DT_(v.date)||today(),produit:ID_(v.produit),qte:N_(v.qte,1),prix:NN_(v.prix),client:ID_(v.client),mode:S_(v.mode,40)||'Espèces',avance:NN_(v.avance),cmd:ID_(v.cmd)}));
@@ -2707,7 +2720,7 @@ async function livreGo(){if(!PDFD)return;if(!livreOn())return livreSoon();
  const prog=(k)=>{const p=document.getElementById('lv_p'),b=document.getElementById('lv_b');if(p)p.textContent=k<N?`Page ${k+1} sur ${N}`:'Dernière vérification…';if(b)b.style.width=Math.round(k/(N+1)*100)+'%'};
  try{const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
    pages.push({img:nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
-  prog(N);const data={v:3,cart:true,title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
+  prog(N);const data={v:3,cart:true,col:{a:catPal().cover,g:catPal().gold},title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
   await livreUp('raw',new Blob([JSON.stringify(data)],{type:'application/json'}),`vigie/${id}/catalogue.json`);
   LIVRE={key:PDFD.url,id,url:`${LIVRE_URL}#c=${LIVRE_CFG.cloud}/${id}`};P().livre={u:LIVRE.url,t:S_(PDFD.title,40),d:today()};save();livreShare()}
  catch(e){console.warn(e);closeM();toast('Mise en ligne impossible pour le moment. Vérifiez internet et réessayez.')}}
@@ -2729,7 +2742,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.23.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.24.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3197,8 +3210,8 @@ function vParams(){
   ${isStandalone()?'<div class="snap"><span><b>Installée</b> sur cet appareil</span><span class="tag ok">Active</span></div>':`<button class="btn" style="width:100%;justify-content:center;min-height:46px" onclick="installApp()">Installer l'application</button>`}
  </div>
 ${matchMedia("(pointer:fine)").matches?`<div class="card set-sec"><h3>Installer sur un téléphone</h3><span class="hint">Scannez ce code avec l'appareil photo du téléphone, puis touchez « Installer ». Fonctionne sur Android et iPhone.</span><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="data:image/png;base64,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" width="140" height="140" alt="QR code du lien VIGIE" style="border-radius:12px;background:#fff;padding:6px"><div><b>paul-alabou.github.io/vigie</b><br><span class="hint">Ou ouvrez ce lien dans Chrome (Android) ou Safari (iPhone).</span></div></div></div>`:""}
- <div class="card set-sec"><h3>Apparence</h3><span class="hint">Couleur, thème et confort de lecture.</span>
-  <div class="srow"><div class="t">Couleur principale</div><div class="sws">${Object.entries(ACCENTS).map(([k,a])=>`<div><button class="sw ${p.accent===k?'on':''}" style="background:linear-gradient(135deg,${a[3]},${a[1]})" aria-label="${a[0]}" aria-pressed="${p.accent===k}" onclick="setPref('accent','${k}')"></button><div class="swl">${a[0]}</div></div>`).join('')}</div></div>
+ <div class="card set-sec"><h3>Apparence</h3><span class="hint">Couleur du catalogue, thème et confort de lecture.</span>
+  ${catColRow()}
   <div class="srow"><div class="t">Thème</div>${seg('theme',[['clair','Clair'],['sombre','Sombre'],['auto','Automatique']])}</div>
   <div class="srow"><div class="t">Taille du texte</div>${seg('texte',[['normal','Normale'],['grand','Grande']])}</div>
   <div class="srow"><div class="t">Densité d'affichage</div>${seg('densite',[['confort','Confortable'],['compact','Compacte']])}</div>
@@ -3493,8 +3506,8 @@ async function bootAccount(){
 const EMERAUDE={pk:{paper:'#F7F6F2',ink:'#121614',mut:'#6C716D',line:'#E4E1D8',wa:'#0E4D3C'},tiles:['#0E4D3C','#3D6B5C','#8C7444','#1F3B33','#C2A46B','#2F5D50','#5E6B5F','#14614D'],cover:'#0E4D3C'};
 (function(){const t=EMERAUDE;try{document.body.classList.add('th-b');Object.assign(PK,t.pk);TILES.splice(0,TILES.length,...t.tiles);
  FONT='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif';
- const cv=cssVar;cssVar=function(n,d){return n==='--primary'?t.cover:cv(n,d)};
- brandTh=function(){return{bg:t.cover,dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}catch(e){console.warn('thème',e)}})();
+ const cv=cssVar;cssVar=function(n,d){return n==='--primary'?(typeof catPal==='function'?catPal().cover:t.cover):cv(n,d)};
+ brandTh=function(){return{bg:(typeof catPal==='function'?catPal().cover:t.cover),dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}catch(e){console.warn('thème',e)}})();
 
 /* 1.23 : menu à trois traits. Les parties moins utilisées, le compte et la déconnexion sont regroupés ici. */
 function mnIt(k,t,sub,fn){return`<button class="mnI" onclick="mnClose();${fn}"><span class="mnIc">${si(k)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`}
@@ -3525,6 +3538,26 @@ function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementB
 function mnClose(){const d=document.getElementById('mnDr');if(!d||d.hidden)return;d.classList.remove('in');document.body.classList.remove('mnOn');
  const b=document.getElementById('mnBtn');if(b){b.setAttribute('aria-expanded','false')}setTimeout(()=>{d.hidden=true},220)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mnClose()});
+
+/* 1.24 : la couleur de l'application est fixe (Vigie Business). Seul le catalogue prend la couleur de la boutique ;
+   par défaut il garde les couleurs Vigie Business : émeraude, blanc et or. */
+const CATPAL={vigie:['Vigie Business','#0E4D3C','#C2A46B'],nuit:['Bleu nuit','#1B2D4F','#C9A45C'],bordeaux:['Bordeaux','#6E1E2F','#C9A45C'],prune:['Prune','#4E2453','#D6B36A'],
+ terre:['Terre cuite','#93421F','#E2B66E'],noir:['Noir et or','#151515','#C2A46B'],rose:['Fuchsia','#A61E5D','#F2C14E'],turquoise:['Turquoise','#0F5E66','#E8B34B']};
+function hx(c){c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),16))}
+function mixc(a,b,t){const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function lumc(c){const[r,g,b]=hx(c).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b}
+function catPal(){let v='vigie';try{v=(D&&D.entreprise&&D.entreprise.catCol)||'vigie'}catch(e){}
+ if(v==='vigie'||!(CATPAL[v]||/^#[0-9A-Fa-f]{6}$/.test(v)))return{key:'vigie',nom:'Vigie Business',cover:'#0E4D3C',gold:'#C2A46B',tiles:EMERAUDE.tiles.slice()};
+ let c,g,nom;if(CATPAL[v]){[nom,c,g]=CATPAL[v]}else{nom='Ma couleur';c=v;g='#C2A46B';let k=0;while(lumc(c)>.16&&k<12){c=mixc(c,'#000000',.12);k++}}
+ return{key:v,nom,cover:c,gold:g,tiles:[c,mixc(c,'#ffffff',.35),mixc(g,'#000000',.12),mixc(c,'#000000',.35),g,mixc(c,'#ffffff',.18),mixc(c,'#8a8a8a',.45),mixc(c,'#000000',.15)]}}
+function catApply(){try{const t=catPal();PK.wa=t.cover;TILES.splice(0,TILES.length,...t.tiles)}catch(e){}}
+function catColRow(){const v=(D.entreprise.catCol)||'vigie',cust=/^#/.test(v),cur=catPal();
+ return`<div class="srow cc-row"><div class="t">Couleur du catalogue<small class="cc-h">Les catalogues que vous envoyez à vos clients prennent cette couleur. L'application garde les couleurs Vigie Business.</small></div>
+ <div class="sws">${Object.entries(CATPAL).map(([k,a])=>`<div><button class="sw cc ${v===k?'on':''}" style="background:linear-gradient(135deg,${a[1]} 0 62%,${a[2]} 62% 100%)" aria-label="${a[0]}" aria-pressed="${v===k}" onclick="catSet('${k}')"></button><div class="swl">${a[0]}</div></div>`).join('')}
+ <div><label class="sw cc cc-p ${cust?'on':''}" style="background:${cust?v:'conic-gradient(#E5484D,#F2C14E,#3BD27A,#3399FF,#8E4EC6,#E5484D)'}" aria-label="Ma couleur"><input type="color" value="${cust?v:'#0E4D3C'}" onchange="catSet(this.value)"></label><div class="swl">Ma couleur</div></div></div>
+ <div class="cc-pv" aria-hidden="true"><span style="background:${cur.cover}"><b style="color:#fff">Catalogue</b><i style="background:${cur.gold}"></i></span><span style="background:#fff"><em style="background:${cur.tiles[1]}"></em><i class="pl" style="background:${cur.cover}">+</i></span><span style="background:#fff"><em style="background:${cur.tiles[2]}"></em><i class="pl" style="background:${cur.cover}">+</i></span></div></div>`}
+function catSet(v){if(!(v in CATPAL)&&!/^#[0-9A-Fa-f]{6}$/.test(v))return;D.entreprise=Object.assign({},D.entreprise,{catCol:v==='vigie'?undefined:v});save();catApply();const y=scrollY;render(false);scrollTo(0,y);toast('Couleur du catalogue enregistrée')}
+(function(){const ap=applyPrefs;applyPrefs=function(){ap.apply(this,arguments);catApply()}})();
 /* ===== APERÇU : boutique d'exemple, rien n'est enregistré ===== */
 /* photos d'exemple dessinées (aperçu seulement) : 6 articles avec photo, 1 photo « pas encore arrivée », 1 sans photo */
 function demoPh(kind,c1,c2,txt){const c=document.createElement('canvas');c.width=c.height=640;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,640);
