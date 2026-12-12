@@ -176,6 +176,10 @@ async function registre(id){try{const r=await fetch(SB.url+'/rest/v1/rpc/catalog
  if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j))return null;const x=j[0];if(!x)return{ok:false};const t=String(x.tel||'');return/^\d{8,15}$/.test(t)?{ok:true,tel:t,bloque:!!x.bloque,shop:String(x.boutique||'').slice(0,80),verifie:x.verifie===true}:null}catch(e){return null}}
 function fail(t,d){$('load').remove();$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p></div>`}
 /* d'où vient le catalogue : #c=<nuage>/<identifiant> (catalogue partagé) ou ?demo */
+/* commande passée par un agent VIGIE pour un client (lien du back office) */
+function pourClient(){const h=new URLSearchParams(location.hash.slice(1)),r=(h.get('ref')||'').toUpperCase();if(!/^VIGIE-C-[0-9A-F]{8}$/.test(r))return null;
+ const n=(h.get('pour')||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,60),t=(h.get('ptel')||'').replace(/\D/g,'').slice(0,15);return n?{n,t,r}:null}
+const AGC=pourClient();
 function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c');
  /* sécurité : seuls les catalogues hébergés sur le compte VIGIE sont affichés */
  if(c&&/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');return{id,json:`https://res.cloudinary.com/${cloud}/raw/upload/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/vigie/${id}/`}}
@@ -285,7 +289,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   if(dn>0){const b=$('cartb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(say)toast(`${q.n} ajouté au panier`)}
   if(!$('sh').hidden)(T.v==='recap'?recap:view)()}
  function msg(){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
-  return`Bonjour ${shop} 👋\nVoici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${/^CAT-[\w-]{4,12}$/.test(d0.code||'')?'\nCatalogue : '+d0.code:''}\n\nMerci de me confirmer la disponibilité.`}
+  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${/^CAT-[\w-]{4,12}$/.test(d0.code||'')?'\nCatalogue : '+d0.code:''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
  function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}
@@ -295,7 +299,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   :`<div class="empty">Votre panier est vide.<br>Touchez <b>+</b> sous un article pour l'ajouter.</div><button type="button" class="go" data-act="close">Voir le catalogue</button>`;open()}
  function recap(){T.v='recap';if(!count())return view();$('sh_t').textContent='Récapitulatif de ma commande';
   const u=tel?`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`:'';
-  $('sh_b').innerHTML=`<p class="sh-s">Vérifiez votre commande avant de l'envoyer.</p>${lines(false)}<div class="tot"><span>Montant de la commande</span><b>${num(total())} F</b></div>
+  $('sh_b').innerHTML=`<p class="sh-s">${AGC?`Commande pour <b>${esc(AGC.n)}</b>${AGC.t?' · '+esc(AGC.t):''} · réf. ${esc(AGC.r)}<br>`:''}Vérifiez votre commande avant de l'envoyer.</p>${lines(false)}<div class="tot"><span>Montant de la commande</span><b>${num(total())} F</b></div>
   ${tel?`<div class="sell${verif==='oui'?' ok':verif==='non'?' no':''}">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}${verif==='oui'?'<b class="vok">✓ Numéro vérifié par VIGIE</b>':verif==='non'?'<br><b>Numéro non vérifié par VIGIE.</b> Ne payez rien d\'avance.':''}</span></div>`:''}
   ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
   <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open()}
