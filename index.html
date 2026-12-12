@@ -2104,7 +2104,8 @@ function fPaste(){modal(`<h2>Commande reçue sur WhatsApp</h2><p class="hint" st
  <div id="po_res" style="margin:10px 0"></div><div class="err" id="po_err"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="poGo()">Créer la commande</button></div>`);setTimeout(()=>{const e=document.getElementById('po_txt');if(e)e.focus()},50)}
 function poShow(){const r=parseOrder(val('po_txt')),e=document.getElementById('po_res');if(!e)return;const k=r.cat?catById(r.cat):null,exp=catExpired(k);
- e.innerHTML=(r.cat?`<div class="po-cat${exp?' exp':''}">📖 ${k?`Catalogue « ${esc(k.t)} » du ${fd(k.d)}`:'Catalogue '+esc(r.cat)}${exp?` · <b>expiré le ${fd(k.v)}</b> : les prix actuels s'appliquent`:k?` · valable jusqu'au ${fd(k.v)}`:''}</div>`:'')+(r.ok.length?`<div class="po-list">${r.ok.map(x=>{const pr=poPrix(x.p,k),cur=pPrix(x.p),old=(k&&(k.px||[]).find(a=>a[0]===x.p.id)||[])[1];return`<div><span><b>${esc(x.p.ref)}</b> ${esc(x.p.nom)} × ${num(x.qte)}</span><span>${num(x.qte*pr)} F${stock(x.p)<x.qte?' <span class="tag r">'+(stock(x.p)>0?'stock '+num(stock(x.p)):'épuisé')+'</span>':''}${old&&old!==cur?` <span class="tag w">${exp?'ancien prix '+num(old)+' F':'prix catalogue (actuel '+num(cur)+' F)'}</span>`:''}</span></div>`}).join('')}</div>`:val('po_txt').trim()?'<p class="hint">Aucune référence reconnue pour l\'instant.</p>':'')+
+ const tm=val('po_txt').match(/Total\s*:\s*([\d\s.\u202f\u00a0]+)\s*F/i),tw=tm?+tm[1].replace(/\D/g,''):0,tc=r.ok.reduce((s,x)=>s+x.qte*poPrix(x.p,k),0);
+ e.innerHTML=(tw&&tc&&tw!==tc?`<p class="ez-warn" style="margin-bottom:8px">Le total écrit dans le message (${num(tw)} F) ne correspond pas à vos prix (${num(tc)} F). Le message a peut-être été modifié : VIGIE applique vos prix.</p>`:'')+(r.cat?`<div class="po-cat${exp?' exp':''}">📖 ${k?`Catalogue « ${esc(k.t)} » du ${fd(k.d)}`:'Catalogue '+esc(r.cat)}${exp?` · <b>expiré le ${fd(k.v)}</b> : les prix actuels s'appliquent`:k?` · valable jusqu'au ${fd(k.v)}`:''}</div>`:'')+(r.ok.length?`<div class="po-list">${r.ok.map(x=>{const pr=poPrix(x.p,k),cur=pPrix(x.p),old=(k&&(k.px||[]).find(a=>a[0]===x.p.id)||[])[1];return`<div><span><b>${esc(x.p.ref)}</b> ${esc(x.p.nom)} × ${num(x.qte)}</span><span>${num(x.qte*pr)} F${stock(x.p)<x.qte?' <span class="tag r">'+(stock(x.p)>0?'stock '+num(stock(x.p)):'épuisé')+'</span>':''}${old&&old!==cur?` <span class="tag w">${exp?'ancien prix '+num(old)+' F':'prix catalogue (actuel '+num(cur)+' F)'}</span>`:''}</span></div>`}).join('')}</div>`:val('po_txt').trim()?'<p class="hint">Aucune référence reconnue pour l\'instant.</p>':'')+
  (r.bad.length?`<p class="hint" style="color:var(--red);margin-top:6px">Référence${r.bad.length>1?'s':''} inconnue${r.bad.length>1?'s':''} : ${r.bad.map(esc).join(', ')}</p>`:'')}
 function poGo(){const r=parseOrder(val('po_txt'));if(!r.ok.length){document.getElementById('po_err').textContent='Aucun article reconnu : vérifiez que le message contient des références (ex. REF-001).';return}
  const k=r.cat?catById(r.cat):null;fCmd(null,{src:'wa',cat:k?r.cat:'',lignes:r.ok.map(x=>({produit:x.p.id,qte:x.qte,prix:poPrix(x.p,k)})),note:'Commande WhatsApp'+(r.cat?' · '+r.cat:'')+(r.bad.length?' · réf. inconnues : '+r.bad.join(', '):'')})}
@@ -2706,19 +2707,22 @@ function recupDone(){let t=null;try{t=sessionStorage.getItem('vigie_recup');sess
    Le catalogue est mis en ligne (pages + boutons Commander) et partagé sur WhatsApp
    sous forme de lien : le client l'ouvre et le feuillette comme un magazine.
    Stockage des pages : Cloudinary (envoi « non signé », dossier vigie/). */
-const LIVRE_CFG={cloud:'eu6xveed',preset:'vigie_livre'};
+const LIVRE_CFG={cloud:'eu6xveed',preset:'signe'};let LIVRE_SIG=null;
 const LIVRE_URL='https://paul-alabou.github.io/vigie/livre/';
 const livreOn=()=>!!(LIVRE_CFG.cloud&&LIVRE_CFG.preset);
 let LIVRE=null;
 function livreId(){const a=crypto.getRandomValues(new Uint8Array(12));return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')}
-async function livreUp(kind,blob,pid){const f=new FormData();f.append('file',blob,pid.split('/').pop()+(kind==='image'?'.jpg':''));f.append('upload_preset',LIVRE_CFG.preset);f.append('public_id',pid);
+async function livreUp(kind,blob,pid){const f=new FormData(),nm=pid.split('/').pop(),s=LIVRE_SIG;if(!s||!s.sig||!s.sig[nm])throw new Error('signature');f.append('file',blob,nm+(kind==='image'?'.jpg':''));
+ f.append('api_key',s.cle);f.append('timestamp',s.ts);f.append('signature',s.sig[nm]);f.append('overwrite','false');f.append('public_id',pid);
  const r=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(LIVRE_CFG.cloud)}/${kind}/upload`,{method:'POST',body:f});if(!r.ok)throw new Error('envoi '+r.status);return r.json()}
 async function livreGo(){if(!PDFD)return;if(!livreOn())return livreSoon();
  if(LIVRE&&LIVRE.key===PDFD.url)return livreShare();
  if(!navigator.onLine)return toast('Connectez-vous à internet pour mettre le livre en ligne');
+ if(!CUR||!CUR.cloud||!SYN.pw)return toast('Reliez d\'abord la boutique à votre numéro (Paramètres) pour mettre le catalogue en ligne');
+ if(PDFD.pages.length>60)return toast('60 pages au plus pour un catalogue en ligne');
  const id=livreId(),N=PDFD.pages.length;modal(`<h2>Mise en ligne du livre…</h2><p class="hint" id="lv_p">Page 1 sur ${N}</p><div class="lv-bar"><i id="lv_b"></i></div>`);
  const prog=(k)=>{const p=document.getElementById('lv_p'),b=document.getElementById('lv_b');if(p)p.textContent=k<N?`Page ${k+1} sur ${N}`:'Dernière vérification…';if(b)b.style.width=Math.round(k/(N+1)*100)+'%'};
- try{const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
+ try{LIVRE_SIG=await sbFn('catalogue',{action:'signer',id,pages:N},await sbTok());const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
    pages.push({img:nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
   prog(N);const data={v:3,cart:true,col:{a:catPal().cover,g:catPal().gold},title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
   await livreUp('raw',new Blob([JSON.stringify(data)],{type:'application/json'}),`vigie/${id}/catalogue.json`);
@@ -2742,7 +2746,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.24.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.25.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2888,7 +2892,7 @@ async function ezAffiche(url){url=url||(P().livre&&P().livre.u);if(!url)return t
    Serveur : Supabase (projet de VIGIE). SB.url vide = fonction désactivée. */
 const SB={url:"https://efuflqmlyeyfuwxzpcpq.supabase.co",key:"sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN"};
 const SB_ON=()=>!!(SB.url&&SB.key)&&typeof fetch==='function'&&cryptoOK();
-const SYN={tok:null,exp:0,uid:null,pw:null,k:null,busy:false,timer:0,st:'',at:0,err:''};
+const SYN={tok:null,exp:0,uid:null,pw:null,k:null,jeton:null,busy:false,timer:0,st:'',at:0,err:''};
 /* ---------- numéro, identifiants ---------- */
 function telNorm(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null}
 const telAff=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
@@ -2901,16 +2905,93 @@ async function sbReq(path,o={},tok){if(!SB_ON())throw new Error('off');if(naviga
  const r=await fetch(SB.url+path,{method:o.m||(o.json!==undefined||o.body!==undefined?'POST':'GET'),headers:h,body:o.json!==undefined?JSON.stringify(o.json):o.body,cache:'no-store'});
  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}return j}
-async function sbLogin(t,pw){const j=await sbReq('/auth/v1/token?grant_type=password',{json:{email:cloudMail(t),password:pw}});return{tok:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,uid:j.user&&j.user.id}}
-async function sbSignup(t,pw){const j=await sbReq('/auth/v1/signup',{json:{email:cloudMail(t),password:pw,data:{tel:t}}});
- if(!j||!j.access_token)throw Object.assign(new Error('confirmation'),{code:'confirm'});return{tok:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,uid:j.user&&j.user.id}}
-const sbExists=e=>/already|registered|exists/i.test(e&&(e.message+' '+(e.code||'')));
+/* 1.25 : la connexion passe par la fonction serveur « compte » : le code est vérifié par le serveur (blocage après 5 erreurs),
+   un nouvel appareil doit confirmer avec l'empreinte ou un code SMS, puis reçoit un jeton d'appareil de confiance
+   (gardé chiffré avec la clé du compte local). La création d'une boutique demande le code SMS envoyé au numéro. */
+const FN_ERR={inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',sms_faux:'Code SMS incorrect.',sms_expire:'Code SMS expiré : demandez-en un nouveau.',sms_trop:'Trop d\'erreurs sur ce code SMS : demandez-en un nouveau.',attendre:'Patientez une minute avant de demander un nouveau code SMS.',trop:'Trop de codes SMS demandés pour ce numéro. Réessayez plus tard.',plafond:'Envoi de SMS momentanément indisponible. Réessayez plus tard.',sms_indisponible:'L\'envoi de SMS n\'est pas encore disponible.',numero:'Seuls les numéros de Côte d\'Ivoire (+225) peuvent recevoir le code SMS.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.'};
+async function sbFn(fn,body,tok){if(!SB_ON())throw new Error('off');if(navigator.onLine===false)throw new Error('horsligne');
+ const r=await fetch(SB.url+'/functions/v1/'+fn,{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body),cache:'no-store'});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok||!j||j.err){const c=(j&&j.err)||('HTTP '+r.status);const e=new Error(c==='bloque'?waitMsg(Math.max(1,+j.reste||60)*1000):FN_ERR[c]||('erreur du serveur : '+c));e.status=r.status;e.code=c;e.info=j;
+  if(c==='faux'||c==='inconnu'){e.code='invalid_credentials';e.status=400}throw e}return j}
+const devLbl=()=>{try{return(devNom()||devNav(navigator.userAgent||'')+' · '+(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':/Windows/i.test(navigator.userAgent)?'Windows':/Mac/i.test(navigator.userAgent)?'Mac':'appareil')).slice(0,60)}catch(e){return'appareil'}};
+const annule=()=>Object.assign(new Error('Opération annulée.'),{code:'annule'});
+const sesn=j=>Object.assign({tok:j.tok,exp:Date.now()+((+j.expire||3600)-120)*1000,uid:j.uid},j.jeton?{jeton:j.jeton}:{});
+async function sbLogin(t,pw,ui){let x={};
+ const jeton=(typeof CUR!=='undefined'&&CUR&&CUR.cloud&&CUR.cloud.tel===t&&SYN.jeton)||undefined;
+ for(let i=0;i<10;i++){let j;
+  try{j=await sbFn('compte',Object.assign({action:'connexion',tel:t,pw,jeton,appareil:devLbl()},x))}
+  catch(e){if(ui&&x.etape==='sms'&&e.code==='sms_faux'){const c=await ui.sms(t,'Code incorrect. Vérifiez le SMS et réessayez.');if(!c)throw annule();x={etape:'sms',sms:c};continue}
+   if(ui&&x.etape==='empreinte'&&e.code==='empreinte'){x={etape:'sms_envoyer'};continue}throw e}
+  if(j.tok){if(j.jeton)SYN.jeton=j.jeton;return sesn(j)}
+  if(!ui)throw Object.assign(new Error('Vérification nécessaire sur cet appareil'),{code:'verif'});
+  if(j.etape==='verif')x=await ui.verif(t,j);
+  else if(j.etape==='sms'){const c=await ui.sms(t);if(!c)throw annule();x={etape:'sms',sms:c}}
+  else throw new Error('réponse inattendue du serveur')}
+ throw new Error('trop d\'étapes')}
+async function sbSignup(t,pw,ui){if(!ui)throw Object.assign(new Error('Vérification par SMS nécessaire'),{code:'verif'});
+ await sbFn('compte',{action:'sms_creer',tel:t});let msg;
+ for(let i=0;i<6;i++){const c=await ui.sms(t,msg);if(!c)throw annule();
+  try{const j=await sbFn('compte',{action:'creer',tel:t,pw,sms:c,appareil:devLbl()});SYN.jeton=j.jeton||null;return sesn(j)}
+  catch(e){if(e.code==='sms_faux'){msg='Code incorrect. Vérifiez le SMS et réessayez.';continue}
+   if(e.code==='sms_expire'||e.code==='sms_trop'){await sbFn('compte',{action:'sms_creer',tel:t});msg='Nouveau code envoyé : '+e.message.toLowerCase();continue}throw e}}
+ throw new Error('Trop d\'essais.')}
+/* fenêtre de vérification (code SMS, empreinte), par-dessus les autres fenêtres */
+function vfOpen(h){let o=document.getElementById('vf');if(!o){o=document.createElement('div');o.id='vf';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,12,.6);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(o)}
+ o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0">${h}</div>`;const f=o.querySelector('input,button.btn:not(.l)');if(f)setTimeout(()=>f.focus(),40);return o}
+function vfClose(){const o=document.getElementById('vf');if(o)o.remove()}
+function vfCode(t,msg){return new Promise(res=>{vfOpen(`<h2 style="margin-bottom:6px">Code reçu par SMS</h2><p class="hint" style="margin-bottom:12px">Entrez le code à 6 chiffres envoyé par SMS au <b>${esc(telAff(t))}</b>. Il expire dans 10 minutes.</p>
+ <div class="f"><label for="vf_c">Code SMS</label><input id="vf_c" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><div class="err" id="vf_e">${msg?esc(msg):''}</div>
+ <div class="actions"><button class="btn l" id="vf_x">Annuler</button><button class="btn" id="vf_ok">Valider</button></div>`);
+ const g=id=>document.getElementById(id),go=()=>{const v=(g('vf_c').value||'').replace(/\D/g,'');if(!/^\d{6}$/.test(v)){g('vf_e').textContent='Le code SMS contient 6 chiffres.';return}vfClose();res(v)};
+ g('vf_ok').onclick=go;g('vf_c').onkeydown=e=>{if(e.key==='Enter')go()};g('vf_x').onclick=()=>{vfClose();res(null)}})}
+function vfChoix(j){return new Promise(res=>{const pk=!!(j.empreinte&&pkOK());
+ vfOpen(`<h2 style="margin-bottom:6px">Confirmez que c'est bien vous</h2><p class="hint" style="margin-bottom:12px">Cette boutique s'ouvre pour la première fois sur cet appareil. ${pk?'Posez votre doigt, ou recevez un code par SMS sur le numéro de la boutique.':'Recevez un code par SMS sur le numéro de la boutique.'}</p>
+ <div style="display:flex;flex-direction:column;gap:8px">${pk?'<button class="btn" id="vf_pk">Utiliser mon empreinte</button>':''}${j.sms?`<button class="btn${pk?' l':''}" id="vf_sms">Recevoir un code par SMS</button>`:''}<button class="btn l" id="vf_x">Annuler</button></div>
+ ${!pk&&!j.sms?'<p class="err" style="margin-top:10px">Vérification indisponible pour le moment. Réessayez plus tard.</p>':''}`);
+ const g=id=>document.getElementById(id);if(g('vf_pk'))g('vf_pk').onclick=()=>{vfClose();res('empreinte')};if(g('vf_sms'))g('vf_sms').onclick=()=>{vfClose();res('sms')};g('vf_x').onclick=()=>{vfClose();res(null)}})}
+/* empreinte : clés d'accès WebAuthn. Le doigt reste dans le téléphone ; VIGIE ne reçoit qu'une clé publique. */
+const pkOK=()=>!!(typeof window!=='undefined'&&window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+const u8b64u=b=>{const u=new Uint8Array(b);let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64u8=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const pkGetOpts=o=>Object.assign({},o,{challenge:b64u8(o.challenge),allowCredentials:(o.allowCredentials||[]).map(c=>Object.assign({},c,{id:b64u8(c.id),type:'public-key'}))});
+const pkNewOpts=o=>Object.assign({},o,{challenge:b64u8(o.challenge),user:Object.assign({},o.user,{id:b64u8(o.user.id)}),excludeCredentials:(o.excludeCredentials||[]).map(c=>Object.assign({},c,{id:b64u8(c.id),type:'public-key'}))});
+function pkJSON(c){const r=c.response,o={id:c.id,rawId:u8b64u(c.rawId),type:c.type,clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{},response:{clientDataJSON:u8b64u(r.clientDataJSON)}};
+ if(c.authenticatorAttachment)o.authenticatorAttachment=c.authenticatorAttachment;
+ if(r.attestationObject){o.response.attestationObject=u8b64u(r.attestationObject);if(r.getTransports)try{o.response.transports=r.getTransports()}catch(e){}}
+ if(r.authenticatorData){o.response.authenticatorData=u8b64u(r.authenticatorData);o.response.signature=u8b64u(r.signature);if(r.userHandle)o.response.userHandle=u8b64u(r.userHandle)}return o}
+const VF={sms:(t,msg)=>vfCode(t,msg),
+ async verif(t,j){const c=await vfChoix(j);if(!c)throw annule();
+  if(c==='empreinte'){try{const cr=await navigator.credentials.get({publicKey:pkGetOpts(j.empreinte.options)});return{etape:'empreinte',defi:j.empreinte.defi,reponse:pkJSON(cr)}}
+   catch(e){if(j.sms)return{etape:'sms_envoyer'};throw Object.assign(new Error('Empreinte annulée.'),{code:'annule'})}}
+  return{etape:'sms_envoyer'}}};
+async function cloudRewrap(){try{if(CUR&&CUR.cloud&&SYN.pw&&SYN.k&&CK){CUR.cloud.w=await cloudWrap(SYN.pw,SYN.k);await regSave()}}catch(e){}}
+async function cloudVerif(){try{cloudSet('run');Object.assign(SYN,await sbLogin(CUR.cloud.tel,SYN.pw,VF));await cloudRewrap();cloudSet('ok');cloudPull().then(()=>cloudLater(500))}catch(e){cloudSet('err',e.message);if(e.code!=='annule')toast(e.message)}}
+/* gestion des empreintes de la boutique (3 au plus) */
+function pkSection(){if(!pkOK())return'';return`<div class="srow" style="margin-top:12px"><div><div class="t">${ico('lock')}Empreinte digitale</div><div class="hint">Sur un nouvel appareil, votre empreinte ou un code SMS confirme que c'est bien vous.</div></div><button class="btn l s" onclick="pkManage()">Gérer</button></div>`}
+async function pkManage(){modal(`<h2>Mes empreintes</h2><p class="hint">Chargement…</p>`);
+ try{const tok=await sbTok(),j=await sbFn('compte',{action:'empreintes'},tok),L=j.liste||[];
+  modal(`<h2>Mes empreintes (${L.length}/3)</h2><p class="hint" style="margin-bottom:10px">Elles confirment que c'est bien vous quand la boutique s'ouvre sur un nouvel appareil. Votre empreinte reste dans le téléphone : VIGIE ne reçoit qu'une clé qui ne permet pas de la reproduire.</p>
+  ${L.map(e=>`<div class="srow"><div><b>${esc(e.nom||'Appareil')}</b><div class="hint">ajoutée le ${fd(String(e.cree_le||'').slice(0,10))}${e.vu_le?' · utilisée le '+fd(String(e.vu_le).slice(0,10)):''}</div></div><button class="btn l s" data-pk="${esc(e.id)}" onclick="pkDel(this.dataset.pk)">Retirer</button></div>`).join('')||'<p class="hint">Aucune empreinte pour le moment.</p>'}
+  <div class="err" id="pk_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button>${L.length<3?'<button class="btn" onclick="pkAdd()">Ajouter l\'empreinte de cet appareil</button>':''}</div>`)}
+ catch(e){modal(`<h2>Mes empreintes</h2><p class="err">${esc(e.message)}</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`)}}
+async function pkAdd(){const er=m=>{const x=document.getElementById('pk_e');if(x)x.textContent=m};
+ try{er('Posez votre doigt quand le téléphone le demande…');const tok=await sbTok(),o=await sbFn('compte',{action:'empreinte_options'},tok);
+  const c=await navigator.credentials.create({publicKey:pkNewOpts(o.options)});await sbFn('compte',{action:'empreinte_ajout',defi:o.defi,reponse:pkJSON(c),nom:devLbl()},tok);toast('Empreinte enregistrée ✓');pkManage()}
+ catch(e){er(e&&e.name==='NotAllowedError'?'Empreinte annulée.':e&&e.name==='InvalidStateError'?'L\'empreinte de cet appareil est déjà enregistrée.':(e&&e.message)||'Impossible pour le moment.')}}
+async function pkDel(id){try{await sbFn('compte',{action:'empreinte_retirer',id},await sbTok());toast('Empreinte retirée');pkManage()}catch(e){toast(e.message)}}
+function pkOffer(){if(!pkOK()||!CUR||!CUR.cloud||!SYN.uid)return;const k='vigie_pko_'+SYN.uid;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}
+ setTimeout(()=>{if(document.querySelector('#ov.on')||document.getElementById('vf'))return;modal(`<h2>Protégez votre boutique avec votre empreinte</h2><p class="hint" style="margin-bottom:12px">Si quelqu'un essaie d'ouvrir votre boutique sur un autre téléphone, il lui faudra votre empreinte ou le code SMS envoyé à votre numéro. Vous pourrez enregistrer 3 empreintes.</p><div class="err" id="pk_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Plus tard</button><button class="btn" onclick="pkAdd()">Enregistrer mon empreinte</button></div>`)},1800)}
+/* catalogue publié avant la 1.25 : enregistré au nom de la boutique si son numéro est celui du compte */
+async function livreAncien(tok){try{const u=P().livre&&P().livre.u,m=String(u||'').match(/#c=eu6xveed\/([a-z0-9]{12})$/);if(!m)return;const f='vigie_lva_'+m[1];if(localStorage.getItem(f))return;
+ await sbFn('catalogue',{action:'ancien',id:m[1]},tok);localStorage.setItem(f,'1')}catch(e){if(e&&e.status>=400&&e.status<500)try{localStorage.setItem('vigie_lva_'+(String(P().livre.u).slice(-12)),'x')}catch(_){}}}
+const sbExists=e=>/already|registered|exists|existe/i.test(e&&(e.message+' '+(e.code||'')));
 const sbBadPw=e=>e&&(e.status===400||e.code==='invalid_credentials')&&/invalid|credentials/i.test(e.message+' '+(e.code||''));
-async function sbTok(){if(SYN.tok&&Date.now()<SYN.exp)return SYN.tok;const t=CUR.cloud.tel,s=await sbLogin(t,SYN.pw);Object.assign(SYN,s);return SYN.tok}
+async function sbTok(){if(SYN.tok&&Date.now()<SYN.exp)return SYN.tok;const t=CUR.cloud.tel,j0=SYN.jeton,s=await sbLogin(t,SYN.pw);Object.assign(SYN,s);if(SYN.jeton&&SYN.jeton!==j0)await cloudRewrap();return SYN.tok}
 /* ---------- secrets du compte en ligne, gardés chiffrés avec la clé du compte local ---------- */
 async function cloudKey(pin,sel){return deriveKey(String(pin),sel)}
-async function cloudWrap(pw,k){return encStr(JSON.stringify({pw,k:b64e(await crypto.subtle.exportKey('raw',k))}))}
-async function cloudUnwrap(a){const o=JSON.parse(await decStr(a.cloud.w));SYN.pw=o.pw;SYN.k=await crypto.subtle.importKey('raw',b64d(o.k),{name:'AES-GCM'},true,['encrypt','decrypt'])}
+async function cloudWrap(pw,k){return encStr(JSON.stringify(Object.assign({pw,k:b64e(await crypto.subtle.exportKey('raw',k))},SYN.jeton?{j:SYN.jeton}:{})))}
+async function cloudUnwrap(a){const o=JSON.parse(await decStr(a.cloud.w));SYN.pw=o.pw;SYN.jeton=/^[0-9a-f]{64}$/.test(o.j||'')?o.j:null;SYN.k=await crypto.subtle.importKey('raw',b64d(o.k),{name:'AES-GCM'},true,['encrypt','decrypt'])}
 /* ---------- photos : envoyées une fois, remplacées par « ph:empreinte » dans les données ---------- */
 const PHC=new Map();
 async function phHash(d){if(PHC.has(d))return PHC.get(d);const h=await sha(d);if(PHC.size>800)PHC.clear();PHC.set(d,h);return h}
@@ -2964,7 +3045,7 @@ function cloudFiche(){const e=D.entreprise||{};return{id:SYN.uid,tel:CUR.cloud.t
  nb_produits:(D.produits||[]).filter(p=>p.actif!==false).length,nb_catalogues:((D.prefs&&D.prefs.cats)||[]).length,vu_le:new Date().toISOString()}}
 function cloudSet(st,err){SYN.st=st;SYN.err=err||'';if(st==='ok')SYN.at=Date.now();const e=document.getElementById('cl_st');if(e)e.innerHTML=cloudTxt()}
 function cloudTxt(){const h=SYN.at?new Date(SYN.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
- return{ok:`✓ Synchronisé${h?' à '+h:''}`,run:'Synchronisation…',off:'En attente d\'internet : vos changements partiront tout seuls',err:'⚠️ Synchronisation impossible pour le moment'+(SYN.err?' ('+esc(SYN.err)+')':'')}[SYN.st]||'…'}
+ return{ok:`✓ Synchronisé${h?' à '+h:''}`,run:'Synchronisation…',off:'En attente d\'internet : vos changements partiront tout seuls',err:/^Vérification nécessaire/.test(SYN.err)?'Cet appareil doit confirmer que c\'est bien vous. <button class="btn s" onclick="cloudVerif()">Vérifier maintenant</button>':'⚠️ Synchronisation impossible pour le moment'+(SYN.err?' ('+esc(SYN.err)+')':'')}[SYN.st]||'…'}
 /* ---------- envoyer / recevoir ---------- */
 async function cloudPush(){if(!CUR||!CUR.cloud||!SYN.k||SYN.busy)return;SYN.busy=true;cloudSet('run');
  try{const tok=await sbTok();if(CUR.cloud.rev>0){const ok=await cloudPull(true);if(!ok)return}
@@ -2992,13 +3073,14 @@ function cloudLater(ms){clearTimeout(SYN.timer);SYN.timer=setTimeout(cloudPush,m
 const _saveBase=save;save=function(){_saveBase.apply(this,arguments);if(_autoPin&&CUR&&!CUR.cloud&&_autoPin.id===CUR.id){clearTimeout(save._at);save._at=setTimeout(()=>{if(typeof cloudAuto==='function')cloudAuto()},3000)}if(_clApply||!CUR||!CUR.cloud)return;if(!CUR.cloud.dirty){CUR.cloud.dirty=true;regSave()}if(SYN.k)cloudLater()};
 /* au démarrage d'un compte relié : ouverture de session puis relecture */
 async function cloudStart(){if(!SB_ON()||!CUR||!CUR.cloud||!CK)return;try{await cloudUnwrap(CUR)}catch(e){return}
- try{if(CUR.cloud.pending){const s=await sbSignup(CUR.cloud.tel,SYN.pw).catch(async e=>{if(sbExists(e))return sbLogin(CUR.cloud.tel,SYN.pw);throw e});Object.assign(SYN,s);CUR.cloud.uid=s.uid;delete CUR.cloud.pending;await regSave()}
-  else{Object.assign(SYN,await sbLogin(CUR.cloud.tel,SYN.pw))}
+ try{const j0=SYN.jeton;if(CUR.cloud.pending){const s=await sbSignup(CUR.cloud.tel,SYN.pw,VF).catch(async e=>{if(sbExists(e))return sbLogin(CUR.cloud.tel,SYN.pw,VF);throw e});Object.assign(SYN,s);CUR.cloud.uid=s.uid;delete CUR.cloud.pending;await regSave()}
+  else{Object.assign(SYN,await sbLogin(CUR.cloud.tel,SYN.pw,VF))}
+  if(SYN.jeton&&SYN.jeton!==j0)await cloudRewrap();pkOffer();livreAncien(SYN.tok);
   cloudPing();await cloudPull();if(CUR.cloud.dirty||!CUR.cloud.rev)cloudLater(1500)
   {const fk='vigie_phchk_'+CUR.id,bare=(D.produits||[]).some(phBare),mine=(D.produits||[]).some(p=>p&&p.photo);let done=null;try{done=localStorage.getItem(fk)}catch(_){}
    if((bare||(mine&&done!==APP_VER))&&CUR.cloud.rev){for(let i=0;i<20&&SYN.busy;i++)await new Promise(r=>setTimeout(r,500));if(await cloudPull(false,true)&&mine)try{localStorage.setItem(fk,APP_VER)}catch(_){}}}
   phFill()}
- catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',sbBadPw(e)?'code changé sur un autre appareil ?':e.message)}}
+ catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.code==='annule'||e.code==='verif'?'Vérification nécessaire sur cet appareil':sbBadPw(e)?'code changé sur un autre appareil ?':e.message)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CUR&&CUR.cloud&&CUR.cloud.dirty&&SYN.k)cloudPush()}else if(SYN.k)cloudPull()});
 addEventListener('online',()=>{if(SYN.k)CUR.cloud.dirty?cloudPush():cloudPull();else if(CUR&&!CUR.cloud&&typeof cloudRequire==='function')setTimeout(cloudRequire,1500)});
 setInterval(()=>{if(SYN.k&&!document.hidden)CUR.cloud.dirty?cloudPush():cloudPull()},60e3);
@@ -3049,8 +3131,8 @@ async function cloudPrepare(telRaw,pin,errFn){if(!SB_ON()||!telRaw||!String(telR
  if(!pin){errFn('Pour retrouver vos données ailleurs, choisissez un code à 6 chiffres.');return false}
  if(ACC.list.some(a=>a.cloud&&a.cloud.tel===t)){errFn('Ce numéro est déjà relié à un compte sur cet appareil.');return false}
  errFn('Préparation du compte en ligne…');const pw=await cloudPw(t,pin),sel=rndB64(16),k=await cloudKey(pin,sel),c={tel:t,sel,rev:0,dirty:true,pending:true};
- try{const s=await sbSignup(t,pw);c.uid=s.uid;delete c.pending;Object.assign(SYN,s)}
- catch(e){if(sbExists(e)){errFn('Ce numéro a déjà un compte VIGIE. Touchez « J\'ai déjà un compte » et entrez ce numéro et son code.');return false}errFn(/horsligne|fetch|network/i.test(e.message)?'Pas d\'internet : connectez-vous puis réessayez.':'Création impossible pour le moment : '+e.message);return false}
+ try{const s=await sbSignup(t,pw,VF);c.uid=s.uid;delete c.pending;Object.assign(SYN,s)}
+ catch(e){if(sbExists(e)){errFn('Ce numéro a déjà un compte VIGIE. Touchez « J\'ai déjà un compte » et entrez ce numéro et son code.');return false}errFn(e.code==='annule'?'Création annulée : le code SMS est nécessaire pour vérifier que ce numéro est bien le vôtre.':/horsligne|fetch|network/i.test(e.message)?'Pas d\'internet : connectez-vous puis réessayez.':FN_ERR[e.code]?e.message:'Création impossible pour le moment : '+e.message);return false}
  c._pw=pw;c._k=k;return c}
 async function cloudSeal(a){if(!a.cloud)return;a.cloud.w=await cloudWrap(a.cloud._pw,a.cloud._k);delete a.cloud._pw;delete a.cloud._k}
 /* ---------- « Retrouver mon compte » sur un nouvel appareil ---------- */
@@ -3063,7 +3145,7 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
  if(!t)return e('Numéro de téléphone non reconnu.');if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');if(!cryptoOK())return e('Ce navigateur ne permet pas le chiffrement. Utilisez Chrome, Edge ou Safari à jour.');
  const ex=ACC.list.find(a=>a.cloud&&a.cloud.tel===t);if(ex)return loginGo();
  const b=document.getElementById('cf_go');if(b)b.disabled=true;e('Connexion…');
- try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw);e('Récupération de vos données…');
+ try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw,VF);e('Récupération de vos données…');
   const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
   let x,sel,rev=0,kc=null;if(row){sel=row.sel;rev=+row.rev;const k=kc=await cloudKey(p,sel);let raw;try{raw=JSON.parse(await decStr(row.blob,k))}catch(err){throw new Error('déchiffrement')}x=sanitizeData((await phResolve(raw,s.tok,s.uid,k,true)).o)}
   else{sel=rndB64(16);x=null}
@@ -3081,7 +3163,7 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
   const k=kc||await cloudKey(p,sel);a.cloud={tel:t,uid:s.uid,sel,rev,dirty:!x,w:await cloudWrap(pw,k)};
   ACC.list.push(a);await commitPin(a,m);try{sessionStorage.setItem('vigie_cl_ok',x?String((x.produits||[]).length)+'|'+String((x.ventes||[]).length):'0|0')}catch(_){}
   await enterAcc(a)}
- catch(err){if(b)b.disabled=false;e(sbBadPw(err)?'Numéro ou code incorrect.':/confirm/i.test(err.message)?'Numéro ou code incorrect.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':err.message==='déchiffrement'?'Code incorrect pour ces données.':'Impossible pour le moment : '+err.message)}}
+ catch(err){if(b)b.disabled=false;e(sbBadPw(err)?'Numéro ou code incorrect.':err.code==='annule'?'Connexion annulée.':err.code==='bloque'||FN_ERR[err.code]?err.message:/confirm/i.test(err.message)?'Numéro ou code incorrect.':/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':err.message==='déchiffrement'?'Code incorrect pour ces données.':'Impossible pour le moment : '+err.message)}}
 
 /* question simple à l'ouverture d'une boutique pas encore partagée (pas de numéro WhatsApp connu, ou partage auto impossible) :
    « Cette boutique est-elle aussi sur un autre téléphone ou ordinateur ? » → Oui : numéro + code de l'autre appareil → données réunies */
@@ -3109,7 +3191,7 @@ async function cloudJoinPending(){let j=null;try{j=JSON.parse(sessionStorage.get
 function cloudCard(){if(!SB_ON()||!CUR)return'';
  if(CUR.cloud)return`<div class="card set-sec" id="cl_card"><h3>${ico('cloud')}Mes données sur tous mes appareils</h3>
  <div class="srow"><div><div class="t">Compte en ligne : <b>${esc(telAff(CUR.cloud.tel))}</b></div><div class="hint" id="cl_st" style="font-weight:600">${cloudTxt()}</div></div><button class="btn l s" onclick="cloudPush()">Synchroniser</button></div>
- <span class="hint">Sur votre autre téléphone ou ordinateur : ouvrez VIGIE, touchez « Retrouver mon compte », puis entrez ce numéro et votre code. Vos données sont chiffrées : personne d'autre ne peut les lire.</span>${devNomHTML()}</div>`;
+ <span class="hint">Sur votre autre téléphone ou ordinateur : ouvrez VIGIE, touchez « Se reconnecter », entrez ce numéro et votre code, puis confirmez avec votre empreinte ou le code SMS. Vos données sont chiffrées : personne d'autre ne peut les lire.</span>${pkSection()}${devNomHTML()}</div>`;
  return`<div class="card set-sec" id="cl_card"><h3>${ico('cloud')}Mes données sur tous mes appareils</h3><span class="hint">Retrouvez les mêmes produits, ventes et clients sur votre téléphone et votre ordinateur. Vos données partent chiffrées avec votre code : personne d'autre ne peut les lire.</span>
  ${CUR.pin&&CUR.enc===2?`<button class="btn ez-big" onclick="cloudLink()">${ico('cloud')}Activer avec mon numéro</button>`:`<p class="ez-warn">Mettez d'abord un code à 6 chiffres à ce compte (Paramètres → Comptes).</p>`}${devNomHTML()}</div>`}
 function devNomHTML(){return`<div class="f" style="margin-top:12px"><label for="cl_nom">${ico('mobile')}Nom de cet appareil <small style="font-weight:500">(facultatif, ex. « PC de la boutique »)</small></label><input id="cl_nom" maxlength="30" value="${esc(devNom())}" placeholder="Ex. Téléphone de Awa" onchange="devNomSet(this.value)"></div>`}
@@ -3122,7 +3204,7 @@ function cloudLink(must){_mustLink=!!must;modal(`<h2>${must?'📞 Reliez cette b
    opts.auto : partage automatique ; on refuse si le compte en ligne porte une autre boutique */
 const btqKey=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 async function cloudJoin(t,p,opts={}){const pw=await cloudPw(t,p);let s,sel,rev=0,remote=null,neuf=false;
- try{s=await sbLogin(t,pw)}catch(err){if(!sbBadPw(err))throw err;if(opts.loginOnly)throw Object.assign(new Error('code'),{code_faux:1});try{s=await sbSignup(t,pw);neuf=true}catch(e2){if(sbExists(e2))throw Object.assign(new Error('existe'),{x:1});throw e2}}
+ try{s=await sbLogin(t,pw,VF)}catch(err){if(!sbBadPw(err))throw err;if(opts.loginOnly)throw Object.assign(new Error('code'),{code_faux:1});try{s=await sbSignup(t,pw,VF);neuf=true}catch(e2){if(sbExists(e2))throw Object.assign(new Error('existe'),{x:1});throw e2}}
  if(opts.auto&&!neuf){const f=(await sbReq('/rest/v1/comptes?select=boutique&id=eq.'+s.uid,{},s.tok).catch(()=>[]))[0];const loc=btqKey((D.entreprise&&D.entreprise.nom)||CUR.biz);
   if(f&&f.boutique&&loc&&btqKey(f.boutique)!==loc)throw Object.assign(new Error('autre boutique'),{autre:f.boutique})}
  const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+s.uid,{},s.tok))[0];
@@ -3395,9 +3477,9 @@ function noteFail(a){a.fails=(a.fails||0)+1;if(a.fails>=5)a.lockUntil=Date.now()
 function noteOk(a){if(a.fails||a.lockUntil){a.fails=0;a.lockUntil=0;regSave()}}
 async function verifyPin(a,pin){if(a.enc===2){try{const k=await deriveKey(String(pin),a.ks);if(await decStr(a.chk,k)==='VIGIE')return k}catch(e){}return null}
  if(a.pin&&typeof a.pin==='string'&&await hashPin(pin,a.salt)===a.pin)return 'legacy';return null}
-async function keepKey(a,k){CK=k;try{sessionStorage.setItem('vigie_k_'+a.id,b64e(await crypto.subtle.exportKey('raw',k)))}catch(e){}}
-async function loadKey(a){try{const t=sessionStorage.getItem('vigie_k_'+a.id);if(!t)return null;const k=await crypto.subtle.importKey('raw',b64d(t),{name:'AES-GCM'},true,['encrypt','decrypt']);return await decStr(a.chk,k)==='VIGIE'?k:null}catch(e){return null}}
-function dropKeys(){try{Object.keys(sessionStorage).filter(k=>k.startsWith('vigie_k_')||k.startsWith('vigie_lv_')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
+async function keepKey(a,k){CK=k;try{sessionStorage.setItem('vigie_k_'+a.id,b64e(await crypto.subtle.exportKey('raw',k)));sessionStorage.setItem('vigie_kt',String(Date.now()))}catch(e){}}
+async function loadKey(a){try{const t=sessionStorage.getItem('vigie_k_'+a.id);if(!t)return null;if(Date.now()-(+sessionStorage.getItem('vigie_kt')||0)>15*60000){dropKeys();return null}const k=await crypto.subtle.importKey('raw',b64d(t),{name:'AES-GCM'},true,['encrypt','decrypt']);return await decStr(a.chk,k)==='VIGIE'?k:null}catch(e){return null}}
+function dropKeys(){try{sessionStorage.removeItem('vigie_kt')}catch(e){}try{Object.keys(sessionStorage).filter(k=>k.startsWith('vigie_k_')||k.startsWith('vigie_lv_')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
 async function makePin(pin){const ks=rndB64(16),k=await deriveKey(pin,ks);return{k,ks,chk:await encStr('VIGIE',k)}}
 async function commitPin(a,m){Object.assign(a,{enc:2,ks:m.ks,chk:m.chk,pin:true,fails:0,lockUntil:0});delete a.salt;await regSave();await keepKey(a,m.k)}
 function askPin(a){const len=a.enc===2?6:4;
@@ -3452,7 +3534,8 @@ async function logoutGo(){const e=m=>{const x=document.getElementById('lo_e');if
  try{sessionStorage.removeItem('vigie_session')}catch(_){}dropKeys();CK=null;location.reload()}
 async function lockApp(){if(saveTimer)await flush();try{sessionStorage.removeItem('vigie_session')}catch(e){}dropKeys();CK=null;location.reload()}
 /* verrouillage automatique après 15 minutes d'inactivité (comptes avec code) */
-let _idle=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{_idle=Date.now()},{passive:true}));
+let _idle=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(n-_idle>30000)try{if(sessionStorage.getItem('vigie_kt'))sessionStorage.setItem('vigie_kt',String(n))}catch(e){}_idle=n},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUR&&CUR.pin&&Date.now()-_idle>15*60000)lockApp()});
 setInterval(()=>{if(CUR&&CUR.pin&&Date.now()-_idle>15*60000)lockApp()},30000);
 function accSection(){if(!CUR)return'';return`<div class="card set-sec" id="secacc"><h3>Comptes</h3><span class="hint">Plusieurs personnes peuvent utiliser VIGIE sur cet appareil, chacune avec ses propres données.</span>
  ${ACC.list.map(a=>`<div class="snap"><span style="display:flex;gap:10px;align-items:center"><span class="av sm" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><span><b>${esc(a.name)}</b>${a.id===CUR.id?' <span class="tag ok">Ouvert</span>':''}<br><span class="hint">${esc(a.biz||'')}${a.pin?' · code PIN':' · sans code'}</span></span></span></div>`).join('')}

@@ -9,7 +9,7 @@
 <meta property="og:description" content="Feuilletez-le comme un livre : glissez le doigt vers la gauche pour tourner les pages, puis commandez sur WhatsApp.">
 <meta property="og:image" content="https://paul-alabou.github.io/vigie/livre/apercu.jpg">
 <meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/ https://efuflqmlyeyfuwxzpcpq.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
 /* Livre numérique VIGIE : le client feuillette le catalogue comme un magazine,
@@ -85,6 +85,10 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 @keyframes r{to{transform:rotate(1turn)}}
 .exp{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#F2780C;color:#fff;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .exp[hidden]{display:none}
+.vrf{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#7C2D12;color:#fff;font-size:13px;font-weight:600;line-height:1.35}
+.vrf[hidden]{display:none}
+.sell.ok b.vok{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:1px 8px;border-radius:99px;background:#E6F2EC;color:#0E4D3C;font-size:12px}
+.sell.no{border-color:#F5C9A8;background:#FFF6EE;color:#7C2D12}.sell.no svg{stroke:#C2410C}
 .exp a{flex:none;color:#F2780C;background:#fff;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:700}
 .foot{flex:none;text-align:center;padding:0 10px 6px;font-size:11px;color:rgba(255,255,255,.35)}
 .foot a{color:inherit}
@@ -144,7 +148,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 </head>
 <body>
 <div class="top"><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div><div class="cartrow" id="cartrow" hidden><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button><span class="hint" id="carth">Votre panier est vide : touchez + sous un article.</span></div>
-<div class="exp" id="exp" hidden></div>
+<div class="vrf" id="vrf" hidden role="alert"></div><div class="exp" id="exp" hidden></div>
 <div class="tabs" id="tabs" hidden role="tablist"><button id="t_book" class="on" role="tab" aria-selected="true">📖 Feuilleter</button><button id="t_shop" role="tab" aria-selected="false">🛍️ Boutique</button></div>
 <div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div>
 <div class="coach" id="coach" hidden role="dialog" aria-label="Comment feuilleter"><div class="cc">
@@ -166,6 +170,10 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(String(u||''))?String(u):'';
+/* 1.25 : registre des catalogues de VIGIE (lecture seule : numéro vérifié et nom de la boutique) */
+const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
+async function registre(id){try{const r=await fetch(SB.url+'/rest/v1/rpc/catalogue_info',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:id}),cache:'no-store'});
+ if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j))return null;const x=j[0];if(!x)return{ok:false};const t=String(x.tel||'');return/^\d{8,15}$/.test(t)?{ok:true,tel:t,bloque:!!x.bloque,shop:String(x.boutique||'').slice(0,80)}:null}catch(e){return null}}
 function fail(t,d){$('load').remove();$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p></div>`}
 /* d'où vient le catalogue : #c=<nuage>/<identifiant> (catalogue partagé) ou ?demo */
 function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c');
@@ -178,14 +186,19 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
  /* sécurité : catalogues retirés après signalement (liste tenue à jour sur le site) */
  if(src.id){try{const b=await fetch('bloques.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{});if(Array.isArray(b.ids)&&b.ids.includes(src.id))return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.')}catch(e){}}
- const shop=String(d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){const A=d.col.a,G=ok(d.col.g)?d.col.g:'#C2A46B';document.querySelectorAll('style').forEach(t=>{t.textContent=t.textContent.replace(/#0E4D3C/gi,A).replace(/#C2A46B/gi,G)});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=A}}catch(e){}
- const wa=safeUrl(d.wa);if(wa){$('wa').href=wa;$('wa').style.display=''}
+ /* numéro vérifié : on ne fait pas confiance au numéro écrit dans le fichier */
+ let vf=null;if(src.id){vf=await registre(src.id);if(vf&&vf.ok&&vf.bloque)return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.')}
+ if(src.verif)vf=src.verif;
+ const shop=String((vf&&vf.ok&&vf.shop)||d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){const A=d.col.a,G=ok(d.col.g)?d.col.g:'#C2A46B';document.querySelectorAll('style').forEach(t=>{t.textContent=t.textContent.replace(/#0E4D3C/gi,A).replace(/#C2A46B/gi,G)});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=A}}catch(e){}
+ let wa=safeUrl(d.wa);if(vf&&vf.ok){const q=(wa.match(/[?&]text=[^&]*/)||[''])[0].replace(/^&/,'?');wa=`https://wa.me/${vf.tel}${q}`}
+ if(vf&&!vf.ok){const v=$('vrf');v.textContent='Catalogue non vérifié par VIGIE : le numéro de ce vendeur n\'a pas été confirmé. Ne payez rien avant d\'avoir parlé avec lui.';v.hidden=false}
+ if(wa){$('wa').href=wa;$('wa').style.display=''}
  /* catalogue expiré : on prévient le client que les prix ont pu changer */
  const now=new Date(),td=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
  if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
   e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
  const book=$('book');
- CART.init(d,src,wa,shop);if(CART.items.length)$('tabs').hidden=false;
+ CART.init(d,src,wa,shop,vf?(vf.ok?'oui':'non'):'');try{deepFreeze(d)}catch(e){}if(CART.items.length)$('tabs').hidden=false;
  book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^p\d{2}\.jpg$/.test(nm))return'';const img=src.base+nm;
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
@@ -252,7 +265,7 @@ function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
    « + » sous un article -> le panier (en haut à gauche) se remplit ; « Passer ma commande » ->
    récapitulatif (articles + montant) -> « Valider mon panier » ouvre WhatsApp au numéro du
    vendeur écrit dans le catalogue au moment de sa création (personne ne peut le changer ensuite). */
-const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[];const T={};
+const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[],verif='';const T={};
  const num=n=>Math.round(+n).toLocaleString('fr-FR').replace(/ | /g,' ');
  const telAff=t=>t.startsWith('225')&&t.length===13?'+225 '+t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
  const IWA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>';
@@ -281,10 +294,10 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function recap(){T.v='recap';if(!count())return view();$('sh_t').textContent='Récapitulatif de ma commande';
   const u=tel?`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`:'';
   $('sh_b').innerHTML=`<p class="sh-s">Vérifiez votre commande avant de l'envoyer.</p>${lines(false)}<div class="tot"><span>Montant de la commande</span><b>${num(total())} F</b></div>
-  ${tel?`<div class="sell">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}</span></div>`:''}
+  ${tel?`<div class="sell${verif==='oui'?' ok':verif==='non'?' no':''}">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}${verif==='oui'?'<b class="vok">✓ Numéro vérifié par VIGIE</b>':verif==='non'?'<br><b>Numéro non vérifié par VIGIE.</b> Ne payez rien d\'avance.':''}</span></div>`:''}
   ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
   <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open()}
- function init(d,src,wa,sh){d0=d;shop=sh;const P=d.pages.length;
+ function init(d,src,wa,sh,vr){d0=d;shop=sh;verif=vr||'';const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
   items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
   tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
@@ -297,6 +310,8 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   $('sh').addEventListener('click',e=>{if(e.target.closest('#valid')){const m=$('ok_m');if(m)m.innerHTML='Commande prête dans WhatsApp. Pensez à toucher <b>Envoyer</b>.'}},true);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)close()})}
  return{init,add,paint,num,get on(){return on},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
+/* les données du catalogue ne changent plus une fois affichées */
+function deepFreeze(o){if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);Object.values(o).forEach(deepFreeze)}return o}
 start();
 }
 </script>
