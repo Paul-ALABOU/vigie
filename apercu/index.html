@@ -1094,6 +1094,9 @@ body.t-blue.dark .card.hl{background:linear-gradient(140deg,#003366,#001F3F);col
 body.t-blue.dark tr.day td{color:#66CCFF}
 body.t-blue.dark #lock.land{background:#00152B}body.t-blue.dark #lock.land .lk h1{color:#EAF4FF}
 body.t-blue.dark .ld-art{background:linear-gradient(180deg,#0A2E52 0%,#003366 100%)}body.t-blue.dark .ld-logo{color:#EAF4FF}
+.scD{border:1px solid rgba(18,22,20,.12);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px}.scD small{display:block}
+.scS{float:right;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:#F3EEDF;color:#6B4F1D}.scS.en_cours{background:#E8EEF7;color:#25426B}.scS.fait{background:#E3F1EA;color:#0E4D3C}
+.scR{margin-top:5px;padding:6px 8px;border-radius:9px;background:rgba(14,77,60,.07)}
 </style>
 <style id="v-etape2">
 /* ===== Étape 2 (12 déc.) : catalogue + restes de l'audit ===== */
@@ -3251,7 +3254,7 @@ async function sbReq(path,o={},tok){if(!SB_ON())throw new Error('off');if(naviga
 /* 1.25 : la connexion passe par la fonction serveur « compte » : le code est vérifié par le serveur (blocage après 5 erreurs),
    un nouvel appareil doit confirmer avec l'empreinte, la clé de secours ou un code de déblocage donné par VIGIE,
    puis reçoit un jeton d'appareil de confiance (gardé chiffré avec la clé du compte local). Sans aucun frais d'envoi. */
-const FN_ERR={inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',secours_faux:'Clé de secours incorrecte.',deblocage_faux:'Code de déblocage incorrect ou expiré.',trop:'Trop de boutiques créées depuis cette connexion. Réessayez dans une heure.',plafond:'Création de boutiques momentanément limitée. Réessayez demain.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.',limite:'Le numéro de cette boutique a déjà changé il y a moins de 7 jours.',meme:'C\'est déjà le numéro de la boutique.',numero_change:'Le numéro de cette boutique a changé.'};
+const FN_ERR={inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',secours_faux:'Clé de secours incorrecte.',deblocage_faux:'Code de déblocage incorrect ou expiré.',trop:'Trop de boutiques créées depuis cette connexion. Réessayez dans une heure.',plafond:'Création de boutiques momentanément limitée. Réessayez demain.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.',limite:'Le numéro de cette boutique a déjà changé il y a moins de 7 jours.',meme:'C\'est déjà le numéro de la boutique.',numero_change:'Le numéro de cette boutique a changé.',inactif:'Cette boutique est suspendue par VIGIE. Rien n\'est effacé. Pour en savoir plus, écrivez au service client VIGIE sur WhatsApp au 07 11 47 75 31.'};
 async function sbFn(fn,body,tok){if(!SB_ON())throw new Error('off');if(navigator.onLine===false)throw new Error('horsligne');
  const r=await fetch(SB.url+'/functions/v1/'+fn,{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body),cache:'no-store'});
  let j=null;try{j=await r.json()}catch(e){}
@@ -3313,6 +3316,41 @@ async function verifOuvrir(){modal(`<h2>Numéro vérifié par VIGIE</h2><p class
   ${w?'':'<p class="err" style="margin-top:10px">VIGIE n\'a pas encore indiqué son numéro WhatsApp de vérification. Votre code est gardé : revenez un peu plus tard.</p>'}
   <div class="actions"><button class="btn l" onclick="closeM()">Plus tard</button>${w?`<a class="btn" href="https://wa.me/${w}?text=${txt}" target="_blank" rel="noopener noreferrer">${ico('send')}Envoyer sur WhatsApp</a>`:''}</div>`)}
  catch(e){if(e.code==='annule')return closeM();modal(`<h2>Numéro vérifié par VIGIE</h2><p class="err">${esc(e.message)}</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`)}}
+/* 1.30 : service client par WhatsApp. La demande est d'abord enregistrée sur le serveur (numéro SC-…, visible au back office
+   dans « Tâches »), puis WhatsApp s'ouvre avec le message déjà écrit. Un message écrit directement dans WhatsApp n'arrive pas au back office. */
+const SC_RUB=[['acces','Accès à mon compte, code oublié'],['numero','Changement de numéro'],['catalogue','Mon catalogue'],['paiement','Paiement d\'un catalogue (Wave)'],['technique','Un problème dans l\'application'],['autre','Autre question']];
+const SC_ST={a_faire:'Reçue',en_cours:'En cours',fait:'Traitée'},SC_WA='2250711477531';
+const scWa=()=>{try{const w=localStorage.getItem('vg_sc_wa');if(/^\d{8,15}$/.test(w||''))return w}catch(e){}return SC_WA};
+let scCo=()=>!!(CUR&&CUR.cloud);
+const scLab=r=>(SC_RUB.find(x=>x[0]===r)||SC_RUB[5])[1];
+function scOuvrir(){const co=scCo();
+ modal(`<h2>${ico('msg')}Service client</h2>
+ <p class="hint" style="margin-bottom:10px">${co?'Choisissez l\'objet et écrivez votre message. Il est enregistré avec un numéro de suivi, puis WhatsApp s\'ouvre avec le message déjà écrit : il vous reste à appuyer sur Envoyer. <b>Un message écrit directement dans WhatsApp, sans passer par ici, n\'est pas suivi.</b>':'Vous n\'êtes pas connecté à une boutique en ligne : votre message partira sur WhatsApp sans numéro de suivi. Connectez-vous d\'abord pour que VIGIE suive votre demande.'}</p>
+ <label for="scR">Objet</label><select id="scR">${SC_RUB.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select>
+ <label for="scM" style="display:block;margin-top:8px">Votre message</label><textarea id="scM" rows="4" maxlength="600" oninput="scCpt()" placeholder="Expliquez en quelques mots"></textarea>
+ <div class="hint" id="scC" style="text-align:right">0 / 600</div><div class="err" id="scE"></div>
+ <div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" id="scGo" onclick="scEnvoyer()">${ico('send')}${co?'Enregistrer et ouvrir WhatsApp':'Écrire sur WhatsApp'}</button></div>
+ ${co?'<div id="scL" style="margin-top:14px"></div>':''}`);
+ if(co)scListe()}
+function scCpt(){const m=document.getElementById('scM'),c=document.getElementById('scC');if(m&&c)c.textContent=m.value.length+' / 600'}
+async function scEnvoyer(){const r=document.getElementById('scR').value,m=(document.getElementById('scM').value||'').trim().slice(0,600),E=document.getElementById('scE'),b=document.getElementById('scGo');
+ if(m.length<3){E.textContent='Écrivez votre message (3 caractères au moins).';return}
+ if(!scCo())return scWaModal(scWa(),'Bonjour VIGIE. '+scLab(r)+' : '+m,'');
+ b.disabled=true;E.textContent='';
+ try{const j=await sbFn('catalogue',{action:'aide',rubrique:r,message:m},await sbTok(true));
+  const ok=/^\d{8,15}$/.test(j.whatsapp||''),w=ok?j.whatsapp:scWa();if(ok)try{localStorage.setItem('vg_sc_wa',w)}catch(e){}
+  const ref=String(j.ref||'').replace(/[^A-Z0-9-]/gi,''),qui=[j.serie,j.boutique].filter(Boolean).map(String).join(' · ');
+  scWaModal(w,'Bonjour VIGIE, demande '+ref+(qui?' ('+qui+')':'')+'. '+scLab(r)+' : '+m,ref)}
+ catch(e){b.disabled=false;if(e.code==='annule')return;
+  E.textContent=e.code==='ouvertes'?'Vous avez déjà 3 demandes en cours. VIGIE vous répond d\'abord sur celles-là.':e.code==='limite'?'Vous avez envoyé beaucoup de demandes aujourd\'hui. Réessayez demain.':e.code==='court'||e.code==='donnees'?'Votre message est trop court.':e.message==='horsligne'?'Pas de connexion internet. Réessayez une fois en ligne.':e.message}}
+function scWaModal(w,txt,ref){const u='https://wa.me/'+w+'?text='+encodeURIComponent(txt.slice(0,900));
+ modal(`<h2>${ref?'✓ Demande enregistrée':'Message prêt'}</h2>
+ <p class="hint" style="margin-bottom:10px">${ref?`Votre numéro de suivi : <b>${esc(ref)}</b>. VIGIE voit déjà votre demande. Ouvrez WhatsApp et appuyez sur Envoyer : vous pourrez y ajouter une photo ou une capture d'écran. La réponse de VIGIE apparaîtra aussi ici, dans « Mes demandes ».`:'Ce message n\'a pas de numéro de suivi : VIGIE le lira sur WhatsApp seulement.'}</p>
+ <div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><a class="btn" id="scWa" href="${esc(u)}" target="_blank" rel="noopener noreferrer" onclick="setTimeout(closeM,400)">${ico('send')}Ouvrir WhatsApp</a></div>`)}
+async function scListe(){const L=document.getElementById('scL');if(!L)return;
+ try{const a=await sbFn('catalogue',{action:'aides'},await sbTok(true)),l=Array.isArray(a)?a:[];if(!document.getElementById('scL'))return;
+  L.innerHTML=l.length?'<h3 style="margin:0 0 6px;font-size:14px">Mes demandes</h3>'+l.slice(0,10).map(x=>`<div class="scD"><span class="scS ${x.statut==='fait'?'fait':x.statut==='en_cours'?'en_cours':''}">${esc(SC_ST[x.statut]||'')}</span><b>${esc(x.ref)}</b> · ${esc(scLab(x.rubrique))}<small class="hint">${x.le?esc(new Date(x.le).toLocaleDateString('fr-FR')):''}</small>${x.reponse?`<div class="scR"><b>Réponse de VIGIE :</b> ${esc(x.reponse)}</div>`:''}</div>`).join(''):''}
+ catch(e){L.innerHTML=''}}
 /* 1.27 : changer le numéro de la boutique sans la perdre. La boutique, ses données, ses catalogues et ses appareils restent les mêmes.
    Preuves demandées : le code actuel, puis l'empreinte, la clé de secours ou un code de déblocage donné par VIGIE (back office).
    L'ancien numéro ne peut plus ouvrir la boutique ; il reste réservé 90 jours pour qu'un autre appareil apprenne le nouveau numéro avec le bon code. */
@@ -4100,6 +4138,7 @@ function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementB
  ${mnIt('gear','Paramètres','Boutique, sauvegarde, compte',"go('params')")}
  ${mnIt('key','Mon compte','Gérer les comptes de cet appareil','accMenu()')}
  ${mnIt('dl','Récupérer mes données','Depuis l\'ancienne VIGIE','recupGo()')}
+ ${mnIt('msg','Service client','Nous écrire sur WhatsApp','scOuvrir()')}
  ${mnIt('help','Aide','Comment faire ?',"go('aide')")}
  ${mnIt('grid',sm?'Mode complet':'Mode simple',sm?'Tous les menus':'Moins de menus',`setSimple(${sm?'false':'true'})`)}
  </nav>
@@ -4233,6 +4272,18 @@ function demoLivre(){accTel=function(){return'2250700000001'};
   modal(`<h2>Votre livre est prêt (aperçu)</h2><p class="hint" style="margin-bottom:12px">Ouvrez-le comme vos clients le verront : touchez + sous les articles, puis le panier en haut à droite.</p><a class="btn ez-big" id="lv_open" href="${u}" target="_blank" rel="noopener">${ico('book')}Voir comme un client</a><div class="actions" style="margin-top:12px"><button class="btn l" onclick="pdfShow()">Retour</button></div>`)}
  catch(e){console.warn(e);closeM();toast('Livre trop lourd pour l\'aperçu sur ce téléphone')}}}
 if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();demoTel();demoDsp();demoSec();bootDemo()}else boot();
+</script>
+<script>/* aperçu 1.30 : service client */
+(function(){const sbS=sbFn,L=window.AP_SC=[];let n=0;
+ scCo=()=>!/[?&]sans=1\b/.test(location.search);
+ L.push({ref:'SC-000001',rubrique:'catalogue',statut:'fait',le:new Date(Date.now()-3*864e5).toISOString(),reponse:'Votre catalogue est bien en ligne, le lien marche.'});n=1;
+ sbFn=async function(fn,b,t){if(fn!=='catalogue'||!b||!/^(aide|aides)$/.test(b.action))return sbS(fn,b,t);await new Promise(r=>setTimeout(r,250));
+  const E=c=>{throw Object.assign(new Error(c),{code:c})};
+  if(b.action==='aides')return L.slice().reverse();
+  if(!/^(acces|numero|catalogue|paiement|technique|autre)$/.test(b.rubrique||'')||String(b.message||'').trim().length<3)E('donnees');
+  if(L.filter(x=>x.statut!=='fait').length>=3)E('ouvertes');
+  const ref='SC-'+String(++n).padStart(6,'0');L.push({ref,rubrique:b.rubrique,statut:'a_faire',le:new Date().toISOString(),reponse:null});
+  return{ref,whatsapp:'2250711477531',serie:'VG-00001',boutique:(D&&D.entreprise&&D.entreprise.nom)||'Ma boutique'}}})();
 </script>
 </body>
 </html>

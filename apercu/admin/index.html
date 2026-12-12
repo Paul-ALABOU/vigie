@@ -107,6 +107,11 @@ body.n2 [data-max="1"],body.n3 [data-max="1"]{display:none!important}
 @media(max-width:860px){.niv{grid-template-columns:1fr}.eqf{grid-template-columns:1fr}}
 body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
 [hidden]{display:none!important}
+.tkt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tkt button{background:#fff;color:var(--onyx);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}.tkt button.on{background:var(--p);color:#fff;border-color:var(--p)}.tkt b{margin-left:6px;background:var(--gold);color:var(--onyx);border-radius:99px;padding:0 6px;font-size:11px}
+.tks{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}.tks button{background:none;color:var(--onyx);border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}.tks button.on{background:var(--onyx);color:#fff}
+.tki{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.tki .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tki .h small{margin-left:auto}.tki .ty{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#7A5F2B;background:#F3EEDF;border-radius:99px;padding:2px 8px}.tki .m{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.tki .a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tki .rp{background:rgba(14,77,60,.07);border-radius:9px;padding:6px 8px;margin:6px 0;font-size:13px}.tki a.btn{text-decoration:none;display:inline-block}
+.stb{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.stb.actif{background:#E3F1EA;color:#0E4D3C}.stb.inactif{background:#F6E3E1;color:#8A2A1F}.stb.testeur{background:#F3EEDF;color:#7A5F2B}
+select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-size:12px}select.stsel.actif{background:#E3F1EA;color:#0E4D3C}select.stsel.inactif{background:#F6E3E1;color:#8A2A1F}select.stsel.testeur{background:#F3EEDF;color:#7A5F2B}
 </style>
 </head>
 <body class="anon"><div style="position:sticky;top:0;z-index:9;background:#F3EEDF;color:#6B4F1D;text-align:center;font:700 12px system-ui;padding:5px">Aperçu · données d'exemple, rien n'est envoyé au serveur · Voir comme <select id="voir" style="font:700 12px system-ui;padding:2px 6px;border-radius:8px;border:1px solid #D9CBA6;background:#fff;color:#6B4F1D;margin-left:4px"><option value="chef">Chef d'agence</option><option value="manager">Manager</option><option value="agent">Agent</option></select></div>
@@ -115,6 +120,7 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
  <div class="me"><div class="av" id="av">A</div><b id="rl">Administrateur</b><span id="who"></span></div>
  <nav class="nav" id="nav">
   <a href="#tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
+  <a href="#taches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span>Tâches</span><em id="tbadge" hidden></em></a>
   <a href="#versions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg><span>Versions</span></a>
   <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
   <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
@@ -141,6 +147,13 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
  <div id="app" hidden>
   <div class="vsel"><span id="tdb" style="position:absolute;margin-top:-90px"></span><div class="seg" role="group" aria-label="Chiffres affichés"><button data-v="new" class="on" id="vnew">Dernière version</button><button data-v="all" id="vall">Toutes les versions</button></div><span class="mut" id="vinfo"></span></div>
   <div class="kpis" id="kpis"></div>
+  <div class="card sec" id="taches">
+   <h2>Tâches à faire <span class="mut" id="tkn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <p class="note" style="margin:0 0 10px">Tout ce qui attend l'équipe : ouvertures de boutiques à valider, paiements Wave à confirmer et demandes envoyées depuis l'appli (menu ☰ › Service client). <b>Un message écrit directement sur WhatsApp, sans passer par l'appli, n'arrive pas ici.</b> Une demande prise par quelqu'un ne peut être reprise que par lui ou par un niveau au-dessus.</p>
+   <div class="tkt" id="tkt"></div>
+   <div class="tools"><div class="tks" id="tks"><button data-s="a_faire" class="on">À faire</button><button data-s="en_cours">En cours</button><button data-s="fait">Faites (7 jours)</button></div><input id="tkq" placeholder="Rechercher : boutique, numéro, SC-…, VG-…"></div>
+   <div id="tkl"></div>
+  </div>
   <div class="card sec" id="versions">
    <div class="ch"><h2>Versions des appareils</h2><span class="tag" id="vtag"></span></div>
    <p class="vsum" id="vsum"></p>
@@ -222,8 +235,10 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
   <div class="card sec" id="comptes">
    <h2>Comptes commerçants</h2>
    <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv" data-min="2">Exporter (CSV)</button></div>
-   <div class="tw"><table><thead><tr><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="activite">Type</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="tw"><table><thead><tr><th>Statut</th><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="activite">Type</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
+   <p class="note"><b>Statut :</b> <span class="stb actif">Actif</span> client normal. <span class="stb testeur">Testeur</span> toutes les formules de catalogue sans payer : le bouton « Formule (test) » apparaît dans son appli, protégé par un mot de passe qu'il choisit lui-même. <span class="stb inactif">Inactif</span> boutique suspendue : plus de connexion, plus d'envoi de données ni de nouveau catalogue, ses catalogues en ligne sont bloqués. Rien n'est effacé : remettre Actif rend tout. Seul le chef d'agence change un statut.</p>
+   <div data-min="2"><h3>Changements de statut</h3><div class="tw"><table><thead><tr><th>Date</th><th>N° client</th><th>Boutique</th><th>Avant</th><th>Après</th><th>Motif</th><th>Par</th></tr></thead><tbody id="sthb"></tbody></table></div></div>
   </div>
   <div class="card sec" id="equipe" data-min="2">
    <h2>Équipe du back office <span class="mut" id="eqn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
@@ -278,12 +293,55 @@ const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.s
 let V=[],VOK={};
 async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp',{p_tel:null}),rpc('admin_verifs'),rpc('admin_verifies')]);V=l||[];VOK={};(ok||[]).forEach(x=>VOK[x.tel]=x.verifie_le);
   if(document.activeElement!==$('vw'))$('vw').value=w||'';const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
-  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
+  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;if(typeof tkPaint==='function')setTimeout(tkPaint,0);
   $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique||'')}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
   document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
    try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
  }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();cats();if(NIV>=2){equipe();telch()}}
+/* 1.30 : rubrique Tâches (ouvertures, paiements à confirmer, demandes du service client) */
+const TKR=[['tout','Tout'],['ouverture','Ouverture des comptes'],['paiements','Paiements à confirmer'],['acces','Accès et codes'],['numero','Changement de numéro'],['catalogue','Catalogues'],['paiement','Questions de paiement'],['technique','Problèmes techniques'],['autre','Autres demandes']];
+const TKL={acces:'Accès au compte',numero:'Changement de numéro',catalogue:'Catalogue',paiement:'Paiement',technique:'Problème technique',autre:'Autre demande'},TKN={1:'Agent',2:'Manager',3:"Chef d'agence"};
+let TKD=[],TKS='a_faire',TKT='tout',TKOK=true;
+const tkCP=()=>typeof CP!=='undefined'&&Array.isArray(CP)?CP:[],tkTel=t=>t&&t.length===13&&t.startsWith('225')?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
+async function taches(){try{TKD=await rpc('admin_demandes',{p_statut:null})||[];TKOK=true}catch(e){TKD=[];TKOK=false}tkPaint()}
+function tkNb(k){const af=TKD.filter(x=>x.statut==='a_faire');if(k==='ouverture')return V.length;if(k==='paiements')return tkCP().length;if(k==='tout')return V.length+tkCP().length+af.length;return af.filter(x=>x.rubrique===k).length}
+function tkPaint(){if(!$('tkl'))return;const n=tkNb('tout');$('tbadge').textContent=n;$('tbadge').hidden=!n;
+ $('tkn').textContent='· '+n+' à faire'+(TKOK?'':' · demandes des clients indisponibles (base pas encore en 1.30)');
+ $('tkt').innerHTML=TKR.map(r=>{const k=tkNb(r[0]);return`<button type="button" data-k="${r[0]}" class="${TKT===r[0]?'on':''}">${esc(r[1])}${k?`<b>${k}</b>`:''}</button>`}).join('');
+ $('tkt').querySelectorAll('button').forEach(b=>b.onclick=()=>{TKT=b.dataset.k;tkPaint()});
+ document.querySelectorAll('#tks button').forEach(b=>b.classList.toggle('on',b.dataset.s===TKS));
+ const q=($('tkq').value||'').trim().toLowerCase(),hit=a=>!q||a.join(' ').toLowerCase().includes(q),it=[];
+ if(TKS==='a_faire'){
+  if(TKT==='tout'||TKT==='ouverture')V.forEach((x,i)=>{if(hit([x.boutique,x.tel,x.code]))it.push({le:x.cree_le,h:`<div class="tki"><div class="h"><span class="ty">Ouverture</span><b>${esc(x.boutique||'Boutique')}</b><span class="mut">${esc(tkTel(x.tel))}</span><small class="mut">${rel(x.cree_le)}</small></div><p class="m">Code attendu par WhatsApp : <b>${esc(x.code)}</b>. Validez seulement si le message vient de ce numéro et contient ce code.</p><div class="a"><button type="button" data-v="${i}" class="tkv">Valider</button></div></div>`})});
+  if(TKT==='tout'||TKT==='paiements')tkCP().forEach(x=>{if(hit([x.boutique,x.tel,x.serie,x.client,x.wave_ref]))it.push({le:x.declare_le,h:`<div class="tki"><div class="h"><span class="ty">Paiement Wave</span><b>${esc(x.serie)}</b><span>${esc(x.boutique||'')}</span><span class="mut">${esc(tkTel(x.tel))} · ${esc(x.client||'')}</span><small class="mut">${x.declare_le?rel(x.declare_le):''}</small></div><p class="m">${fmF(x.prix)} attendus · réf. Wave donnée : ${esc(x.wave_ref||'aucune')}</p><div class="a">${NIV>=3?'<a class="btn l" href="#catalogues">Confirmer ou refuser</a>':'<span class="mut">Le chef d\'agence confirme ce paiement.</span>'}</div></div>`})})}
+ TKD.forEach((x,i)=>{if(x.statut!==TKS||(TKT!=='tout'&&TKT!==x.rubrique)||!hit([x.ref,x.boutique,x.client,x.tel,x.message]))return;
+  const w=/^\d{8,15}$/.test(x.tel||'')?'https://wa.me/'+x.tel+'?text='+encodeURIComponent('Bonjour, ici VIGIE, au sujet de votre demande '+x.ref+'.'):'';
+  const pr=x.pris_par?`<span class="mut">${x.statut==='fait'?'Traitée':'Prise'} par ${esc(x.pris_par)}${x.pris_niveau?' ('+esc(TKN[x.pris_niveau]||'')+')':''}</span>`:'';
+  const ac=!x.modifiable?'<span class="mut">Seul un niveau au-dessus peut la reprendre.</span>':x.statut==='a_faire'?`<button type="button" data-d="${i}" data-s="en_cours" class="tkd">Je m'en occupe</button>`:x.statut==='en_cours'?`<button type="button" data-d="${i}" data-s="fait" class="tkd">Terminer</button> <button type="button" data-d="${i}" data-s="a_faire" class="l tkd">Remettre à faire</button>`:`<button type="button" data-d="${i}" data-s="a_faire" class="l tkd">Rouvrir</button>`;
+  it.push({le:x.cree_le,h:`<div class="tki"><div class="h"><span class="ty">${esc(TKL[x.rubrique]||'Demande')}</span><b>${esc(x.ref)}</b><span>${esc(x.boutique||'')}${x.verifie?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</span><span class="mut">${esc(x.client||'')} · ${esc(tkTel(x.tel))}</span><small class="mut">${rel(x.cree_le)}</small></div><p class="m">${esc(x.message)}</p>${x.reponse?`<div class="rp"><b>Réponse visible dans son appli :</b> ${esc(x.reponse)}</div>`:''}<div class="a">${ac}${w?` <a class="btn l" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Répondre sur WhatsApp</a>`:''} ${pr}</div></div>`})});
+ it.sort((a,b)=>TKS==='a_faire'?(a.le>b.le?1:-1):(a.le<b.le?1:-1));
+ $('tkl').innerHTML=it.map(x=>x.h).join('')||`<p class="mut">${TKS==='a_faire'?'Rien à faire ici pour le moment.':TKS==='en_cours'?'Aucune demande en cours.':'Aucune demande traitée ces 7 derniers jours.'}</p>`;
+ $('tkl').querySelectorAll('.tkv').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.v];if(!x||!confirm('Le message WhatsApp vient bien du '+tkTel(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
+  try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');await verifs();table();tkPaint()}catch(e){alert(e.message);b.disabled=false}});
+ $('tkl').querySelectorAll('.tkd').forEach(b=>b.onclick=()=>tkMaj(+b.dataset.d,b.dataset.s,b))}
+async function tkMaj(i,st,b){const x=TKD[i];if(!x)return;let r=null;
+ if(st==='fait'){r=prompt('Réponse au client, visible dans son appli (300 caractères au plus). Laissez vide pour ne rien ajouter.',x.reponse||'');if(r===null)return;r=r.trim().slice(0,300)}
+ if(b)b.disabled=true;try{await rpc('admin_demande_maj',{p_ref:x.ref,p_statut:st,p_reponse:r});if(st!=='a_faire')TKS=st;await taches()}
+ catch(e){if(b)b.disabled=false;alert(/niveau/.test(e.message)?'Cette demande est prise par un membre de même niveau ou au-dessus.':e.message)}}
+document.querySelectorAll('#tks button').forEach(b=>b.onclick=()=>{TKS=b.dataset.s;tkPaint()});$('tkq').oninput=()=>tkPaint();
+/* 1.30 : statut de chaque client (Actif, Inactif, Testeur) ; le serveur n'accepte le changement que du chef d'agence */
+const STL={actif:'Actif',inactif:'Inactif',testeur:'Testeur'};let ST={};
+async function statuts(){try{const l=await rpc('admin_statuts')||[];ST={};l.forEach(x=>ST[x.compte]=x)}catch(e){ST={}}table()}
+const stDe=x=>(ST[x.id]&&ST[x.id].statut)||'actif';
+function stCell(x){const s=stDe(x);return NIV>=3?`<select class="stsel ${s}" data-id="${esc(x.id)}" aria-label="Statut de ${esc(x.boutique||'la boutique')}">${Object.keys(STL).map(k=>`<option value="${k}"${k===s?' selected':''}>${STL[k]}</option>`).join('')}</select>`:`<span class="stb ${s}">${STL[s]}</span>`}
+function stBind(){document.querySelectorAll('select.stsel').forEach(e=>e.onchange=async()=>{const x=C.find(c=>c.id===e.dataset.id),a=stDe(x),n=e.value,b=x.boutique||'cette boutique';
+ const msg=n==='inactif'?'Mettre « '+b+' » en Inactif ? Elle ne pourra plus se connecter ni envoyer de données, et ses catalogues en ligne seront bloqués. Rien n\'est effacé.':n==='testeur'?'Mettre « '+b+' » en Testeur ? Elle aura toutes les formules de catalogue sans payer (bouton « Formule (test) » protégé par son mot de passe).':'Remettre « '+b+' » en Actif ?'+(a==='testeur'?' Ses catalogues débloqués en test reviendront à leur formule normale.':'');
+ if(!confirm(msg)){e.value=a;return}const m=prompt('Motif (facultatif, gardé dans l\'historique) :','');if(m===null){e.value=a;return}
+ e.disabled=true;try{await rpc('admin_statut_changer',{p_compte:x.id,p_statut:n,p_motif:m.slice(0,200)});await statuts();stHist()}catch(er){alert(/niveau/.test(er.message)?'Seul le chef d\'agence peut changer un statut.':er.message);e.value=a;e.disabled=false}})}
+async function stHist(){if(NIV<2||!$('sthb'))return;try{const l=await rpc('admin_statuts_hist',{p_compte:null})||[];const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+ $('sthb').innerHTML=l.map(x=>`<tr><td>${fd(x.le)}</td><td><b>${esc(x.client||'')}</b></td><td>${esc(x.boutique||'')}</td><td><span class="stb ${esc(x.ancien)}">${esc(STL[x.ancien]||x.ancien)}</span></td><td><span class="stb ${esc(x.nouveau)}">${esc(STL[x.nouveau]||x.nouveau)}</span></td><td>${esc(x.motif||'')}</td><td>${esc(x.par||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Aucun changement de statut.</td></tr>'}
+ catch(e){$('sthb').innerHTML='<tr><td colspan="7" class="mut">Indisponible (base pas encore en 1.30).</td></tr>'}}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();statuts();paint();missions();cats();taches();if(NIV>=2){equipe();telch();stHist()}}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
@@ -348,7 +406,7 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
  const tel=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
- $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(ACT[x.activite]||'')}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Aucun compte pour le moment.</td></tr>'}
+ $('tb').innerHTML=L.map(x=>`<tr><td>${stCell(x)}</td><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(ACT[x.activite]||'')}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="11" class="mut">Aucun compte pour le moment.</td></tr>';stBind()}
 async function csv(){try{await exportOk()}catch(e){return alert(e.message)}const k=['boutique','nom','tel','ville','activite','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
 
@@ -358,7 +416,7 @@ function applyRole(r){ROLE=RL[r]?r:'chef';NIV={agent:1,manager:2,chef:3}[ROLE];d
  $('rl').textContent=RL[ROLE];$('vw').readOnly=NIV<3;document.querySelectorAll('.niv>div').forEach(d=>d.classList.toggle('moi',d.dataset.r===ROLE));$('eqrl').innerHTML=sous().map(r=>`<option value="${r}">${RL[r]}</option>`).join('')}
 const sous=()=>['agent','manager','chef'].slice(0,Math.max(0,NIV-1));
 async function setRole(){let r='chef';try{r=await rpc('admin_role')||'chef'}catch(e){}applyRole(r)}
-const JA={connexion:'Connexion',commande_client:'Commande pour un client',assistance:'Assistance client',numero_valide:'Ouverture validée (numéro)',verification_retiree:'Vérification retirée',code_deblocage:'Code de déblocage créé',numero_whatsapp:'Numéro WhatsApp changé',export_comptes:'Export des comptes',membre_retire:'Membre retiré'};
+const JA={connexion:'Connexion',commande_client:'Commande pour un client',assistance:'Assistance client',numero_valide:'Ouverture validée (numéro)',verification_retiree:'Vérification retirée',code_deblocage:'Code de déblocage créé',numero_whatsapp:'Numéro WhatsApp changé',export_comptes:'Export des comptes',membre_retire:'Membre retiré',demande_en_cours:'Demande client prise',demande_fait:'Demande client traitée',demande_a_faire:'Demande client remise à faire',statut_actif:'Client mis en Actif',statut_inactif:'Client mis en Inactif',statut_testeur:'Client mis en Testeur'};
 const jact=a=>JA[a]||(a.startsWith('niveau_')?'Niveau changé : '+(RL[a.slice(7)]||a.slice(7)):a.startsWith('membre_ajoute_')?'Membre ajouté ('+(RL[a.slice(14)]||a.slice(14))+')':a);
 const jcib=c=>c&&/^225\d{10}$/.test(c)?c.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):(c||'');
 const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'jamais';
@@ -418,7 +476,7 @@ const fmF=n=>nf(n||0)+' F',telA=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(
 async function cats(){try{const[w,p,a,v,k,t]=await Promise.all([rpc('admin_wave',{p_tel:null}),rpc('admin_catalogues',{p_statut:'declare',p_q:''}),rpc('admin_catalogues',{p_statut:$('cs').value||null,p_q:$('cq').value.trim()}),rpc('admin_vendeurs',{p_q:$('cvq').value.trim()}),NIV>=2?rpc('admin_catalogues_chiffres'):Promise.resolve(null),rpc('admin_tarifs',{p_tarifs:null})]);
   if(document.activeElement!==$('cww'))$('cww').value=w||'';CP=p||[];CA=a||[];CV=v||[];if(!$('ctr').contains(document.activeElement))CT=Array.isArray(t)?t:[];paintCat(k)}
  catch(e){$('ctn').textContent='· indisponible (base pas encore en 1.26)';$('cbadge').hidden=true}}
-function paintCat(k){$('ctn').textContent='· '+CP.length+' paiement(s) à confirmer';$('cbadge').textContent=CP.length;$('cbadge').hidden=!CP.length;
+function paintCat(k){if(typeof tkPaint==='function')setTimeout(tkPaint,0);$('ctn').textContent='· '+CP.length+' paiement(s) à confirmer';$('cbadge').textContent=CP.length;$('cbadge').hidden=!CP.length;
  if(k)$('ckp').innerHTML=[['Catalogues créés',nf(k.total),'',0],['Payants',nf(k.payants),'',0],['À confirmer',nf(k.attente),nf(k.a_payer)+' pas encore réglé(s)',0],['Encaissé',fmF(k.encaisse),fmF(k.encaisse_mois)+' ce mois-ci',1]].map(([a,b,c,h])=>`<div class="card kpi${h?' hi':''}"><small>${a}</small><b>${esc(b)}</b>${c?`<i>${esc(c)}</i>`:''}</div>`).join('');
  const pg=x=>x.pages_ok>=x.pages?nf(x.pages):nf(x.pages_ok)+' / '+nf(x.pages);
  /* 1.28 : valable 30 jours, verrouillé 3 jours, puis supprimé (la ligne reste ici pour les comptes) */
@@ -474,10 +532,10 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
  VOK={'2250707070707':1,'2250711477531':1,'2250102030405':1,'2250788990011':1,'2250744332211':1};
  let WA='2250700000000';
  window.verifs=async function(){if(document.activeElement!==$('vw'))$('vw').value=WA;const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
-  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
+  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;if(typeof tkPaint==='function')setTimeout(tkPaint,0);
   $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
   document.querySelectorAll('.vok').forEach(b=>b.onclick=()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;VOK[x.tel]=1;V.splice(+b.dataset.i,1);jn('numero_valide',x.tel);verifs();paint();if(NIV>=2)equipe()})};
- window.load=async function(){await verifs();paint();missions();cats();if(NIV>=2){equipe();telch()}};
+ window.load=async function(){await verifs();statuts();paint();missions();cats();taches();if(NIV>=2){equipe();telch();stHist()}};
  /* ---- équipe d'exemple ; les règles du serveur sont rejouées ici pour l'aperçu ---- */
  let DR='chef';const ago_=m=>new Date(now-m*6e4).toISOString(),LVL=r=>({agent:1,manager:2,chef:3}[r]||0);
  const EQD=[{id:'m1',email:'admin@vigie.app',nom:'Paul',role:'chef',ajoute_le:new Date(now-30*Dd).toISOString(),vu_le:ago_(2)},
@@ -497,6 +555,11 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
  const jn=(a,c)=>{const m=mb(MOI[DR]);JD.unshift({quand:new Date().toISOString(),par_id:m.id,par:m.nom,par_role:m.role,action:a,cible:c})};
  const voit=(id,role)=>id===MOI[DR]||LVL(role)<NIV,gere=id=>id!==MOI[DR]&&LVL(mb(id).role)<NIV;
  const non=()=>{throw new Error('Votre niveau ne permet pas cette action.')};
+ const DMD=[{ref:'SC-000004',rubrique:'acces',message:"J'ai changé de téléphone et je ne retrouve plus ma clé de secours.",statut:'a_faire',cree_le:ago_(18),maj_le:ago_(18),reponse:null,boutique:'Chez Moussa',client:'VG-00007',tel:'2250505123456',verifie:false,pris_id:null},
+  {ref:'SC-000003',rubrique:'paiement',message:"J'ai payé 3 000 F par Wave pour mon catalogue ce matin, il est toujours à débloquer.",statut:'a_faire',cree_le:ago_(70),maj_le:ago_(70),reponse:null,boutique:'Boutique Awa',client:'VG-00002',tel:'2250707070707',verifie:true,pris_id:null},
+  {ref:'SC-000002',rubrique:'technique',message:"Les photos ne s'affichent pas dans mon catalogue sur l'iPhone de ma cliente.",statut:'en_cours',cree_le:ago_(200),maj_le:ago_(150),reponse:null,boutique:'Tech Store',client:'VG-00004',tel:'2250102030405',verifie:true,pris_id:'m2'},
+  {ref:'SC-000001',rubrique:'catalogue',message:'Comment changer la couleur de mon catalogue ?',statut:'fait',cree_le:ago_(1500),maj_le:ago_(1400),reponse:'Menu ☰ › Mon catalogue › Couleur du catalogue.',boutique:'Elegance Mode',client:'VG-00003',tel:'2250788990011',verifie:true,pris_id:'m3'}];
+ const STD={},STH=[];C.forEach((c,i)=>{if(c.tel==='2250711477531'){STD[c.id]='testeur';STH.push({le:ago_(30),client:'VG-00001',boutique:c.boutique,ancien:'actif',nouveau:'testeur',motif:'Compte test de Paul',par:'VIGIE'})}});window.AP={DMD,STD,JD};
  window.setRole=async function(){applyRole(DR)};
  window.equipe=async function(){if(!$('hj').value)$('hj').value=today();const me=MOI[DR],jour=$('hj').value,jf=$('jf').value,jj=$('jj').value;
   EQ=EQD.filter(m=>m.id===me||NIV===3||LVL(m.role)<NIV).map(m=>Object.assign({},m,{gerable:gere(m.id)}));
@@ -534,6 +597,17 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
    x.montant_paye+=x.prix;x.prix=0;x.pages_ok=x.pages;x.statut='paye';x.paye_le=new Date().toISOString();x.paye_par=mb(MOI[DR]).nom;x.motif=null;jn('paiement_confirme',x.serie+' · '+a.p_montant+' F');if(NIV>=2)equipe();return{statut:'paye'}}
   if(f==='admin_paiement_refuser'){const m=String(a.p_motif||'').trim();if(!m)throw new Error('Indiquez un motif.');if(x.statut!=='declare')throw new Error('Ce catalogue n\'attend plus de paiement.');x.statut='refuse';x.motif=m.slice(0,120);jn('paiement_refuse',x.serie+' · '+x.motif);if(NIV>=2)equipe();return{statut:'refuse'}}}
  window.rpc=async function(f,a){a=a||{};
+  /* 1.30 aperçu : Tâches et statuts */
+  if(f==='admin_demandes'){if(NIV<1)non();const me=MOI[DR];return DMD.filter(x=>x.statut!=='fait'||Date.now()-new Date(x.maj_le)<7*Dd).map(x=>{const p=x.pris_id?mb(x.pris_id):null;return Object.assign({},x,{pris_par:p?p.nom:null,pris_niveau:p?LVL(p.role):null,modifiable:!p||p.id===me||LVL(p.role)<NIV})})}
+  if(f==='admin_demande_maj'){if(NIV<1)non();const x=DMD.find(d=>d.ref===String(a.p_ref).toUpperCase());if(!x)throw new Error('demande');const p=x.pris_id?mb(x.pris_id):null;
+   if(p&&p.id!==MOI[DR]&&LVL(p.role)>=NIV)throw new Error('niveau');if(!/^(a_faire|en_cours|fait)$/.test(a.p_statut))throw new Error('statut');
+   x.statut=a.p_statut;x.pris_id=a.p_statut==='a_faire'?null:MOI[DR];const r=(a.p_reponse||'').trim();if(r)x.reponse=r.slice(0,300);x.maj_le=new Date().toISOString();jn('demande_'+a.p_statut,x.ref+' · '+x.rubrique);return{ref:x.ref,statut:x.statut}}
+  if(f==='admin_verif_valider'){if(NIV<1)non();const i=V.findIndex(v=>v.tel===a.p_tel&&v.code===a.p_code);if(i<0)return false;VOK[a.p_tel]=1;V.splice(i,1);jn('numero_valide',a.p_tel);return true}
+  if(f==='admin_statuts'){if(NIV<1)non();return Object.keys(STD).map(k=>({compte:k,statut:STD[k]}))}
+  if(f==='admin_statut_changer'){if(NIV<3)throw new Error('niveau');if(!/^(actif|inactif|testeur)$/.test(a.p_statut))throw new Error('statut');const x=C.find(c=>c.id===a.p_compte);if(!x)throw new Error('compte');
+   const o=STD[x.id]||'actif';if(o===a.p_statut)return{statut:o,change:false};STD[x.id]=a.p_statut;
+   STH.unshift({le:new Date().toISOString(),client:'VG-'+String(C.indexOf(x)+1).padStart(5,'0'),boutique:x.boutique,ancien:o,nouveau:a.p_statut,motif:(a.p_motif||'').trim()||null,par:mb(MOI[DR]).nom});jn('statut_'+a.p_statut,x.boutique);return{statut:a.p_statut,change:true,ancien:o}}
+  if(f==='admin_statuts_hist'){if(NIV<2)throw new Error('niveau');return STH}
   if(f==='admin_assistance'){const m=mb(MOI[DR]);FD.unshift({quand:new Date().toISOString(),par_id:m.id,par:m.nom,par_role:m.role,boutique:a.p_boutique,client:a.p_client,objet:a.p_objet,note:a.p_note});jn('assistance',a.p_objet+' · '+a.p_client);if(NIV>=2)equipe();return true}
   /* 1.26 aperçu : catalogues payants, rejoue les règles du serveur (niveaux, montant exact, motif) */
   if(/^admin_(wave|catalogues|vendeurs|catalogues_chiffres|paiement_confirmer|paiement_refuser|tarifs)$/.test(f))return CATD(f,a);
