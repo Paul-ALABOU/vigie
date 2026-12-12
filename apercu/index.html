@@ -1743,8 +1743,9 @@ async function catRefresh(force){const L=(P().cats||[]).filter(k=>k.id&&(k.st===
   if(ok.length)toast(`Catalogue « ${ok[0]} » débloqué ✓ Ouvrez-le dans « Mes catalogues envoyés ».`);if(view==='catalogue')render()}catch(e){console.warn(e)}}
 
 function bnInd(){const bn=document.getElementById('bnav'),ind=bn&&bn.querySelector('.bn-ind');if(!ind)return;const b=bn.querySelector('button.on'),sv=b&&b.querySelector('svg');
- if(!b||b.classList.contains('bc')||!sv||!bn.offsetParent){ind.style.opacity=0;return}
- const r0=bn.getBoundingClientRect(),r=sv.getBoundingClientRect();ind.style.width=r.width+'px';ind.style.height=r.height+'px';ind.style.transform=`translate(${Math.round(r.left-r0.left-bn.clientLeft)}px,${Math.round(r.top-r0.top-bn.clientTop)}px)`;ind.style.opacity=1}
+ if(!b||b.classList.contains('bc')||!sv||!bn.getClientRects().length||getComputedStyle(ind).display==='none'){ind.style.opacity=0;return}
+ const r0=bn.getBoundingClientRect(),r=sv.getBoundingClientRect(),w=sv.offsetWidth,h=sv.offsetHeight,cx=r.left+r.width/2-r0.left-bn.clientLeft+bn.scrollLeft,cy=r.top+r.height/2-r0.top-bn.clientTop;
+ ind.style.width=w+'px';ind.style.height=h+'px';ind.style.transform=`translate(${Math.round(cx-w/2)}px,${Math.round(cy-h/2)}px)`;ind.style.opacity=1}
 addEventListener('resize',()=>{clearTimeout(window._bni);window._bni=setTimeout(bnInd,120)});
 function catMark(x,T,o){x.save();x.globalAlpha=.75;bk(x,o?'Catalogue créé avec VIGIE':(PDFD_C&&/^VC-/.test(PDFD_C)?'Catalogue n° '+PDFD_C+'  ·  ':'')+'VIGIE',BW/2,1908,20,600,T?T.mu:PK.mut,BW-112,'center',1,0,2);x.restore()}
 function catSan(x){const o={};if(/^[a-z0-9]{12}$/.test(String(x.id||'')))o.id=String(x.id);if(x.k)o.k=S_(x.k,30);if(x.s)o.s=1;if(x.w)o.w=1;const vd=N_(x.vd);if(vd>=1&&vd<=30)o.vd=Math.round(vd);const pp=N_(x.pp);if(pp>=1&&pp<=40)o.pp=Math.round(pp);
@@ -2792,7 +2793,7 @@ function drawNav(){
  if(act){ind.style.opacity=1;ind.style.left=(act.offsetLeft+12)+'px';ind.style.width=(act.offsetWidth-24)+'px'}else ind.style.opacity=0;
  const bn=document.getElementById('bnav');
  if(bn.dataset.built!==NK){bn.innerHTML=NV().map(([k,l])=>k==='catalogue'?`<button data-v="${k}" class="bc" onclick="go('${k}')">${ic(k)}<span class="bc-l">Votre catalogue</span></button>`:`<button data-v="${k}" onclick="go('${k}')">${ic(k)}${NK==='s'?NAVLBL[k]:k==='params'?'Réglages':k==='commandes'?'<span class="bl">Commandes</span><span class="bs">Commande</span>':k==='catalogue'?'<span class="bl">Catalogue</span><span class="bs">Catal.</span>':l.split(' ')[0]}</button>`).join('')+'<span class="bn-ind" aria-hidden="true"></span>';bn.dataset.built=NK;bn.classList.toggle('simple',NK==='s')}
- bn.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));requestAnimationFrame(bnInd);
+ bn.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));requestAnimationFrame(bnInd);setTimeout(bnInd,500);
  document.getElementById('sideCo').innerHTML='<b>'+esc(D.entreprise.nom)+'</b>'+esc(CUR?CUR.name:(D.entreprise.ville||''));
  const ab=document.getElementById('accBtn');if(ab)ab.innerHTML=CUR?`<span class="av sm" style="background:${COL_(CUR.color)}" title="${esc(CUR.name)}">${esc(initials(CUR.name))}</span>`:'';
 }
@@ -3885,7 +3886,10 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
 {const q=new URLSearchParams(location.search),c=q.get('couleur');if(/^(orange|or)$/.test(c||''))document.body.classList.add('c-'+c);const pal=q.get('palette')||'luxe';if(pal==='confiance'){document.body.classList.add('th-a');pisteCat('a')}else if(pal==='luxe'){document.body.classList.add('th-b');pisteCat('b')}else if(pal==='creme')document.body.classList.add('f-creme');else if(pal==='nuit')document.body.classList.add('t-nuit');else if(pal==='bleu')document.body.classList.add('p-vif')}
 
 /* ===== APERÇU 1.26 : serveur de catalogue simulé (rien n'est envoyé) ===== */
-function demoVit(){const v=new URLSearchParams(location.search).get('vitrine'),e=D.entreprise;
+function demoVit(){const q=new URLSearchParams(location.search),v=q.get('vitrine'),e=D.entreprise,na=Math.min(60,parseInt(q.get('articles'),10)||0);
+ /* aperçu : plus d'articles pour essayer un catalogue payant (?articles=30) */
+ if(na>D.produits.length){const B0=D.produits.filter(p=>p.actif),CT=['Alimentation','Boissons','Hygiène','Maison','Beauté','Bébé'],SF=['','format familial','lot de 3','grand modèle','promo','édition fêtes'];let i=0;
+  while(D.produits.length<na){const p0=B0[i%B0.length],k=Math.floor(i/B0.length)+1,p=JSON.parse(JSON.stringify(p0));p.id='pa'+i;p.nom=p0.nom+' '+(SF[k%SF.length]||('n° '+k));p.cat=CT[(i+k)%CT.length];p.vente=Math.round((p0.vente||500)*(1+k*.15)/50)*50;delete p.promo;delete p.ref;D.produits.push(p);i++}}
  if(v==='logo'){try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#7A1E48';x.beginPath();x.arc(128,128,128,0,7);x.fill();x.strokeStyle='#F2C6D8';x.lineWidth=10;x.beginPath();x.arc(128,128,104,0,7);x.stroke();
   x.fillStyle='#fff';x.font='700 104px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('BA',128,122);x.font='700 22px sans-serif';x.fillText('DEPUIS 2019',128,196);e.logo=c.toDataURL('image/png')}catch(_){}}
  else if(v==='phare'){e.logo='';const p=D.produits.find(p=>p.actif&&p.photo);if(p)P().phare=p.id}
