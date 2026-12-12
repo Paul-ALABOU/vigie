@@ -163,7 +163,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 <div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button></div>
 <div class="sheet" id="sh" hidden role="dialog" aria-modal="true" aria-labelledby="sh_t"><div class="sh-in"><div class="sh-h"><h2 id="sh_t">Mon panier</h2><button type="button" class="sh-x" id="sh_x" aria-label="Fermer">×</button></div><div id="sh_b"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
+<div class="foot" id="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
 <script src="../../livre/page-flip.browser.js"></script>
 <script>
 {
@@ -173,7 +173,7 @@ const safeUrl=u=>/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(String(u||''))?
 /* 1.25 : registre des catalogues de VIGIE (lecture seule : numéro vérifié et nom de la boutique) */
 const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
 async function registre(id){try{const r=await fetch(SB.url+'/rest/v1/rpc/catalogue_info',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:id}),cache:'no-store'});
- if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j))return null;const x=j[0];if(!x)return{ok:false};const t=String(x.tel||'');return/^\d{8,15}$/.test(t)?{ok:true,tel:t,bloque:!!x.bloque,shop:String(x.boutique||'').slice(0,80),verifie:x.verifie===true}:null}catch(e){return null}}
+ if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j))return null;const x=j[0];if(!x)return{ok:false};const t=String(x.tel||'');return/^\d{8,15}$/.test(t)?{ok:true,tel:t,bloque:!!x.bloque,shop:String(x.boutique||'').slice(0,80),verifie:x.verifie===true,serie:/^VC-\d{6}$/.test(x.serie||'')?x.serie:'',max:Number.isInteger(x.pages_max)&&x.pages_max>0?x.pages_max:0}:null}catch(e){return null}}
 function fail(t,d){$('load').remove();$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p></div>`}
 /* d'où vient le catalogue : #c=<nuage>/<identifiant> (catalogue partagé) ou ?demo */
 /* commande passée par un agent VIGIE pour un client (lien du back office) */
@@ -195,6 +195,9 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  /* numéro vérifié : on ne fait pas confiance au numéro écrit dans le fichier */
  let vf=null;if(src.id){vf=await registre(src.id);if(vf&&vf.ok&&vf.bloque)return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.')}
  if(src.verif)vf=src.verif;
+ /* 1.26 : jamais plus de pages que ce qui a été réglé, et numéro de série du catalogue (registre VIGIE d'abord) */
+ if(vf&&vf.ok&&vf.max&&d.pages.length>vf.max)d.pages=d.pages.slice(0,vf.max);
+ {const sr=(vf&&vf.ok&&vf.serie)||(!src.id&&/^VC-\d{6}$/.test(d.code||'')?d.code:'');if(sr){$('foot').firstChild.textContent='Catalogue n° '+sr+' · créé avec '}}
  const shop=String((vf&&vf.ok&&vf.shop)||d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){const A=d.col.a,G=ok(d.col.g)?d.col.g:'#C2A46B';document.querySelectorAll('style').forEach(t=>{t.textContent=t.textContent.replace(/#0E4D3C/gi,A).replace(/#C2A46B/gi,G)});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=A}}catch(e){}
  let wa=safeUrl(d.wa);if(vf&&vf.ok){const q=(wa.match(/[?&]text=[^&]*/)||[''])[0].replace(/^&/,'?');wa=`https://wa.me/${vf.tel}${q}`}
  if(vf&&!(vf.ok&&vf.verifie)){const v=$('vrf');v.textContent='Numéro non vérifié par VIGIE : rien ne prouve que ce numéro est celui de la boutique. Ne payez rien avant d\'avoir parlé avec le vendeur.';v.hidden=false}
@@ -289,7 +292,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   if(dn>0){const b=$('cartb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(say)toast(`${q.n} ajouté au panier`)}
   if(!$('sh').hidden)(T.v==='recap'?recap:view)()}
  function msg(){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
-  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${/^CAT-[\w-]{4,12}$/.test(d0.code||'')?'\nCatalogue : '+d0.code:''}\n\nMerci de me confirmer la disponibilité.`}
+  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?'\nCatalogue : '+d0.code:''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
  function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}

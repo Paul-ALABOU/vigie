@@ -81,6 +81,9 @@ td{padding:10px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fo
  .wrap{margin-left:0}header{padding:16px 14px 4px}header h1{font-size:20px}main{padding:10px 14px 30px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi b{font-size:24px}}
 @media(max-width:860px){.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}.nav{flex:1}}
 @media(max-width:600px){.brand b{display:none}.nav a.on span{display:none}.side .outb{font-size:0;padding:9px 11px}.side .outb::after{content:'Quitter';font-size:13px}}
+.cst{display:inline-block;border-radius:99px;font-size:12px;font-weight:700;padding:3px 9px;background:#EEF1EF;color:#4A5751;white-space:nowrap}.cst.declare{background:#FFF1D6;color:#8A5A00}.cst.paye{background:#E3F1EA;color:#0E4D3C}.cst.refuse{background:#FBE4E1;color:#9B2C1F}.cst.a_payer{background:#F3EEDF;color:#7A5F2B}
+.ctar{display:grid;grid-template-columns:auto 90px auto 110px auto;gap:8px;align-items:center;max-width:520px;margin:6px 0}.ctar input{padding:8px 10px}
+#ckp{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){#ckp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.n1 [data-min="2"],body.n1 [data-min="3"],body.n2 [data-min="3"]{display:none!important}
 .lock{display:none;font-size:12.5px}body.n1 .lock,body.n2 .lock{display:block;margin:-4px 0 10px}
 .niv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px}
@@ -115,6 +118,7 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
   <a href="#versions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg><span>Versions</span></a>
   <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
   <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
+  <a href="#catalogues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Catalogues</span><em id="cbadge" hidden></em></a>
   <a href="#missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Missions</span></a>
   <a href="#comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Comptes</span></a>
   <a href="#equipe" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Équipe</span></a>
@@ -165,6 +169,24 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
    <div data-min="2"><h2 style="margin-top:18px">Code de déblocage</h2>
    <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
    <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div></div>
+  </div>
+  <div class="card sec" id="catalogues">
+   <h2>Catalogues et paiements <span class="mut" id="ctn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <div class="kpis" id="ckp" data-min="2"></div>
+   <h3>Paiements Wave à confirmer</h3>
+   <p class="note" style="margin:0 0 10px">Le vendeur paie par Wave au numéro ci-dessous et écrit le numéro du catalogue (VC-…) dans le motif. <b>Confirmez seulement après avoir vu l'argent arriver sur ce compte Wave, du montant exact, avec ce numéro de catalogue.</b> Le catalogue se débloque alors chez le vendeur. Si rien n'est arrivé, refusez avec un motif : le vendeur le voit.</p>
+   <div class="tools"><input id="cww" inputmode="tel" placeholder="Numéro Wave qui reçoit les paiements (ex. 2250700000000)"><button class="l" id="cws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro, confirmer ou refuser un paiement.</p>
+   <div class="tw"><table><thead><tr><th>Catalogue</th><th>Boutique</th><th>Pages d'articles</th><th>Montant attendu</th><th>Réf. Wave donnée</th><th>Déclaré</th><th data-min="3"></th></tr></thead><tbody id="cpb"></tbody></table></div>
+   <h3>Tous les catalogues</h3>
+   <div class="tools"><input id="cq" placeholder="Rechercher : n° de catalogue, n° client, boutique, numéro, réf. Wave"><select id="cs"><option value="">Tous les états</option><option value="a_payer">À payer</option><option value="declare">Paiement déclaré</option><option value="paye">Payés</option><option value="refuse">Refusés</option><option value="gratuit">Gratuits</option></select></div>
+   <div class="tw"><table><thead><tr><th>N° catalogue</th><th>N° client</th><th>Boutique</th><th>Titre</th><th>Pages d'articles</th><th>État</th><th>Payé</th><th>Créé</th></tr></thead><tbody id="cab"></tbody></table></div>
+   <h3>Catalogues par vendeur</h3>
+   <div class="tools"><input id="cvq" placeholder="Rechercher : n° client, boutique, numéro"></div>
+   <div class="tw"><table><thead><tr><th>N° client</th><th>Boutique</th><th>Numéro</th><th>Catalogues</th><th>Payants</th><th>En attente</th><th data-min="2">Encaissé</th><th>Dernier</th></tr></thead><tbody id="cvb"></tbody></table></div>
+   <div data-min="3"><h3>Tarifs</h3>
+   <p class="note" style="margin:0 0 8px">Seules les pages d'articles comptent (la couverture, le sommaire, les coups de cœur et la dernière page sont offerts). Limite : 20 pages d'articles. Un prix à 0 = gratuit.</p>
+   <div id="ctr"></div><div class="tools"><button class="l" id="cta">Ajouter une tranche</button><button id="cts">Enregistrer les tarifs</button></div></div>
+   <p class="note">Le numéro de série du catalogue (VC-…) est écrit en bas de chaque page et dans le catalogue en ligne : le client et le vendeur le voient. Le numéro client (VG-…) n'apparaît qu'ici.</p>
   </div>
   <div class="card sec" id="missions">
    <h2>Missions auprès des boutiques</h2>
@@ -227,7 +249,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK=null,EXP=0,C=[],I=[],sortK='cree_le',sortD=-1;
 async function req(path,o={}){const r=await fetch(SB.url+path,{method:o.m||(o.json?'POST':'GET'),headers:Object.assign({apikey:SB.key},TOK?{Authorization:'Bearer '+TOK}:{},o.json?{'Content-Type':'application/json'}:{},o.h||{}),body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'});
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){let em=(j&&(j.msg||j.message||j.error_description||j.err))||('Erreur '+r.status);em={niveau:'Votre niveau ne permet pas cette action.',soi:'Vous ne pouvez pas agir sur votre propre compte.',email:'Adresse e-mail invalide.',role:'Niveau inconnu.',limite:'Limite du jour atteinte : réessayez demain.',client:'Indiquez le client.',boutique:'Boutique introuvable ou retirée.',numero:'Numéro invalide.'}[em]||em;const e=new Error(em);e.status=r.status;throw e}return j}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){let em=(j&&(j.msg||j.message||j.error_description||j.err))||('Erreur '+r.status);em={niveau:'Votre niveau ne permet pas cette action.',soi:'Vous ne pouvez pas agir sur votre propre compte.',email:'Adresse e-mail invalide.',role:'Niveau inconnu.',limite:'Limite du jour atteinte : réessayez demain.',client:'Indiquez le client.',boutique:'Boutique introuvable ou retirée.',numero:'Numéro invalide.',montant:'Le montant ne correspond pas au prix du catalogue : rien n\'a été confirmé.',statut:'Ce catalogue n\'attend plus de paiement.',motif:'Indiquez un motif.',tarifs:'Tarifs invalides : pages croissantes de 1 à 40, prix entiers.',catalogue:'Catalogue introuvable.'}[em]||em;const e=new Error(em);e.status=r.status;throw e}return j}
 async function all(path){let out=[],from=0;for(;;){const part=await req(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+from);out=out.concat(part||[]);if(!part||part.length<1000)break;from+=1000}return out}
 async function link(){const e=$('le'),m=$('em').value.trim();e.textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return e.textContent='Entrez une adresse e-mail.';$('lk').disabled=true;
  try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:false}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez « Log In ». Le lien reste valable 24 heures ; seul le dernier lien demandé fonctionne.'}
@@ -256,7 +278,7 @@ async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp
   document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
    try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
  }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();if(NIV>=2)equipe()}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();cats();if(NIV>=2)equipe()}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
@@ -384,6 +406,33 @@ $('eqa').onclick=async()=>{const m=$('eqem').value.trim().toLowerCase(),nm=$('eq
  if(!confirm('Donner l\'accès « '+RL[r]+' » à '+m+' ?'))return;$('eqa').disabled=true;try{await invite(m,nm,r);$('eqem').value='';$('eqnm').value='';alert('Accès donné ✓ '+m+' peut entrer avec « Recevoir un lien de connexion ».');equipe()}catch(e){alert(e.message)}finally{$('eqa').disabled=false}};
 function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent='';document.body.classList.remove('n1','n2','n3');document.body.classList.add('anon')}
 $('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;$('dv').onchange=devs;document.querySelectorAll('.vsel .seg button').forEach(b=>b.onclick=()=>{VMODE=b.dataset.v;$('dv').value=VMODE==='new'?'new':'all';paint()});lastVer().then(v=>{VJ=v;if(TOK&&!$('app').hidden&&I.length)paint()});setInterval(()=>{if(0&&TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
+/* 1.26 : catalogues payants (Wave), numéros de série, catalogues par vendeur */
+let CA=[],CP=[],CV=[],CT=[];const CST={gratuit:'Gratuit',a_payer:'À payer',declare:'Paiement déclaré',paye:'Payé',refuse:'Refusé'};
+const fmF=n=>nf(n||0)+' F',telA=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):(t||'');
+async function cats(){try{const[w,p,a,v,k,t]=await Promise.all([rpc('admin_wave',{p_tel:null}),rpc('admin_catalogues',{p_statut:'declare',p_q:''}),rpc('admin_catalogues',{p_statut:$('cs').value||null,p_q:$('cq').value.trim()}),rpc('admin_vendeurs',{p_q:$('cvq').value.trim()}),NIV>=2?rpc('admin_catalogues_chiffres'):Promise.resolve(null),rpc('admin_tarifs',{p_tarifs:null})]);
+  if(document.activeElement!==$('cww'))$('cww').value=w||'';CP=p||[];CA=a||[];CV=v||[];if(!$('ctr').contains(document.activeElement))CT=Array.isArray(t)?t:[];paintCat(k)}
+ catch(e){$('ctn').textContent='· indisponible (base pas encore en 1.26)';$('cbadge').hidden=true}}
+function paintCat(k){$('ctn').textContent='· '+CP.length+' paiement(s) à confirmer';$('cbadge').textContent=CP.length;$('cbadge').hidden=!CP.length;
+ if(k)$('ckp').innerHTML=[['Catalogues créés',nf(k.total),'',0],['Payants',nf(k.payants),'',0],['À confirmer',nf(k.attente),nf(k.a_payer)+' pas encore réglé(s)',0],['Encaissé',fmF(k.encaisse),fmF(k.encaisse_mois)+' ce mois-ci',1]].map(([a,b,c,h])=>`<div class="card kpi${h?' hi':''}"><small>${a}</small><b>${esc(b)}</b>${c?`<i>${esc(c)}</i>`:''}</div>`).join('');
+ const pg=x=>x.pages_ok>=x.pages?nf(x.pages):nf(x.pages_ok)+' / '+nf(x.pages);
+ $('cpb').innerHTML=CP.map((x,i)=>`<tr><td><b>${esc(x.serie)}</b><br><span class="mut">${esc(x.titre||'')}</span></td><td>${esc(x.boutique||'')}<br><span class="mut">${esc(telA(x.tel))} · ${esc(x.client||'')}</span></td><td>${nf(x.pages)}</td><td><b>${fmF(x.prix)}</b></td><td>${esc(x.wave_ref||'—')}</td><td>${x.declare_le?rel(x.declare_le):''}</td><td data-min="3"><button data-i="${i}" class="cok">Confirmer</button> <button data-i="${i}" class="l cno">Refuser</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">Aucun paiement à confirmer.</td></tr>';
+ $('cab').innerHTML=CA.map(x=>`<tr><td><b>${esc(x.serie||'')}</b></td><td>${esc(x.client||'')}</td><td>${esc(x.boutique||'')}<br><span class="mut">${esc(telA(x.tel))}</span></td><td>${esc(x.titre||'')}</td><td>${pg(x)}</td><td><span class="cst ${esc(x.statut)}">${esc(CST[x.statut]||x.statut)}</span>${x.statut==='a_payer'||x.statut==='declare'?'<br><span class="mut">'+fmF(x.prix)+'</span>':''}${x.motif?'<br><span class="mut">'+esc(x.motif)+'</span>':''}</td><td>${x.montant_paye?fmF(x.montant_paye)+(x.paye_par?'<br><span class="mut">par '+esc(x.paye_par)+'</span>':''):'—'}</td><td>${x.cree_le?rel(x.cree_le):''}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aucun catalogue.</td></tr>';
+ $('cvb').innerHTML=CV.map(x=>`<tr><td><b>${esc(x.client||'')}</b></td><td>${esc(x.boutique||'')}${x.verifie?' <span class="ok">✓</span>':''}</td><td>${esc(telA(x.tel))}</td><td><b>${nf(x.catalogues)}</b></td><td>${nf(x.payes)}</td><td>${+x.en_attente?'<span class="warn">'+nf(x.en_attente)+'</span>':'0'}</td><td data-min="2">${fmF(x.encaisse)}</td><td>${x.dernier?rel(x.dernier):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aucun vendeur.</td></tr>';
+ paintTar();
+ document.querySelectorAll('.cok').forEach(b=>b.onclick=async()=>{const x=CP[+b.dataset.i],m=prompt('Montant reçu sur Wave pour '+x.serie+' (en F CFA, chiffres seulement).\nAttendu : '+nf(x.prix)+' F'+(x.wave_ref?'\nRéf. donnée par le vendeur : '+x.wave_ref:''));if(m==null)return;const n=parseInt(String(m).replace(/\D/g,''),10);
+  if(n!==x.prix)return alert('Montant différent de '+nf(x.prix)+' F : rien n\'a été confirmé. Si le vendeur n\'a pas tout payé, refusez avec un motif.');
+  if(!confirm('Vous avez bien vu '+nf(n)+' F arriver sur le compte Wave pour '+x.serie+' ('+(x.boutique||telA(x.tel))+') ?\nLe catalogue sera débloqué chez le vendeur.'))return;b.disabled=true;
+  try{await rpc('admin_paiement_confirmer',{p_serie:x.serie,p_montant:n});alert('Paiement confirmé ✓ '+x.serie+' est débloqué.');cats()}catch(e){alert(e.message);b.disabled=false}});
+ document.querySelectorAll('.cno').forEach(b=>b.onclick=async()=>{const x=CP[+b.dataset.i],m=prompt('Pourquoi refuser le paiement de '+x.serie+' ? Le vendeur verra ce motif.','Aucun paiement reçu avec ce numéro');if(m==null)return;if(!m.trim())return alert('Indiquez un motif.');b.disabled=true;
+  try{await rpc('admin_paiement_refuser',{p_serie:x.serie,p_motif:m.trim().slice(0,120)});alert('Paiement refusé. Le vendeur peut repayer ou déclarer à nouveau.');cats()}catch(e){alert(e.message);b.disabled=false}})}
+function paintTar(){if($('ctr').contains(document.activeElement))return;let pv=0;$('ctr').innerHTML=CT.map((r,i)=>{const de=pv+1;pv=r[0];return`<div class="ctar"><span class="mut">De ${de} à</span><input type="number" min="1" max="40" step="1" data-i="${i}" data-k="0" value="${esc(r[0])}"><span class="mut">pages :</span><input type="number" min="0" step="500" data-i="${i}" data-k="1" value="${esc(r[1])}"><button class="l" data-d="${i}" aria-label="Retirer cette tranche">×</button></div>`}).join('')||'<p class="mut">Aucun tarif.</p>';
+ $('ctr').querySelectorAll('input').forEach(n=>n.oninput=()=>{CT[+n.dataset.i][+n.dataset.k]=parseInt(n.value,10)});$('ctr').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{CT.splice(+b.dataset.d,1);paintTar()})}
+$('cta').onclick=()=>{const l=CT[CT.length-1];CT.push([Math.min(40,(l?l[0]:0)+1),l?l[1]:0]);paintTar()};
+$('cts').onclick=async()=>{const t=CT.map(r=>[parseInt(r[0],10),parseInt(r[1],10)]);if(!t.length||t.some((r,i)=>!(r[0]>=1&&r[0]<=40&&r[1]>=0&&(!i||r[0]>t[i-1][0]))))return alert('Tarifs invalides : pages croissantes de 1 à 40, prix entiers.');
+ if(!confirm('Nouveaux tarifs :\n'+t.map((r,i)=>'De '+(i?t[i-1][0]+1:1)+' à '+r[0]+' pages : '+(r[1]?nf(r[1])+' F':'gratuit')).join('\n')+'\n\nIls s\'appliquent aux prochains catalogues. Enregistrer ?'))return;
+ try{await rpc('admin_tarifs',{p_tarifs:t});alert('Tarifs enregistrés ✓');document.activeElement.blur();cats()}catch(e){alert(e.message)}};
+$('cws').onclick=async()=>{const t=telN($('cww').value);if(!t)return alert('Numéro invalide.');if(!confirm('Les vendeurs paieront désormais au '+telA(t)+' par Wave. Confirmer ?'))return;try{await rpc('admin_wave',{p_tel:t});alert('Numéro Wave enregistré ✓');cats()}catch(e){alert(e.message)}};
+{let ct;const deb=()=>{clearTimeout(ct);ct=setTimeout(cats,350)};$('cq').oninput=deb;$('cvq').oninput=deb;$('cs').onchange=cats}
 $('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
 $('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
  try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
@@ -411,7 +460,7 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
   $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
   $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
   document.querySelectorAll('.vok').forEach(b=>b.onclick=()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;VOK[x.tel]=1;V.splice(+b.dataset.i,1);jn('numero_valide',x.tel);verifs();paint();if(NIV>=2)equipe()})};
- window.load=async function(){await verifs();paint();missions();if(NIV>=2)equipe()};
+ window.load=async function(){await verifs();paint();missions();cats();if(NIV>=2)equipe()};
  /* ---- équipe d'exemple ; les règles du serveur sont rejouées ici pour l'aperçu ---- */
  let DR='chef';const ago_=m=>new Date(now-m*6e4).toISOString(),LVL=r=>({agent:1,manager:2,chef:3}[r]||0);
  const EQD=[{id:'m1',email:'admin@vigie.app',nom:'Paul',role:'chef',ajoute_le:new Date(now-30*Dd).toISOString(),vu_le:ago_(2)},
@@ -451,8 +500,25 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
  window.missions=async function(){const q=$('mbq').value.trim().toLowerCase();MB=BQ.filter(x=>!q||x.boutique.toLowerCase().includes(q)||x.tel.includes(q)).sort((a,b)=>b.verifie-a.verifie);
   MF=FD.filter(x=>voit(x.par_id,x.par_role));MJ=NIV===1?JD.filter(x=>x.par_id===MOI[DR]&&x.quand.slice(0,10)===today()).sort((a,b)=>b.quand<a.quand?-1:1):[];paintMis()};
  window.boutiques=window.missions;
+
+ let WAVE='2250700000099',TAR=[[3,0],[6,2000],[7,3000],[20,5000]];const prixP=p=>{for(const t of TAR)if(p<=t[0])return t[1];return null};
+ const CAD=[];[['VC-000042','Boutique Awa',0,'Nouveautés décembre',5,'paye',2000,'',10],['VC-000043','Chez Moussa',1,'Promo Noël',9,'declare',0,'TX7HG2K9',2],['VC-000044','Elegance Mode',2,'Collection femme',2,'gratuit',0,'',6],
+  ['VC-000045','Tech Store',4,'Téléphones',7,'a_payer',0,'',1],['VC-000046','Boutique Awa',0,'Sacs et bijoux',3,'gratuit',0,'',4],['VC-000047','Beauté Divine',6,'Soins visage',14,'declare',0,'',0.2],['VC-000048','Pharma Plus',3,'Parapharmacie',6,'refuse',0,'ABC123',3]]
+  .forEach(([sr,bq,bi,ti,pg,st,mp,wr,dj])=>{const px=st==='gratuit'?0:(st==='paye'?0:prixP(pg));CAD.push({serie:sr,id:'demo'+sr.slice(3),titre:ti,boutique:bq,tel:B[bi][2],client:'VG-'+String(bi+1).padStart(5,'0'),pages:pg,pages_ok:st==='paye'||st==='gratuit'?pg:3,prix:px,montant_paye:mp,statut:st,wave_ref:wr||null,motif:st==='refuse'?'Aucun paiement reçu avec ce numéro':null,cree_le:new Date(now-dj*Dd-H).toISOString(),declare_le:st==='declare'||st==='refuse'?new Date(now-dj*Dd).toISOString():null,paye_le:st==='paye'?new Date(now-dj*Dd+H).toISOString():null,paye_par:st==='paye'?'Paul':null})});
+ function CATD(f,a){const need=n=>{if(NIV<n)non()};
+  if(f==='admin_wave'){need(a.p_tel==null?1:3);if(a.p_tel!=null){const t=String(a.p_tel).replace(/\D/g,'');if(!/^\d{8,15}$/.test(t))throw new Error('Numéro invalide.');WAVE=t;jn('numero_wave',t);if(NIV>=2)equipe()}return WAVE}
+  if(f==='admin_tarifs'){need(a.p_tarifs==null?1:3);if(a.p_tarifs!=null){TAR=a.p_tarifs.map(r=>r.slice());jn('tarifs',JSON.stringify(TAR));if(NIV>=2)equipe()}return TAR.map(r=>r.slice())}
+  if(f==='admin_catalogues'){need(1);const q=(a.p_q||'').toLowerCase();return CAD.filter(x=>(!a.p_statut||x.statut===a.p_statut)&&(!q||[x.boutique,x.tel,x.serie,x.client,x.wave_ref].some(v=>String(v||'').toLowerCase().includes(q)))).sort((x,y)=>(y.statut==='declare')-(x.statut==='declare')||(y.cree_le>x.cree_le?1:-1)).map(x=>Object.assign({},x))}
+  if(f==='admin_vendeurs'){need(1);const q=(a.p_q||'').toLowerCase();return B.map((b,i)=>{const L=CAD.filter(x=>x.tel===b[2]);return{client:'VG-'+String(i+1).padStart(5,'0'),boutique:b[0],tel:b[2],verifie:!!VOK[b[2]],catalogues:L.length,payes:L.filter(x=>x.montant_paye>0).length,en_attente:L.filter(x=>x.statut==='declare').length,encaisse:L.reduce((s,x)=>s+x.montant_paye,0),dernier:L.length?L.map(x=>x.cree_le).sort().pop():null}}).filter(x=>!q||[x.boutique,x.tel,x.client].some(v=>String(v).toLowerCase().includes(q))).sort((x,y)=>y.catalogues-x.catalogues)}
+  if(f==='admin_catalogues_chiffres'){need(2);const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);return{total:CAD.length,payants:CAD.filter(x=>x.montant_paye>0).length,attente:CAD.filter(x=>x.statut==='declare').length,a_payer:CAD.filter(x=>x.statut==='a_payer').length,encaisse:CAD.reduce((s,x)=>s+x.montant_paye,0),encaisse_mois:CAD.filter(x=>x.paye_le&&new Date(x.paye_le)>=m0).reduce((s,x)=>s+x.montant_paye,0)}}
+  const x=CAD.find(c=>c.serie===String(a.p_serie||'').toUpperCase());need(3);if(!x)throw new Error('Catalogue introuvable.');
+  if(f==='admin_paiement_confirmer'){if(!['declare','a_payer'].includes(x.statut)||x.prix<=0)throw new Error('Ce catalogue n\'attend plus de paiement.');if(a.p_montant!==x.prix)throw new Error('Le montant ne correspond pas au prix du catalogue : rien n\'a été confirmé.');
+   x.montant_paye+=x.prix;x.prix=0;x.pages_ok=x.pages;x.statut='paye';x.paye_le=new Date().toISOString();x.paye_par=mb(MOI[DR]).nom;x.motif=null;jn('paiement_confirme',x.serie+' · '+a.p_montant+' F');if(NIV>=2)equipe();return{statut:'paye'}}
+  if(f==='admin_paiement_refuser'){const m=String(a.p_motif||'').trim();if(!m)throw new Error('Indiquez un motif.');if(x.statut!=='declare')throw new Error('Ce catalogue n\'attend plus de paiement.');x.statut='refuse';x.motif=m.slice(0,120);jn('paiement_refuse',x.serie+' · '+x.motif);if(NIV>=2)equipe();return{statut:'refuse'}}}
  window.rpc=async function(f,a){a=a||{};
   if(f==='admin_assistance'){const m=mb(MOI[DR]);FD.unshift({quand:new Date().toISOString(),par_id:m.id,par:m.nom,par_role:m.role,boutique:a.p_boutique,client:a.p_client,objet:a.p_objet,note:a.p_note});jn('assistance',a.p_objet+' · '+a.p_client);if(NIV>=2)equipe();return true}
+  /* 1.26 aperçu : catalogues payants, rejoue les règles du serveur (niveaux, montant exact, motif) */
+  if(/^admin_(wave|catalogues|vendeurs|catalogues_chiffres|paiement_confirmer|paiement_refuser|tarifs)$/.test(f))return CATD(f,a);
   if(f==='admin_commande_verifier'){const x=CMD[a.p_ref];return x?[Object.assign({ref:a.p_ref},x)]:[]}
   return null};
  window.commande=async function(id,nm,t){const b=BQ.find(x=>x.id===id),r='VIGIE-C-'+Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');
