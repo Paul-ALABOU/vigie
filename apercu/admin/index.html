@@ -69,19 +69,30 @@ td{padding:10px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fo
  .wrap{margin-left:0}header{padding:16px 14px 4px}header h1{font-size:20px}main{padding:10px 14px 30px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi b{font-size:24px}}
 @media(max-width:860px){.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}.nav{flex:1}}
 @media(max-width:600px){.brand b{display:none}.nav a.on span{display:none}.side .outb{font-size:0;padding:9px 11px}.side .outb::after{content:'Quitter';font-size:13px}}
+body.n1 [data-min="2"],body.n1 [data-min="3"],body.n2 [data-min="3"]{display:none!important}
+.lock{display:none;font-size:12.5px}body.n1 .lock,body.n2 .lock{display:block;margin:-4px 0 10px}
+.niv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.niv>div{border:1px solid var(--line);border-radius:14px;padding:14px;background:#FBFAF7}
+.niv b{font:700 16px var(--serif)}.niv small{display:block;color:var(--mut);margin:2px 0 8px}
+.niv ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}.niv li.non{color:var(--mut);list-style:'–  '}
+.niv>div.moi{border-color:var(--gold);box-shadow:0 0 0 2px #C2A46B33}
+.lv{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#F3EEDF;color:#7A5F2B}.lv.chef{background:var(--p);color:#fff}.lv.manager{background:#E3EFE9;color:var(--p)}
+.eqf{display:grid;grid-template-columns:1fr 1.4fr .9fr auto;gap:8px;margin-bottom:6px}
+@media(max-width:860px){.niv{grid-template-columns:1fr}.eqf{grid-template-columns:1fr}}
 body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
 [hidden]{display:none!important}
 </style>
 </head>
-<body class="anon"><div style="position:sticky;top:0;z-index:9;background:#F3EEDF;color:#6B4F1D;text-align:center;font:700 12px system-ui;padding:5px">Aperçu · données d'exemple, rien n'est envoyé au serveur</div>
+<body class="anon"><div style="position:sticky;top:0;z-index:9;background:#F3EEDF;color:#6B4F1D;text-align:center;font:700 12px system-ui;padding:5px">Aperçu · données d'exemple, rien n'est envoyé au serveur · Voir comme <select id="voir" style="font:700 12px system-ui;padding:2px 6px;border-radius:8px;border:1px solid #D9CBA6;background:#fff;color:#6B4F1D;margin-left:4px"><option value="chef">Chef d'agence</option><option value="manager">Manager</option><option value="agent">Agent</option></select></div>
 <aside class="side" id="side">
  <div class="brand"><i>V</i><div><b>VIGIE</b><small>Back office</small></div></div>
- <div class="me"><div class="av" id="av">A</div><b>Administrateur</b><span id="who"></span></div>
+ <div class="me"><div class="av" id="av">A</div><b id="rl">Administrateur</b><span id="who"></span></div>
  <nav class="nav" id="nav">
   <a href="#tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
   <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
   <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
   <a href="#comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Comptes</span></a>
+  <a href="#equipe" data-min="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Équipe</span></a>
  </nav>
  <div class="sp"></div>
  <button class="outb" id="out" hidden>Se déconnecter</button>
@@ -117,17 +128,32 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
   <div class="card sec" id="vcard">
    <h2>Vérification des numéros <span class="mut" id="vn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
    <p class="note" style="margin:0 0 10px">Le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
-   <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws">Enregistrer</button></div>
+   <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro.</p>
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
-   <h2 style="margin-top:18px">Code de déblocage</h2>
+   <div data-min="2"><h2 style="margin-top:18px">Code de déblocage</h2>
    <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
-   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div>
+   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div></div>
   </div>
   <div class="card sec" id="comptes">
    <h2>Comptes commerçants</h2>
-   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv">Exporter (CSV)</button></div>
+   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv" data-min="2">Exporter (CSV)</button></div>
    <div class="tw"><table><thead><tr><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
+  </div>
+  <div class="card sec" id="equipe" data-min="3">
+   <h2>Équipe du back office <span class="mut" id="eqn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <div class="niv">
+    <div data-r="agent"><b>Agent</b><small>Le travail du jour</small><ul><li>Tableau de bord et appareils</li><li>Liste des comptes (lecture)</li><li>Valider les numéros WhatsApp</li><li class="non">Pas de code de déblocage</li><li class="non">Pas d'export ni de réglages</li></ul></div>
+    <div data-r="manager"><b>Manager</b><small>Tout ce que fait l'agent, plus</small><ul><li>Créer un code de déblocage</li><li>Retirer une vérification</li><li>Exporter les comptes (CSV)</li><li class="non">Pas de réglages ni d'équipe</li></ul></div>
+    <div data-r="chef"><b>Chef d'agence</b><small>Tout, plus</small><ul><li>Numéro WhatsApp de vérification</li><li>Ajouter, changer de niveau ou retirer un membre</li><li>Journal des actions sensibles</li></ul></div>
+   </div>
+   <h2 style="font-size:16px">Ajouter un membre</h2>
+   <div class="eqf"><input id="eqnm" placeholder="Nom (ex. Awa K.)" maxlength="60"><input id="eqem" type="email" placeholder="E-mail du membre"><select id="eqrl"><option value="agent">Agent</option><option value="manager">Manager</option><option value="chef">Chef d'agence</option></select><button id="eqa">Ajouter</button></div>
+   <p class="note" style="margin:0 0 12px">Le membre entre ensuite sur cette page avec « Recevoir un lien de connexion » et son e-mail. Vous ne pouvez pas changer votre propre niveau.</p>
+   <div class="tw"><table><thead><tr><th>Membre</th><th>E-mail</th><th>Niveau</th><th>Ajouté le</th><th>Dernière connexion</th><th></th></tr></thead><tbody id="eqb"></tbody></table></div>
+   <h2 style="margin-top:18px">Journal des actions</h2>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Action</th><th>Numéro ou membre</th></tr></thead><tbody id="jnb"></tbody></table></div>
+   <p class="note">Validations, codes de déblocage, exports, changements de réglage et d'équipe : 200 dernières actions.</p>
   </div>
  </div>
 </main>
@@ -138,7 +164,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK=null,EXP=0,C=[],I=[],sortK='cree_le',sortD=-1;
 async function req(path,o={}){const r=await fetch(SB.url+path,{method:o.m||(o.json?'POST':'GET'),headers:Object.assign({apikey:SB.key},TOK?{Authorization:'Bearer '+TOK}:{},o.json?{'Content-Type':'application/json'}:{},o.h||{}),body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'});
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description))||('Erreur '+r.status));e.status=r.status;throw e}return j}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){let em=(j&&(j.msg||j.message||j.error_description||j.err))||('Erreur '+r.status);em={niveau:'Votre niveau ne permet pas cette action.',soi:'Vous ne pouvez pas changer votre propre niveau.',email:'Adresse e-mail invalide.',role:'Niveau inconnu.'}[em]||em;const e=new Error(em);e.status=r.status;throw e}return j}
 async function all(path){let out=[],from=0;for(;;){const part=await req(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+from);out=out.concat(part||[]);if(!part||part.length<1000)break;from+=1000}return out}
 async function link(){const e=$('le'),m=$('em').value.trim();e.textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return e.textContent='Entrez une adresse e-mail.';$('lk').disabled=true;
  try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:false}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez « Log In ». Le lien reste valable 24 heures ; seul le dernier lien demandé fonctionne.'}
@@ -156,7 +182,7 @@ async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));
 async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
  try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});$('pw').value='';await enter(j,j.user&&j.user.email)}
  catch(err){e.textContent=err.status===400?'E-mail ou mot de passe incorrect.':err.message}finally{$('go').disabled=false}}
-function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';$('av').textContent=(m||'A').trim().charAt(0).toUpperCase();document.body.classList.remove('anon');load()}
+function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';$('av').textContent=(m||'A').trim().charAt(0).toUpperCase();document.body.classList.remove('anon');setRole().then(load)}
 const rpc=(f,a)=>req('/rest/v1/rpc/'+f,{json:a||{}});
 const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null};
 let V=[],VOK={};
@@ -167,7 +193,7 @@ async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp
   document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
    try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
  }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint()}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();if(NIV>=3)equipe()}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
@@ -206,16 +232,39 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
  const tel=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
  $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Aucun compte pour le moment.</td></tr>'}
-function csv(){const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+async function csv(){try{await exportOk()}catch(e){return alert(e.message)}const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
-function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent='';document.body.classList.add('anon')}
+
+let ROLE='chef',NIV=3,EQ=[],JN=[];const RL={agent:'Agent',manager:'Manager',chef:"Chef d'agence"};
+function applyRole(r){ROLE=RL[r]?r:'chef';NIV={agent:1,manager:2,chef:3}[ROLE];document.body.classList.remove('n1','n2','n3');document.body.classList.add('n'+NIV);
+ $('rl').textContent=RL[ROLE];$('vw').readOnly=NIV<3;document.querySelectorAll('.niv>div').forEach(d=>d.classList.toggle('moi',d.dataset.r===ROLE));if(NIV>=3)equipe()}
+async function setRole(){let r='chef';try{r=await rpc('admin_role')||'chef'}catch(e){}applyRole(r)}
+const JA={numero_valide:'Numéro validé',verification_retiree:'Vérification retirée',code_deblocage:'Code de déblocage créé',numero_whatsapp:'Numéro WhatsApp changé',export_comptes:'Export des comptes',membre_retire:'Membre retiré'};
+const jact=a=>JA[a]||(a.startsWith('niveau_')?'Niveau changé : '+(RL[a.slice(7)]||a.slice(7)):a.startsWith('membre_ajoute_')?'Membre ajouté ('+(RL[a.slice(14)]||a.slice(14))+')':a);
+const jcib=c=>c&&/^225\d{10}$/.test(c)?c.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):(c||'');
+function paintEq(){const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'jamais';
+ const n={agent:0,manager:0,chef:0};EQ.forEach(x=>n[x.role]=(n[x.role]||0)+1);$('eqn').textContent='· '+EQ.length+' membre(s) : '+n.chef+' chef(s) d\'agence, '+n.manager+' manager(s), '+n.agent+' agent(s)';
+ $('eqb').innerHTML=EQ.map((x,i)=>{const moi=x.email&&x.email===$('who').textContent;return`<tr><td><b>${esc(x.nom||'—')}</b>${moi?' <span class="mut">(vous)</span>':''}</td><td>${esc(x.email||'')}</td><td>${moi?`<span class="lv ${x.role}">${RL[x.role]}</span>`:`<select data-i="${i}" class="eqr">${['agent','manager','chef'].map(r=>`<option value="${r}"${r===x.role?' selected':''}>${RL[r]}</option>`).join('')}</select>`}</td><td>${fd(x.ajoute_le)}</td><td>${fd(x.vu_le)}</td><td>${moi?'':`<button class="l eqx" data-i="${i}">Retirer</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Aucun membre.</td></tr>';
+ $('jnb').innerHTML=JN.map(x=>`<tr><td>${fd(x.quand)}</td><td>${esc(x.par||'')}</td><td>${esc(jact(x.action))}</td><td>${esc(jcib(x.cible))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Aucune action pour l\'instant.</td></tr>';
+ document.querySelectorAll('.eqr').forEach(s=>s.onchange=async()=>{const x=EQ[+s.dataset.i];if(!confirm('Passer '+(x.nom||x.email)+' au niveau « '+RL[s.value]+' » ?')){s.value=x.role;return}
+  try{await eqRole(x.id,s.value);equipe()}catch(e){alert(e.message);s.value=x.role}});
+ document.querySelectorAll('.eqx').forEach(b=>b.onclick=async()=>{const x=EQ[+b.dataset.i];if(!confirm('Retirer '+(x.nom||x.email)+' du back office ? Il ne pourra plus entrer.'))return;
+  try{await eqOut(x.id);equipe()}catch(e){alert(e.message)}})}
+async function equipe(){try{const[e,j]=await Promise.all([rpc('admin_equipe'),rpc('admin_journal')]);EQ=e||[];JN=j||[];paintEq()}catch(e){$('eqn').textContent='· indisponible (base pas encore en 1.25)'}}
+function eqRole(id,r){return rpc('admin_equipe_role',{p_id:id,p_role:r})}
+function eqOut(id){return rpc('admin_equipe_retirer',{p_id:id})}
+async function invite(m,nm,r){await req('/functions/v1/compte',{json:{action:'equipe_inviter',email:m,nom:nm,role:r}})}
+async function exportOk(){await rpc('admin_export');return true}
+$('eqa').onclick=async()=>{const m=$('eqem').value.trim().toLowerCase(),nm=$('eqnm').value.trim(),r=$('eqrl').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return alert('Entrez l\'e-mail du membre.');
+ if(!confirm('Donner l\'accès « '+RL[r]+' » à '+m+' ?'))return;$('eqa').disabled=true;try{await invite(m,nm,r);$('eqem').value='';$('eqnm').value='';alert('Accès donné ✓ '+m+' peut entrer avec « Recevoir un lien de connexion ».');equipe()}catch(e){alert(e.message)}finally{$('eqa').disabled=false}};
+function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent='';document.body.classList.remove('n1','n2','n3');document.body.classList.add('anon')}
 $('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;setInterval(()=>{if(0&&TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
 $('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
 $('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
  try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
 {const A=[...document.querySelectorAll('#nav a')],S=A.map(a=>document.querySelector(a.getAttribute('href')));
- const mark=()=>{let k=0;S.forEach((el,i)=>{if(el&&el.getBoundingClientRect().top<140)k=i});A.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',mark,{passive:true});
+ const mark=()=>{let k=0;S.forEach((el,i)=>{if(el&&el.offsetParent!==null&&el.getBoundingClientRect().top<140)k=i});A.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',mark,{passive:true});
  A.forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})})}
 /* ===== APERÇU : données d'exemple ===== */
 (function(){const now=Date.now(),H=36e5,Dd=864e5,r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -229,10 +278,26 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
  window.verifs=async function(){if(document.activeElement!==$('vw'))$('vw').value=WA;const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
   $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
   $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
-  document.querySelectorAll('.vok').forEach(b=>b.onclick=()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;VOK[x.tel]=1;V.splice(+b.dataset.i,1);verifs();paint()})};
- window.load=async function(){await verifs();paint()};
- $('vws').onclick=()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');WA=t;alert('Numéro de vérification enregistré ✓ (aperçu)')};
- $('dbg').onclick=()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;$('dbr').textContent=C.some(c=>c.tel===t)?'Code à envoyer par WhatsApp à ce numéro : '+String(10000000+Math.floor(Math.random()*9e7))+' (30 minutes, aperçu)':'Aucune boutique avec ce numéro.'};
+  document.querySelectorAll('.vok').forEach(b=>b.onclick=()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;VOK[x.tel]=1;V.splice(+b.dataset.i,1);jn('numero_valide',x.tel);verifs();paint();if(NIV>=3)equipe()})};
+ window.load=async function(){await verifs();paint();if(NIV>=3)equipe()};
+ let DR='chef';const ago_=m=>new Date(now-m*6e4).toISOString();
+ const EQD=[{id:'m1',email:'admin@vigie.app',nom:'Paul',role:'chef',ajoute_le:new Date(now-30*Dd).toISOString(),vu_le:ago_(2)},
+  {id:'m2',email:'koffi.manager@exemple.com',nom:'Koffi',role:'manager',ajoute_le:new Date(now-12*Dd).toISOString(),vu_le:ago_(95)},
+  {id:'m3',email:'awa.agent@exemple.com',nom:'Awa',role:'agent',ajoute_le:new Date(now-6*Dd).toISOString(),vu_le:ago_(40)},
+  {id:'m4',email:'ibrahim.agent@exemple.com',nom:'Ibrahim',role:'agent',ajoute_le:new Date(now-2*Dd).toISOString(),vu_le:null}];
+ const JD=[{quand:ago_(18),par:'Awa',action:'numero_valide',cible:'2250102030405'},{quand:ago_(70),par:'Koffi',action:'code_deblocage',cible:'2250566778899'},
+  {quand:ago_(190),par:'Koffi',action:'export_comptes',cible:null},{quand:ago_(2*1440),par:'Paul',action:'membre_ajoute_agent',cible:'ibrahim.agent@exemple.com'},
+  {quand:ago_(3*1440),par:'Paul',action:'numero_whatsapp',cible:'2250700000000'}];
+ const jn=(a,c)=>JD.unshift({quand:new Date().toISOString(),par:{chef:'Paul',manager:'Koffi',agent:'Awa'}[DR],action:a,cible:c});
+ window.setRole=async function(){applyRole(DR)};
+ window.equipe=async function(){EQ=EQD;JN=JD;paintEq()};
+ window.eqRole=async function(id,r){const x=EQD.find(m=>m.id===id);x.role=r;jn('niveau_'+r,x.email)};
+ window.eqOut=async function(id){const i=EQD.findIndex(m=>m.id===id),x=EQD[i];EQD.splice(i,1);jn('membre_retire',x.email)};
+ window.invite=async function(m,nm,r){EQD.push({id:'m'+Date.now(),email:m,nom:nm,role:r,ajoute_le:new Date().toISOString(),vu_le:null});jn('membre_ajoute_'+r,m)};
+ window.exportOk=async function(){jn('export_comptes',null);if(NIV>=3)equipe();return true};
+ $('voir').onchange=e=>{DR=e.target.value;applyRole(DR);verifs()};
+ $('vws').onclick=()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');WA=t;jn('numero_whatsapp',t);if(NIV>=3)equipe();alert('Numéro de vérification enregistré ✓ (aperçu)')};
+ $('dbg').onclick=()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;if(C.some(c=>c.tel===t)){jn('code_deblocage',t);if(NIV>=3)equipe()}$('dbr').textContent=C.some(c=>c.tel===t)?'Code à envoyer par WhatsApp à ce numéro : '+String(10000000+Math.floor(Math.random()*9e7))+' (30 minutes, aperçu)':'Aucune boutique avec ce numéro.'};
  $('rf').onclick=()=>load();$('out').onclick=()=>alert('Aperçu : la déconnexion est désactivée.');
  TOK='apercu';show('admin@vigie.app');
 })();
