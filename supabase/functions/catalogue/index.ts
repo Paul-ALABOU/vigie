@@ -1,10 +1,12 @@
-// VIGIE 1.25 : fonction serveur « catalogue »
+// VIGIE 1.26 : fonction serveur « catalogue » (1.25 + catalogues payants)
 // Seule une boutique connectée peut mettre un catalogue en ligne. Le serveur réserve l'identifiant
 // du catalogue au nom de la boutique (et de son numéro vérifié), puis signe l'envoi vers Cloudinary.
 // Le lecteur (livre/) affiche le numéro enregistré ici, jamais celui écrit dans le fichier.
 //
 // Secrets : CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (Cloudinary > Settings > API Keys).
 // Côté Cloudinary : passer le preset « vigie_livre » en mode signé (ou le supprimer) pour fermer l'envoi libre.
+// 1.26 : chaque catalogue a un numéro de série (VC-…) et un prix selon ses pages d'articles (tarifs réglés au back office).
+// Les pages au-delà de celles débloquées (gratuites ou payées et confirmées par la direction) ne sont jamais signées.
 // Déploiement : supabase functions deploy catalogue --no-verify-jwt   (la session est vérifiée ici)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -42,14 +44,48 @@ Deno.serve(async (req) => {
   let b: Record<string, any>;
   try { b = await req.json(); } catch { return rep({ err: 'json' }, 400); }
   try {
-    if (b.action === 'signer') {
-      // b.id : identifiant tiré par l'appli ; b.pages : nombre de pages (60 au plus)
+    if (b.action === 'devis') {
+      // b.pages : pages d'articles (couverture, sommaire, coups de cœur et dernière page sont offerts)
       const n = Math.floor(Number(b.pages));
-      if (!idOk(b.id) || !(n >= 1 && n <= 60)) return rep({ err: 'donnees' }, 400);
-      const { data: ok, error } = await admin.rpc('vg_catalogue_reserver', { p_compte: u.id, p_id: b.id });
+      if (!idOk(b.id) || !(n >= 1 && n <= 40)) return rep({ err: 'donnees' }, 400);
+      const { data: e, error } = await admin.rpc('vg_catalogue_devis', { p_compte: u.id, p_id: b.id, p_pages: n, p_titre: String(b.titre || '').slice(0, 60) });
       if (error) throw error;
-      if (!ok) return rep({ err: 'identifiant' }, 409);
-      const key = Deno.env.get('CLOUDINARY_API_KEY')!, sec = Deno.env.get('CLOUDINARY_API_SECRET')!;
+      return rep(e, (e as any)?.err ? 409 : 200);
+    }
+    if (b.action === 'declarer') {
+      if (!idOk(b.id)) return rep({ err: 'donnees' }, 400);
+      const { data: e, error } = await admin.rpc('vg_catalogue_declarer', { p_compte: u.id, p_id: b.id, p_ref: String(b.ref || '').slice(0, 60) });
+      if (error) throw error;
+      return rep(e, (e as any)?.err ? 409 : 200);
+    }
+    if (b.action === 'etat') {
+      const ids: unknown[] = Array.isArray(b.ids) ? b.ids.slice(0, 30) : [b.id];
+      if (!ids.length || !ids.every(idOk)) return rep({ err: 'donnees' }, 400);
+      const out: Record<string, unknown> = {};
+      for (const id of ids as string[]) {
+        const { data: e, error } = await admin.rpc('vg_catalogue_etat', { p_compte: u.id, p_id: id });
+        if (error) throw error;
+        out[id] = e;
+      }
+      return rep({ etats: out });
+    }
+    if (b.action === 'signer') {
+      // b.id : identifiant tiré par l'appli ; b.pages : nombre total d'images (23 au plus : 20 pages d'articles + 3 ou 4 offertes)
+      const n = Math.floor(Number(b.pages));
+      if (!idOk(b.id) || !(n >= 1 && n <= 24)) return rep({ err: 'donnees' }, 400);
+      let { data: ok, error } = await admin.rpc('vg_catalogue_signable', { p_compte: u.id, p_id: b.id, p_total: n });
+      if (error) throw error;
+      if (!ok) {
+        // Appli 1.25 (sans devis) : on fait le devis ici ; seuls les catalogues gratuits passent.
+        const { data: e, error: e2 } = await admin.rpc('vg_catalogue_devis', { p_compte: u.id, p_id: b.id, p_pages: Math.max(1, n - 3), p_titre: '' });
+        if (e2) throw e2;
+        if ((e as any)?.err) return rep(e, 409);
+        ({ data: ok, error } = await admin.rpc('vg_catalogue_signable', { p_compte: u.id, p_id: b.id, p_total: n }));
+        if (error) throw error;
+        if (!ok) return rep({ err: 'paiement', etat: e }, 402);
+      }
+      const key = Deno.env.get('CLOUDINARY_API_KEY'), sec = Deno.env.get('CLOUDINARY_API_SECRET');
+      if (!key || !sec) return rep({ err: 'config' }, 503);
       const ts = String(Math.floor(Date.now() / 1000));
       const noms = [...Array(n)].map((_, i) => 'p' + String(i + 1).padStart(2, '0')).concat('catalogue.json');
       const sig: Record<string, string> = {};
