@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.cloudinary.com https://efuflqmlyeyfuwxzpcpq.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#001F3F">
+<meta name="theme-color" content="#121614">
 <meta name="description" content="VIGIE – ventes, stocks, dépenses et clients pour commerçants et PME.">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1123,7 +1123,7 @@ body.t-blue:not(.dark) .cat-card.noph .cat-ini{color:#9FB3C8}
 .cs-st .cs-lock{color:var(--muted)}
 .cs-st .cs-lock svg{color:var(--primary)}
 </style>
-<style id="v-pistes">
+<style id="v-emeraude">
 /* ===== Pistes « confiance et luxe » (aperçu du 12 déc.) =====
    A « Banque privée » : body.th-a  — ivoire, marine #001F3F, filets champagne, aucun dégradé ni reflet.
    B « Maison émeraude » : body.th-b — blanc chaud, émeraude profond, onyx, filets laiton, titres en capitales espacées. */
@@ -1235,7 +1235,7 @@ const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function applyPrefs(){const p=P(),a=ACCENTS[p.accent]||ACCENTS.violet,r=document.documentElement.style;
  [['--primary',a[1]],['--primary-h',a[2]],['--primary-2',a[3]],['--primary-soft',a[4]],['--prgb',a[5]],['--bg1',a[6]],['--bg2',a[7]],['--focus',a[1]]].forEach(([k,v])=>r.setProperty(k,v));
  const B=document.body.classList;B.toggle('dark',p.theme==='sombre'||(p.theme==='auto'&&darkMQ.matches));B.toggle('big',p.texte==='grand');B.toggle('compact',p.densite==='compact');B.toggle('noanim',!p.anim);
- const mt=document.querySelector('meta[name=theme-color]');const B2=document.body.classList;B2.toggle('t-blue',!(ACCENTS[p.accent]&&p.accent!=='violet')&&!B2.contains('t-nuit')&&!B2.contains('f-creme')&&!B2.contains('p-vif'));if(mt)mt.content=(ACCENTS[p.accent]&&p.accent!=='violet')?a[1]:B2.contains('t-blue')?(B2.contains('dark')?'#00152B':'#001F3F'):(B2.contains('dark')?'#0B1020':'#FFFFFF');}
+ const mt=document.querySelector('meta[name=theme-color]');const B2=document.body.classList;B2.toggle('t-blue',!(ACCENTS[p.accent]&&p.accent!=='violet')&&!B2.contains('t-nuit')&&!B2.contains('f-creme')&&!B2.contains('p-vif'));if(mt)mt.content=(ACCENTS[p.accent]&&p.accent!=='violet')?a[1]:B2.contains('t-blue')?(B2.contains('dark')?'#00152B':(B2.contains('th-b')?'#121614':'#001F3F')):(B2.contains('dark')?'#0B1020':'#FFFFFF');}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{if(D&&P().theme==='auto')applyPrefs()});
 function setPref(k,v){P()[k]=v;save();applyPrefs();const y=scrollY;render(false);scrollTo(0,y);toast('Préférence enregistrée')}
 function togList(k,item,on){const l=P()[k];if(on&&!l.includes(item))l.push(item);if(!on){if(k==='modes'&&modes().length===1&&l.includes(item)){toast('Gardez au moins un mode de paiement');render(false);return}P()[k]=l.filter(x=>x!==item)}save();toast('Préférence enregistrée');const y=scrollY;render(false);scrollTo(0,y)}
@@ -2684,7 +2684,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.21.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.22.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3444,6 +3444,12 @@ async function bootAccount(){
  const act=new URLSearchParams(location.search).get('action');if(act==='vente')fVente();else if(act==='depense')fDep();else if(act==='statut'){go('catalogue');setTimeout(studioGo,80)}if(act)history.replaceState(null,'',location.pathname);
  if(dbOK&&navigator.storage&&navigator.storage.persisted){persisted=await navigator.storage.persisted();if(!persisted)askPersist()}
 }
+/* 1.22.0 : thème « Maison émeraude » (écrans et pages du catalogue) */
+const EMERAUDE={pk:{paper:'#F7F6F2',ink:'#121614',mut:'#6C716D',line:'#E4E1D8',wa:'#0E4D3C'},tiles:['#0E4D3C','#3D6B5C','#8C7444','#1F3B33','#C2A46B','#2F5D50','#5E6B5F','#14614D'],cover:'#0E4D3C'};
+(function(){const t=EMERAUDE;try{document.body.classList.add('th-b');Object.assign(PK,t.pk);TILES.splice(0,TILES.length,...t.tiles);
+ FONT='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif';
+ const cv=cssVar;cssVar=function(n,d){return n==='--primary'?t.cover:cv(n,d)};
+ brandTh=function(){return{bg:t.cover,dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}catch(e){console.warn('thème',e)}})();
 /* ===== APERÇU : boutique d'exemple, rien n'est enregistré ===== */
 /* photos d'exemple dessinées (aperçu seulement) : 6 articles avec photo, 1 photo « pas encore arrivée », 1 sans photo */
 function demoPh(kind,c1,c2,txt){const c=document.createElement('canvas');c.width=c.height=640;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,640);

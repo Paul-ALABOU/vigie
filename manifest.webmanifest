@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F4F8FD",
-  "theme_color": "#001F3F",
+  "background_color": "#F7F6F2",
+  "theme_color": "#121614",
   "categories": [
     "business",
     "finance",
