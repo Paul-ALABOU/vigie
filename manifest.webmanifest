@@ -17,25 +17,25 @@
   ],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/icon-192.png?v=emeraude",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-512.png?v=emeraude",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-192-maskable.png",
+      "src": "icons/icon-192-maskable.png?v=emeraude",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon-512-maskable.png",
+      "src": "icons/icon-512-maskable.png?v=emeraude",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -48,7 +48,7 @@
       "url": "./?action=statut",
       "icons": [
         {
-          "src": "icons/icon-192.png",
+          "src": "icons/icon-192.png?v=emeraude",
           "sizes": "192x192"
         }
       ]
@@ -59,7 +59,7 @@
       "url": "./?action=vente",
       "icons": [
         {
-          "src": "icons/icon-192.png",
+          "src": "icons/icon-192.png?v=emeraude",
           "sizes": "192x192"
         }
       ]
@@ -70,7 +70,7 @@
       "url": "./?action=depense",
       "icons": [
         {
-          "src": "icons/icon-192.png",
+          "src": "icons/icon-192.png?v=emeraude",
           "sizes": "192x192"
         }
       ]
