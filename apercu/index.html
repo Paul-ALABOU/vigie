@@ -2196,7 +2196,11 @@ function catHeroB(last,lk){const c=last?esc(last.c):'',has=!!(last&&last.px&&las
  if(S.length%2)S[S.length-1]=S[S.length-1].replace('class="btn l"','class="btn l cat-w"');return P_.join('')+S.join('')}
 /* Partager : ouvre le catalogue tel qu'envoyé, puis directement l'envoi aux clients (ou le paiement s'il reste à débloquer) */
 let CAT_SH=0;function catPartage(c){const k=catById(c);if(!k)return toast('Catalogue introuvable');if(catLocked(k))return pdfGo(k);closeM();CAT_SH=1;Promise.resolve(pdfGo(k)).finally(()=>{CAT_SH=0})}
-function catHero(all){catPurge();const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0],lv=last?catVie(last):null,lk=!!(lv&&lv.e!=='valable');
+/* aperçu 1.28.1 : ?catalogue=1 met un catalogue d'exemple dans « Mon catalogue » */
+let AP_CAT=0;
+function catHero(all){
+ try{const q=new URLSearchParams(location.search),pc=P();if(!AP_CAT&&q.get('catalogue')&&pc&&!(pc.cats||[]).length)pc.cats=[{c:'VC-000001',id:'',t:'Catalogue de démonstration',d:today(),m:2,n:3,pp:2,st:'gratuit',px:D.produits.filter(x=>x.actif).slice(0,3).map(x=>[x.id,x.vente||0])}];AP_CAT=1}catch(e){}
+catPurge();const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0],lv=last?catVie(last):null,lk=!!(lv&&lv.e!=='valable');
  return`<section class="card cat-hero"><div class="cat-hero-t"><span class="cat-kick">Votre catalogue ${vx('Touchez le bouton vert. VIGIE fabrique un catalogue avec vos produits, à envoyer sur WhatsApp.')}</span><h2>Un magazine de vos produits, prêt à envoyer</h2>
  <ul class="cat-pts"><li><b>${si('book')}</b>Vos clients le feuillettent comme un magazine</li><li><b>${si('msg')}</b>Ils commandent sur WhatsApp en un geste</li><li><b>${si('lock')}</b>Prix datés et photos à votre nom</li></ul>
  <div class="cat-hero-b">${catHeroB(last,lk)}</div>
@@ -4138,8 +4142,6 @@ function demoDsp(){const DS={},sb2=sbFn;sbFn=async function(fn,b,t){if(fn!=='cat
  const r=await sb2(fn,b,t);DS[b.id]=d;return Object.assign({},r,{disposition:d})}}
 /* ===== APERÇU 1.26 : serveur de catalogue simulé (rien n'est envoyé) ===== */
 function demoVit(){const q=new URLSearchParams(location.search),v=q.get('vitrine'),e=D.entreprise,na=Math.min(60,parseInt(q.get('articles'),10)||0);
- /* aperçu 1.28.1 : ?catalogue=1 met un catalogue d'exemple dans « Mon catalogue » */
- try{const pc=P();if(q.get('catalogue')&&pc&&!(pc.cats||[]).length)pc.cats=[{c:'VC-000001',id:'',t:'Catalogue de démonstration',d:today(),m:2,n:3,pp:2,st:'gratuit',px:D.produits.filter(x=>x.actif).slice(0,3).map(x=>[x.id,x.vente||0])}]}catch(e){}
  /* aperçu : plus d'articles pour essayer un catalogue payant (?articles=30) */
  if(na>D.produits.length){const B0=D.produits.filter(p=>p.actif),CT=['Alimentation','Boissons','Hygiène','Maison','Beauté','Bébé'],SF=['','format familial','lot de 3','grand modèle','promo','édition fêtes'];let i=0;
   while(D.produits.length<na){const p0=B0[i%B0.length],k=Math.floor(i/B0.length)+1,p=JSON.parse(JSON.stringify(p0));p.id='pa'+i;p.nom=p0.nom+' '+(SF[k%SF.length]||('n° '+k));p.cat=CT[(i+k)%CT.length];p.vente=Math.round((p0.vente||500)*(1+k*.15)/50)*50;delete p.promo;delete p.ref;D.produits.push(p);i++}}
