@@ -1097,6 +1097,15 @@ body.t-blue.dark .ld-art{background:linear-gradient(180deg,#0A2E52 0%,#003366 10
 .scD{border:1px solid rgba(18,22,20,.12);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px}.scD small{display:block}
 .scS{float:right;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:#F3EEDF;color:#6B4F1D}.scS.en_cours{background:#E8EEF7;color:#25426B}.scS.fait{background:#E3F1EA;color:#0E4D3C}
 .scR{margin-top:5px;padding:6px 8px;border-radius:9px;background:rgba(14,77,60,.07)}
+.req{color:#B42318;font-weight:700}
+.pfV{display:inline-block!important;margin-top:6px!important;font-size:12.5px!important;color:var(--muted)}.pfV.ok{color:#0E4D3C!important;font-weight:700;background:rgba(14,77,60,.09);padding:3px 10px;border-radius:20px}
+body.dark .pfV.ok{color:#86EFAC!important;background:rgba(134,239,172,.12)}.mnV{color:#0E4D3C;font-weight:700}body.dark .mnV{color:#86EFAC}
+.rdvG{font-size:15px;margin:18px 2px 8px}.rdvC{margin-bottom:10px}.rdvH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rdvH b{font-size:15px}
+.rdvT{display:flex;justify-content:space-between;gap:8px;margin:6px 0 4px;flex-wrap:wrap}.rdvT small{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}.rdvM{line-height:1.5}
+.rdvHo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rdvHo .ic{margin-right:6px}
+.horL{display:flex;flex-direction:column;gap:6px}.horR{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.horJ{display:flex;align-items:center;gap:8px;font-weight:600;min-width:120px}.horJ input{width:20px;height:20px}.horZ{display:flex;align-items:center;gap:6px}.horZ input{width:auto;min-width:96px}.horZ.off{opacity:.35;pointer-events:none}
+.scMsg{white-space:pre-wrap;font-size:14px;line-height:1.45;padding:12px;border:1.5px dashed var(--gold,#C2A46B);border-radius:12px;margin-bottom:6px}
 </style>
 <style id="v-etape2">
 /* ===== Étape 2 (12 déc.) : catalogue + restes de l'audit ===== */
@@ -1321,6 +1330,17 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .stk-f{margin-top:14px}
 .stk-f h3{display:flex;align-items:center;gap:8px}
 .stk-f p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.stk-d{margin-top:6px;border:1px solid var(--line,#e6e2d8);border-radius:14px;overflow:hidden}
+.stk-d summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stk-d summary::-webkit-details-marker{display:none}
+.stk-t{flex:1;display:flex;flex-direction:column;gap:6px;font-size:15px}.stk-t small{display:flex;flex-wrap:wrap;gap:6px}
+.stk-ch{font-size:22px;line-height:1;transition:transform .2s;opacity:.7}.stk-d[open] .stk-ch{transform:rotate(180deg)}
+.stk-g{padding:8px 14px 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.65;border-top:1px solid var(--line,#e6e2d8)}
+.stk-d ul{list-style:none;margin:0;padding:0 0 4px;max-height:320px;overflow:auto}
+.stk-li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:14px;cursor:pointer;border-top:1px solid rgba(0,0,0,.05)}
+.stk-li:active{background:rgba(14,77,60,.07)}
+.stk-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk-q{font-weight:700;white-space:nowrap}.stk-li.r .stk-q{color:#b3261e}.stk-li.r .stk-n{font-weight:600}
 /* barre du bas : indicateur qui glisse, bouton central « Votre catalogue » */
 .bottom .bn-ind{display:none}
 @media(max-width:900px){
@@ -1697,7 +1717,7 @@ addEventListener('resize',()=>{if(D)drawNav()});
 function go(v){view=v;render(true);window.scrollTo(0,0)}
 function rc(fn){return `class="clk" tabindex="0" onclick="${fn}" onkeydown="if(event.key==='Enter')${fn}"`}
 function head(t,s,btns=''){return`<header class="top"><div><h1>${t}</h1><p>${s}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${btns}</div></header>`}
-function render(anim){drawNav();const M=document.getElementById('main');M.classList.toggle('anim',!!anim);M.innerHTML=({dash:vDash,ventes:vVentes,commandes:vCmd,stocks:vStocks,catalogue:vCat,accueil:vAccueil,plus:vPlus,aide:vAide,depenses:vDep,clients:vClients,rapports:vRap,params:vParams})[view]();if(view==='params')fillDb();mobTables();if(anim){M.querySelectorAll('header.top,.card,.alert').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,12)));M.querySelectorAll('tr.clk').forEach((e,i)=>e.style.setProperty('--r',Math.min(i,14)));countUp()}}
+function render(anim){drawNav();const M=document.getElementById('main');M.classList.toggle('anim',!!anim);M.innerHTML=({dash:vDash,ventes:vVentes,commandes:vCmd,stocks:vStocks,catalogue:vCat,accueil:vAccueil,rdv:vRdv,plus:vPlus,aide:vAide,depenses:vDep,clients:vClients,rapports:vRap,params:vParams})[view]();if(view==='params')fillDb();mobTables();if(anim){M.querySelectorAll('header.top,.card,.alert').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,12)));M.querySelectorAll('tr.clk').forEach((e,i)=>e.style.setProperty('--r',Math.min(i,14)));countUp()}}
 
 /* ================= TABLEAU DE BORD ================= */
 /* ===== 1.26 : vitrine d'accueil, « Suivez votre stock », catalogue numéroté et payant (Wave) ===== */
@@ -1716,7 +1736,13 @@ function vitrineCard(){const e=D.entreprise,nom=e.nom||'Ma boutique',ph=vitPhare
  return`<section class="vit" aria-label="Votre boutique">${vis}<div class="vit-t"><span class="vit-k">Votre boutique</span><h2>${esc(nom)}</h2>${e.slogan?`<p class="vit-s">${esc(e.slogan)}</p>`:''}<p class="vit-l">${line}</p>${tag}
  <div class="vit-b"><button class="btn vit-go" onclick="go('catalogue')">${ico('book')}Mon catalogue</button>${b2}</div></div></section>`}
 function stockFoot(L){return`<section class="card stk-f"><div class="sec-h"><h3>${ico('box')}Suivez votre stock</h3><button class="lnk" onclick="go('stocks')">Voir les stocks ${si('arrow').replace('<svg','<svg width="14" height="14"')}</button></div>
- ${L.length?`<p><b>${pl(L.length,'produit')} en stock faible :</b> ${L.slice(0,8).map(p=>esc(p.nom)+' ('+num(stock(p))+')').join(', ')}${L.length>8?'…':''}</p>`:'<p class="hint">Aucun produit en stock faible pour le moment.</p>'}</section>`}
+ ${L.length?stkListe(L):'<p class="hint">Aucun produit en stock faible pour le moment.</p>'}</section>`}
+/* 1.31 : liste déroulante, repliée par défaut ; l'état ouvert est gardé pendant la session */
+let STK_OUV=false;
+function stkListe(L){const A=L.slice().sort((a,b)=>stock(a)-stock(b)||String(a.nom).localeCompare(String(b.nom),'fr')),z=A.filter(p=>stock(p)<=0).length,f=A.length-z;
+ const li=p=>{const q=stock(p),r=q<=0;return`<li class="stk-li${r?' r':''}" onclick="fProd('${p.id}')"><span class="stk-n">${esc(p.nom)}</span><span class="stk-q">${r?'Rupture':num(q)+' '+esc(unP(q,p.unite))}</span></li>`};
+ return`<details class="stk-d"${STK_OUV?' open':''} ontoggle="STK_OUV=this.open"><summary><span class="stk-t"><b>${pl(A.length,'produit')} à surveiller</b><small>${[z?`<span class="tag r">${pl(z,'rupture')}</span>`:'',f?`<span class="tag w">${f} en stock faible</span>`:''].join(' ')}</small></span><span class="stk-ch" aria-hidden="true">⌄</span></summary>
+ ${z?`<div class="stk-g">En rupture (0)</div><ul>${A.filter(p=>stock(p)<=0).map(li).join('')}</ul>`:''}${f?`<div class="stk-g">Stock faible</div><ul>${A.filter(p=>stock(p)>0).map(li).join('')}</ul>`:''}</details>`}
 /* --- tarifs (envoyés par le serveur, gardés pour travailler sans internet) --- */
 const TARIFS0=[[3,0],[8,2000],[15,3000],[120,5000]];
 const catTar=()=>{const t=P().tarifs;return Array.isArray(t)&&t.length?t:TARIFS0};
@@ -3092,7 +3118,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.30.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.31.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3748,7 +3774,7 @@ function vParams(){
  const KP=[['caM',"Chiffre d'affaires du mois"],['caJ',"Chiffre d'affaires du jour"],['depJ','Dépenses du jour'],['depM','Dépenses du mois'],['benef','Bénéfice estimé'],['caisse','Caisse du mois'],['stock','Valeur du stock'],['cre','Créances clients']];
  const kk=kpis(),tx=kk.caM?Math.round(kk.margeM/kk.caM*100):0,RC=2*Math.PI*30;
  return head('Paramètres','Votre boutique, vos réglages et vos sauvegardes. Chaque réglage est enregistré tout de suite.')+
- `<div class="set-grid" style="margin-bottom:16px"><div class="card pf">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<div class="pf-t"><b>${esc(e.nom||'Ma boutique')}</b><span>${esc(CUR?CUR.name:'')}${CUR&&CUR.cloud&&CUR.cloud.tel?' · '+esc(CUR.cloud.tel):''}</span><span>${esc([e.activite||secLbl(e.secteur),e.ville].filter(Boolean).join(' · '))}</span></div><button class="btn l s" onclick="logoutAsk()">Déconnexion</button></div>
+ `<div class="set-grid" style="margin-bottom:16px"><div class="card pf">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<div class="pf-t"><b>${esc(e.nom||'Ma boutique')}</b><span>${esc(CUR?CUR.name:'')}${CUR&&CUR.cloud&&CUR.cloud.tel?' · '+esc(CUR.cloud.tel):''}</span><span>${esc([e.activite||secLbl(e.secteur),e.ville].filter(Boolean).join(' · '))}</span>${pfVerif()}</div><button class="btn l s" onclick="logoutAsk()">Déconnexion</button></div>
  <div class="card hl"><div class="hl-t"><small>Taux de marge du mois</small><b>${tx>=30?'Très bon':tx>=15?'Correct':kk.caM?'À surveiller':'Pas encore de vente'}</b><span>${kk.caM?'Marge '+num(kk.margeM)+' F sur '+num(kk.caM)+' F de ventes':'Il apparaîtra après la première vente du mois.'}</span></div><div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="7"/><circle cx="37" cy="37" r="30" fill="none" stroke="#86EFAC" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC*Math.max(0,Math.min(tx,100))/100} ${RC}"/></svg><b>${tx} %</b></div></div></div>
  <div class="set-grid"><div style="display:grid;gap:16px">
  ${cloudCard()}${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
@@ -3770,7 +3796,7 @@ ${matchMedia("(pointer:fine)").matches?`<div class="card set-sec"><h3>Installer 
 ${accSection()}
  <div class="card set-sec"><h3>Entreprise</h3><span class="hint">Affiché en haut de l'application et dans les exports.</span>
   <div class="f"><label for="s_nom">Nom commercial</label><input id="s_nom" value="${esc(e.nom)}" autocomplete="organization"></div>
-  <div class="f"><label for="s_sec">Type de boutique</label><select id="s_sec"><option value="">Choisir le type de boutique</option>${SECT().map(([k,l])=>`<option value="${k}" ${e.secteur===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="f"><label for="s_sec">Type de boutique <span class="req">*</span></label><select id="s_sec"><option value="">Choisir le type de boutique</option>${SECT().map(([k,l])=>`<option value="${k}" ${e.secteur===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <div class="row2"><div class="f"><label for="s_act">Activité (en vos mots, facultatif)</label><input id="s_act" value="${esc(e.activite)}"></div><div class="f"><label for="s_ville">Ville / commune</label><input id="s_ville" value="${esc(e.ville)}"></div></div>
   <div class="f"><label for="s_tel">Téléphone</label><input id="s_tel" type="tel" inputmode="tel" value="${esc(e.tel)}" autocomplete="tel"></div>
   <div class="actions"><button class="btn" onclick="sParams()">Enregistrer l'entreprise</button></div></div>
@@ -3801,7 +3827,7 @@ async function fillDb(){const el=document.getElementById('dbinfo');if(!el)return
  ${persisted?'':`<button class="btn l" style="width:100%;justify-content:center;margin-bottom:8px" onclick="askPersist(this)">Protéger le stockage</button>`}
  <div class="srow"><div class="t">Copies automatiques (une par jour, ${KEEP_SNAP} derniers jours)</div>${snaps.length?snaps.map(x=>`<div class="snap"><span><b>${new Date(x.jour+'T00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</b> <span class="hint">· ${new Date(x.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${pl(x.nb,'vente')}</span></span><button class="btn l s" style="min-height:36px" onclick="restoreSnap('${x.jour}')">Restaurer</button></div>`).join(''):'<div class="hint">Aucune copie pour l\'instant.</div>'}</div>
  ${canFile()?`<div class="srow"><div class="t">Copie dans un fichier de l'ordinateur</div><p class="hint" style="margin-bottom:8px">Chaque modification est aussi écrite dans un fichier de votre choix, par exemple dans OneDrive.</p>${fileHandle?(fileOK?`<div class="snap"><span>Lié à <b>${esc(fileHandle.name)}</b></span><button class="btn l s" onclick="unlinkFile()">Délier</button></div>`:`<div class="snap"><span>Fichier <b>${esc(fileHandle.name)}</b> en pause</span><button class="btn s" onclick="reauthFile()">Réactiver</button></div>`):`<button class="btn l" style="width:100%;justify-content:center" onclick="linkFile()">Choisir le fichier de copie</button>`}</div>`:''}`}
-function SECT(){return[['vetements','Vente de vêtements'],['cosmetiques','Vente de produits cosmétiques'],['divers','Vente d\'articles divers'],['restaurant','Restaurant'],['coiffure_h','Salon de coiffure homme'],['coiffure_f','Salon de coiffure femme'],['couture_h','Salon de couture homme'],['couture_f','Salon de couture femme'],['couture_mixte','Salon de couture mixte'],['services','Prestations de services']]}
+function SECT(){return[['cosmetiques','Vente de produits de beauté'],['vetements','Vente de vêtements'],['restaurant','Restaurant'],['coiffure_h','Coiffure homme'],['coiffure_f','Coiffure dame'],['couture_h','Couture homme'],['couture_f','Couture dame'],['couture_mixte','Couture mixte'],['divers','Vente d\'articles divers'],['services','Prestations de services']]}
 function SEC_(v){return SECT().some(a=>a[0]===v)?v:undefined}
 function secLbl(v){const a=SECT().find(a=>a[0]===v);return a?a[1]:''}
 function sParams(){D.entreprise=Object.assign({},D.entreprise,{nom:val('s_nom').trim()||'Mon entreprise',secteur:SEC_(val('s_sec')),activite:val('s_act').trim(),ville:val('s_ville').trim(),tel:val('s_tel').trim()});save();if(CUR){const a=ACC.list.find(x=>x.id===CUR.id);if(a){a.biz=D.entreprise.nom;CUR=a;regSave()}}drawNav();toast('Entreprise enregistrée')}
@@ -3959,11 +3985,13 @@ function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
 async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
 function showCreate(){lockHTML(`<h1>Créer un compte</h1><p class="s">Un numéro de téléphone = un seul compte, le même sur votre téléphone et votre ordinateur.</p>${recupBlock()}<div class="card">
- <div class="f"><label for="na_t">${ico('phone')}Numéro de téléphone de la boutique</label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
- <div class="f"><label for="na_b">${ico('store')}Nom de la boutique</label><input id="na_b" autocomplete="organization" maxlength="80" placeholder="Ex. Boutique Awa"></div>
- <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres)</label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code</label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
+ <div class="f"><label for="na_t">${ico('phone')}Numéro de téléphone de la boutique <span class="req">*</span></label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
+ <div class="f"><label for="na_b">${ico('store')}Nom de la boutique <span class="req">*</span></label><input id="na_b" autocomplete="organization" maxlength="80" placeholder="Ex. Boutique Awa"></div>
+ <div class="f"><label for="na_s">${ico('shop')}Type de boutique <span class="req">*</span></label><select id="na_s"><option value="">Choisir le type de boutique</option>${SECT().map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
+ <div class="row2"><div class="f"><label for="na_p">Code PIN (6 chiffres) <span class="req">*</span></label><input id="na_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label for="na_p2">Confirmer le code <span class="req">*</span></label><input id="na_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
  <p class="hint" style="margin:-4px 0 10px">Ce code ouvre la boutique sur tous vos appareils et chiffre vos données. <b>S'il est oublié, elles ne pourront pas être récupérées</b> : gardez une sauvegarde.</p>
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
+ <p class="hint" style="margin:0 0 6px"><span class="req">*</span> Champs obligatoires</p>
  <div class="err" id="na_err"></div><div class="actions"><button class="btn l" onclick="showLanding()">Retour</button><button class="btn" id="na_go" onclick="createAcc()">Créer mon compte</button></div></div>`)}
 let _creating=false;
 async function createAcc(){if(_creating)return;_creating=true;const btn=document.getElementById('na_go');if(btn){btn.disabled=true;btn.textContent='Création…'}
@@ -3971,6 +3999,7 @@ async function createAcc(){if(_creating)return;_creating=true;const btn=document
 async function createAcc0(){const b=S_(val('na_b').trim(),80),p=val('na_p'),p2=val('na_p2'),dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
  const t=telNorm(val('na_t'));if(!val('na_t').trim())return e('Indiquez le numéro de téléphone de la boutique.');if(!t)return e('Numéro de téléphone non reconnu (10 chiffres, ex. 07 07 07 07 07).');
  if(!b)return e('Indiquez le nom de la boutique.');
+ const sc=SEC_(val('na_s'));if(!sc)return e('Choisissez le type de boutique.');
  if(!/^\d{6}$/.test(p))return e('Le code doit contenir exactement 6 chiffres.');if(p!==p2)return e('Les deux codes sont différents.');if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données. Ouvrez VIGIE dans Chrome, Edge ou Safari à jour.');
  if(!SB_ON())return e('Création impossible : le service en ligne de VIGIE est indisponible.');if(navigator.onLine===false)return e('Connectez-vous à internet pour créer la boutique (une seule fois).');
  ACC=cleanReg(await regLoad0());
@@ -3978,7 +4007,7 @@ async function createAcc0(){const b=S_(val('na_b').trim(),80),p=val('na_p'),p2=v
  const cl=await cloudPrepare(t,p,e);if(!cl)return;
  if(cl.pending)return e('Connexion au service en ligne impossible. Vérifiez internet puis réessayez.');
  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
- const a={id,name:b,biz:b,color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:dem?'demo':'vide',created:new Date().toISOString()};
+ const a={id,name:b,biz:b,color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:dem?'demo':'vide',sec:sc,created:new Date().toISOString()};
  e('Création de la boutique et chiffrement… (quelques secondes)');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m);a.cloud=cl;await cloudSeal(a);await regSave();await enterAcc(a)}
 function curAcc(){return CUR}
 function accMenu(){if(!CUR)return;modal(`<h2>${esc(CUR.name)}</h2><p class="hint" style="margin-bottom:14px">${esc(CUR.biz||'')} · ${pl(ACC.list.length,'compte')} sur cet appareil</p>
@@ -4052,7 +4081,7 @@ async function boot(){
 async function bootAccount(){
  try{idb=await idbOpen();idb.onversionchange=()=>{try{idb.close()}catch(e){}location.reload()};dbOK=true;let d=await idbLoad();
   if(d&&needEnc){D=d;await idbWrite();await reencSnaps(null,CK);try{localStorage.removeItem(KEY)}catch(e){}needEnc=false;toast('Vos données sont maintenant chiffrées')}
-  if(!d){const old=load();D=old||(CUR&&CUR.seed==='vide'?emptyData():demo());if(CUR&&!old&&CUR.biz)D.entreprise.nom=CUR.biz;initPrefs();await idbWrite();if(old&&CUR&&CUR.id==='main')toast('Vos données ont été transférées dans la base interne')}else D=d;
+  if(!d){const old=load();D=old||(CUR&&CUR.seed==='vide'?emptyData():demo());if(CUR&&!old&&CUR.biz)D.entreprise.nom=CUR.biz;if(CUR&&!old&&SEC_(CUR.sec))D.entreprise.secteur=CUR.sec;initPrefs();await idbWrite();if(old&&CUR&&CUR.id==='main')toast('Vos données ont été transférées dans la base interne')}else D=d;
   if(CUR&&!CUR.biz&&D.entreprise){CUR.biz=D.entreprise.nom;regSave()}
   try{const h=await reqP(idb.transaction('meta','readonly').objectStore('meta').get('fileHandle'));if(h){fileHandle=h;fileOK=(await h.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}
  }catch(e){console.warn(e);if(CK){dbOK=false;dropKeys();lockHTML('<h1>Données illisibles</h1><p class="s">Les données de ce compte n\'ont pas pu être déchiffrées. Rien n\'a été modifié. Rechargez la page ou restaurez une sauvegarde.</p>');return}D=load()||(CUR&&CUR.seed==='vide'?emptyData():demo());toast('Base interne indisponible : enregistrement simple dans le navigateur')}
@@ -4074,7 +4103,8 @@ const EMERAUDE={pk:{paper:'#F7F6F2',ink:'#121614',mut:'#6C716D',line:'#E4E1D8',w
 SI.bell='<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/>';
 const NT_ACT={commandes:()=>go('commandes'),stocks:()=>go('stocks'),
  catalogue:()=>{go('catalogue');setTimeout(()=>{const c=document.querySelector('.cat-st');c&&c.scrollIntoView({behavior:'smooth',block:'start'})},350)},
- verif:()=>cloudVerif(),tel:()=>verifOuvrir(),maj:()=>{go('params');setTimeout(()=>{const c=document.getElementById('maj_card');c&&c.scrollIntoView({behavior:'smooth'})},350)}};
+ verif:()=>cloudVerif(),tel:()=>verifOuvrir(),rdv:()=>go('rdv'),hor:()=>{go('rdv');setTimeout(rdvHoraires,300)},
+ sec:()=>{go('params');setTimeout(()=>{const c=document.getElementById('s_sec');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.focus()}},350)},maj:()=>{go('params');setTimeout(()=>{const c=document.getElementById('maj_card');c&&c.scrollIntoView({behavior:'smooth'})},350)}};
 let NT_ST=()=>sessionStorage;
 const ntKey=()=>'vigie_nt_'+(CUR&&CUR.id||'x');
 function ntLu(){try{const a=JSON.parse(NT_ST().getItem(ntKey())||'[]');return new Set(Array.isArray(a)?a.filter(x=>typeof x==='string'):[])}catch(e){return new Set()}}
@@ -4100,6 +4130,10 @@ function notifList(){const L=[];if(!CUR)return L;
   if(CUR.cloud&&SYN.tn)L.push({id:'tel:'+SYN.tn,ic:'lock',t:'Votre numéro VIGIE a changé',s:'Entrez votre code une fois pour continuer avec le '+telAff(SYN.tn),a:'verif',w:2});
   if(CUR.cloud&&SYN.nv)L.push({id:'verif:'+td,ic:'lock',t:'Confirmez que c\'est bien vous',s:'Cet appareil attend votre confirmation pour envoyer vos données',a:'verif',w:2});
   if(CUR.cloud&&SYN.uid&&SYN.verifie===false)L.push({id:'tel',ic:'check',t:'Faites vérifier votre numéro',s:'Gratuit : vos clients verront « Numéro vérifié par VIGIE »',a:'tel',w:0});
+  if(SYN.verifie===true)L.push({id:'tel_ok',ic:'check',t:'Votre numéro est vérifié par VIGIE',s:'Vos clients voient « Numéro vérifié par VIGIE » sur vos catalogues',a:'tel',w:0});
+  if(D&&D.entreprise&&!SEC_(D.entreprise.secteur))L.push({id:'sec',ic:'shop',t:'Choisissez le type de votre boutique',s:'Il est obligatoire : il adapte VIGIE à votre activité',a:'sec',w:1});
+  if(rdvMode()&&RDV.n)L.push({id:'rdv:'+RDV.k,ic:'cal',t:RDV.n>1?RDV.n+' demandes de rendez-vous':'1 demande de rendez-vous',s:'À confirmer : vous fixez la durée',a:'rdv',w:2});
+  if(rdvMode()&&RDV.h===false)L.push({id:'hor',ic:'clock',t:'Indiquez vos horaires d\'ouverture',s:'Vos clients choisiront une heure de rendez-vous dans ces horaires',a:'hor',w:1});
   if(typeof MAJ==='object'&&MAJ.st==='pc'&&MAJ.remote)L.push({id:'maj:'+MAJ.remote,ic:'dl',t:`Nouvelle version ${MAJ.remote} disponible`,s:'Vous avez la '+APP_VER,a:'maj',w:0})}
  catch(e){console.warn('notifications',e)}return L}
 function notifNb(){const lu=ntLu();return notifList().filter(x=>!lu.has(x.id)).length}
@@ -4117,14 +4151,95 @@ function notifGo(i){const x=NT_CUR[i];closeM();if(x&&NT_ACT[x.a])setTimeout(()=>
 setTimeout(notifDot,1500);
 
 /* 1.23 : menu à trois traits. Les parties moins utilisées, le compte et la déconnexion sont regroupés ici. */
+/* ===== 1.31 : numéro vérifié, salons (coiffure, couture) et rendez-vous =====
+   Le serveur VIGIE garde les horaires d'ouverture et les demandes de rendez-vous (fonction « compte »).
+   Le client choisit ses modèles dans le catalogue puis un jour et une heure dans les horaires ;
+   le vendeur confirme et fixe la durée. Un seul client par créneau : c'est le serveur qui le vérifie. */
+SI.cal='<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>';
+const RDV_T=['coiffure_h','coiffure_f','couture_h','couture_f','couture_mixte','services'];
+function rdvMode(){return!!(D&&D.entreprise&&RDV_T.includes(D.entreprise.secteur))}
+const RDV={l:null,j:null,n:0,k:'',h:null,err:''};
+const RDV_J=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const RDV_DUR=[15,20,30,45,60,90,120,150,180,240,300,360,480];
+const rdvRef=r=>String(r||'').replace(/[^A-Z0-9-]/g,'');
+function rdvJour(d){const x=new Date(String(d)+'T12:00:00');return isNaN(x)?String(d):x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function rdvDur(m){m=+m||0;return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')}
+function pfVerif(){if(!CUR)return'';return SYN.verifie?'<span class="pfV ok">✓ Numéro vérifié par VIGIE</span>':'<span class="pfV">Numéro pas encore vérifié · <a href="#" onclick="verifOuvrir();return false">Faire vérifier</a></span>'}
+/* état du compte relu sur le serveur : numéro vérifié (validé au back office), demandes de rendez-vous, horaires */
+async function etatMaj(){try{if(!CUR||document.hidden)return;
+ const j=await sbFn('compte',{action:'etat'},await sbTok(false)),was=SYN.verifie;
+ if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;RDV.n=Math.max(0,Math.floor(+j.rdv||0));RDV.k=RDV.n+':'+today();RDV.h=j.horaires===true;notifDot();
+ if(SYN.verifie&&was===false){if(typeof toast==='function')toast('✓ Votre numéro est vérifié par VIGIE');if(view==='params')render()}}catch(e){}}
+setTimeout(etatMaj,6000);setInterval(etatMaj,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)etatMaj()});
+async function rdvCharger(){if(!CUR){RDV.err='co';return rdvPaint()}
+ try{const t=await sbTok(true),[a,b]=await Promise.all([sbFn('compte',{action:'rdv_liste'},t),sbFn('compte',{action:'horaires'},t)]);
+  RDV.l=Array.isArray(a.liste)?a.liste:[];RDV.j=b&&b.jours&&typeof b.jours==='object'&&!Array.isArray(b.jours)?b.jours:{};RDV.srv=!!(b&&b.rdv);
+  RDV.h=Object.keys(RDV.j).length>0;RDV.n=RDV.l.filter(x=>x.statut==='demande').length;RDV.k=RDV.n+':'+today();RDV.err='';notifDot()}
+ catch(e){if(e.code==='annule')return;RDV.err=e.message||'Connexion impossible'}rdvPaint()}
+function vRdv(){setTimeout(rdvCharger,30);
+ return head('Rendez-vous','Vos clients choisissent leurs modèles dans votre catalogue et demandent un jour et une heure. Vous confirmez et fixez la durée.',`<button class="btn l" onclick="rdvHoraires()">${ico('clock')}Mes horaires</button>`)+'<div id="rdvZ"><div class="card"><p class="hint">Chargement des rendez-vous…</p></div></div>'}
+function rdvPaint(){const z=document.getElementById('rdvZ');if(!z)return;
+ if(RDV.err==='co'){z.innerHTML='<div class="card"><p>Reliez d\'abord la boutique à son numéro (Paramètres) : les demandes de rendez-vous arrivent sur le serveur VIGIE.</p></div>';return}
+ if(RDV.err){z.innerHTML=`<div class="card"><p class="err">${esc(RDV.err)}</p><div class="actions"><button class="btn" onclick="rdvCharger()">Réessayer</button></div></div>`;return}
+ const L=RDV.l||[],td=today(),dem=L.filter(x=>x.statut==='demande'),av=L.filter(x=>x.statut==='confirme'&&x.jour>=td),old=L.filter(x=>!dem.includes(x)&&!av.includes(x));
+ const hj=RDV.j||{},hl=[1,2,3,4,5,6,7].filter(d=>hj[d]).map(d=>`${RDV_J[d].slice(0,3)}. ${esc(hj[d][0])}–${esc(hj[d][1])}`).join(' · ');
+ const card=x=>{const r=rdvRef(x.ref),mo=(Array.isArray(x.modeles)?x.modeles:[]).map(m=>esc(String(m.n||m.f||''))+(m.p?' · '+num(m.p)+' F':'')).join('<br>');
+  const st=x.statut==='demande'?'<span class="tag w">À confirmer</span>':x.statut==='confirme'?'<span class="tag ok">Confirmé</span>':`<span class="tag">${x.statut==='refuse'?'Refusé':'Annulé'}</span>`;
+  return`<div class="card rdvC"><div class="rdvH"><b>${esc(rdvJour(x.jour))} · ${esc(x.heure)}${x.duree?' · '+rdvDur(x.duree):''}</b>${st}</div>
+  <div class="rdvT"><span>${esc(x.nom)} · ${esc(telAff(String(x.tel||'')))}</span><small>${r}</small></div><div class="hint rdvM">${mo||'Aucun modèle indiqué'}</div>
+  ${x.statut==='demande'||x.statut==='confirme'?`<div class="actions"><button class="btn l s" onclick="rdvRefuser('${r}')">${x.statut==='demande'?'Refuser':'Annuler'}</button><button class="btn s" onclick="rdvConfirmer('${r}')">${x.statut==='demande'?'Confirmer':'Changer l\'heure'}</button></div>`:''}</div>`};
+ z.innerHTML=(RDV.srv===false?'<div class="alert">Le serveur VIGIE ne voit pas encore votre type de boutique : les rendez-vous s\'activent après la prochaine synchronisation.</div>':'')
+  +`<div class="card rdvHo"><div><b>${ico('clock')}Horaires d'ouverture</b><div class="hint">${hl||'<b>Pas encore indiqués</b> : sans eux, vos clients ne peuvent pas choisir d\'heure.'}</div></div><button class="btn ${hl?'l ':''}s" onclick="rdvHoraires()">${hl?'Modifier':'Régler mes horaires'}</button></div>`
+  +`<h3 class="rdvG">À confirmer (${dem.length})</h3>${dem.length?dem.map(card).join(''):'<p class="hint">Aucune demande en attente.</p>'}
+  <h3 class="rdvG">À venir (${av.length})</h3>${av.length?av.map(card).join(''):'<p class="hint">Aucun rendez-vous confirmé à venir.</p>'}
+  ${old.length?`<h3 class="rdvG">Passés, refusés ou annulés</h3>${old.slice(0,30).map(card).join('')}`:''}`}
+function rdvHoraires(){const hj=RDV.j||{};
+ const row=d=>{const h=hj[d];return`<div class="horR"><label class="horJ"><input type="checkbox" id="ho_${d}" ${h?'checked':''} onchange="document.getElementById('hz_${d}').classList.toggle('off',!this.checked)">${RDV_J[d]}</label>
+  <span class="horZ${h?'':' off'}" id="hz_${d}"><input type="time" step="900" id="hd_${d}" value="${esc(h?h[0]:'08:00')}" aria-label="${RDV_J[d]} : ouverture"><span>à</span><input type="time" step="900" id="hf_${d}" value="${esc(h?h[1]:'18:00')}" aria-label="${RDV_J[d]} : fermeture"></span></div>`};
+ modal(`<h2>Horaires d'ouverture</h2><p class="hint" style="margin-bottom:10px">Vos clients choisissent une heure de rendez-vous dans ces horaires (toutes les 30 minutes). Décochez les jours de fermeture.</p>
+ <div class="horL">${[1,2,3,4,5,6,7].map(row).join('')}</div><div class="err" id="ho_e"></div>
+ <div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" id="ho_go" onclick="rdvHorOk()">Enregistrer</button></div>`)}
+async function rdvHorOk(){const o={},E=document.getElementById('ho_e'),b=document.getElementById('ho_go');
+ for(let d=1;d<=7;d++){if(!document.getElementById('ho_'+d).checked)continue;const a=val('hd_'+d),z=val('hf_'+d);
+  if(!/^\d{2}:\d{2}$/.test(a)||!/^\d{2}:\d{2}$/.test(z)||a>=z)return E.textContent=RDV_J[d]+' : l\'heure de fermeture doit être après l\'ouverture.';o[d]=[a,z]}
+ b.disabled=true;E.textContent='';
+ try{const j=await sbFn('compte',{action:'horaires_set',jours:o},await sbTok(true));RDV.j=j.jours||o;RDV.h=Object.keys(RDV.j).length>0;closeM();toast('Horaires enregistrés');notifDot();rdvPaint()}
+ catch(e){b.disabled=false;if(e.code!=='annule')E.textContent=e.code==='donnees'?'Horaires non valables : vérifiez chaque jour.':e.message}}
+function rdvConfirmer(ref){const x=(RDV.l||[]).find(r=>r.ref===ref);if(!x)return;const r=rdvRef(x.ref);
+ modal(`<h2>${x.statut==='demande'?'Confirmer le rendez-vous':'Changer l\'heure du rendez-vous'}</h2>
+ <p class="hint" style="margin-bottom:10px">${esc(x.nom)} · ${esc(telAff(String(x.tel||'')))} · ${r}<br>Demandé pour ${esc(rdvJour(x.jour))} à ${esc(x.heure)}. Vous pouvez proposer une autre heure.</p>
+ <div class="row2"><div class="f"><label for="rd_j">Jour</label><input id="rd_j" type="date" value="${esc(x.jour)}" min="${today()}"></div><div class="f"><label for="rd_h">Heure</label><input id="rd_h" type="time" step="300" value="${esc(x.heure)}"></div></div>
+ <div class="f"><label for="rd_d">Durée du rendez-vous</label><select id="rd_d">${RDV_DUR.map(m=>`<option value="${m}" ${m===(x.duree||60)?'selected':''}>${rdvDur(m)}</option>`).join('')}</select><div class="hint">Pendant cette durée, personne d'autre ne peut prendre ce créneau.</div></div>
+ <div class="err" id="rd_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" id="rd_go" onclick="rdvConfOk('${r}')">Confirmer</button></div>`)}
+async function rdvConfOk(ref){const j=val('rd_j'),h=val('rd_h'),d=+val('rd_d'),E=document.getElementById('rd_e'),b=document.getElementById('rd_go');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(j)||!/^\d{2}:\d{2}$/.test(h))return E.textContent='Choisissez le jour et l\'heure.';
+ b.disabled=true;E.textContent='';
+ try{const r=await sbFn('compte',{action:'rdv_confirmer',ref,jour:j,heure:h,duree:d},await sbTok(true));rdvWa(r,r.change?'autre':'conf');rdvCharger()}
+ catch(e){b.disabled=false;if(e.code==='annule')return;E.textContent=e.code==='occupe'?'Ce créneau chevauche un autre rendez-vous ou une demande : choisissez une autre heure ou une durée plus courte.':e.code==='date'?'Choisissez une date à venir (90 jours au plus).':e.message}}
+async function rdvRefuser(ref){const x=(RDV.l||[]).find(r=>r.ref===ref);if(!x)return;
+ if(!confirm((x.statut==='demande'?'Refuser':'Annuler')+' le rendez-vous de '+x.nom+' ('+rdvJour(x.jour)+' à '+x.heure+') ?'))return;
+ try{const r=await sbFn('compte',{action:'rdv_refuser',ref},await sbTok(true));rdvWa(r,r.statut==='annule'?'annule':'refuse');rdvCharger()}
+ catch(e){if(e.code!=='annule')toast(e.message)}}
+/* message WhatsApp prérempli pour prévenir le client (le vendeur appuie sur Envoyer) */
+function rdvWa(r,k){const shop=D.entreprise.nom||'',jr=rdvJour(r.jour),nm=String(r.nom||''),ref=rdvRef(r.ref);
+ const t=k==='conf'?`Bonjour ${nm}, votre rendez-vous chez ${shop} est confirmé : ${jr} à ${r.heure} (durée ${rdvDur(r.duree)}). Réf. ${ref}. À bientôt !`
+  :k==='autre'?`Bonjour ${nm}, je vous propose un rendez-vous chez ${shop} le ${jr} à ${r.heure} (durée ${rdvDur(r.duree)}), à la place de l'heure demandée. Réf. ${ref}. Merci de me confirmer.`
+  :k==='annule'?`Bonjour ${nm}, je dois annuler votre rendez-vous chez ${shop} du ${jr} à ${r.heure}. Réf. ${ref}. Vous pouvez choisir une autre heure dans mon catalogue.`
+  :`Bonjour ${nm}, je ne peux pas vous recevoir chez ${shop} le ${jr} à ${r.heure}. Réf. ${ref}. Vous pouvez choisir une autre heure dans mon catalogue.`;
+ const tel=String(r.tel||'').replace(/\D/g,''),u=/^\d{8,15}$/.test(tel)?`https://wa.me/${tel}?text=${encodeURIComponent(t)}`:'';
+ modal(`<h2>${k==='conf'?'✓ Rendez-vous confirmé':k==='autre'?'Nouvelle heure proposée':k==='annule'?'Rendez-vous annulé':'Demande refusée'}</h2>
+ <p class="hint" style="margin-bottom:10px">Prévenez ${esc(nm)} : WhatsApp s'ouvre avec le message déjà écrit, il vous reste à appuyer sur Envoyer.</p><div class="scMsg">${esc(t)}</div>
+ <div class="actions"><button class="btn l" onclick="closeM()">Plus tard</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" onclick="setTimeout(closeM,300)">${ico('send')}Prévenir sur WhatsApp</a>`:''}</div>`)}
+
 function mnIt(k,t,sub,fn){return`<button class="mnI" onclick="mnClose();${fn}"><span class="mnIc">${si(k)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`}
 function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementById('mnP');if(!d||!p)return;
  const st=document.getElementById('dbst'),ok=st&&st.classList.contains('ok'),e=D&&D.entreprise||{},sm=simple();
- p.innerHTML=`<div class="mnH"><div class="mnHt">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<span><b>${esc(e.nom||'Ma boutique')}</b><small>${esc(CUR?CUR.name:'')}</small></span><button class="mnX" aria-label="Fermer le menu" onclick="mnClose()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ p.innerHTML=`<div class="mnH"><div class="mnHt">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<span><b>${esc(e.nom||'Ma boutique')}</b><small>${esc(CUR?CUR.name:'')}</small>${CUR&&SYN.verifie?'<small class="mnV">✓ Numéro vérifié par VIGIE</small>':''}</span><button class="mnX" aria-label="Fermer le menu" onclick="mnClose()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="mnSt ${st?st.className.replace('dbst',''):''}"><i></i>${st?esc(st.title||''):''}</div></div>
  <nav class="mnL" aria-label="Menu">
  ${notifItem()}
  <p class="mnG">Ma boutique</p>
+ ${rdvMode()?mnIt('cal','Rendez-vous',RDV.n?pl(RDV.n,'demande')+' à confirmer':'Les demandes de vos clients',"go('rdv')"):''}
  ${mnIt('clip','Commandes','Commandes des clients',"go('commandes')")}
  ${mnIt('users','Clients','Qui me doit de l\'argent',"go('clients')")}
  ${mnIt('wallet','Dépenses et caisse','Ce qui sort de la caisse',"go('depenses')")}
@@ -4268,7 +4383,7 @@ function demoLivre(){accTel=function(){return'2250700000001'};
   for(let k=0;k<N;k++){const nm='p'+String(k+1).padStart(2,'0')+'.jpg';imgs[nm]=await rd(PDFD.pages[k].blob);pages.push({img:nm,links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
   const data={v:3,cart:true,title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
   const TOP=N>=catTopDe()||catTopOk();if(TOP){const A=livreAutres();if(A.length)data.boutique=await livreBoutique(A,async(bl,nm)=>{imgs[nm+'.jpg']=await rd(bl)})}
-  localStorage.setItem('vigie_apercu_livre',JSON.stringify({data,imgs}));const u=new URL('livre/#apercu'+(TOP?'&boutique=1':''),location.href).href;
+  localStorage.setItem('vigie_apercu_livre',JSON.stringify({data,imgs}));const u=new URL('livre/#apercu'+(TOP?'&boutique=1':'')+(rdvMode()?'&rdv=1':''),location.href).href;
   modal(`<h2>Votre livre est prêt (aperçu)</h2><p class="hint" style="margin-bottom:12px">Ouvrez-le comme vos clients le verront : touchez + sous les articles, puis le panier en haut à droite.</p><a class="btn ez-big" id="lv_open" href="${u}" target="_blank" rel="noopener">${ico('book')}Voir comme un client</a><div class="actions" style="margin-top:12px"><button class="btn l" onclick="pdfShow()">Retour</button></div>`)}
  catch(e){console.warn(e);closeM();toast('Livre trop lourd pour l\'aperçu sur ce téléphone')}}}
 if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();demoTel();demoDsp();demoSec();bootDemo()}else boot();
@@ -4284,6 +4399,51 @@ if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();demoTel();demoDsp()
   if(L.filter(x=>x.statut!=='fait').length>=3)E('ouvertes');
   const ref='SC-'+String(++n).padStart(6,'0');L.push({ref,rubrique:b.rubrique,statut:'a_faire',le:new Date().toISOString(),reponse:null});
   return{ref,whatsapp:'2250711477531',serie:'VG-00001',boutique:(D&&D.entreprise&&D.entreprise.nom)||'Ma boutique'}}})();
+</script>
+<script>/* aperçu 1.31 : serveur des rendez-vous simulé (gardé sur cet appareil, partagé entre l'appli et la visionneuse de l'aperçu).
+   Mêmes règles que le serveur : horaires, pas de 30 min, un seul client par créneau, limites de demandes. */
+window.APRDV=(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='vigie_apercu_rdvn';
+ const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const mn=h=>{const m=/^(\d{2}):(\d{2})$/.exec(h||'');return m?+m[1]*60+ +m[2]:NaN},hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ const today=()=>new Date().toISOString().slice(0,10),nowMin=()=>{const d=new Date();return d.getUTCHours()*60+d.getUTCMinutes()};
+ const dow=j=>String((new Date(j+'T12:00:00Z').getUTCDay()+6)%7+1),addD=(j,n)=>new Date(new Date(j+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
+ const hor=()=>get(KH,{'1':['08:00','18:00'],'2':['08:00','18:00'],'3':['08:00','18:00'],'4':['08:00','18:00'],'5':['08:00','18:00'],'6':['09:00','16:00']});
+ const list=()=>get(KL,null)||seed();
+ function seed(){const t=today(),L=[{ref:'RDV-000001',nom:'Awa Koné',tel:'2250701020304',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',cree_le:new Date().toISOString()},
+  {ref:'RDV-000002',nom:'Mariam Traoré',tel:'2250505050505',modeles:[{f:'REF-002',n:'Tissage',p:20000},{f:'REF-004',n:'Soin du cheveu',p:5000}],jour:addD(t,2),heure:'14:30',duree:null,statut:'demande',cree_le:new Date().toISOString()},
+  {ref:'RDV-000003',nom:'Fatou Bamba',tel:'2250101010101',modeles:[{f:'REF-003',n:'Nattes collées',p:8000}],jour:addD(t,1),heure:'15:00',duree:90,statut:'confirme',cree_le:new Date().toISOString()}];
+  put(KL,L);put(KN,3);return L}
+ const libre=(L,j,t,d,sauf)=>!L.some(r=>r.ref!==sauf&&r.jour===j&&(r.statut==='demande'||r.statut==='confirme')&&mn(r.heure)<t+d&&t<mn(r.heure)+(r.statut==='confirme'&&r.duree?r.duree:30));
+ function creneaux(j){const H=hor();let lib=[];if(j&&j>=today()&&j<=addD(today(),60)&&H[dow(j)]){const L=list(),de=mn(H[dow(j)][0]),a=mn(H[dow(j)][1]);
+  for(let t=de;t+30<=a;t+=30){if(j===today()&&t<=nowMin()+30)continue;if(libre(L,j,t,30,null))lib.push(hh(t))}}return{jours:H,libres:lib}}
+ function demander(b){const L=list(),H=hor(),nm=String(b.p_nom||'').trim().slice(0,60).replace(/[<>]/g,'');let tl=String(b.p_tel||'').replace(/\D/g,'');if(tl.length===10)tl='225'+tl;
+  if(nm.length<2)return{err:'nom'};if(!/^\d{8,15}$/.test(tl))return{err:'tel'};const j=b.p_jour,t=mn(b.p_heure);if(!/^\d{2}:\d{2}$/.test(b.p_heure||''))return{err:'heure'};
+  if(!j||j<today()||j>addD(today(),60)||(j===today()&&t<=nowMin()+30))return{err:'date'};
+  if(!Array.isArray(b.p_modeles)||!b.p_modeles.length||b.p_modeles.some(m=>!/^REF-\d{3,5}$/.test(m&&m.f||'')))return{err:'modeles'};
+  const h=H[dow(j)];if(!h||t<mn(h[0])||t+30>mn(h[1])||(t-mn(h[0]))%30)return{err:'ferme'};
+  if(L.filter(r=>r.tel===tl&&r.statut==='demande').length>=2)return{err:'trop_attente'};if(!libre(L,j,t,30,null))return{err:'pris'};
+  const n=(get(KN,3)|0)+1,ref='RDV-'+String(n).padStart(6,'0');put(KN,n);
+  L.push({ref,nom:nm,tel:tl,modeles:b.p_modeles.slice(0,20).map(m=>({f:m.f,n:String(m.n||m.f).slice(0,60),p:m.p|0})),jour:j,heure:b.p_heure,duree:null,statut:'demande',cree_le:new Date().toISOString()});put(KL,L);
+  return{ref,jour:j,heure:b.p_heure}}
+ function confirmer(b){const L=list(),r=L.find(x=>x.ref===b.ref);if(!r)return{err:'introuvable'};if(!/^(demande|confirme)$/.test(r.statut))return{err:'statut'};
+  const t=mn(b.heure),d=b.duree|0;if(isNaN(t)||d<10||d>480)return{err:'donnees'};if(!b.jour||b.jour<today()||b.jour>addD(today(),90))return{err:'date'};
+  if(!libre(L,b.jour,t,d,r.ref))return{err:'occupe'};const ch=b.jour!==r.jour||b.heure!==r.heure;Object.assign(r,{jour:b.jour,heure:b.heure,duree:d,statut:'confirme'});put(KL,L);
+  return{ok:true,ref:r.ref,nom:r.nom,tel:r.tel,jour:r.jour,heure:r.heure,duree:d,change:ch}}
+ function refuser(b){const L=list(),r=L.find(x=>x.ref===b.ref&&/^(demande|confirme)$/.test(x.statut));if(!r)return{err:'introuvable'};r.statut=r.statut==='confirme'?'annule':'refuse';put(KL,L);
+  return{ok:true,ref:r.ref,nom:r.nom,tel:r.tel,jour:r.jour,heure:r.heure,statut:r.statut}}
+ function horSet(o){const out={};for(const k in o){const v=o[k];if(!/^[1-7]$/.test(k)||!Array.isArray(v)||v.length!==2||isNaN(mn(v[0]))||isNaN(mn(v[1]))||v[0]>=v[1])return{err:'donnees'};out[k]=[v[0],v[1]]}put(KH,out);return{ok:true,jours:out}}
+ return{creneaux,demander,confirmer,refuser,horSet,hor,list,nAtt:()=>list().filter(r=>r.statut==='demande').length}})();
+
+(function(){const sbR=sbFn,tk0=sbTok;SYN.verifie=false;
+ sbTok=async u=>{try{return await tk0(u)}catch(e){return'apercu'}};
+ sbFn=async function(fn,b,t){if(fn!=='compte'||!b||!/^(etat|horaires|horaires_set|rdv_liste|rdv_confirmer|rdv_refuser)$/.test(b.action))return sbR(fn,b,t);
+  await new Promise(r=>setTimeout(r,250));const E=(c)=>{throw Object.assign(new Error(c==='occupe'?'Créneau occupé':c),{code:c})},A=window.APRDV,ok=j=>{if(j&&j.err)E(j.err);return j};
+  if(b.action==='etat')return{verifie:!/[?&]verifie=0\b/.test(location.search),rdv:A.nAtt(),horaires:Object.keys(A.hor()).length>0};
+  if(b.action==='horaires')return{jours:A.hor(),rdv:rdvMode()};
+  if(b.action==='horaires_set')return ok(A.horSet(b.jours||{}));
+  if(b.action==='rdv_liste'){const td=new Date().toISOString().slice(0,10);return{liste:A.list().slice().sort((x,y)=>(x.statut==='demande'?0:x.statut==='confirme'&&x.jour>=td?1:2)-(y.statut==='demande'?0:y.statut==='confirme'&&y.jour>=td?1:2)||x.jour.localeCompare(y.jour)||x.heure.localeCompare(y.heure))}}
+  if(b.action==='rdv_confirmer')return ok(A.confirmer(b));
+  if(b.action==='rdv_refuser')return ok(A.refuser(b))}})();
 </script>
 </body>
 </html>
