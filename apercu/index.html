@@ -1360,6 +1360,7 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 body.dark .pay{background:#121a17;color:#F7F6F2}body.dark .pay-h small{color:#AEB8B2}body.dark .pay-n{color:#E3CFA0}
 .dsp-g{display:grid;gap:8px}
 .dsp-c.dsp-auto{cursor:default}.cat-lk{display:flex;gap:6px;align-items:flex-start;color:var(--danger,#B42318);font-weight:600}.cat-lk svg{width:15px;height:15px;flex:none;margin-top:3px}.cat-st-a .tag svg{width:12px;height:12px;vertical-align:-1px;margin-right:3px}.ced-h{display:flex;gap:8px;align-items:flex-start;margin:-2px 0 12px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--primary,#0E4D3C) 8%,transparent)}.ced-h svg{width:16px;height:16px;flex:none;margin-top:2px}
+.tst-f{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.tst-r{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line2,#E4E1D8);border-radius:12px;cursor:pointer}.tst-r.off{opacity:.45;cursor:default}.tst-r input{margin-top:3px;accent-color:var(--accent,#0E4D3C)}.tst-b{border-style:dashed}
 .frm-btq{font-size:12px;font-weight:600;color:var(--accent,#0E4D3C);white-space:nowrap}.frm-r{flex-wrap:wrap}
 .frm{display:grid;gap:6px;margin-top:8px;padding:10px 12px;border:1px solid var(--line,#E4E1D8);border-radius:14px;background:var(--card,#fff)}.frm-g{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--primary,#0E4D3C) 9%,transparent);color:var(--primary,#0E4D3C)}.frm-g svg{width:16px;height:16px;flex:none}.frm-g b{font-size:14.5px}.frm-h{font-size:12.5px;color:var(--muted)}.frm-0 b{color:var(--primary,#0E4D3C)}.frm-r{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line,#E4E1D8);border-radius:10px;font-size:13.5px}.frm-n{font-weight:700;min-width:74px}.frm-p{flex:1;color:var(--muted)}.frm-r b{font-variant-numeric:tabular-nums}.frm-r.on,.frm-g.on{border-color:var(--primary,#0E4D3C);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary,#0E4D3C) 16%,transparent)}.frm em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--primary,#0E4D3C);color:#fff;margin-left:auto;white-space:nowrap}.frm-r em{margin-left:0}.frm-f{font-size:12px;color:var(--muted)}body.dark .frm,body.dark .frm-r{background:#121a17;border-color:#2a3530}body.dark .frm-g{color:#E3CFA0}
 #pd_dg+.hint{display:flex;gap:6px;align-items:flex-start;margin-top:6px}
@@ -1723,13 +1724,47 @@ const CAT_PLAF=120,catMax=()=>Math.min(CAT_PLAF,catTar().reduce((m,a)=>Math.max(
 /* 1.28 : les formules, montrées au vendeur pendant l'édition (la tranche gratuite à part, la dernière « et plus » si elle va jusqu'au plafond) */
 function catFormules(pp){const t=catTar(),mx=catMax();let pv=0;const R=t.map(a=>{const r={de:pv+1,a:a[0],px:a[1]};pv=a[0];return r});
  const lab=r=>r.a>=mx&&r.a>=100?`${r.de} pages et plus`:r.de===r.a?`${r.a} page${r.a>1?'s':''}`:`${r.de} à ${r.a} pages`,on=r=>pp>=r.de&&pp<=r.a;
- return`<div class="frm" role="group" aria-label="Formules du catalogue"><div class="frm-h">${R.length} formule${R.length>1?'s':''} :</div>${R.map((r,i)=>`<div class="frm-r${r.px?'':' frm-0'}${on(r)?' on':''}"><span class="frm-n">Formule ${i+1}</span> <span class="frm-p">${lab(r)}</span> <b>${r.px?num(r.px)+' F':'Gratuit'}</b>${r.px&&i===R.length-1&&R.length>1?' <span class="frm-btq">+ Boutique en ligne</span>':''}${on(r)?' <em>votre catalogue</em>':''}</div>`).join('')}<div class="frm-f">Dans toutes les formules, VIGIE place 1, 2 ou 4 photos par page selon leur taille. Avec la dernière formule, vos clients ont aussi l'onglet Boutique pour parcourir tous les articles du catalogue, pendant les 30 jours du catalogue.</div></div>`}
+ return`<div class="frm" role="group" aria-label="Formules du catalogue"><div class="frm-h">${R.length} formule${R.length>1?'s':''} :</div>${R.map((r,i)=>`<div class="frm-r${r.px?'':' frm-0'}${on(r)?' on':''}"><span class="frm-n">Formule ${i+1}</span> <span class="frm-p">${lab(r)}</span> <b>${r.px?num(r.px)+' F':'Gratuit'}</b>${r.px&&i===R.length-1&&R.length>1?' <span class="frm-btq">+ Boutique en ligne</span>':''}${on(r)?' <em>votre catalogue</em>':''}</div>`).join('')}<div class="frm-f">Dans toutes les formules, VIGIE place 1, 2 ou 4 photos par page selon leur taille. Avec la dernière formule, vos clients ont aussi l'onglet Boutique pour parcourir tous les produits de votre boutique, même ceux qui ne sont pas dans le catalogue, pendant les 30 jours du catalogue.</div></div>`}
 /* formule la plus haute = onglet Boutique dans la visionneuse (c'est le serveur qui décide en ligne) */
 function catTopDe(){const t=catTar();return t.length>1?t[t.length-2][0]+1:Infinity}
+/* catalogue ouvert dans la formule la plus haute (le serveur a le dernier mot : sans signature, rien n'est envoyé) */
+function catTopOk(){const k=PDFD&&PDFD.id&&(P().cats||[]).find(c=>c.id===PDFD.id),po=k&&k.po!=null?+k.po:0;return!!k&&po>=catTopDe()&&k.st==='paye'}
 let CAT_TF=0;
 async function catTarFetch(){if(!catOnline()||Date.now()-CAT_TF<600000)return;CAT_TF=Date.now();
  try{const r=await sbFn('catalogue',{action:'tarifs'},await sbTok());if(r&&typeof r==='object'){const a=JSON.stringify(P().tarifs);catTarSet(r.tarifs);if(a!==JSON.stringify(P().tarifs))dspMaj()}}catch(e){}}
 function catOnline(){return SB_ON()&&navigator.onLine!==false&&!!(CUR&&CUR.cloud&&SYN.pw)}
+/* ===== 1.30 : compte test (réservé par le serveur à la boutique de test de Paul, VG-00001) =====
+   Le titulaire choisit son mot de passe dans l'appli ; le serveur le hache et le vérifie (5 erreurs = 15 minutes de blocage).
+   Avec ce mot de passe, il débloque la formule de son choix sans Wave (0 F encaissé, marqué « Compte test » au back office). */
+let TST={test:false},TST_T=0;
+async function tstFetch(force){if(!catOnline()||(!force&&Date.now()-TST_T<600000))return;TST_T=Date.now();
+ try{const r=await sbFn('catalogue',{action:'test_info'},await sbTok(true));const a=JSON.stringify(TST);TST={test:r.test===true,mdp:r.mdp===true,bloque:r.bloque||null};if(a!==JSON.stringify(TST)&&TST.test&&PDFD&&PDFD.lock)payRedraw()}catch(e){}}
+const tstErr=e=>{const c=e&&e.code,i=e&&e.info||{};return c==='mdp'?'Mot de passe incorrect'+(i.reste!=null?` (encore ${i.reste} essai${i.reste>1?'s':''} avant 15 minutes de blocage)`:''):c==='bloque'?'Trop d\'essais : réessayez dans 15 minutes.':c==='court'?'8 caractères au moins.':c==='formule_petite'?`Ce catalogue a trop de pages pour cette formule (formule ${i.min} au moins).`:c==='expire'?'Ce catalogue n\'est plus valable : faites-en une nouvelle version.':c==='sans_mdp'?'Choisissez d\'abord le mot de passe du compte test.':c==='pas_test'?'Cette boutique n\'est pas un compte test.':'Impossible pour le moment : vérifiez internet et réessayez.'};
+function tstOuvrir(id){if(!TST.test)return;if(!TST.mdp)return tstMdpForm(id);
+ const T=catTar(),k=(P().cats||[]).find(c=>c.id===id),pp=(PDFD&&PDFD.id===id&&PDFD.lock?PDFD.lock.pp:k&&k.pp)||1;let m=T.findIndex(t=>pp<=t[0]);if(m<0)m=T.length-1;
+ const lab=i=>{const de=i?T[i-1][0]+1:1,a=T[i][0];return(i===T.length-1&&a>=100?`${de} pages et plus`:de===a?`${a} page${a>1?'s':''}`:`${de} à ${a} pages`)+' · '+(T[i][1]?num(T[i][1])+' F':'Gratuit')+(i===T.length-1&&T.length>1?' · Boutique en ligne':'')};
+ modal(`<h2>Compte test : choisir la formule</h2><p class="hint" style="margin-bottom:10px">Rien n'est payé : le catalogue est débloqué avec la formule choisie et marqué « Compte test » au back office.</p>
+ <div class="tst-f" role="radiogroup" aria-label="Formule">${T.map((t,i)=>`<label class="tst-r${i<m?' off':''}"><input type="radio" name="tst_f" value="${i+1}" ${i===T.length-1?'checked':''} ${i<m?'disabled':''}><span><b>Formule ${i+1}</b> ${lab(i)}</span></label>`).join('')}</div>
+ ${m?`<p class="hint">Ce catalogue a ${pp} page${pp>1?'s':''} d'articles : les formules plus petites ne le couvrent pas.</p>`:''}
+ <div class="f"><label for="tst_p">Mot de passe du compte test</label><input id="tst_p" type="password" autocomplete="current-password" maxlength="72"></div><div class="err" id="tst_e"></div>
+ <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="tst_go" onclick="tstGo('${esc(id)}')">Débloquer</button></div>
+ <p class="hint" style="margin-top:8px"><button class="pay-fr" onclick="tstMdpForm('${esc(id)}',1)">Changer le mot de passe</button></p>`)}
+async function tstGo(id){const e=document.getElementById('tst_e'),b=document.getElementById('tst_go'),f=document.querySelector('input[name="tst_f"]:checked'),pw=val('tst_p');if(!f||!pw){if(e)e.textContent='Choisissez une formule et entrez le mot de passe.';return}
+ if(b)b.disabled=true;if(e)e.textContent='Vérification…';
+ try{const r=await sbFn('catalogue',{action:'test_formule',id,formule:+f.value,mdp:pw},await sbTok(true));catEtat(r);closeM();
+  if(PDFD&&PDFD.id===id&&PDFD.lock){PDFD.lock.etat=r;if(r.pages_ok>=PDFD.lock.pp)return payUnlock();payRedraw()}
+  toast(`Formule ${f.value} appliquée (compte test) ✓`);if(view==='catalogue')render()}
+ catch(err){if(b)b.disabled=false;if(e)e.textContent=tstErr(err);if(err&&err.code==='bloque')TST.bloque=1}}
+function tstMdpForm(id,chg){const old=!!TST.mdp;modal(`<h2>${old?'Changer le mot de passe':'Mot de passe du compte test'}</h2><p class="hint" style="margin-bottom:10px">Choisissez-le vous-même : il protège le choix des formules sur ce compte test. VIGIE ne le garde jamais en clair et personne ne vous le demandera.</p>
+ ${old?'<div class="f"><label for="tst_a">Mot de passe actuel</label><input id="tst_a" type="password" autocomplete="current-password" maxlength="72"></div>':''}
+ <div class="f"><label for="tst_n">Nouveau mot de passe (8 caractères au moins)</label><input id="tst_n" type="password" autocomplete="new-password" maxlength="72"></div>
+ <div class="f"><label for="tst_n2">Encore une fois</label><input id="tst_n2" type="password" autocomplete="new-password" maxlength="72"></div><div class="err" id="tst_e"></div>
+ <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="tst_go" onclick="tstMdpGo('${esc(id||'')}')">Enregistrer</button></div>`)}
+async function tstMdpGo(id){const e=document.getElementById('tst_e'),b=document.getElementById('tst_go'),n=val('tst_n'),n2=val('tst_n2'),a=document.getElementById('tst_a')?val('tst_a'):null;
+ if(n.length<8){if(e)e.textContent='8 caractères au moins.';return}if(n!==n2){if(e)e.textContent='Les deux mots de passe ne sont pas identiques.';return}
+ if(b)b.disabled=true;if(e)e.textContent='Enregistrement…';
+ try{await sbFn('catalogue',Object.assign({action:'test_mdp',mdp:n},a!==null?{ancien:a}:{}),await sbTok(true));TST.mdp=true;toast('Mot de passe du compte test enregistré ✓');id?tstOuvrir(id):closeM()}
+ catch(err){if(b)b.disabled=false;if(e)e.textContent=tstErr(err)}}
 const ST_LBL={a_payer:'À débloquer',declare:'Paiement en vérification',refuse:'Paiement non reçu',paye:'Payé',gratuit:'Gratuit'};
 function catUpd(c,o){const k=(P().cats||[]).find(x=>x.c===c||(o&&o.id&&x.id===o.id));if(k){Object.assign(k,o);save()}return k}
 function catEtat(e){if(!e||!e.serie)return;const o={st:e.statut,pr:e.prix,po:e.pages_ok};if(['valable','verrouille','supprime'].includes(e.validite))o.vl=e.validite;if(DT_(String(e.fin||'').slice(0,10)))o.fn=String(e.fin).slice(0,10);if(DT_(String(e.suppr||'').slice(0,10)))o.sp=String(e.suppr).slice(0,10);catUpd(e.serie,o)}
@@ -1774,6 +1809,7 @@ function payPanel(){const e=PDFD.lock.etat,w=e.wave,st=e.statut,free=catFree();
  <div class="f"><label for="pay_ref">Numéro de la transaction Wave (facultatif)</label><input id="pay_ref" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="Il est écrit dans le reçu Wave"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Plus tard</button><button class="btn" id="pay_go" onclick="payDeclare()">J'ai payé</button></div>`}
  ${free&&st!=='declare'?`<p class="hint pay-s"><button class="pay-fr" onclick="payFree()">Garder seulement ${free} pages d'articles (gratuit)</button></p>`:''}
+ ${TST.test&&PDFD.id?`<p class="hint pay-s"><button class="btn l s tst-b" onclick="tstOuvrir('${esc(PDFD.id)}')">Compte test : choisir la formule</button></p>`:''}
  <p class="hint pay-s">Votre catalogue reste dans « Mon catalogue ». Vous pouvez fermer VIGIE : il se débloque dès la confirmation.</p></div>`}
 function payRedraw(){const b=document.getElementById('pay_box');if(b&&PDFD&&PDFD.lock)b.outerHTML=payPanel()}
 async function payDeclare(){const bt=document.getElementById('pay_go');if(bt)bt.disabled=true;
@@ -1805,7 +1841,7 @@ function catSan(x){const o={};if(/^[a-z0-9]{12}$/.test(String(x.id||'')))o.id=St
  if(/^https:\/\/paul-alabou\.github\.io\/vigie\/livre\/#c=eu6xveed\/[a-z0-9]{12}$/.test(String(x.u||'')))o.u=String(x.u);return o}
 function catAct(k){const st=k.st,pend=st==='a_payer'||st==='declare'||st==='refuse',v=catVie(k);
  if(v.e!=='valable')return`<div class="cat-st-a"><span class="tag no">${ico('lock')}Verrouillé · supprimé le ${fd(v.sup)}</span>${k.px&&k.px.length?`<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}</div>`;
- return`<div class="cat-st-a">${pend?`<span class="tag ${st==='refuse'?'no':'pend'}">${ST_LBL[st]}${st==='a_payer'&&k.pr?' · '+num(k.pr)+' F':''}</span>`:st==='paye'?'<span class="tag ok">Payé</span>':''}${k.px&&k.px.length?`<button class="btn l s" onclick="closeM();pdfGo(catById('${esc(k.c)}'))">${pend?'Payer ou vérifier':'Parcourir'}</button>${pend?'':`<button class="btn s" onclick="catPartage('${esc(k.c)}')">Partager</button>`}<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}${k.u?`<a class="btn l s" href="${esc(k.u)}" target="_blank" rel="noopener">Voir en ligne</a>`:''}</div>`}
+ return`<div class="cat-st-a">${pend?`<span class="tag ${st==='refuse'?'no':'pend'}">${ST_LBL[st]}${st==='a_payer'&&k.pr?' · '+num(k.pr)+' F':''}</span>`:st==='paye'?'<span class="tag ok">Payé</span>':''}${k.px&&k.px.length?`<button class="btn l s" onclick="closeM();pdfGo(catById('${esc(k.c)}'))">${pend?'Payer ou vérifier':'Parcourir'}</button>${pend?'':`<button class="btn s" onclick="catPartage('${esc(k.c)}')">Partager</button>`}<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}${k.u?`<a class="btn l s" href="${esc(k.u)}" target="_blank" rel="noopener">Voir en ligne</a>`:''}${TST.test&&k.id?`<button class="btn l s tst-b" onclick="closeM();tstOuvrir('${esc(k.id)}')">Formule (test)</button>`:''}</div>`}
 function vDash(){
  const k=kpis(),now=new Date(),mob=matchMedia('(max-width:900px)').matches;
  const recent=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,6);
@@ -2204,7 +2240,7 @@ let CAT_SH=0;function catPartage(c){const k=catById(c);if(!k)return toast('Catal
 let AP_CAT=0;
 function catHero(all){
  try{const q=new URLSearchParams(location.search),pc=P();if(!AP_CAT&&q.get('catalogue')&&pc&&!(pc.cats||[]).length)pc.cats=[{c:'VC-000001',id:'',t:'Catalogue de démonstration',d:today(),m:2,n:3,pp:2,st:'gratuit',px:D.produits.filter(x=>x.actif).slice(0,3).map(x=>[x.id,x.vente||0])}];AP_CAT=1}catch(e){}
-catPurge();const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0],lv=last?catVie(last):null,lk=!!(lv&&lv.e!=='valable');
+catPurge();setTimeout(tstFetch,120);const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0],lv=last?catVie(last):null,lk=!!(lv&&lv.e!=='valable');
  return`<section class="card cat-hero"><div class="cat-hero-t"><span class="cat-kick">Votre catalogue ${vx('Touchez le bouton vert. VIGIE fabrique un catalogue avec vos produits, à envoyer sur WhatsApp.')}</span><h2>Un magazine de vos produits, prêt à envoyer</h2>
  <ul class="cat-pts"><li><b>${si('book')}</b>Vos clients le feuillettent comme un magazine</li><li><b>${si('msg')}</b>Ils commandent sur WhatsApp en un geste</li><li><b>${si('lock')}</b>Prix datés et photos à votre nom</li></ul>
  <div class="cat-hero-b">${catHeroB(last,lk)}</div>
@@ -2564,7 +2600,7 @@ function dspCard(L){const st=(document.getElementById('pd_star')||{checked:true}
  return{d,html:`<div class="dsp-c on dsp-auto" role="status"><span class="dsp-v dsp-v${d}" aria-hidden="true">${'<i></i>'.repeat(d)}</span><span class="dsp-t"><b>${DSP_LBL[d]}</b><small>${esc(why)}</small><small>${pp} page${pp>1?'s':''} d'articles</small></span><span class="dsp-p">${trop?'Trop d\'articles ('+catMax()+' pages au plus)':px?num(px)+' F':'Gratuit'}</span></div>${catFormules(pp)}`}}
 function dspMaj(){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d');if(!g)return;const r=dspCard(dspSel());g.innerHTML=r.html;if(i)i.value=r.d}
 function dspPick(){}
-function fPdf(ed){CED=ed&&ed.px?new Set(ed.px.map(a=>a[0])):null;setTimeout(catTarFetch,50);const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=b.filter(p=>pdSel().has(p.id)).length,mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w=wmCfg(),wa=waNum(),nph=b.filter(p=>p.photo).length,nld=b.filter(p=>!p.photo&&p.phr).length,nmq=b.length-nph-nld;
+function fPdf(ed){CED=ed&&ed.px?new Set(ed.px.map(a=>a[0])):null;setTimeout(catTarFetch,50);setTimeout(tstFetch,80);const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=b.filter(p=>pdSel().has(p.id)).length,mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w=wmCfg(),wa=waNum(),nph=b.filter(p=>p.photo).length,nld=b.filter(p=>!p.photo&&p.phr).length,nmq=b.length-nph-nld;
  if(!b.length)return modal(`<h2>Mon catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>Ajoutez d'abord vos produits, avec leur photo et leur prix.</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fProd()">${ico('cam')}Ajouter un produit</button></div>`);
  const n=sel||b.length;
  modal(`<h2>${CED?'Modifier mon catalogue':'Créer mon catalogue'} ${vx(CED?'Changez les articles ou les options, puis touchez le gros bouton vert pour créer la nouvelle version.':'Votre catalogue va être créé avec vos produits. Touchez le gros bouton vert Créer mon catalogue.')}</h2>
@@ -3012,6 +3048,12 @@ function livreId(){const a=crypto.getRandomValues(new Uint8Array(12));return [..
 async function livreUp(kind,blob,pid){const f=new FormData(),nm=pid.split('/').pop(),s=LIVRE_SIG;if(!s||!s.sig||!s.sig[nm])throw new Error('signature');f.append('file',blob,nm+(kind==='image'?'.jpg':''));
  f.append('api_key',s.cle);f.append('timestamp',s.ts);f.append('signature',s.sig[nm]);f.append('overwrite','false');f.append('public_id',pid);
  const r=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(LIVRE_CFG.cloud)}/${kind}/upload`,{method:'POST',body:f});if(!r.ok)throw new Error('envoi '+r.status);return r.json()}
+/* 1.30 : produits de la boutique qui ne sont pas dans ce catalogue (actifs, montrés au catalogue, en stock) : 200 au plus */
+function livreAutres(){const inC=new Set((PDFD&&PDFD.items||[]).map(q=>q.f));
+ return D.produits.filter(p=>p.actif&&p.cata!==false&&REF_(p.ref)&&!inC.has(p.ref)&&stock(p)>0).sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||a.nom.localeCompare(b.nom)).slice(0,200)}
+function livreVig(src){return new Promise(res=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=480;const x=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle='#fff';x.fillRect(0,0,480,480);x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,480,480);c.toBlob(b=>res(b),'image/jpeg',.8)}catch(e){res(null)}};i.onerror=()=>res(null);i.src=src})}
+async function livreBoutique(A,up){const out=[];let k=0;for(const p of A){const q={f:p.ref,n:S_(p.nom,60),p:pdfPx(p),o:pdfPromo(p)?+p.vente:0,c:S_(p.cat,40),d:S_(p.desc||'',90)};
+  if(p.photo&&k<200){const b=await livreVig(p.photo);if(b){const nm='b'+String(k+1).padStart(3,'0');try{await up(b,nm);q.img=nm+'.jpg';k++}catch(e){console.warn(e)}}}out.push(q)}return out}
 async function livreGo(){if(!PDFD)return;if(PDFD.lock)return toast('Débloquez d\'abord votre catalogue');if(!livreOn())return livreSoon();
  if(LIVRE&&LIVRE.key===PDFD.url)return livreShare();
  {const k=PDFD.id&&(P().cats||[]).find(c=>c.id===PDFD.id);if(k&&k.u){LIVRE={key:PDFD.url,id:PDFD.id,url:k.u};return livreShare()}}
@@ -3020,9 +3062,12 @@ async function livreGo(){if(!PDFD)return;if(PDFD.lock)return toast('Débloquez d
  if(PDFD.pages.length>catMax()+4)return toast(catMax()+' pages d\'articles au plus pour un catalogue en ligne');
  const id=PDFD.id||livreId(),N=PDFD.pages.length;modal(`<h2>Mise en ligne du livre…</h2><p class="hint" id="lv_p">Page 1 sur ${N}</p><div class="lv-bar"><i id="lv_b"></i></div>`);
  const prog=(k)=>{const p=document.getElementById('lv_p'),b=document.getElementById('lv_b');if(p)p.textContent=k<N?`Page ${k+1} sur ${N}`:'Dernière vérification…';if(b)b.style.width=Math.round(k/(N+1)*100)+'%'};
- try{LIVRE_SIG=await sbFn('catalogue',{action:'signer',id,pages:N},await sbTok(true));const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
+ const AUT=livreAutres(),NB=AUT.filter(p=>p.photo).length;
+ try{LIVRE_SIG=await sbFn('catalogue',{action:'signer',id,pages:N,produits:NB},await sbTok(true));const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${nm}`);
    pages.push({img:nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
   prog(N);const data={v:3,cart:true,col:{a:catPal().cover,g:catPal().gold},title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
+  /* 1.30 : onglet Boutique (formule 5 000 F) : le serveur a signé les photos b001…, on ajoute tous les autres produits */
+  if(AUT.length&&LIVRE_SIG.sig&&(LIVRE_SIG.sig.b001||!NB)&&catTopOk()){const p=document.getElementById('lv_p');if(p)p.textContent='Produits de la boutique…';data.boutique=await livreBoutique(AUT,(b,nm)=>livreUp('image',b,`vigie/${id}/${nm}`))}
   await livreUp('raw',new Blob([JSON.stringify(data)],{type:'application/json'}),`vigie/${id}/catalogue.json`);
   LIVRE={key:PDFD.url,id,url:`${LIVRE_URL}#c=${LIVRE_CFG.cloud}/${id}`};P().livre={u:LIVRE.url,t:S_(PDFD.title,40),d:today()};catUpd(PDFD.code,{u:LIVRE.url});save();livreShare()}
  catch(e){console.warn(e);closeM();toast(e&&e.code==='config'?'La mise en ligne n\'est pas encore ouverte : envoyez le PDF en attendant.':e&&e.code==='paiement'?'Débloquez d\'abord ce catalogue (Mon catalogue).':'Mise en ligne impossible pour le moment. Vérifiez internet et réessayez.')}}
@@ -3044,7 +3089,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.29.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.30.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4157,7 +4202,13 @@ function demoCat(){const DB={},WV='2250700000099';let N=42;
  catOnline=function(){return true};sbTok=async function(){return'apercu'};
  const sb0=sbFn,et=c=>({id:c.id,serie:c.serie,titre:c.titre,pages:c.pages,pages_ok:c.pages_ok,prix:c.prix,statut:c.statut,motif:c.motif,wave_ref:c.wave_ref,wave:/^(a_payer|declare|refuse)$/.test(c.statut)?WV:null,tarifs:catTar()}),
   E=(code,x)=>{const e=new Error(code);e.code=code;e.status=409;e.info=Object.assign({err:code},x||{});throw e};
- sbFn=async function(fn,b,t){if(fn!=='catalogue'||!b||!/^(devis|declarer|etat)$/.test(b.action))return sb0(fn,b,t);await new Promise(r=>setTimeout(r,300));
+ sbFn=async function(fn,b,t){if(fn!=='catalogue'||!b||!/^(devis|declarer|etat|test_info|test_mdp|test_formule)$/.test(b.action))return sb0(fn,b,t);await new Promise(r=>setTimeout(r,300));
+  /* aperçu 1.30 : compte test simulé (?test=1) ; le mot de passe reste dans l'onglet */
+  if(b.action==='test_info')return{test:/[?&]test=1\b/.test(location.search),mdp:!!window.AP_TMDP,bloque:null};
+  if(b.action==='test_mdp'){if(window.AP_TMDP&&b.ancien!==window.AP_TMDP)E('mdp',{reste:4});if(String(b.mdp||'').length<8)E('court');window.AP_TMDP=b.mdp;return{ok:true}}
+  if(b.action==='test_formule'){if(!/[?&]test=1\b/.test(location.search))E('pas_test');if(!window.AP_TMDP)E('sans_mdp');if(b.mdp!==window.AP_TMDP)E('mdp',{reste:4});const c=DB[b.id];if(!c)E('catalogue');
+   const T=catTar(),k=b.formule|0,m=T.findIndex(x=>c.pages<=x[0])+1;if(k<1||k>T.length)E('formule');if(k<m)E('formule_petite',{min:m});const bas=k===1?1:T[k-2][0]+1;
+   Object.assign(c,{statut:k===1?'gratuit':'paye',prix:0,pages_ok:k===1?c.pages:Math.max(c.pages,bas),motif:'Compte test · formule '+k,wave_ref:null});return et(c)}
   if(b.action==='devis'){const n=b.pages|0,pr=catPrix(n),ti=String(b.titre||'').slice(0,40);if(n<1)E('donnees');if(pr==null)E('pages');let c=DB[b.id];
    if(!c){c=DB[b.id]={id:b.id,serie:'VC-'+String(N++).padStart(6,'0'),titre:ti,pages:n,prix:pr,montant:0,statut:pr?'a_payer':'gratuit',pages_ok:pr?0:n,motif:null,wave_ref:null}}
    else if(c.statut==='declare'&&n<=c.pages){c.titre=ti||c.titre}
@@ -4177,7 +4228,8 @@ function demoLivre(){accTel=function(){return'2250700000001'};
  try{const rd=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});const imgs={},pages=[];
   for(let k=0;k<N;k++){const nm='p'+String(k+1).padStart(2,'0')+'.jpg';imgs[nm]=await rd(PDFD.pages[k].blob);pages.push({img:nm,links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
   const data={v:3,cart:true,title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
-  localStorage.setItem('vigie_apercu_livre',JSON.stringify({data,imgs}));const u=new URL('livre/#apercu'+(N>=catTopDe()?'&boutique=1':''),location.href).href;
+  const TOP=N>=catTopDe()||catTopOk();if(TOP){const A=livreAutres();if(A.length)data.boutique=await livreBoutique(A,async(bl,nm)=>{imgs[nm+'.jpg']=await rd(bl)})}
+  localStorage.setItem('vigie_apercu_livre',JSON.stringify({data,imgs}));const u=new URL('livre/#apercu'+(TOP?'&boutique=1':''),location.href).href;
   modal(`<h2>Votre livre est prêt (aperçu)</h2><p class="hint" style="margin-bottom:12px">Ouvrez-le comme vos clients le verront : touchez + sous les articles, puis le panier en haut à droite.</p><a class="btn ez-big" id="lv_open" href="${u}" target="_blank" rel="noopener">${ico('book')}Voir comme un client</a><div class="actions" style="margin-top:12px"><button class="btn l" onclick="pdfShow()">Retour</button></div>`)}
  catch(e){console.warn(e);closeM();toast('Livre trop lourd pour l\'aperçu sur ce téléphone')}}}
 if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();demoTel();demoDsp();demoSec();bootDemo()}else boot();
