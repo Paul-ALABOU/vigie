@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co; base-uri 'none'; form-action 'none'">
+<title>VIGIE — back office (aperçu)</title>
+<style>
+:root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+/* barre latérale */
+.side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--onyx);color:#E9E6DD;display:flex;flex-direction:column;padding:22px 16px;z-index:6}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}.brand i{width:38px;height:38px;border-radius:11px;background:var(--p);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 19px var(--serif);font-style:normal}
+.brand b{font:700 17px var(--serif);letter-spacing:.12em;color:#fff}.brand small{display:block;color:var(--gold);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.me{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px 18px;border-bottom:1px solid rgba(194,164,107,.25);margin-bottom:14px}
+.me .av{width:64px;height:64px;border-radius:50%;background:var(--p);border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 24px var(--serif);margin-bottom:10px}
+.me b{font:700 15px var(--serif);letter-spacing:.06em;text-transform:uppercase;color:#fff}.me span{font-size:12px;color:#A9ADA9;word-break:break-all}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#C9CCC8;text-decoration:none;font-weight:600;font-size:14px;margin-bottom:2px}
+.nav a svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}.nav a.on{background:var(--p);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.nav a em{margin-left:auto;font-style:normal;background:var(--gold);color:var(--onyx);border-radius:99px;font-size:11px;padding:2px 7px;font-weight:800}
+.side .sp{flex:1}.side .outb{width:100%;background:transparent;color:#E9E6DD;border:1px solid rgba(194,164,107,.45)}
+/* zone principale */
+.wrap{margin-left:240px;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:20px 28px 6px}
+header h1{font:700 26px var(--serif);letter-spacing:.06em;text-transform:uppercase}header .sp{flex:1}header .mut{font-size:13px}
+main{max-width:1240px;padding:12px 28px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px -22px rgba(18,22,20,.35)}
+.login{max-width:400px;margin:70px auto}
+.login h1{font:700 24px var(--serif);margin-bottom:6px}.login p{color:var(--mut);margin-bottom:16px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid rgba(14,77,60,.35);border-color:var(--p)}
+button{border:0;border-radius:12px;padding:11px 16px;font:600 15px/1 inherit;cursor:pointer;background:var(--p);color:#fff}
+button:hover{background:var(--pd)}button.l{background:#fff;color:var(--ink);border:1px solid var(--line)}button.l:hover{border-color:var(--gold)}
+button:disabled{opacity:.6}
+.err{color:#B4532A;font-weight:600;margin-top:10px;min-height:20px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpi{position:relative;padding:16px 16px 14px}
+.kpi small{display:block;color:var(--mut);font-weight:600;font-size:12.5px;padding-right:30px}.kpi b{display:block;font:700 30px/1.15 var(--serif);margin-top:8px}.kpi i{display:block;font-style:normal;color:var(--mut);font-size:12.5px;margin-top:2px}
+.kpi .ki{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:8px;background:#F3EEDF;display:grid;place-items:center}.kpi .ki svg{width:15px;height:15px;fill:none;stroke:#9A7B3E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi.hi{background:var(--p);border-color:var(--p);color:#fff}.kpi.hi small,.kpi.hi i{color:#CFE3DA}.kpi.hi .ki{background:rgba(194,164,107,.22)}.kpi.hi .ki svg{stroke:var(--gold)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:980px){.row{grid-template-columns:1fr}}
+h2{font:700 17px var(--serif);margin-bottom:12px;letter-spacing:.01em}
+.ch{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.ch h2{margin:0}.ch .tag{margin-left:auto;background:#F3EEDF;color:#7A5F2B;border-radius:99px;font-size:12px;font-weight:700;padding:4px 10px}
+svg text{font-size:11px;fill:var(--mut)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar span{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar div{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--p),#1F7A60)}.bar em{font-style:normal;color:var(--mut)}
+.donut{display:flex;flex-direction:column;align-items:center;gap:10px}.donut ul{list-style:none;padding:0;width:100%}.donut li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.donut li:last-child{border:0}.donut li span{color:var(--mut)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools input{max-width:320px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;background:#FBFAF6}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#FBFAF6}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.tw table tr:last-child td{border-bottom:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.don{background:#0E7A55;box-shadow:0 0 0 3px #0E7A5533}.dday{background:var(--gold)}.doff{background:#CFCCC3}select{padding:10px 10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.ok{color:var(--ok);font-weight:700}.warn{color:#9A5B12;font-weight:700}.mut{color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+.sec{margin-bottom:16px;scroll-margin-top:16px}
+.vok{padding:8px 14px}
+/* téléphone : la barre latérale passe en haut */
+@media(max-width:860px){.side{position:sticky;top:0;inset:auto;width:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:8px;overflow-x:auto}
+ .brand{margin:0}.brand small,.me{display:none}.nav{display:flex;gap:4px}.nav a{padding:9px 10px;margin:0;white-space:nowrap}.nav a span{display:none}.nav a.on span{display:inline}
+ .side .sp{display:none}.side .outb{width:auto;padding:9px 12px;font-size:13px;white-space:nowrap}
+ .wrap{margin-left:0}header{padding:16px 14px 4px}header h1{font-size:20px}main{padding:10px 14px 30px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi b{font-size:24px}}
+body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="anon"><div style="position:sticky;top:0;z-index:9;background:#F3EEDF;color:#6B4F1D;text-align:center;font:700 12px system-ui;padding:5px">Aperçu · données d'exemple, rien n'est envoyé au serveur</div>
+<aside class="side" id="side">
+ <div class="brand"><i>V</i><div><b>VIGIE</b><small>Back office</small></div></div>
+ <div class="me"><div class="av" id="av">A</div><b>Administrateur</b><span id="who"></span></div>
+ <nav class="nav" id="nav">
+  <a href="#tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
+  <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
+  <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
+  <a href="#comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Comptes</span></a>
+ </nav>
+ <div class="sp"></div>
+ <button class="outb" id="out" hidden>Se déconnecter</button>
+</aside>
+<div class="wrap">
+<header><h1>Tableau de bord</h1><div class="sp"></div><span class="mut" id="upd"></span><button class="l" id="rf">Actualiser</button></header>
+<main>
+ <div class="card login" id="login">
+  <h1>Connexion administrateur</h1><p>Réservé à l'équipe VIGIE.</p>
+  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" placeholder="vous@exemple.com">
+  <div class="err" id="le"></div><button id="lk" style="width:100%;margin-top:6px">Recevoir un lien de connexion</button>
+  <p class="note" id="ln">Un lien vous est envoyé par e-mail : touchez-le pour entrer, sans mot de passe. Ensuite, cet appareil reste connecté.</p>
+  <details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Avec un mot de passe</summary>
+  <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
+  <button id="go" class="l" style="width:100%;margin-top:8px">Se connecter</button></details>
+ </div>
+ <div id="app" hidden>
+  <div class="kpis" id="kpis"><span id="tdb" style="position:absolute;margin-top:-90px"></span></div>
+  <div class="row">
+   <div class="card"><div class="ch"><h2>Installations et comptes créés</h2><span class="tag">30 derniers jours</span></div><div id="chart"></div><div class="leg"><span><i style="background:#0E4D3C"></i>Installations</span><span><i style="background:#C2A46B"></i>Comptes créés</span></div></div>
+   <div class="card"><div class="ch"><h2>Numéros vérifiés</h2></div><div class="donut" id="donut"></div></div>
+  </div>
+  <div class="row">
+   <div class="card"><div class="ch"><h2>Croissance des comptes</h2><span class="tag">total cumulé</span></div><div id="curve"></div></div>
+   <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées</h2><div id="vers"></div></div>
+  </div>
+  <div class="card sec" id="appareils">
+   <h2>Appareils connectés <span class="mut" id="dn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select></div>
+   <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
+   <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
+  </div>
+  <div class="card sec" id="vcard">
+   <h2>Vérification des numéros <span class="mut" id="vn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <p class="note" style="margin:0 0 10px">Le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
+   <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws">Enregistrer</button></div>
+   <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
+   <h2 style="margin-top:18px">Code de déblocage</h2>
+   <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
+   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div>
+  </div>
+  <div class="card sec" id="comptes">
+   <h2>Comptes commerçants</h2>
+   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv">Exporter (CSV)</button></div>
+   <div class="tw"><table><thead><tr><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
+  </div>
+ </div>
+</main>
+</div>
+<script>
+const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOK=null,EXP=0,C=[],I=[],sortK='cree_le',sortD=-1;
+async function req(path,o={}){const r=await fetch(SB.url+path,{method:o.m||(o.json?'POST':'GET'),headers:Object.assign({apikey:SB.key},TOK?{Authorization:'Bearer '+TOK}:{},o.json?{'Content-Type':'application/json'}:{},o.h||{}),body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description))||('Erreur '+r.status));e.status=r.status;throw e}return j}
+async function all(path){let out=[],from=0;for(;;){const part=await req(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+from);out=out.concat(part||[]);if(!part||part.length<1000)break;from+=1000}return out}
+async function link(){const e=$('le'),m=$('em').value.trim();e.textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return e.textContent='Entrez une adresse e-mail.';$('lk').disabled=true;
+ try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:false}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez « Log In ». Le lien reste valable 24 heures ; seul le dernier lien demandé fonctionne.'}
+ catch(err){e.textContent=/rate|many|seconds/i.test(err.message)?'Trop de demandes : réessayez dans quelques minutes.':'Envoi impossible : '+err.message}finally{$('lk').disabled=false}}
+const KEY='vigie_admin';
+function keep(j,m){TOK=j.access_token;EXP=Date.now()+((+j.expires_in||3600)-60)*1000;try{localStorage.setItem(KEY,JSON.stringify({t:TOK,e:EXP,r:j.refresh_token||'',m}))}catch(_){}}
+async function refresh(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}if(!s||!s.r)return false;
+ try{TOK=null;const j=await req('/auth/v1/token?grant_type=refresh_token',{json:{refresh_token:s.r}});keep(j,s.m);return true}catch(_){try{localStorage.removeItem(KEY)}catch(e){}return false}}
+async function enter(j,m){keep(j,m);const ad=await req('/rest/v1/admins?select=id');if(!ad||!ad.length){out();throw new Error('Ce compte n\'est pas administrateur.')}show(m)}
+async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get('error')||h.get('error_description')){const c=h.get('error_code')||'';history.replaceState(null,'',location.pathname);
+  $('le').textContent=c==='otp_expired'?'Ce lien n\'est plus valable (déjà utilisé, trop ancien, ou un lien plus récent a été demandé). Demandez un nouveau lien et touchez le dernier reçu.':'Connexion impossible : '+(h.get('error_description')||c).replace(/\+/g,' ');return true}
+ const t=h.get('access_token');if(!t)return false;history.replaceState(null,'',location.pathname);TOK=t;
+ try{const u=await req('/auth/v1/user');await enter({access_token:t,expires_in:h.get('expires_in'),refresh_token:h.get('refresh_token')},u.email)}catch(err){$('le').textContent=err.message}return true}
+async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
+ try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});$('pw').value='';await enter(j,j.user&&j.user.email)}
+ catch(err){e.textContent=err.status===400?'E-mail ou mot de passe incorrect.':err.message}finally{$('go').disabled=false}}
+function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';$('av').textContent=(m||'A').trim().charAt(0).toUpperCase();document.body.classList.remove('anon');load()}
+const rpc=(f,a)=>req('/rest/v1/rpc/'+f,{json:a||{}});
+const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null};
+let V=[],VOK={};
+async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp',{p_tel:null}),rpc('admin_verifs'),rpc('admin_verifies')]);V=l||[];VOK={};(ok||[]).forEach(x=>VOK[x.tel]=x.verifie_le);
+  if(document.activeElement!==$('vw'))$('vw').value=w||'';const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
+  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
+  $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique||'')}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
+  document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
+   try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
+ }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint()}
+ catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
+const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
+const nf=n=>Number(n).toLocaleString('fr-FR');
+const KI=['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>', '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>', '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg>', '<svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>', '<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>'];
+function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I.filter(x=>new Date(x.dernier)>ago(30)).length,c7=C.filter(x=>new Date(x.vu_le)>ago(7)).length,new7=C.filter(x=>new Date(x.cree_le)>ago(7)).length,ins7=I.filter(x=>new Date(x.premier)>ago(7)).length,cat=C.reduce((s,x)=>s+(x.nb_catalogues||0),0);
+ const onl=I.filter(x=>new Date(x.dernier)>Date.now()-15*60e3).length,tdy=I.filter(x=>day(x.dernier)===day(Date.now())).length;
+ $('kpis').innerHTML=[['En ligne maintenant',onl,`${tdy} appareil(s) aujourd'hui`],['Installations',I.length,`+${ins7} cette semaine`],['Appareils actifs (7 j)',in7,`${in30} sur 30 jours`],['Comptes créés',C.length,`+${new7} cette semaine`],['Comptes actifs (7 j)',c7,C.length?Math.round(c7*100/C.length)+' % des comptes':''],['Catalogues créés',cat,'par les comptes en ligne']]
+  .map(([l,v,s],n)=>`<div class="card kpi${n?'':' hi'}"><span class="ki">${KI[n]}</span><small>${l}</small><b>${nf(v)}</b><i>${esc(s)}</i></div>`).join('');$('upd').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ const days=[...Array(30)].map((_,i)=>day(ago(29-i))),ci={},cc={};I.forEach(x=>{const d=day(x.premier);ci[d]=(ci[d]||0)+1});C.forEach(x=>{const d=day(x.cree_le);cc[d]=(cc[d]||0)+1});
+ const W=680,H=200,P=28,mx=Math.max(1,...days.map(d=>Math.max(ci[d]||0,cc[d]||0))),bw=(W-P)/30;
+ let s=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Installations et comptes par jour">`;
+ [0,.5,1].forEach(f=>{const y=H-f*(H-10);s+=`<line x1="${P}" x2="${W}" y1="${y}" y2="${y}" stroke="#ECE8DE"/><text x="0" y="${y+4}">${Math.round(mx*f)}</text>`});
+ days.forEach((d,i)=>{const x=P+i*bw,a=(ci[d]||0)/mx*(H-10),b=(cc[d]||0)/mx*(H-10);s+=`<rect x="${x+2}" y="${H-a}" width="${bw/2-2}" height="${a}" rx="2" fill="#0E4D3C"><title>${d} : ${ci[d]||0} installation(s)</title></rect><rect x="${x+bw/2}" y="${H-b}" width="${bw/2-2}" height="${b}" rx="2" fill="#C2A46B"><title>${d} : ${cc[d]||0} compte(s)</title></rect>`;
+  if(i%5===0)s+=`<text x="${x}" y="${H+16}">${d.slice(8)}/${d.slice(5,7)}</text>`});$('chart').innerHTML=s+'</svg>';
+ const grp=(L,k)=>{const m={};L.forEach(x=>{const v=x[k]||'?';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const bars=(L)=>{const mx=Math.max(1,...L.map(x=>x[1]));return L.slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div style="width:${Math.max(4,v/mx*140)}px"></div><em>${nf(v)}</em></div>`).join('')||'<p class="mut">Aucune donnée</p>'};
+ {const nv=Object.keys(VOK).length,nt=C.length,pc=nt?Math.round(nv*100/nt):0,R=54,L=2*Math.PI*R;
+  $('donut').innerHTML=`<svg viewBox="0 0 140 140" width="150" role="img" aria-label="${pc} % des comptes ont un numéro vérifié"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#ECE8DE" stroke-width="16"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="#0E4D3C" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L*pc/100} ${L}" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="${R-13}" fill="none" stroke="#C2A46B" stroke-width="1"/><text x="70" y="77" text-anchor="middle" style="font:700 24px var(--serif);fill:#121614">${pc} %</text></svg>
+  <ul><li><span>Numéros vérifiés</span><b>${nf(nv)}</b></li><li><span>En attente de validation</span><b>${nf(V.length)}</b></li><li><span>Non vérifiés</span><b>${nf(Math.max(0,nt-nv-V.length))}</b></li></ul>`;}
+ {const W=680,H=170,P=28,base=C.filter(x=>new Date(x.cree_le)<=ago(30)).length;let t=base;const pts=days.map((d,i)=>{t+=cc[d]||0;return[P+i*(W-P)/29,t]}),mx2=Math.max(1,t),y=v=>H-(v/mx2)*(H-12);
+  const ln=pts.map(([x,v],i)=>(i?'L':'M')+x.toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  $('curve').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Nombre total de comptes sur 30 jours"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2A46B" stop-opacity=".45"/><stop offset="1" stop-color="#C2A46B" stop-opacity="0"/></linearGradient></defs>${[0,.5,1].map(f=>`<line x1="${P}" x2="${W}" y1="${y(mx2*f)}" y2="${y(mx2*f)}" stroke="#ECE8DE"/><text x="0" y="${y(mx2*f)+4}">${Math.round(mx2*f)}</text>`).join('')}<path d="${ln} L${W} ${H} L${P} ${H} Z" fill="url(#gA)"/><path d="${ln}" fill="none" stroke="#0E4D3C" stroke-width="2.5" stroke-linejoin="round"/>${days.map((d,i)=>i%5===0?`<text x="${P+i*(W-P)/29}" y="${H+16}">${d.slice(8)}/${d.slice(5,7)}</text>`:'').join('')}<circle cx="${pts[29][0]}" cy="${y(t)}" r="4.5" fill="#C2A46B" stroke="#fff" stroke-width="2"/></svg>`;}
+ $('plat').innerHTML=bars(grp(I,'plateforme'));$('vers').innerHTML=bars(grp(I,'version'));table();devs()}
+const PLAT={android:'Téléphone Android',iphone:'iPhone',ordinateur:'Ordinateur','pc-fichier':'PC (fichier)'},MODE={appli:'Application installée',navigateur:'Navigateur',fichier:'Fichier sur PC'};
+function rel(d){const m=Math.round((Date.now()-new Date(d))/60e3);if(m<1)return"à l'instant";if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function btqCell(x){const n=(x.b&&(x.b.boutique||x.b.nom))||x.boutique||'',ok=!!x.b;
+ return(n?'<b>'+esc(n)+'</b>':'<span class="mut">boutique non transmise</span>')+'<br><small class="'+(ok?'ok':'warn')+'">'+(ok?'☁️ synchronisée':'⚠️ synchronisation non activée')+'</small>'}
+function devs(){const q=$('dq').value.trim().toLowerCase(),f=$('df').value,cm={};C.forEach(x=>cm[x.id]=x);
+ const lim={on:Date.now()-15*60e3,day:new Date(new Date().toDateString()).getTime(),7:ago(7),all:0}[f];
+ const L=I.filter(x=>new Date(x.dernier)>=lim).map(x=>Object.assign({},x,{b:cm[x.compte]})).filter(x=>!q||[x.appareil,x.systeme,x.plateforme,x.boutique,x.b&&x.b.boutique,x.b&&x.b.nom].join(' ').toLowerCase().includes(q));
+ $('dn').textContent='· '+L.length+' appareil(s)';
+ $('db').innerHTML=L.map(x=>{const t=new Date(x.dernier),on=t>Date.now()-15*60e3,td=day(t)===day(Date.now());
+  return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${btqCell(x)}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
+function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q||[x.boutique,x.nom,x.tel,x.ville].join(' ').toLowerCase().includes(q));
+ L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
+ const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+ const tel=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
+ $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Aucun compte pour le moment.</td></tr>'}
+function csv(){const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
+function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent='';document.body.classList.add('anon')}
+$('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;setInterval(()=>{if(0&&TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
+$('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
+$('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
+ try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
+{const A=[...document.querySelectorAll('#nav a')],S=A.map(a=>document.querySelector(a.getAttribute('href')));
+ const mark=()=>{let k=0;S.forEach((el,i)=>{if(el&&el.getBoundingClientRect().top<140)k=i});A.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',mark,{passive:true});
+ A.forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})})}
+/* ===== APERÇU : données d'exemple ===== */
+(function(){const now=Date.now(),H=36e5,Dd=864e5,r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const B=[['Boutique Awa','Awa','2250707070707','Cocody'],['Chez Moussa','Moussa','2250505123456','Adjamé'],['Elegance Mode','Fatou','2250102030405','Yopougon'],['Pharma Plus','Kouamé','2250788990011','Plateau'],['Tech Store','Yao','2250144556677','Marcory'],['Alimentation Sita','Sita','2250566778899','Abobo'],['Beauté Divine','Aïcha','2250712345678','Treichville'],['Quincaillerie Koffi','Koffi','2250598765432','Bouaké'],['Le Bon Pain','Ibrahim','2250711223344','Cocody'],['Mode Kids','Mariam','2250155667788','Riviera'],['Boutique de PAUL','Paul','2250711477531','Abidjan'],['Super Marché Nour','Nour','2250744332211','Koumassi']];
+ C=B.map((b,i)=>({id:'c'+i,boutique:b[0],nom:b[1],tel:b[2],ville:b[3],plateforme:['android','android','iphone','ordinateur'][i%4],version:i%3?'1.25.0':'1.24.0',cree_le:new Date(now-(rnd()*40)*Dd).toISOString(),vu_le:new Date(now-(rnd()*9)*Dd).toISOString(),nb_produits:Math.floor(rnd()*120),nb_catalogues:Math.floor(rnd()*4)}));
+ const AP=['Samsung Galaxy A15','Tecno Spark 20','Infinix Hot 40','iPhone','Itel A70','PC de la boutique','Redmi 13C','Samsung Galaxy A05'];
+ I=[];for(let i=0;i<46;i++){const c=C[i%C.length],pl=['android','android','android','iphone','ordinateur'][i%5],last=i<4?now-(i*3)*6e4:now-rnd()*12*Dd;I.push({id:'i'+i,compte:i<30?c.id:null,boutique:i<30?'':'',appareil:i%7===6?'':AP[i%AP.length],systeme:pl==='iphone'?'iOS 18 · Safari':pl==='ordinateur'?'Windows 11 · Chrome':'Android 14 · Chrome',plateforme:pl,mode:['appli','navigateur','appli','fichier'][i%4],version:['1.25.0','1.24.0','1.23.0','1.22.1'][Math.floor(rnd()*4)],premier:new Date(now-rnd()*32*Dd).toISOString(),dernier:new Date(last).toISOString(),jours:1+Math.floor(rnd()*30)})}
+ V=[{tel:'2250505123456',boutique:'Chez Moussa',code:'VIGIE-K7M2QP',cree_le:new Date(now-25*6e4).toISOString()},{tel:'2250155667788',boutique:'Mode Kids',code:'VIGIE-3HXW9A',cree_le:new Date(now-3*H).toISOString()}];
+ VOK={'2250707070707':1,'2250711477531':1,'2250102030405':1,'2250788990011':1,'2250744332211':1};
+ let WA='2250700000000';
+ window.verifs=async function(){if(document.activeElement!==$('vw'))$('vw').value=WA;const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
+  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
+  $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
+  document.querySelectorAll('.vok').forEach(b=>b.onclick=()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;VOK[x.tel]=1;V.splice(+b.dataset.i,1);verifs();paint()})};
+ window.load=async function(){await verifs();paint()};
+ $('vws').onclick=()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');WA=t;alert('Numéro de vérification enregistré ✓ (aperçu)')};
+ $('dbg').onclick=()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;$('dbr').textContent=C.some(c=>c.tel===t)?'Code à envoyer par WhatsApp à ce numéro : '+String(10000000+Math.floor(Math.random()*9e7))+' (30 minutes, aperçu)':'Aucune boutique avec ce numéro.'};
+ $('rf').onclick=()=>load();$('out').onclick=()=>alert('Aperçu : la déconnexion est désactivée.');
+ TOK='apercu';show('admin@vigie.app');
+})();
+if(0)fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;if(s.e>Date.now()){TOK=s.t;EXP=s.e;show(s.m)}else if(await refresh())show(s.m)});
+if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
+</script>
+</body>
+</html>
