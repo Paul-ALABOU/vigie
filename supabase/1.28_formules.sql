@@ -1,12 +1,12 @@
 -- VIGIE 1.28 : formules du catalogue
---  * Gratuit de 1 à 5 pages d'articles ; formule 1 : 6 à 8 pages, 2 000 F ; formule 2 : 9 à 10 pages, 3 000 F ;
---    formule 3 : 11 pages et plus, 5 000 F (choix de Paul, 12 déc. 2026).
+--  * Gratuit de 1 à 3 pages d'articles ; 4 à 8 pages, 2 000 F ; 9 à 15 pages, 3 000 F ;
+--    16 pages et plus, 5 000 F (choix de Paul, 12 déc. 2026, gratuit ramené à 3 pages à 20 h 50).
 --  * Plus de plafond à 20 pages : plafond technique 120 pages d'articles (un catalogue garde 120 articles au plus).
 --  * Le chef d'agence peut régler des tranches jusqu'à 120 pages au back office.
 --  * Les catalogues déjà débloqués gardent leurs pages : seul un nouveau devis suit les nouveaux tarifs.
 
-update prive.reglages set valeur = '[[5,0],[8,2000],[10,3000],[120,5000]]' where cle = 'tarifs';
-insert into prive.reglages values ('tarifs', '[[5,0],[8,2000],[10,3000],[120,5000]]') on conflict do nothing;
+update prive.reglages set valeur = '[[3,0],[8,2000],[15,3000],[120,5000]]' where cle = 'tarifs';
+insert into prive.reglages values ('tarifs', '[[3,0],[8,2000],[15,3000],[120,5000]]') on conflict do nothing;
 
 create or replace function public.admin_tarifs(p_tarifs jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
