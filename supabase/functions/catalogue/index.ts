@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
     if (b.action === 'devis') {
       // b.pages : pages d'articles (couverture, sommaire, coups de cœur et dernière page sont offerts)
       const n = Math.floor(Number(b.pages));
-      if (!idOk(b.id) || !(n >= 1 && n <= 40)) return rep({ err: 'donnees' }, 400);
+      // 1.28 : plus de plafond à 20 pages ; plafond technique 120 pages d'articles (un catalogue garde 120 articles au plus)
+      if (!idOk(b.id) || !(n >= 1 && n <= 120)) return rep({ err: 'donnees' }, 400);
       // 1.27 : mise en page (1, 2 ou 4 photos par page), figée par le serveur pour chaque catalogue ; appli 1.26 : sans mise en page
       const dsp = b.disposition === undefined ? null : Number(b.disposition);
       if (dsp !== null && ![1, 2, 4].includes(dsp)) return rep({ err: 'donnees' }, 400);
@@ -81,9 +82,9 @@ Deno.serve(async (req) => {
       return rep({ etats: out });
     }
     if (b.action === 'signer') {
-      // b.id : identifiant tiré par l'appli ; b.pages : nombre total d'images (23 au plus : 20 pages d'articles + 3 ou 4 offertes)
+      // b.id : identifiant tiré par l'appli ; b.pages : nombre total d'images (124 au plus : 120 pages d'articles + 3 ou 4 offertes)
       const n = Math.floor(Number(b.pages));
-      if (!idOk(b.id) || !(n >= 1 && n <= 24)) return rep({ err: 'donnees' }, 400);
+      if (!idOk(b.id) || !(n >= 1 && n <= 124)) return rep({ err: 'donnees' }, 400);
       let { data: ok, error } = await admin.rpc('vg_catalogue_signable', { p_compte: u.id, p_id: b.id, p_total: n });
       if (error) throw error;
       if (!ok) {
