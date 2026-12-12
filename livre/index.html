@@ -67,6 +67,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .it{background:#fff;color:#1b1a22;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .it canvas{width:100%;aspect-ratio:1;display:block;background:#eee}
+.btq-h{grid-column:1/-1;margin:14px 2px 2px;color:#fff;font:700 15px/1.2 Georgia,"Iowan Old Style",serif;letter-spacing:.3px;opacity:.92}
 .it .b{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .it .n{font-weight:800;font-size:14px;line-height:1.25;text-transform:uppercase}
 .it .d{font-size:12px;color:#77757f;line-height:1.3}
@@ -218,7 +219,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
   e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
  const book=$('book');
- CART.init(d,src,wa,shop,vf?(vf.ok&&vf.verifie?'oui':'non'):'');try{deepFreeze(d)}catch(e){}const BTQ=!!(vf&&vf.ok&&vf.btq);if(BTQ&&CART.items.length)$('tabs').hidden=false;
+ const BTQ=!!(vf&&vf.ok&&vf.btq);CART.init(d,src,wa,shop,vf?(vf.ok&&vf.verifie?'oui':'non'):'',BTQ);try{deepFreeze(d)}catch(e){}if(BTQ&&CART.items.length)$('tabs').hidden=false;
  book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^p\d{2}\.jpg$/.test(nm))return'';const img=src.base+nm;
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
@@ -269,10 +270,13 @@ function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
  $('t_book').textContent='Feuilleter';$('t_shop').textContent='Boutique';
  const cats=[...new Set(items.map(q=>String(q.c||'')).filter(Boolean))];let cat='',built=false;
  const imgs={};const pg=g=>imgs[g]||(imgs[g]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(src.imgs[d.pages[g].img]||''):src.base+d.pages[g].img}));
- function draw(cv,q){pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r,s=Math.min(w,h);cv.width=cv.height=360;cv.getContext('2d').drawImage(im,(x+(w-s)/2)*k,(y+(h-s)/2)*k,s*k,s*k,0,0,360,360)})}
+ const pim={};const ph=nm=>pim[nm]||(pim[nm]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(/^data:image\/jpeg;base64,/.test(src.imgs[nm]||'')?src.imgs[nm]:''):src.base+nm}));
+ function draw(cv,q){if(q.x){cv.width=cv.height=360;const x=cv.getContext('2d');x.fillStyle='#EFEDE6';x.fillRect(0,0,360,360);x.fillStyle='#9A968A';x.font='700 120px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase()||'?',180,190);
+  if(q.img)ph(q.img).then(im=>{if(!im)return;const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,360,360)});return}
+  pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r,s=Math.min(w,h);cv.width=cv.height=360;cv.getContext('2d').drawImage(im,(x+(w-s)/2)*k,(y+(h-s)/2)*k,s*k,s*k,0,0,360,360)})}
  function card(q,i){const n=CART.qty(q.f);return`<div class="it" data-i="${i}"><canvas aria-hidden="true"></canvas><div class="b"><span class="n">${esc(q.n)}</span>${q.d?`<span class="d">${esc(q.d)}</span>`:''}<span class="p ${q.o>0?'pr':''}">${CART.num(q.p)} F${q.o>0?`<s>${CART.num(q.o)} F</s>`:''}</span>
   ${n?`<div class="q"><button data-a="-" aria-label="Retirer un">−</button><b>${n}</b><button data-a="+" aria-label="Ajouter un">+</button></div>`:`<button class="add" data-a="+">+ Ajouter</button>`}</div></div>`}
- function grid(){const L=items.map((q,i)=>[q,i]).filter(([q])=>!cat||q.c===cat);$('grid').innerHTML=L.map(([q,i])=>card(q,i)).join('');$('grid').querySelectorAll('.it').forEach(el=>draw(el.querySelector('canvas'),items[+el.dataset.i]))}
+ function grid(){const L=items.map((q,i)=>[q,i]).filter(([q])=>!cat||q.c===cat);let hx=false;$('grid').innerHTML=L.map(([q,i])=>{let h='';if(q.x&&!hx){hx=true;h=L.some(([z])=>!z.x)?'<h3 class="btq-h">Aussi dans la boutique</h3>':''}return h+card(q,i)}).join('');$('grid').querySelectorAll('.it').forEach(el=>draw(el.querySelector('canvas'),items[+el.dataset.i]))}
  function chips(){$('chips').innerHTML=cats.length>1?['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'Tout'}</button>`).join(''):''}
  CART.onChange(f=>{if(!built)return;$('grid').querySelectorAll('.it').forEach(el=>{const q=items[+el.dataset.i];if(f&&q.f!==f)return;const tmp=document.createElement('div');tmp.innerHTML=card(q,+el.dataset.i);const nw=tmp.firstElementChild;nw.querySelector('canvas').replaceWith(el.querySelector('canvas'));el.replaceWith(nw)})});
  $('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const q=items[+b.closest('.it').dataset.i];CART.add(q.f,b.dataset.a==='+'?1:-1,b.dataset.a==='+')});
@@ -318,9 +322,12 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   ${tel?`<div class="sell${verif==='oui'?' ok':verif==='non'?' no':''}">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}${verif==='oui'?'<b class="vok">✓ Numéro vérifié par VIGIE</b>':verif==='non'?'<br><b>Numéro non vérifié par VIGIE.</b> Ne payez rien d\'avance.':''}</span></div>`:''}
   ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
   <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open()}
- function init(d,src,wa,sh,vr){d0=d;shop=sh;verif=vr||'';const P=d.pages.length;
+ function init(d,src,wa,sh,vr,btq){d0=d;shop=sh;verif=vr||'';const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
   items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
+  /* 1.30 : produits de la boutique hors catalogue (formule 5 000 F, décidé par le serveur) */
+  if(btq&&Array.isArray(d.boutique))d.boutique.filter(q=>q&&/^REF-\d{3,5}$/.test(String(q.f))&&!by.has(q.f)&&Number.isFinite(+q.p)&&+q.p>=0&&(q.img===undefined||/^b\d{3}\.jpg$/.test(String(q.img)))).slice(0,200)
+   .forEach(q=>{if(by.has(q.f))return;q.x=1;q.n=String(q.n||q.f).slice(0,60);items.push(q);by.set(q.f,q)});
   tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
   on=!!(d.cart&&items.length&&d.pages.some(p=>(p.links||[]).some(l=>typeof l.f==='string'&&by.has(l.f))));
   key='vigie_panier_'+(src.id||'demo');if(!on)return;

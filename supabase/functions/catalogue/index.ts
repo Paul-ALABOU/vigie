@@ -7,6 +7,10 @@
 // Côté Cloudinary : passer le preset « vigie_livre » en mode signé (ou le supprimer) pour fermer l'envoi libre.
 // 1.26 : chaque catalogue a un numéro de série (VC-…) et un prix selon ses pages d'articles (tarifs réglés au back office).
 // Les pages au-delà de celles débloquées (gratuites ou payées et confirmées par la direction) ne sont jamais signées.
+// 1.30 : photos des produits hors catalogue (b001…b200) signées seulement si le catalogue a l'onglet Boutique ;
+//        compte test (prive.comptes_test) : débloquer une formule sans Wave, avec le mot de passe choisi par le titulaire ;
+//        demandes au service client (prive.demandes, numéro SC-…) : enregistrées ici avant l'ouverture de WhatsApp,
+//        elles arrivent dans la rubrique « Tâches » du back office.
 // Déploiement : supabase functions deploy catalogue --no-verify-jwt   (la session est vérifiée ici)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -43,6 +47,11 @@ Deno.serve(async (req) => {
   if (!u) return rep({ err: 'session' }, 401);
   let b: Record<string, any>;
   try { b = await req.json(); } catch { return rep({ err: 'json' }, 400); }
+  // 1.30 : boutique « Inactif » : plus de catalogue ni d'envoi ; elle peut encore écrire au service client
+  if (b.action !== 'aide' && b.action !== 'aides') {
+    const { data: st } = await admin.rpc('vg_statut', { p_compte: u.id });
+    if (st === 'inactif') return rep({ err: 'inactif' }, 403);
+  }
   try {
     if (b.action === 'devis') {
       // b.pages : pages d'articles (couverture, sommaire, coups de cœur et dernière page sont offerts)
@@ -100,9 +109,50 @@ Deno.serve(async (req) => {
       if (!key || !sec) return rep({ err: 'config' }, 503);
       const ts = String(Math.floor(Date.now() / 1000));
       const noms = [...Array(n)].map((_, i) => 'p' + String(i + 1).padStart(2, '0')).concat('catalogue.json');
+      // 1.30 : b.produits = photos des produits de la boutique hors catalogue (200 au plus), seulement avec l'onglet Boutique
+      const k = Math.floor(Number(b.produits) || 0);
+      if (k > 0) {
+        if (k > 200) return rep({ err: 'donnees' }, 400);
+        const { data: bq, error: e3 } = await admin.rpc('vg_catalogue_boutique', { p_compte: u.id, p_id: b.id });
+        if (e3) throw e3;
+        if (bq) for (let i = 1; i <= k; i++) noms.push('b' + String(i).padStart(3, '0'));
+      }
       const sig: Record<string, string> = {};
       for (const nm of noms) sig[nm] = await signer({ overwrite: 'false', public_id: `vigie/${b.id}/${nm}`, timestamp: ts }, sec);
       return rep({ cle: key, ts, sig });
+    }
+    if (b.action === 'test_info') {
+      const { data: e, error } = await admin.rpc('vg_test_info', { p_compte: u.id });
+      if (error) throw error;
+      return rep(e);
+    }
+    if (b.action === 'test_mdp') {
+      // mot de passe du compte test : choisi par le titulaire dans l'appli, haché sur le serveur (jamais gardé en clair)
+      const m = typeof b.mdp === 'string' ? b.mdp : '', a = typeof b.ancien === 'string' ? b.ancien : null;
+      if (m.length < 8 || m.length > 72 || (a !== null && a.length > 72)) return rep({ err: 'court' }, 400);
+      const { data: e, error } = await admin.rpc('vg_test_mdp', { p_compte: u.id, p_ancien: a, p_mdp: m });
+      if (error) throw error;
+      return rep(e, (e as any)?.err ? 409 : 200);
+    }
+    if (b.action === 'test_formule') {
+      const f = Math.floor(Number(b.formule)), m = typeof b.mdp === 'string' ? b.mdp.slice(0, 72) : '';
+      if (!idOk(b.id) || !(f >= 1 && f <= 10) || !m) return rep({ err: 'donnees' }, 400);
+      const { data: e, error } = await admin.rpc('vg_test_formule', { p_compte: u.id, p_id: b.id, p_mdp: m, p_formule: f });
+      if (error) throw error;
+      return rep(e, (e as any)?.err ? 409 : 200);
+    }
+    if (b.action === 'aide') {
+      // demande au service client : l'objet est choisi dans une liste fermée, le message est limité à 600 caractères
+      const r = typeof b.rubrique === 'string' ? b.rubrique : '', m = typeof b.message === 'string' ? b.message.slice(0, 600) : '';
+      if (!/^(acces|numero|catalogue|paiement|technique|autre)$/.test(r) || m.trim().length < 3) return rep({ err: 'donnees' }, 400);
+      const { data: e, error } = await admin.rpc('vg_demande_creer', { p_compte: u.id, p_rubrique: r, p_message: m });
+      if (error) throw error;
+      return rep(e, (e as any)?.err ? 409 : 200);
+    }
+    if (b.action === 'aides') {
+      const { data: e, error } = await admin.rpc('vg_demandes', { p_compte: u.id });
+      if (error) throw error;
+      return rep(e);
     }
     if (b.action === 'purger') {
       // 1.28 : catalogues dont la validité (30 jours) et le verrouillage (3 jours) sont passés : marqués supprimés,

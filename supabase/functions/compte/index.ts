@@ -32,6 +32,7 @@ const CORS = {
 const rep = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 // 1.27 : le code d'erreur passe toujours en dernier (avant, le « faux » renvoyé par la base remplaçait « secours_faux »)
 const err = (code: string, s = 400, extra: Record<string, unknown> = {}) => rep({ ...extra, err: code }, s);
+const inactif = async (id: string) => (await rpc<string>('vg_statut', { p_compte: id })) === 'inactif';
 
 const mail = (tel: string) => `t${tel}@comptes.vigie.app`;
 const telOk = (t: unknown): t is string => typeof t === 'string' && /^225\d{10}$/.test(t);
@@ -134,6 +135,8 @@ Deno.serve(async (req) => {
         }
         if (r.err) return err(r.err, r.err === 'bloque' ? 429 : 401, r);
         const uid = r.compte!;
+        // 1.30 : boutique mise en « Inactif » par le chef d'agence : connexion refusée, rien n'est effacé
+        if (await inactif(uid)) return err('inactif', 403);
         // compte sans clé de secours (créé avant la 1.25, ou clé utilisée) : une nouvelle clé est remise une fois
         const cle = async (forcer: boolean) => (forcer || !r.secours) ? { secours: await rpc<string>('vg_secours_nouvelle', { p_compte: uid }) } : {};
         if (r.confiance) return rep({ ...(await session(uid, b.tel)), jeton: b.jeton, verifie: r.verifie, ...(await cle(false)) });
@@ -171,14 +174,14 @@ Deno.serve(async (req) => {
       }
       // 3. Clé de secours : en remettre une nouvelle (l'ancienne ne marche plus)
       case 'secours_nouvelle': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         return rep({ secours: await rpc<string>('vg_secours_nouvelle', { p_compte: u.id }) });
       }
       // 1.27 : changer le numéro de la boutique sans la perdre. Deux preuves : le code actuel (mêmes erreurs et même
       // blocage que la connexion) PUIS la clé de secours, l'empreinte ou un code de déblocage donné par VIGIE.
       // b.pw : sha256('vigie|numéro actuel|code') ; b.pw2 : sha256('vigie|nouveau numéro|code'), calculés par l'appli.
       case 'tel_changer': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         if (!telOk(b.nouveau) || !pwOk(b.pw) || !pwOk(b.pw2)) return err('donnees');
         const actuel = await rpc<string | null>('vg_tel', { p_compte: u.id });
         if (!actuel) return err('compte', 403);
@@ -220,12 +223,12 @@ Deno.serve(async (req) => {
       }
       // Vérification du numéro par WhatsApp (gratuite) : code à envoyer depuis le numéro de la boutique
       case 'verif_demande': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         return rep(await rpc('vg_verif_demande', { p_compte: u.id }));
       }
       // 4. Empreintes de la boutique connectée (3 au plus)
       case 'empreinte_options': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         const liste = await rpc<Array<{ id: string; transports: string[] | null }>>('vg_empreintes', { p_compte: u.id });
         if (liste.length >= 3) return err('max_empreintes');
         const tel = String(u.user_metadata?.tel || u.email?.slice(1, 14) || '');
@@ -239,7 +242,7 @@ Deno.serve(async (req) => {
         return rep({ options: o, defi });
       }
       case 'empreinte_ajout': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         const attendu = await rpc<string | null>('vg_defi_prendre', { p_id: String(b.defi || ''), p_compte: u.id, p_but: 'ajout' });
         if (!attendu) return err('defi');
         const v = await verifyRegistrationResponse({
@@ -256,12 +259,12 @@ Deno.serve(async (req) => {
         return rep({ ok: true });
       }
       case 'empreintes': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         const l = await rpc<Array<{ id: string; nom: string; cree_le: string; vu_le: string }>>('vg_empreintes', { p_compte: u.id });
         return rep({ liste: l.map((e) => ({ id: e.id, nom: e.nom, cree_le: e.cree_le, vu_le: e.vu_le })) });
       }
       case 'empreinte_retirer': {
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         return rep({ ok: await rpc<boolean>('vg_empreinte_retirer', { p_id: String(b.id || ''), p_compte: u.id }) });
       }
       // Back office : le chef d'agence ajoute un membre de l'équipe par son e-mail (niveau agent, manager ou chef).
@@ -269,7 +272,7 @@ Deno.serve(async (req) => {
       case 'equipe_inviter': {
         // Chef d'agence : ajoute un manager ou un agent ; Manager : ajoute un agent.
         // Tout est vérifié par vg_equipe_peut AVANT de créer le compte (niveau, cible, limite du jour).
-        const u = await utilisateur(req); if (!u) return err('session', 401);
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
         const email = String(b.email || '').trim().toLowerCase();
         const role = String(b.role || '');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120 || email.endsWith('@comptes.vigie.app')) return err('email');
