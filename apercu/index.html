@@ -2292,7 +2292,7 @@ function pageTop(x,logo,kicker,title,sub,n,N,T){const c1=T?T.fg:cssVar('--primar
  bk(x,UP(e.nom),lx,96,30,800,ink,620,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,96,28,700,mut,200,'right',1,0,2);
  x.fillStyle=T?T.ln:PK.line;x.fillRect(56,132,BW-112,2);
  if(kicker)bk(x,UP(kicker),56,192,28,800,c1,BW-112,'left',1,0,5);bk(x,UP(title),56,258,60,800,ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,300,30,500,mut,BW-112)}
-function pageFoot(x,n,N,ex,T){const wa=waNum();bk(x,ex?'Touchez « Commander » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1876,30,600,T?T.mu:PK.mut,BW-112,'center')}
+function pageFoot(x,n,N,ex,T){const wa=waNum();bk(x,ex?'Touchez « + » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1876,30,600,T?T.mu:PK.mut,BW-112,'center')}
 const pdfCanvas=(bg)=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=bg||PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
 /* 1.12.2 : couvertures (1re, 2e) et dernière page aux couleurs de la boutique (couleur choisie dans VIGIE).
    Texte blanc ou noir selon ce qui se lit le mieux sur cette couleur. */
@@ -2327,7 +2327,7 @@ async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e
  const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp',T);
  bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
 /* sommaire + comment commander */
-function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez un article','et notez sa référence, par exemple '+ex],[wa?'Touchez « Commander »':'Envoyez-nous la référence',wa?'ou écrivez au '+wa+' sur WhatsApp':'avec la quantité souhaitée'],['Payez simplement',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
+function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez un article','et notez sa référence, par exemple '+ex],[wa?'Touchez « + » sous l\'article':'Envoyez-nous la référence',wa?'ou écrivez au '+wa+' sur WhatsApp':'avec la quantité souhaitée'],['Payez simplement',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
  st.forEach(([a,b],i)=>{const y=Y+i*150;x.fillStyle=c1;x.beginPath();x.arc(X+40,y+8,38,0,7);x.fill();x.fillStyle='#fff';x.font=`800 40px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),X+40,y+10);x.textBaseline='alphabetic';x.textAlign='left';
   x.fillStyle=ink;x.font=`700 38px ${FONT}`;x.fillText(wrap(x,a,W-120,1)[0],X+110,y);x.fillStyle=mut;x.font=`500 30px ${FONT}`;wrap(x,b,W-120,2).forEach((l,k)=>x.fillText(l,X+110,y+46+k*36))})}
 async function pageSummary(toc,n,N,ex){const Th=brandTh(),{c,x}=pdfCanvas(Th.bg),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'Sommaire','Au programme',`${toc.reduce((s,t)=>s+t.nb,0)} articles · ${toc.length} rayon${toc.length>1?'s':''}`,n,N,Th);

@@ -203,6 +203,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  pf.on('flip',()=>{upd();learnt()});upd();$('bar').hidden=false;
  $('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
  addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
+ ['pointerdown','mousedown','touchstart'].forEach(t=>book.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('a[data-f]'))e.stopPropagation()},{capture:true,passive:true}));
  book.addEventListener('click',e=>{const f=e.target.closest('a[data-f]');if(f){e.preventDefault();e.stopPropagation();CART.add(f.dataset.f,1,true);return}const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
  CART.paint();
  /* glissement lent du doigt : on tourne quand même la page */
