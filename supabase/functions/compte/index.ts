@@ -1,4 +1,4 @@
-// VIGIE 1.25 : fonction serveur « compte » (sans frais : aucun SMS)
+// VIGIE 1.26 : fonction serveur « compte » (sans frais : aucun SMS)
 // Création de boutique, connexion numéro + code vérifiée par le serveur (blocage après 5 erreurs),
 // double vérification sur un nouvel appareil : empreinte, clé de secours (montrée à la création)
 // ou code de déblocage donné par l'administrateur ; empreintes (3 au plus par boutique) ;
@@ -140,6 +140,17 @@ Deno.serve(async (req) => {
           if (!v.ok) return v.reste ? err('bloque', 429, v) : err('deblocage_faux', 401, v);
           verifie = true;
         } else if (enGrace()) verifie = true;
+        // 1.26 : boutique créée avant la 1.25 (aucun appareil reconnu, aucune clé de secours, aucune empreinte) :
+        // le numéro + le bon code suffisent UNE fois, comme avant la 1.25. vg_premier_appareil vérifie tout cela
+        // et inscrit l'appareil dans la même transaction (deux essais en même temps ne passent pas tous les deux).
+        // Cet appareil reçoit la première clé de secours ; les appareils suivants devront la donner.
+        if (!verifie && !r.secours && (r.empreintes || 0) === 0) {
+          const j1 = await rpc<string | null>('vg_premier_appareil', { p_compte: uid, p_nom: nomApp });
+          if (j1) {
+            await rpc('vg_succes', { p_compte: uid });
+            return rep({ ...(await session(uid, b.tel)), jeton: j1, verifie: r.verifie, premier: true, ...(await cle(false)) });
+          }
+        }
         if (!verifie) {
           const o = (r.empreintes || 0) > 0 ? await optionsConnexion(uid) : null;
           return rep({ etape: 'verif', empreinte: o, secours: !!r.secours });
