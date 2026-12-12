@@ -8,42 +8,109 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>VIGIE — Administration</title>
 <style>
-:root{--p:#5046E5;--pd:#3F35C9;--ink:#17161F;--mut:#6B6A78;--line:#E7E6EF;--bg:#F6F5FB;--ok:#16A34A}
+:root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
 *{box-sizing:border-box;margin:0}
-body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;gap:12px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header b{font-size:18px;letter-spacing:.06em}header span{color:var(--mut)}
-header .sp{flex:1}
-main{max-width:1180px;margin:0 auto;padding:22px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
-.login{max-width:380px;margin:70px auto}
-.login h1{font-size:22px;margin-bottom:6px}.login p{color:var(--mut);margin-bottom:16px}
+body{font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+/* barre latérale */
+.side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--onyx);color:#E9E6DD;display:flex;flex-direction:column;padding:22px 16px;z-index:6}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}.brand i{width:38px;height:38px;border-radius:11px;background:var(--p);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 19px var(--serif);font-style:normal}
+.brand b{font:700 17px var(--serif);letter-spacing:.12em;color:#fff}.brand small{display:block;color:var(--gold);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.me{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px 18px;border-bottom:1px solid rgba(194,164,107,.25);margin-bottom:14px}
+.me .av{width:64px;height:64px;border-radius:50%;background:var(--p);border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 24px var(--serif);margin-bottom:10px}
+.me b{font:700 15px var(--serif);letter-spacing:.06em;text-transform:uppercase;color:#fff}.me span{font-size:12px;color:#A9ADA9;word-break:break-all}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#C9CCC8;text-decoration:none;font-weight:600;font-size:14px;margin-bottom:2px}
+.nav a svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}.nav a.on{background:var(--p);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.nav a em{margin-left:auto;font-style:normal;background:var(--gold);color:var(--onyx);border-radius:99px;font-size:11px;padding:2px 7px;font-weight:800}
+.side .sp{flex:1}.side .outb{width:100%;background:transparent;color:#E9E6DD;border:1px solid rgba(194,164,107,.45)}
+/* zone principale */
+.wrap{margin-left:240px;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:20px 28px 6px}
+header h1{font:700 26px var(--serif);letter-spacing:.06em;text-transform:uppercase}header .sp{flex:1}header .mut{font-size:13px}
+main{max-width:1240px;padding:12px 28px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px -22px rgba(18,22,20,.35)}
+.login{max-width:400px;margin:70px auto}
+.login h1{font:700 24px var(--serif);margin-bottom:6px}.login p{color:var(--mut);margin-bottom:16px}
 label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
-input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
-button{border:0;border-radius:10px;padding:11px 16px;font:600 15px/1 inherit;cursor:pointer;background:var(--p);color:#fff}
-button.l{background:#fff;color:var(--ink);border:1px solid var(--line)}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid rgba(14,77,60,.35);border-color:var(--p)}
+button{border:0;border-radius:12px;padding:11px 16px;font:600 15px/1 inherit;cursor:pointer;background:var(--p);color:#fff}
+button:hover{background:var(--pd)}button.l{background:#fff;color:var(--ink);border:1px solid var(--line)}button.l:hover{border-color:var(--gold)}
 button:disabled{opacity:.6}
-.err{color:#C2410C;font-weight:600;margin-top:10px;min-height:20px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.kpi small{display:block;color:var(--mut);font-weight:600}.kpi b{display:block;font-size:30px;line-height:1.2}.kpi i{display:block;font-style:normal;color:var(--mut);font-size:13px}
-.row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:16px}
-@media(max-width:820px){.row{grid-template-columns:1fr}}
-h2{font-size:16px;margin-bottom:12px}
+.err{color:#B4532A;font-weight:600;margin-top:10px;min-height:20px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpi{position:relative;padding:16px 16px 14px}
+.kpi small{display:block;color:var(--mut);font-weight:600;font-size:12.5px;padding-right:30px}.kpi b{display:block;font:700 30px/1.15 var(--serif);margin-top:8px}.kpi i{display:block;font-style:normal;color:var(--mut);font-size:12.5px;margin-top:2px}
+.kpi .ki{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:8px;background:#F3EEDF;display:grid;place-items:center}.kpi .ki svg{width:15px;height:15px;fill:none;stroke:#9A7B3E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi.hi{background:var(--p);border-color:var(--p);color:#fff}.kpi.hi small,.kpi.hi i{color:#CFE3DA}.kpi.hi .ki{background:rgba(194,164,107,.22)}.kpi.hi .ki svg{stroke:var(--gold)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:980px){.row{grid-template-columns:1fr}}
+h2{font:700 17px var(--serif);margin-bottom:12px;letter-spacing:.01em}
+.ch{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.ch h2{margin:0}.ch .tag{margin-left:auto;background:#F3EEDF;color:#7A5F2B;border-radius:99px;font-size:12px;font-weight:700;padding:4px 10px}
 svg text{font-size:11px;fill:var(--mut)}
-.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar span{width:110px}.bar div{height:12px;border-radius:6px;background:var(--p)}.bar em{font-style:normal;color:var(--mut)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar span{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar div{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--p),#1F7A60)}.bar em{font-style:normal;color:var(--mut)}
+.donut{display:flex;flex-direction:column;align-items:center;gap:10px}.donut ul{list-style:none;padding:0;width:100%}.donut li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.donut li:last-child{border:0}.donut li span{color:var(--mut)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools input{max-width:320px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
-td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.tw{overflow-x:auto}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.don{background:#16A34A;box-shadow:0 0 0 3px #16A34A33}.dday{background:#F59E0B}.doff{background:#C9C8D3}select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
-.ok{color:var(--ok);font-weight:700}.warn{color:#B45309;font-weight:700}.mut{color:var(--mut)}
+th{text-align:left;color:var(--mut);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;background:#FBFAF6}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#FBFAF6}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.tw table tr:last-child td{border-bottom:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.don{background:#0E7A55;box-shadow:0 0 0 3px #0E7A5533}.dday{background:var(--gold)}.doff{background:#CFCCC3}select{padding:10px 10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.ok{color:var(--ok);font-weight:700}.warn{color:#9A5B12;font-weight:700}.mut{color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
+.sec{margin-bottom:16px;scroll-margin-top:16px}
+.vok{padding:8px 14px}
+/* téléphone : la barre latérale passe en haut */
+@media(max-width:860px){.side{position:sticky;top:0;inset:auto;width:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:8px;overflow-x:auto}
+ .brand{margin:0}.brand small,.me{display:none}.nav{display:flex;gap:4px}.nav a{padding:9px 10px;margin:0;white-space:nowrap}.nav a span{display:none}.nav a.on span{display:inline}
+ .side .sp{display:none}.side .outb{width:auto;padding:9px 12px;font-size:13px;white-space:nowrap}
+ .wrap{margin-left:0}header{padding:16px 14px 4px}header h1{font-size:20px}main{padding:10px 14px 30px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi b{font-size:24px}}
+@media(max-width:860px){.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}.nav{flex:1}}
+@media(max-width:600px){.brand b{display:none}.nav a.on span{display:none}.side .outb{font-size:0;padding:9px 11px}.side .outb::after{content:'Quitter';font-size:13px}}
+body.n1 [data-min="2"],body.n1 [data-min="3"],body.n2 [data-min="3"]{display:none!important}
+.lock{display:none;font-size:12.5px}body.n1 .lock,body.n2 .lock{display:block;margin:-4px 0 10px}
+.niv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.niv>div{border:1px solid var(--line);border-radius:14px;padding:14px;background:#FBFAF7}
+.niv b{font:700 16px var(--serif)}.niv small{display:block;color:var(--mut);margin:2px 0 8px}
+.niv ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}.niv li.non{color:var(--mut);list-style:'–  '}
+.niv>div.moi{border-color:var(--gold);box-shadow:0 0 0 2px #C2A46B33}
+.lv{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#F3EEDF;color:#7A5F2B}.lv.chef{background:var(--p);color:#fff}.lv.manager{background:#E3EFE9;color:var(--p)}
+.eqf{display:grid;grid-template-columns:1fr 1.4fr .9fr auto;gap:8px;margin-bottom:6px}
+body.n2 [data-max="1"],body.n3 [data-max="1"]{display:none!important}
+.mis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mi{border:1px solid var(--line);border-radius:14px;padding:14px;background:#FBFAF7;min-width:0}
+.mi h3,.sec h3{font:700 16px var(--serif);margin:0 0 4px}.sec h3{margin-top:18px}
+.mi .note{margin:0 0 10px}.mi .eqf{grid-template-columns:1fr 1fr}.mi .eqf button{grid-column:1/-1}
+.mi textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin:2px 0 8px;resize:vertical}
+.bl{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;max-height:220px;overflow:auto}
+.bl button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 12px;border-radius:12px;font-weight:500}
+.bl button.on{border-color:var(--p);box-shadow:0 0 0 2px #0E4D3C22}.bl small{color:var(--mut);white-space:nowrap}
+.hz td:nth-child(n+3){white-space:nowrap}
+@media(max-width:860px){.mis{grid-template-columns:1fr}}
+@media(max-width:860px){.niv{grid-template-columns:1fr}.eqf{grid-template-columns:1fr}}
+body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
 [hidden]{display:none!important}
 </style>
 </head>
-<body>
-<header><b>VIGIE</b><span>Administration</span><div class="sp"></div><span id="who"></span><button class="l" id="out" hidden>Se déconnecter</button></header>
+<body class="anon">
+<aside class="side" id="side">
+ <div class="brand"><i>V</i><div><b>VIGIE</b><small>Back office</small></div></div>
+ <div class="me"><div class="av" id="av">A</div><b id="rl">Administrateur</b><span id="who"></span></div>
+ <nav class="nav" id="nav">
+  <a href="#tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
+  <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
+  <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
+  <a href="#missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Missions</span></a>
+  <a href="#comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Comptes</span></a>
+  <a href="#equipe" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Équipe</span></a>
+ </nav>
+ <div class="sp"></div>
+ <button class="outb" id="out" hidden>Se déconnecter</button>
+</aside>
+<div class="wrap">
+<header><h1>Tableau de bord</h1><div class="sp"></div><span class="mut" id="upd"></span><button class="l" id="rf">Actualiser</button></header>
 <main>
  <div class="card login" id="login">
   <h1>Connexion administrateur</h1><p>Réservé à l'équipe VIGIE.</p>
@@ -55,35 +122,95 @@ td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fon
   <button id="go" class="l" style="width:100%;margin-top:8px">Se connecter</button></details>
  </div>
  <div id="app" hidden>
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis" id="kpis"><span id="tdb" style="position:absolute;margin-top:-90px"></span></div>
   <div class="row">
-   <div class="card"><h2>Installations et comptes créés (30 derniers jours)</h2><div id="chart"></div><div class="leg"><span><i style="background:#5046E5"></i>Installations</span><span><i style="background:#16A34A"></i>Comptes créés</span></div></div>
+   <div class="card"><div class="ch"><h2>Installations et comptes créés</h2><span class="tag">30 derniers jours</span></div><div id="chart"></div><div class="leg"><span><i style="background:#0E4D3C"></i>Installations</span><span><i style="background:#C2A46B"></i>Comptes créés</span></div></div>
+   <div class="card"><div class="ch"><h2>Numéros vérifiés</h2></div><div class="donut" id="donut"></div></div>
+  </div>
+  <div class="row">
+   <div class="card"><div class="ch"><h2>Croissance des comptes</h2><span class="tag">total cumulé</span></div><div id="curve"></div></div>
    <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées</h2><div id="vers"></div></div>
   </div>
-  <div class="card" style="margin-bottom:16px">
-   <h2>Appareils connectés <span class="mut" id="dn" style="font-weight:500;text-transform:none"></span></h2>
+  <div class="card sec" id="appareils">
+   <h2>Appareils connectés <span class="mut" id="dn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
    <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select></div>
    <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
    <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
   </div>
-  <div class="card">
+  <div class="card sec" id="vcard">
+   <h2>Ouverture des boutiques <span class="mut" id="vn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <p class="note" style="margin:0 0 10px">Valider l'ouverture d'une boutique, c'est vérifier son numéro : le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
+   <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro.</p>
+   <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
+   <div data-min="2"><h2 style="margin-top:18px">Code de déblocage</h2>
+   <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
+   <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div></div>
+  </div>
+  <div class="card sec" id="missions">
+   <h2>Missions auprès des boutiques</h2>
+   <div class="mis">
+    <div class="mi"><h3>Commande pour un client</h3>
+     <p class="note">Choisissez la boutique, notez le client, puis passez la commande avec lui dans le catalogue. Le message WhatsApp part vers la boutique avec le nom du client et une référence.</p>
+     <input id="mbq" placeholder="Boutique : nom ou numéro" style="margin-bottom:8px">
+     <div id="mbl" class="bl"></div>
+     <div class="eqf"><input id="mcn" placeholder="Nom du client" maxlength="60"><input id="mct" inputmode="tel" placeholder="Téléphone du client (facultatif)"><button id="mco">Ouvrir le catalogue de la boutique</button></div>
+     <div id="mcr" class="ok"></div>
+    </div>
+    <div class="mi"><h3>Assistance client</h3>
+     <p class="note">Notez chaque aide apportée à un client ou à une boutique : votre responsable la voit.</p>
+     <div class="eqf"><input id="mab" placeholder="Boutique (facultatif)" maxlength="80"><input id="mac" placeholder="Client" maxlength="60"></div>
+     <select id="mao" style="width:100%;margin-bottom:8px"><option>Connexion ou code oublié</option><option>Commande</option><option>Catalogue</option><option>Paiement</option><option>Installation de l'appli</option><option>Autre</option></select>
+     <textarea id="man" maxlength="500" placeholder="Ce qui a été fait"></textarea>
+     <button id="maa">Enregistrer la fiche</button>
+    </div>
+   </div>
+   <h3>Fiches d'assistance <span class="mut" id="mfn" style="font:500 13px Inter,system-ui,sans-serif"></span></h3>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Boutique</th><th>Client</th><th>Objet</th><th>Note</th></tr></thead><tbody id="mfb"></tbody></table></div>
+   <h3>Vérifier une référence de commande</h3>
+   <p class="note" style="margin:0 0 8px">Une boutique demande si une commande vient bien de VIGIE : entrez la référence écrite dans son message.</p>
+   <div class="tools"><input id="mrf" placeholder="VIGIE-C-…" maxlength="20"><button class="l" id="mrv">Vérifier</button></div><div id="mrr"></div>
+   <div data-max="1"><h3>Mes actions du jour</h3>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Action</th><th>Numéro, client ou référence</th></tr></thead><tbody id="mjb"></tbody></table></div></div>
+  </div>
+  <div class="card sec" id="comptes">
    <h2>Comptes commerçants</h2>
-   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv">Exporter (CSV)</button><button class="l" id="rf">Actualiser</button></div>
+   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv" data-min="2">Exporter (CSV)</button></div>
    <div class="tw"><table><thead><tr><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
   </div>
+  <div class="card sec" id="equipe" data-min="2">
+   <h2>Équipe du back office <span class="mut" id="eqn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <div class="niv">
+    <div data-r="agent"><b>Agent</b><small>Le travail avec les boutiques</small><ul><li>Valider l'ouverture d'une boutique</li><li>Passer une commande pour un client</li><li>Assister un client (fiches)</li><li>Voir ses propres actions</li><li class="non">Pas d'équipe, de code de déblocage ni d'export</li></ul></div>
+    <div data-r="manager"><b>Manager</b><small>Responsable des agents</small><ul><li>Ajouter ou retirer un agent</li><li>Voir les actions et les heures des agents</li><li>Code de déblocage, retrait d'une vérification, export</li><li class="non">Aucun droit sur un manager ou un chef d'agence</li></ul></div>
+    <div data-r="chef"><b>Chef d'agence</b><small>Responsable des managers et des agents</small><ul><li>Ajouter, changer de niveau ou retirer un manager ou un agent</li><li>Voir leurs actions et leurs heures</li><li>Numéro WhatsApp de vérification</li><li class="non">Un autre chef d'agence ne s'ajoute que dans la base</li></ul></div>
+   </div>
+   <h3>Ajouter un membre</h3>
+   <div class="eqf"><input id="eqnm" placeholder="Nom (ex. Awa K.)" maxlength="60"><input id="eqem" type="email" placeholder="E-mail du membre"><select id="eqrl"><option value="agent">Agent</option></select><button id="eqa">Ajouter</button></div>
+   <p class="note" style="margin:0 0 12px">Le membre entre ensuite sur cette page avec « Recevoir un lien de connexion » et son e-mail. Personne ne peut changer son propre niveau ni toucher un niveau égal ou supérieur au sien.</p>
+   <div class="tw"><table><thead><tr><th>Membre</th><th>E-mail</th><th>Niveau</th><th>Ajouté le</th><th>Dernière connexion</th><th></th></tr></thead><tbody id="eqb"></tbody></table></div>
+   <h3>Heures de travail</h3>
+   <div class="tools"><input type="date" id="hj" style="max-width:190px"></div>
+   <div class="tw"><table class="hz"><thead><tr><th>Membre</th><th>Niveau</th><th>Arrivée</th><th>Départ</th><th>Temps sur la page</th><th>Actions</th><th>Dernière action</th><th></th></tr></thead><tbody id="hb"></tbody></table></div>
+   <p class="note">Arrivée : première ouverture de la page ce jour-là. Départ : dernier signal de la page (envoyé toutes les 5 minutes tant qu'elle est ouverte à l'écran). Les heures des actions sont exactes.</p>
+   <h3>Journal des actions</h3>
+   <div class="tools"><select id="jf"><option value="">Toute l'équipe sous ma responsabilité</option></select><input type="date" id="jj" style="max-width:190px"></div>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Action</th><th>Numéro, client ou membre</th></tr></thead><tbody id="jnb"></tbody></table></div>
+   <p class="note">Vous voyez vos actions et celles des niveaux en dessous du vôtre (300 dernières). Personne ne peut modifier ni effacer le journal ou les heures.</p>
+  </div>
  </div>
 </main>
+</div>
 <script>
 const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK=null,EXP=0,C=[],I=[],sortK='cree_le',sortD=-1;
 async function req(path,o={}){const r=await fetch(SB.url+path,{method:o.m||(o.json?'POST':'GET'),headers:Object.assign({apikey:SB.key},TOK?{Authorization:'Bearer '+TOK}:{},o.json?{'Content-Type':'application/json'}:{},o.h||{}),body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'});
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description))||('Erreur '+r.status));e.status=r.status;throw e}return j}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){let em=(j&&(j.msg||j.message||j.error_description||j.err))||('Erreur '+r.status);em={niveau:'Votre niveau ne permet pas cette action.',soi:'Vous ne pouvez pas agir sur votre propre compte.',email:'Adresse e-mail invalide.',role:'Niveau inconnu.',limite:'Limite du jour atteinte : réessayez demain.',client:'Indiquez le client.',boutique:'Boutique introuvable ou retirée.',numero:'Numéro invalide.'}[em]||em;const e=new Error(em);e.status=r.status;throw e}return j}
 async function all(path){let out=[],from=0;for(;;){const part=await req(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+from);out=out.concat(part||[]);if(!part||part.length<1000)break;from+=1000}return out}
 async function link(){const e=$('le'),m=$('em').value.trim();e.textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return e.textContent='Entrez une adresse e-mail.';$('lk').disabled=true;
- try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:true}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez « Log In ». Le lien reste valable 24 heures ; seul le dernier lien demandé fonctionne.'}
+ try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:false}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez « Log In ». Le lien reste valable 24 heures ; seul le dernier lien demandé fonctionne.'}
  catch(err){e.textContent=/rate|many|seconds/i.test(err.message)?'Trop de demandes : réessayez dans quelques minutes.':'Envoi impossible : '+err.message}finally{$('lk').disabled=false}}
 const KEY='vigie_admin';
 function keep(j,m){TOK=j.access_token;EXP=Date.now()+((+j.expires_in||3600)-60)*1000;try{localStorage.setItem(KEY,JSON.stringify({t:TOK,e:EXP,r:j.refresh_token||'',m}))}catch(_){}}
@@ -98,23 +225,40 @@ async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));
 async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
  try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});$('pw').value='';await enter(j,j.user&&j.user.email)}
  catch(err){e.textContent=err.status===400?'E-mail ou mot de passe incorrect.':err.message}finally{$('go').disabled=false}}
-function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';load()}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);paint()}
+function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';$('av').textContent=(m||'A').trim().charAt(0).toUpperCase();document.body.classList.remove('anon');setRole().then(()=>{pointer();load()})}
+function rpc(f,a){return req('/rest/v1/rpc/'+f,{json:a||{}})}
+const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null};
+let V=[],VOK={};
+async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp',{p_tel:null}),rpc('admin_verifs'),rpc('admin_verifies')]);V=l||[];VOK={};(ok||[]).forEach(x=>VOK[x.tel]=x.verifie_le);
+  if(document.activeElement!==$('vw'))$('vw').value=w||'';const t=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):t;
+  $('vn').textContent='· '+V.length+' en attente · '+Object.keys(VOK).length+' vérifié(s)';$('vbadge').textContent=V.length;$('vbadge').hidden=!V.length;
+  $('vb').innerHTML=V.map((x,i)=>`<tr><td><b>${esc(x.boutique||'')}</b></td><td>${esc(t(x.tel))}</td><td><b>${esc(x.code)}</b></td><td>${rel(x.cree_le)}</td><td><button data-i="${i}" class="vok">Valider</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucune demande en attente.</td></tr>';
+  document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
+   try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
+ }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();if(NIV>=2)equipe()}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
+const KI=['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>', '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>', '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg>', '<svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>', '<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>'];
 function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I.filter(x=>new Date(x.dernier)>ago(30)).length,c7=C.filter(x=>new Date(x.vu_le)>ago(7)).length,new7=C.filter(x=>new Date(x.cree_le)>ago(7)).length,ins7=I.filter(x=>new Date(x.premier)>ago(7)).length,cat=C.reduce((s,x)=>s+(x.nb_catalogues||0),0);
  const onl=I.filter(x=>new Date(x.dernier)>Date.now()-15*60e3).length,tdy=I.filter(x=>day(x.dernier)===day(Date.now())).length;
  $('kpis').innerHTML=[['En ligne maintenant',onl,`${tdy} appareil(s) aujourd'hui`],['Installations',I.length,`+${ins7} cette semaine`],['Appareils actifs (7 j)',in7,`${in30} sur 30 jours`],['Comptes créés',C.length,`+${new7} cette semaine`],['Comptes actifs (7 j)',c7,C.length?Math.round(c7*100/C.length)+' % des comptes':''],['Catalogues créés',cat,'par les comptes en ligne']]
-  .map(([l,v,s])=>`<div class="card kpi"><small>${l}</small><b>${nf(v)}</b><i>${esc(s)}</i></div>`).join('');
+  .map(([l,v,s],n)=>`<div class="card kpi${n?'':' hi'}"><span class="ki">${KI[n]}</span><small>${l}</small><b>${nf(v)}</b><i>${esc(s)}</i></div>`).join('');$('upd').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  const days=[...Array(30)].map((_,i)=>day(ago(29-i))),ci={},cc={};I.forEach(x=>{const d=day(x.premier);ci[d]=(ci[d]||0)+1});C.forEach(x=>{const d=day(x.cree_le);cc[d]=(cc[d]||0)+1});
  const W=680,H=200,P=28,mx=Math.max(1,...days.map(d=>Math.max(ci[d]||0,cc[d]||0))),bw=(W-P)/30;
  let s=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Installations et comptes par jour">`;
- [0,.5,1].forEach(f=>{const y=H-f*(H-10);s+=`<line x1="${P}" x2="${W}" y1="${y}" y2="${y}" stroke="#E7E6EF"/><text x="0" y="${y+4}">${Math.round(mx*f)}</text>`});
- days.forEach((d,i)=>{const x=P+i*bw,a=(ci[d]||0)/mx*(H-10),b=(cc[d]||0)/mx*(H-10);s+=`<rect x="${x+2}" y="${H-a}" width="${bw/2-2}" height="${a}" rx="2" fill="#5046E5"><title>${d} : ${ci[d]||0} installation(s)</title></rect><rect x="${x+bw/2}" y="${H-b}" width="${bw/2-2}" height="${b}" rx="2" fill="#16A34A"><title>${d} : ${cc[d]||0} compte(s)</title></rect>`;
+ [0,.5,1].forEach(f=>{const y=H-f*(H-10);s+=`<line x1="${P}" x2="${W}" y1="${y}" y2="${y}" stroke="#ECE8DE"/><text x="0" y="${y+4}">${Math.round(mx*f)}</text>`});
+ days.forEach((d,i)=>{const x=P+i*bw,a=(ci[d]||0)/mx*(H-10),b=(cc[d]||0)/mx*(H-10);s+=`<rect x="${x+2}" y="${H-a}" width="${bw/2-2}" height="${a}" rx="2" fill="#0E4D3C"><title>${d} : ${ci[d]||0} installation(s)</title></rect><rect x="${x+bw/2}" y="${H-b}" width="${bw/2-2}" height="${b}" rx="2" fill="#C2A46B"><title>${d} : ${cc[d]||0} compte(s)</title></rect>`;
   if(i%5===0)s+=`<text x="${x}" y="${H+16}">${d.slice(8)}/${d.slice(5,7)}</text>`});$('chart').innerHTML=s+'</svg>';
  const grp=(L,k)=>{const m={};L.forEach(x=>{const v=x[k]||'?';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const bars=(L)=>{const mx=Math.max(1,...L.map(x=>x[1]));return L.slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div style="width:${Math.max(4,v/mx*140)}px"></div><em>${nf(v)}</em></div>`).join('')||'<p class="mut">Aucune donnée</p>'};
+ {const nv=Object.keys(VOK).length,nt=C.length,pc=nt?Math.round(nv*100/nt):0,R=54,L=2*Math.PI*R;
+  $('donut').innerHTML=`<svg viewBox="0 0 140 140" width="150" role="img" aria-label="${pc} % des comptes ont un numéro vérifié"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#ECE8DE" stroke-width="16"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="#0E4D3C" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L*pc/100} ${L}" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="${R-13}" fill="none" stroke="#C2A46B" stroke-width="1"/><text x="70" y="77" text-anchor="middle" style="font:700 24px var(--serif);fill:#121614">${pc} %</text></svg>
+  <ul><li><span>Numéros vérifiés</span><b>${nf(nv)}</b></li><li><span>En attente de validation</span><b>${nf(V.length)}</b></li><li><span>Non vérifiés</span><b>${nf(Math.max(0,nt-nv-V.length))}</b></li></ul>`;}
+ {const W=680,H=170,P=28,base=C.filter(x=>new Date(x.cree_le)<=ago(30)).length;let t=base;const pts=days.map((d,i)=>{t+=cc[d]||0;return[P+i*(W-P)/29,t]}),mx2=Math.max(1,t),y=v=>H-(v/mx2)*(H-12);
+  const ln=pts.map(([x,v],i)=>(i?'L':'M')+x.toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  $('curve').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Nombre total de comptes sur 30 jours"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2A46B" stop-opacity=".45"/><stop offset="1" stop-color="#C2A46B" stop-opacity="0"/></linearGradient></defs>${[0,.5,1].map(f=>`<line x1="${P}" x2="${W}" y1="${y(mx2*f)}" y2="${y(mx2*f)}" stroke="#ECE8DE"/><text x="0" y="${y(mx2*f)+4}">${Math.round(mx2*f)}</text>`).join('')}<path d="${ln} L${W} ${H} L${P} ${H} Z" fill="url(#gA)"/><path d="${ln}" fill="none" stroke="#0E4D3C" stroke-width="2.5" stroke-linejoin="round"/>${days.map((d,i)=>i%5===0?`<text x="${P+i*(W-P)/29}" y="${H+16}">${d.slice(8)}/${d.slice(5,7)}</text>`:'').join('')}<circle cx="${pts[29][0]}" cy="${y(t)}" r="4.5" fill="#C2A46B" stroke="#fff" stroke-width="2"/></svg>`;}
  $('plat').innerHTML=bars(grp(I,'plateforme'));$('vers').innerHTML=bars(grp(I,'version'));table();devs()}
 const PLAT={android:'Téléphone Android',iphone:'iPhone',ordinateur:'Ordinateur','pc-fichier':'PC (fichier)'},MODE={appli:'Application installée',navigateur:'Navigateur',fichier:'Fichier sur PC'};
 function rel(d){const m=Math.round((Date.now()-new Date(d))/60e3);if(m<1)return"à l'instant";if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
@@ -130,12 +274,76 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
  const tel=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
- $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}</td><td>${esc(x.ville)}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Aucun compte pour le moment.</td></tr>'}
-function csv(){const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ $('tb').innerHTML=L.map(x=>`<tr><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(tel(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Aucun compte pour le moment.</td></tr>'}
+async function csv(){try{await exportOk()}catch(e){return alert(e.message)}const k=['boutique','nom','tel','ville','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
-function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent=''}
+
+let ROLE='chef',NIV=3,EQ=[],JN=[];const RL={agent:'Agent',manager:'Manager',chef:"Chef d'agence"};
+function applyRole(r){ROLE=RL[r]?r:'chef';NIV={agent:1,manager:2,chef:3}[ROLE];document.body.classList.remove('n1','n2','n3');document.body.classList.add('n'+NIV);
+ $('rl').textContent=RL[ROLE];$('vw').readOnly=NIV<3;document.querySelectorAll('.niv>div').forEach(d=>d.classList.toggle('moi',d.dataset.r===ROLE));$('eqrl').innerHTML=sous().map(r=>`<option value="${r}">${RL[r]}</option>`).join('')}
+const sous=()=>['agent','manager','chef'].slice(0,Math.max(0,NIV-1));
+async function setRole(){let r='chef';try{r=await rpc('admin_role')||'chef'}catch(e){}applyRole(r)}
+const JA={connexion:'Connexion',commande_client:'Commande pour un client',assistance:'Assistance client',numero_valide:'Ouverture validée (numéro)',verification_retiree:'Vérification retirée',code_deblocage:'Code de déblocage créé',numero_whatsapp:'Numéro WhatsApp changé',export_comptes:'Export des comptes',membre_retire:'Membre retiré'};
+const jact=a=>JA[a]||(a.startsWith('niveau_')?'Niveau changé : '+(RL[a.slice(7)]||a.slice(7)):a.startsWith('membre_ajoute_')?'Membre ajouté ('+(RL[a.slice(14)]||a.slice(14))+')':a);
+const jcib=c=>c&&/^225\d{10}$/.test(c)?c.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):(c||'');
+const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'jamais';
+const fh=d=>d?new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'—';
+const fm=m=>m?(m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'):'—';
+const today=()=>new Date().toISOString().slice(0,10);
+let HR=[];
+function paintEq(){const n={agent:0,manager:0,chef:0};EQ.forEach(x=>n[x.role]=(n[x.role]||0)+1);
+ $('eqn').textContent='· '+EQ.length+' membre(s) visibles : '+(NIV>=3?n.chef+' chef(s) d\'agence, '+n.manager+' manager(s), ':NIV===2?n.manager+' manager (vous), ':'')+n.agent+' agent(s)';
+ $('eqb').innerHTML=EQ.map((x,i)=>{const moi=x.email&&x.email===$('who').textContent;return`<tr><td><b>${esc(x.nom||'—')}</b>${moi?' <span class="mut">(vous)</span>':''}</td><td>${esc(x.email||'')}</td><td>${x.gerable?`<select data-i="${i}" class="eqr">${sous().map(r=>`<option value="${r}"${r===x.role?' selected':''}>${RL[r]}</option>`).join('')}</select>`:`<span class="lv ${esc(x.role)}">${esc(RL[x.role]||x.role)}</span>`}</td><td>${fd(x.ajoute_le)}</td><td>${fd(x.vu_le)}</td><td>${x.gerable?`<button class="l eqx" data-i="${i}">Retirer</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Aucun membre.</td></tr>';
+ const jf=$('jf').value;$('jf').innerHTML='<option value="">Toute l\'équipe sous ma responsabilité</option>'+EQ.map(x=>`<option value="${esc(x.id)}">${esc(x.nom||x.email)} · ${esc(RL[x.role]||'')}</option>`).join('');$('jf').value=jf;
+ $('jnb').innerHTML=JN.map(x=>`<tr><td>${fd(x.quand)}</td><td>${esc(x.par||'')}${x.par_role?` <span class="lv ${esc(x.par_role)}">${esc(RL[x.par_role]||x.par_role)}</span>`:''}</td><td>${esc(jact(x.action))}</td><td>${esc(jcib(x.cible))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Aucune action pour ce choix.</td></tr>';
+ $('hb').innerHTML=HR.map(x=>`<tr><td><b>${esc(x.nom||'—')}</b></td><td><span class="lv ${esc(x.role)}">${esc(RL[x.role]||x.role)}</span></td><td>${fh(x.arrivee)}</td><td>${fh(x.depart)}</td><td>${fm(x.minutes)}</td><td>${x.actions||0}</td><td>${fh(x.derniere_action)}</td><td><button class="l hzv" data-id="${esc(x.id)}">Voir ses actions</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aucun membre.</td></tr>';
+ document.querySelectorAll('.hzv').forEach(b=>b.onclick=()=>{$('jf').value=b.dataset.id;$('jj').value=$('hj').value;equipe().then(()=>$('jnb').closest('.tw').scrollIntoView({behavior:'smooth',block:'center'}))});
+ document.querySelectorAll('.eqr').forEach(s=>s.onchange=async()=>{const x=EQ[+s.dataset.i];if(!confirm('Passer '+(x.nom||x.email)+' au niveau « '+RL[s.value]+' » ?')){s.value=x.role;return}
+  try{await eqRole(x.id,s.value);equipe()}catch(e){alert(e.message);s.value=x.role}});
+ document.querySelectorAll('.eqx').forEach(b=>b.onclick=async()=>{const x=EQ[+b.dataset.i];if(!confirm('Retirer '+(x.nom||x.email)+' du back office ? Il ne pourra plus entrer.'))return;
+  try{await eqOut(x.id);equipe()}catch(e){alert(e.message)}})}
+async function equipe(){if(!$('hj').value)$('hj').value=today();try{const[e,j,h]=await Promise.all([rpc('admin_equipe'),rpc('admin_journal',{p_membre:$('jf').value||null,p_jour:$('jj').value||null}),rpc('admin_heures',{p_jour:$('hj').value})]);EQ=e||[];JN=j||[];HR=h||[];paintEq()}catch(e){$('eqn').textContent='· indisponible (base pas encore en 1.25)'}}
+$('hj').onchange=equipe;$('jf').onchange=equipe;$('jj').onchange=equipe;
+// ---------- missions ----------
+let MB=[],MBS=null,MF=[],MJ=[];
+function paintMis(){$('mbl').innerHTML=MB.map((x,i)=>`<button type="button" data-i="${i}" class="${MBS&&MBS.id===x.id?'on':''}"><span><b>${esc(x.boutique||'Boutique')}</b>${x.verifie?' <span class="ok">✓</span>':''}</span><small>${esc(jcib(x.tel))}</small></button>`).join('')||'<p class="mut" style="margin:0">Aucune boutique trouvée.</p>';
+ document.querySelectorAll('#mbl button').forEach(b=>b.onclick=()=>{MBS=MB[+b.dataset.i];paintMis()});
+ $('mfn').textContent=NIV===1?'· les vôtres':NIV===2?'· les vôtres et celles des agents':'· managers et agents';
+ $('mfb').innerHTML=MF.map(x=>`<tr><td>${fd(x.quand)}</td><td>${esc(x.par||'')}</td><td>${esc(x.boutique||'—')}</td><td>${esc(x.client||'')}</td><td>${esc(x.objet||'')}</td><td>${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucune fiche pour l\'instant.</td></tr>';
+ $('mjb').innerHTML=MJ.map(x=>`<tr><td>${fh(x.quand)}</td><td>${esc(jact(x.action))}</td><td>${esc(jcib(x.cible))}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Aucune action aujourd\'hui.</td></tr>'}
+async function boutiques(){try{MB=await rpc('admin_boutiques',{p_q:$('mbq').value.trim()})||[]}catch(e){MB=[]}paintMis()}
+async function missions(){try{const[b,f,j]=await Promise.all([rpc('admin_boutiques',{p_q:$('mbq').value.trim()}),rpc('admin_assistances'),NIV===1?rpc('admin_journal',{p_membre:null,p_jour:today()}):Promise.resolve([])]);MB=b||[];MF=f||[];MJ=j||[]}catch(e){}paintMis()}
+{let tm;$('mbq').oninput=()=>{clearTimeout(tm);tm=setTimeout(boutiques,300)}}
+function livreUrl(id,nm,t,r){return'https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/'+encodeURIComponent(id)+'&pour='+encodeURIComponent(nm)+(t?'&ptel='+t:'')+'&ref='+encodeURIComponent(r)}
+async function commande(id,nom,tel){return rpc('admin_commande',{p_catalogue:id,p_client:nom,p_tel:tel})}
+$('mco').onclick=async()=>{const nm=$('mcn').value.trim(),t=$('mct').value.replace(/\D/g,'');$('mcr').textContent='';
+ if(!MBS)return alert('Choisissez d\'abord la boutique.');if(!nm)return alert('Indiquez le nom du client.');if(t&&!/^\d{8,15}$/.test(t))return alert('Téléphone du client invalide.');
+ const w=window.open('about:blank','_blank');$('mco').disabled=true;
+ try{const r=await commande(MBS.id,nm,t);const u=livreUrl(MBS.id,nm,t,r);
+  if(w){w.opener=null;w.location.href=u}else location.href=u;$('mcr').textContent='Référence '+r+' · le catalogue de '+(MBS.boutique||'la boutique')+' est ouvert : ajoutez les articles avec le client, puis « Valider mon panier ».';$('mcn').value='';$('mct').value='';missions()}
+ catch(e){if(w)w.close();alert(e.message)}finally{$('mco').disabled=false}};
+$('maa').onclick=async()=>{const c=$('mac').value.trim();if(!c)return alert('Indiquez le client.');$('maa').disabled=true;
+ try{await rpc('admin_assistance',{p_boutique:$('mab').value.trim(),p_client:c,p_objet:$('mao').value,p_note:$('man').value.trim()});$('mac').value='';$('mab').value='';$('man').value='';missions()}catch(e){alert(e.message)}finally{$('maa').disabled=false}};
+$('mrv').onclick=async()=>{const r=$('mrf').value.trim().toUpperCase();$('mrr').innerHTML='';if(!/^VIGIE-C-[0-9A-F]{8}$/.test(r))return $('mrr').innerHTML='<p class="warn">Une référence ressemble à VIGIE-C-1A2B3C4D.</p>';
+ try{const x=(await rpc('admin_commande_verifier',{p_ref:r})||[])[0];$('mrr').innerHTML=x?`<p class="ok">✓ Commande passée par ${esc(x.par)} le ${fd(x.quand)} pour ${esc(x.client)}${x.client_tel?' ('+esc(x.client_tel)+')':''}, boutique ${esc(x.boutique||'')}.</p>`:'<p class="warn">Référence inconnue : cette commande ne vient pas d\'un agent VIGIE.</p>'}catch(e){alert(e.message)}};
+// ---------- heures : signal de présence toutes les 5 minutes ----------
+function pointer(){if(TOK&&!$('app').hidden&&document.visibilityState==='visible')rpc('admin_pointage').catch(()=>{})}
+setInterval(pointer,5*60e3);document.addEventListener('visibilitychange',pointer);
+function eqRole(id,r){return rpc('admin_equipe_role',{p_id:id,p_role:r})}
+function eqOut(id){return rpc('admin_equipe_retirer',{p_id:id})}
+async function invite(m,nm,r){await req('/functions/v1/compte',{json:{action:'equipe_inviter',email:m,nom:nm,role:r}})}
+async function exportOk(){await rpc('admin_export');return true}
+$('eqa').onclick=async()=>{const m=$('eqem').value.trim().toLowerCase(),nm=$('eqnm').value.trim(),r=$('eqrl').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return alert('Entrez l\'e-mail du membre.');
+ if(!confirm('Donner l\'accès « '+RL[r]+' » à '+m+' ?'))return;$('eqa').disabled=true;try{await invite(m,nm,r);$('eqem').value='';$('eqnm').value='';alert('Accès donné ✓ '+m+' peut entrer avec « Recevoir un lien de connexion ».');equipe()}catch(e){alert(e.message)}finally{$('eqa').disabled=false}};
+function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent='';document.body.classList.remove('n1','n2','n3');document.body.classList.add('anon')}
 $('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;setInterval(()=>{if(TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
+$('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
+$('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
+ try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
+{const A=[...document.querySelectorAll('#nav a')],S=A.map(a=>document.querySelector(a.getAttribute('href')));
+ const mark=()=>{let k=0;S.forEach((el,i)=>{if(el&&el.offsetParent!==null&&el.getBoundingClientRect().top<140)k=i});A.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',mark,{passive:true});
+ A.forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})})}
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;if(s.e>Date.now()){TOK=s.t;EXP=s.e;show(s.m)}else if(await refresh())show(s.m)});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
