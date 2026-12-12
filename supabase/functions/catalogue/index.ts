@@ -57,6 +57,12 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return rep(e, (e as any)?.err ? 409 : 200);
     }
+    if (b.action === 'tarifs') {
+      // 1.27 : tarifs à jour (prix par tranche de pages), demandés par l'appli à l'ouverture du catalogue
+      const { data: e, error } = await admin.rpc('vg_catalogue_tarifs');
+      if (error) throw error;
+      return rep(e);
+    }
     if (b.action === 'declarer') {
       if (!idOk(b.id)) return rep({ err: 'donnees' }, 400);
       const { data: e, error } = await admin.rpc('vg_catalogue_declarer', { p_compte: u.id, p_id: b.id, p_ref: String(b.ref || '').slice(0, 60) });
