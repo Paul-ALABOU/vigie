@@ -2,7 +2,8 @@
 // Création de boutique, connexion numéro + code vérifiée par le serveur (blocage après 5 erreurs),
 // double vérification sur un nouvel appareil : empreinte, clé de secours (montrée à la création)
 // ou code de déblocage donné par l'administrateur ; empreintes (3 au plus par boutique) ;
-// vérification gratuite du numéro par un message WhatsApp envoyé depuis ce numéro.
+// vérification gratuite du numéro par un message WhatsApp envoyé depuis ce numéro ;
+// ajout d'un membre de l'équipe du back office par le chef d'agence.
 //
 // Secret facultatif (Edge Functions > Secrets) :
 //   GRACE_JUSQU (ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
@@ -197,6 +198,24 @@ Deno.serve(async (req) => {
       case 'empreinte_retirer': {
         const u = await utilisateur(req); if (!u) return err('session', 401);
         return rep({ ok: await rpc<boolean>('vg_empreinte_retirer', { p_id: String(b.id || ''), p_compte: u.id }) });
+      }
+      // Back office : le chef d'agence ajoute un membre de l'équipe par son e-mail (niveau agent, manager ou chef).
+      // Le membre entre ensuite avec « Recevoir un lien de connexion » sur la page admin.
+      case 'equipe_inviter': {
+        const u = await utilisateur(req); if (!u) return err('session', 401);
+        if ((await rpc<number>('vg_admin_niveau', { p_uid: u.id })) < 3) return err('niveau', 403);
+        const email = String(b.email || '').trim().toLowerCase();
+        const role = String(b.role || '');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120 || email.endsWith('@comptes.vigie.app')) return err('email');
+        if (!['agent', 'manager', 'chef'].includes(role)) return err('role');
+        let uid = await rpc<string | null>('vg_uid_email', { p_email: email });
+        if (!uid) {
+          const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
+          if (error || !data?.user) throw new Error('membre : ' + (error?.message || '?'));
+          uid = data.user.id;
+        }
+        await rpc('vg_equipe_ajouter', { p_par: u.id, p_uid: uid, p_role: role, p_nom: String(b.nom || '') });
+        return rep({ ok: true });
       }
       default: return err('action');
     }
