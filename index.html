@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#121614">
 <meta name="description" content="VIGIE – ventes, stocks, dépenses et clients pour commerçants et PME.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=sac">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=sac">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIGIE">
@@ -1204,16 +1204,60 @@ body.th-a:not(.dark) #lock.land{background:#FAF8F4}body.th-b:not(.dark) #lock.la
 body.th-a #lock.land .lk h1,body.th-a .ld-logo{color:#001F3F;font-family:var(--serif)}body.th-b #lock.land .lk h1,body.th-b .ld-logo{color:#121614;font-family:var(--serif)}
 body.th-a:not(.dark) .ld-art{background:linear-gradient(180deg,#F1EDE4,#E6DCC8)}body.th-b:not(.dark) .ld-art{background:linear-gradient(180deg,#E9F0EC,#D3E2DA)}
 </style>
+<style id="v-arrondi">
+/* 1.23 : vignettes du catalogue aux coins arrondis */
+.cat-ph{border-radius:18px!important}
+.cat-card.on .cat-ph{box-shadow:0 0 0 3px var(--primary)}
+.cat-tag{border-radius:999px!important;padding-left:9px!important;padding-right:9px!important}
+.cat-ed{border-radius:50%!important}
+.cat-bdg{left:8px!important;top:8px!important}
+.bottom button svg{border-radius:999px!important}
+</style>
+<style id="v-menu">
+/* 1.23 : menu à trois traits */
+.accBtn,.loBtn{display:none!important}
+.mnBtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);color:#F7F6F2;background:rgba(255,255,255,.06);flex-shrink:0}
+.mnBtn:focus-visible{outline:3px solid var(--focus,#C2A46B);outline-offset:2px}
+body:not(.th-b):not(.dark) .mnBtn{color:var(--ink);border-color:var(--line);background:#fff}
+@media(max-width:900px){.topr .dbst{display:none}}
+.mnDr{position:fixed;inset:0;z-index:200}
+.mnDr[hidden]{display:none}
+.mnBg{position:absolute;inset:0;background:rgba(10,14,12,.45);opacity:0;transition:opacity .2s}
+.mnP{position:absolute;top:0;right:0;bottom:0;width:min(86vw,360px);background:#F7F6F2;color:#121614;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;box-shadow:-20px 0 50px -20px rgba(0,0,0,.4);overflow:auto;border-radius:22px 0 0 22px;padding-bottom:env(safe-area-inset-bottom)}
+.mnDr.in .mnBg{opacity:1}.mnDr.in .mnP{transform:none}
+@media (prefers-reduced-motion:reduce){.mnP,.mnBg{transition:none}}
+body.mnOn{overflow:hidden}
+.mnH{background:#0E4D3C;color:#F7F6F2;padding:calc(18px + env(safe-area-inset-top)) 18px 14px;border-radius:22px 0 0 0}
+.mnHt{display:flex;align-items:center;gap:12px}
+.mnHt .av{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;border:2px solid #C2A46B;flex-shrink:0}
+.mnHt b{display:block;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:19px;line-height:1.2}
+.mnHt small{display:block;font-size:13px;opacity:.8}
+.mnX{all:unset;cursor:pointer;margin-left:auto;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1)}
+.mnSt{margin-top:12px;font-size:12.5px;opacity:.9;display:flex;align-items:center;gap:8px}
+.mnSt i{width:8px;height:8px;border-radius:50%;background:#E3CFA0}.mnSt.ok i{background:#3BD27A}.mnSt.err i{background:#E5484D}
+.mnL{padding:6px 10px 10px}
+.mnG{margin:14px 10px 4px;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8C7444}
+.mnI{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:10px;border-radius:14px}
+.mnI:hover,.mnI:focus-visible{background:#ECE9E0}
+.mnI b{display:block;font-size:15px;font-weight:700}
+.mnI small{display:block;font-size:12.5px;color:#6C716D;margin-top:1px}
+.mnIc{width:38px;height:38px;border-radius:50%;background:#E6EFEB;color:#0E4D3C;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.mnIc svg{width:19px;height:19px}
+.mnOut{all:unset;cursor:pointer;margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;border:1.5px solid #0E4D3C;color:#0E4D3C;font-weight:700}
+.mnOut svg{width:18px;height:18px}
+</style>
+<style id="v-logo">.vlogo{border-radius:22%;box-shadow:0 0 0 1px rgba(194,164,107,.45);flex-shrink:0}</style>
 </head>
 <body class="t-blue">
 <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="topbar"><div class="topin">
- <a class="brand" href="#" onclick="go('dash');return false"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--primary-2)"/><stop offset="1" style="stop-color:var(--primary-h)"/></linearGradient></defs><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="url(#lg)"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><b>VIGIE</b><small>Votre activité sous contrôle</small></div></a>
+ <a class="brand" href="#" onclick="go('dash');return false"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true" class="vlogo"><defs><linearGradient id="sE1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#166B55"/><stop offset="1" stop-color="#083328"/></linearGradient><linearGradient id="sB1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD9AE"/><stop offset=".55" stop-color="#C2A46B"/><stop offset="1" stop-color="#8C7444"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#121614"/><path d="M196 206V176Q196 114 256 114Q316 114 316 176V206" fill="none" stroke="url(#sB1)" stroke-width="18" stroke-linecap="round"/><path d="M146 196H366Q378 196 380 208L398 398Q400 424 374 424H138Q112 424 114 398L132 208Q134 196 146 196Z" fill="url(#sE1)"/><path d="M200 262L256 364L312 262" fill="none" stroke="#F7F6F2" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="372" cy="196" r="50" fill="url(#sB1)" stroke="#121614" stroke-width="8"/><path d="M372 168V198L390 210" fill="none" stroke="#121614" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>VIGIE</b><small>Votre activité sous contrôle</small></div></a>
  <nav id="nav"></nav>
- <div class="topr"><div class="dbst busy" id="dbst" role="status" aria-live="polite" onclick="go('params');setTimeout(()=>document.getElementById('secdb')?.scrollIntoView({behavior:'smooth'}),400)"><i></i><span>Ouverture…</span></div><div class="co" id="sideCo"></div><button class="accBtn" id="accBtn" aria-label="Mon compte" onclick="accMenu()"></button><button class="loBtn" id="loBtn" onclick="logoutAsk()" aria-label="Déconnexion" title="Déconnexion"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Déconnexion</span></button><button class="btn" onclick="fVente()">+ Vente</button></div>
+ <div class="topr"><div class="dbst busy" id="dbst" role="status" aria-live="polite" onclick="go('params');setTimeout(()=>document.getElementById('secdb')?.scrollIntoView({behavior:'smooth'}),400)"><i></i><span>Ouverture…</span></div><div class="co" id="sideCo"></div><button class="accBtn" id="accBtn" aria-label="Mon compte" onclick="accMenu()"></button><button class="loBtn" id="loBtn" onclick="logoutAsk()" aria-label="Déconnexion" title="Déconnexion"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Déconnexion</span></button><button class="btn" onclick="fVente()">+ Vente</button><button class="mnBtn" id="mnBtn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnDr" onclick="mnOpen()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 </div></div>
 <div class="app"><main id="main"></main></div>
 <div class="bottom" id="bnav"></div>
+<div class="mnDr" id="mnDr" hidden><div class="mnBg" onclick="mnClose()"></div><aside class="mnP" role="dialog" aria-modal="true" aria-label="Menu" id="mnP"></aside></div>
 <div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -1949,7 +1993,8 @@ function fVitrine(){const e=D.entreprise;LOGO=e.logo||'';LGD=false;
 function sVitrine(){Object.assign(D.entreprise,document.getElementById('v_wa')?{wa:S_(val('v_wa').trim(),40)}:{},{slogan:S_(val('v_slo').trim(),80),pay:S_(val('v_pay').trim(),120),logo:PHOTO_(LOGO||'')});{const e=D.entreprise;if(e.logo)delete e.logox;else if(LGD){delete e.logor;e.logox=1}}save();closeM();render();toast('Vitrine enregistrée')}
 /* --- visuels --- */
 function cssVar(n,d){const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||d}
-function rRect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+const RCAT=30;
+function rRect(x,X,Y,W,H,r){r=Math.max(0,Math.min(r||0,W/2,H/2));x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 function wrap(x,t,maxW,maxL){const w=String(t||'').split(/\s+/).filter(Boolean),L=[];let cur='';
  for(const m of w){const tst=cur?cur+' '+m:m;if(x.measureText(tst).width<=maxW)cur=tst;else{if(cur)L.push(cur);cur=m}}if(cur)L.push(cur);
  if(L.length>maxL){L.length=maxL;let s=L[maxL-1];while(s&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);L[maxL-1]=s.trim()+'…'}
@@ -2262,7 +2307,7 @@ function pdfPhoto(x,img,p,X,Y,W,H,r,bgc){x.save();rRect(x,X,Y,W,H,r);x.clip();
   if(PDFWM&&Math.min(W,H)>=200)wmDraw(x,X,Y,W,H,PDFWM)}
  else{x.fillStyle=bgc||TILES[0];x.fillRect(X,Y,W,H);x.fillStyle='rgba(255,255,255,.9)';x.font=`800 ${Math.round(Math.min(W,H)*.4)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(UP(p.nom.trim().charAt(0)),X+W/2,Y+H/2);x.textAlign='left';x.textBaseline='alphabetic'}
  x.restore()}
-function pdfBadges(x,p,X,Y,size){let bx=X;catBadges(p).filter(b=>b[1]!=='Rupture').forEach(([k,t])=>{x.font=`800 ${size}px ${FONT}`;try{x.letterSpacing='1px'}catch(e){}const w=x.measureText(UP(t)).width+size*1.3,h=size*1.9;x.fillStyle=k==='r'?PK.red:PK.ink;x.fillRect(bx,Y,w,h);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(UP(t),bx+size*.65,Y+h/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}bx+=w+8})}
+function pdfBadges(x,p,X,Y,size){let bx=X;catBadges(p).filter(b=>b[1]!=='Rupture').forEach(([k,t])=>{x.font=`800 ${size}px ${FONT}`;try{x.letterSpacing='1px'}catch(e){}const w=x.measureText(UP(t)).width+size*1.3,h=size*1.9;x.fillStyle=k==='r'?PK.red:PK.ink;rRect(x,bx,Y,w,h,h/2);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(UP(t),bx+size*.65,Y+h/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}bx+=w+8})}
 function waIco(x,cx,cy,r,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=Math.max(2,r*.2);x.beginPath();x.arc(cx,cy,r*.86,Math.PI*.72,Math.PI*2.62);x.lineTo(cx-r*1.02,cy+r*1.02);x.closePath();x.stroke();x.beginPath();x.arc(cx,cy,r*.3,0,7);x.fill();x.restore()}
 function orderBtn(x,X,Y,W,H,u,links,label,T){if(!u)return;const bf=T&&T.dark?'#fff':PK.wa,tf=T&&T.dark?PK.ink:'#fff';x.fillStyle=bf;rRect(x,X,Y,W,H,H/2);x.fill();const fs=Math.max(26,Math.round(H*.4));x.font=`700 ${fs}px ${FONT}`;try{x.letterSpacing='.5px'}catch(e){}const t=label||'Commander',tw=x.measureText(t).width,ir=H*.22,gw=ir*2+14+tw,sx=X+(W-gw)/2;
  waIco(x,sx+ir,Y+H/2,ir,T&&T.dark?PK.wa:'#fff');x.fillStyle=tf;x.textBaseline='middle';x.fillText(t,sx+ir*2+14,Y+H/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}links.push({r:[X-6,Y-6,W+12,H+12],uri:u})}
@@ -2271,7 +2316,7 @@ function priceRow(x,p,X,Y,size,maxW){const promo=pPromo(p);x.font=`800 ${size}px
  if(promo){const w=x.measureText(pt).width,fs=Math.max(28,Math.round(size*.55));x.font=`500 ${fs}px ${FONT}`;x.fillStyle=PK.mut;const ot=num(p.vente)+' F';if(w+16+x.measureText(ot).width<=maxW){x.fillText(ot,X+w+14,Y);x.fillRect(X+w+12,Y-fs*.34,x.measureText(ot).width+4,2.5)}}}
 /* carte verticale : aplat + photo en haut, bloc blanc épuré en bas (1.12 : textes de 28 px au moins, catégorie retirée) */
 async function cardB(x,p,X,Y,W,H,ph,links,i){const u=waLink(p),img=await photoImg(p),wide=W>700,pad=wide?40:28;
- shadowCard(x,X,Y,W,H,6);pdfPhoto(x,img,p,X,Y,W,ph,0,tileCol(img,i));x.fillStyle=PK.card;x.fillRect(X,Y+ph,W,H-ph);
+ shadowCard(x,X,Y,W,H,RCAT);x.save();rRect(x,X,Y,W,H,RCAT);x.clip();pdfPhoto(x,img,p,X,Y,W,ph,0,tileCol(img,i));x.fillStyle=PK.card;x.fillRect(X,Y+ph,W,H-ph);x.restore();
  pdfBadges(x,p,X+18,Y+18,wide?26:23);if(u)links.push({r:[X,Y,W,ph],uri:u,ph:1});pdfItem(p,[X,Y,W,ph]);
  const ns=wide?44:32,bh=wide?80:66,pz=wide?60:44;let y=Y+ph+pad+ns*.85;
  const nl=bk(x,UP(p.nom),X+pad,y,ns,800,PK.ink,W-pad*2,'left',2,ns*1.16,.5);y+=(nl-1)*ns*1.16+(wide?48:40);
@@ -2281,7 +2326,7 @@ async function cardB(x,p,X,Y,W,H,ph,links,i){const u=waLink(p),img=await photoIm
  else{priceRow(x,p,X+pad,Y+H-pad-16,pz,W-pad*2-pd-12);plusBtn(x,X+W-pad-pd/2,Y+H-pad-pd/2,pd,u,links,p)}}
 /* carte horizontale (pages de 2 articles) : grande photo à gauche, texte à droite */
 async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p),pw=Math.round(W*.52),pad=40;
- shadowCard(x,X,Y,W,H,6);pdfPhoto(x,img,p,X,Y,pw,H,0,tileCol(img,i));x.fillStyle=PK.card;x.fillRect(X+pw,Y,W-pw,H);pdfBadges(x,p,X+18,Y+18,25);if(u)links.push({r:[X,Y,pw,H],uri:u,ph:1});pdfItem(p,[X,Y,pw,H]);
+ shadowCard(x,X,Y,W,H,RCAT);x.save();rRect(x,X,Y,W,H,RCAT);x.clip();pdfPhoto(x,img,p,X,Y,pw,H,0,tileCol(img,i));x.fillStyle=PK.card;x.fillRect(X+pw,Y,W-pw,H);x.restore();pdfBadges(x,p,X+18,Y+18,25);if(u)links.push({r:[X,Y,pw,H],uri:u,ph:1});pdfItem(p,[X,Y,pw,H]);
  const tx=X+pw+pad,tw=W-pw-pad*2;let y=Y+pad+40;bk(x,p.ref||'',tx,y,28,700,PK.mut,tw,'left',1,0,2);y+=62;
  const nl=bk(x,UP(p.nom),tx,y,42,800,PK.ink,tw,'left',3,48,.5);y+=nl*48+18;
  if(p.desc)bk(x,p.desc,tx,y,30,500,PK.mut,tw,'left',3,40);
@@ -2315,7 +2360,7 @@ async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e
  let hx=56;if(logo){x.save();x.beginPath();x.arc(56+44,104,44,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(80/logo.naturalWidth,80/logo.naturalHeight);x.drawImage(logo,100-logo.naturalWidth*k/2,104-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();hx=168}
  bk(x,UP(e.nom),hx,e.slogan?98:116,38,800,T.fg,BW-hx-56,'left',1,0,3);if(e.slogan)bk(x,e.slogan,hx,140,30,500,T.mu,BW-hx-56,'left',1);
  x.fillStyle=c1;x.fillRect(56,190,90,8);
- const BX=56,BY=226,BWd=BW-112,BHh=900;pdfPhoto(x,himg,hero,BX,BY,BWd,BHh,0,tileCol(himg,0));const hu=waLink(hero);if(hu)links.push({r:[BX,BY,BWd,BHh],uri:hu,ph:1});
+ const BX=56,BY=226,BWd=BW-112,BHh=900;pdfPhoto(x,himg,hero,BX,BY,BWd,BHh,RCAT*1.4,tileCol(himg,0));const hu=waLink(hero);if(hu)links.push({r:[BX,BY,BWd,BHh],uri:hu,ph:1});
  /* étiquette du produit vedette, jamais coupée (2 lignes au besoin) */
  const lab=UP(hero.nom),pr=num(pPrix(hero))+' F',pro=pPromo(hero)?'-'+Math.round((1-hero.promo/hero.vente)*100)+' %':'';x.font=`800 30px ${FONT}`;
  const lw=Math.min(Math.round(BWd*.62),Math.max(x.measureText(lab).width,x.measureText(pr).width+(pro?140:0))+64),ll=wrap(x,lab,lw-64,2),lh=ll.length*38+74;
@@ -2323,7 +2368,7 @@ async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e
  bk(x,pr,BX+62,BY+BHh-58,30,700,pro?PK.red:PK.mut,lw-64,'left',1);if(pro){x.font=`700 30px ${FONT}`;const pw=x.measureText(pr).width;x.fillStyle=PK.red;x.fillRect(BX+62+pw+16,BY+BHh-86,x.measureText(pro).width+24,40);bk(x,pro,BX+62+pw+28,BY+BHh-57,26,800,'#fff',200,'left',1)}
  const ty0=BY+BHh+96;bk(x,UP(PDFD_K||'Catalogue'),56,ty0,30,800,c1,BW-112,'left',1,0,7);bk(x,UP(title),56,ty0+96,92,800,T.fg,BW-112,'left',1,0,0);
  bk(x,`${L.length} article${L.length>1?'s':''}${PDFD_EXP?'  ·  prix valables jusqu\'au '+fd(PDFD_EXP):''}`,56,ty0+150,30,500,T.mu,BW-112);
- const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=ty0+190,thh=Math.max(150,Math.min(Math.round(tw2*.95),BH-190-(ty0+190)));for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,thh,0,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,thh],uri:u,ph:1})}
+ const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=ty0+190,thh=Math.max(150,Math.min(Math.round(tw2*.95),BH-190-(ty0+190)));for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,thh,RCAT,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,thh],uri:u,ph:1})}
  const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp',T);
  bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
 /* sommaire + comment commander */
@@ -2332,7 +2377,7 @@ function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez un artic
   x.fillStyle=ink;x.font=`700 38px ${FONT}`;x.fillText(wrap(x,a,W-120,1)[0],X+110,y);x.fillStyle=mut;x.font=`500 30px ${FONT}`;wrap(x,b,W-120,2).forEach((l,k)=>x.fillText(l,X+110,y+46+k*36))})}
 async function pageSummary(toc,n,N,ex){const Th=brandTh(),{c,x}=pdfCanvas(Th.bg),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'Sommaire','Au programme',`${toc.reduce((s,t)=>s+t.nb,0)} articles · ${toc.length} rayon${toc.length>1?'s':''}`,n,N,Th);
  const T=toc.slice(0,8),y1=340,avail=1180-y1,rh=Math.min(160,Math.floor(avail/Math.max(1,T.length))),bh=rh-16;
- for(let i=0;i<T.length;i++){const t=T[i],y=y1+i*rh;x.fillStyle=PK.card;x.fillRect(56,y,BW-112,bh);const im=t.p?await photoImg(t.p):null;pdfPhoto(x,im,t.p||{nom:t.cat},56,y,bh,bh,0,im?tileCol(im,i):TILES[i%TILES.length]);
+ for(let i=0;i<T.length;i++){const t=T[i],y=y1+i*rh;x.fillStyle=PK.card;rRect(x,56,y,BW-112,bh,RCAT);x.fill();const im=t.p?await photoImg(t.p):null;pdfPhoto(x,im,t.p||{nom:t.cat},56,y,bh,bh,RCAT,im?tileCol(im,i):TILES[i%TILES.length]);
   bk(x,String(i+1).padStart(2,'0'),56+bh+32,y+bh/2-6,26,800,c1,80,'left',1,0,2);bk(x,UP(t.cat),56+bh+32,y+bh/2+34,Math.min(36,bh*.3),800,PK.ink,BW-112-bh-330,'left',1,0,1);
   bk(x,`${t.nb} article${t.nb>1?'s':''} · p. ${t.page} →`,BW-88,y+bh/2+12,28,700,PK.mut,300,'right');links.push({r:[56,y,BW-112,bh],dest:t.page-1})}
  const y0=y1+T.length*rh+24;x.fillStyle=PK.card;x.fillRect(56,y0,BW-112,620);x.fillStyle=c1;x.fillRect(56,y0,BW-112,8);bk(x,'COMMENT COMMANDER ?',96,y0+96,40,800,PK.ink,BW-192,'left',1,0,1);howTo(x,96,y0+196,BW-192,c1,PK.ink,PK.mut,ex);
@@ -2536,9 +2581,9 @@ function wmPrev(){const cv=document.getElementById('wm_cv');if(!cv||!WMT)return;
 function sWm(){D.entreprise.wm=WM_(WMT);WMT=null;save();toast(D.entreprise.wm.on?'Filigrane activé : vos photos portent votre nom':'Filigrane désactivé');if(WMback)fPdf();else{closeM();render()}}
 /* ================= MODE SIMPLE ================= */
 const simple=()=>!!(D&&D.prefs&&P().simple!==false);
-const VIEWS_S=[['accueil','Accueil'],['ventes','Ventes'],['stocks','Mes produits'],['catalogue','Catalogue'],['plus','Plus']];
+const VIEWS_S=[['accueil','Accueil'],['ventes','Ventes'],['stocks','Mes produits'],['catalogue','Catalogue'],['commandes','Commandes']];
 const NV=()=>simple()?VIEWS_S:VIEWS;
-const NAVLBL={accueil:'Accueil',ventes:'Ventes',stocks:'Produits',catalogue:'Catalogue',plus:'Plus'};
+const NAVLBL={accueil:'Accueil',ventes:'Ventes',stocks:'Produits',catalogue:'Catalogue',plus:'Plus',commandes:'Commandes'};
 function drawNav(){
  const nav=document.getElementById('nav'),NK=simple()?'s':'f';
  if(nav.dataset.built!==NK){nav.innerHTML=NV().map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${k==='depenses'?'Dépenses':l}</button>`).join('')+'<span id="hov"></span><span id="ind"></span>';nav.dataset.built=NK}
@@ -2548,7 +2593,7 @@ function drawNav(){
   nav.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)to(b)});
   const off=()=>{const hov=nav.querySelector('#hov');if(hov)hov.style.opacity=0;shown=false};
   nav.addEventListener('mouseleave',off);nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))off()})}
- const cur=simple()&&!NV().some(v=>v[0]===view)?'plus':view;
+ const cur=view;
  nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===cur;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  const act=nav.querySelector('button.on'),ind=document.getElementById('ind');
  if(act){ind.style.opacity=1;ind.style.left=(act.offsetLeft+12)+'px';ind.style.width=(act.offsetWidth-24)+'px'}else ind.style.opacity=0;
@@ -2595,14 +2640,14 @@ function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class=
  </div>`}
 const AIDE=[
  ['🛒','Enregistrer une vente','Touchez <b>Vendre</b>. Choisissez le produit, la quantité et le mode de paiement (espèces, Wave, Orange Money…), puis <b>Enregistrer</b>. Le stock baisse tout seul.','fVente()','Faire une vente'],
- ['📥','Récupérer les données de l\'ancienne VIGIE','Dans l\'ancienne VIGIE : <b>Paramètres → Télécharger une sauvegarde</b>, cochez <b>Sans mot de passe</b>. Puis ici : <b>Plus → Récupérer mes données</b> et choisissez le fichier. Tout revient : produits, clients, ventes, commandes.','recupGo()','Récupérer mes données'],
+ ['📥','Récupérer les données de l\'ancienne VIGIE','Dans l\'ancienne VIGIE : <b>Paramètres → Télécharger une sauvegarde</b>, cochez <b>Sans mot de passe</b>. Puis ici : <b>Menu ☰ → Récupérer mes données</b> et choisissez le fichier. Tout revient : produits, clients, ventes, commandes.','recupGo()','Récupérer mes données'],
  ['📦','Ajouter un produit','Touchez <b>Ajouter un produit</b>. Prenez une photo, écrivez le nom, le prix de vente et la quantité que vous avez. C\'est tout : le reste est facultatif.','fProd()','Ajouter un produit'],
  ['💸','Noter une dépense','Touchez <b>Noter une dépense</b>, choisissez le type (loyer, transport…) et le montant. VIGIE calcule votre bénéfice réel.','fDep()','Noter une dépense'],
  ['📲','Publier mon statut WhatsApp','Touchez <b>Mon statut WhatsApp</b>. Les images sont prêtes : touchez <b>Publier</b>, choisissez <b>WhatsApp</b> puis <b>Mon statut</b>.',"go('catalogue');setTimeout(studioGo,60)",'Préparer mon statut'],
  ['📖','Envoyer mon catalogue','Touchez <b>Mon catalogue</b>, puis le gros bouton <b>Créer mon catalogue</b> et <b>Livre numérique</b>, puis <b>Envoyer à mes clients</b>. Vos clients touchent <b>+</b> sous les articles pour remplir leur panier, puis <b>Valider mon panier</b> : WhatsApp s\'ouvre avec toute la commande écrite.','fPdf()','Créer mon catalogue'],
  ['💬','Un client commande sur WhatsApp','Dans WhatsApp, appuyez longtemps sur son message et choisissez <b>Copier</b>. Dans VIGIE, touchez <b>Commande reçue</b> et collez : VIGIE retrouve les articles.','fPaste()','Coller une commande'],
- ['🤝','Un client paiera plus tard','Dans la vente, choisissez le mode <b>Crédit</b> et le client. Quand il paie, allez dans <b>Plus → Clients</b>.',"go('clients')",'Voir mes clients'],
- ['💾','Ne pas perdre mes données','VIGIE garde vos données sur ce téléphone. Faites une sauvegarde de temps en temps : <b>Plus → Paramètres → Sauvegarde</b>, et gardez le fichier sur WhatsApp ou par e-mail.',"go('params')",'Ouvrir les paramètres'],
+ ['🤝','Un client paiera plus tard','Dans la vente, choisissez le mode <b>Crédit</b> et le client. Quand il paie, allez dans <b>Menu ☰ → Clients</b>.',"go('clients')",'Voir mes clients'],
+ ['💾','Ne pas perdre mes données','VIGIE garde vos données sur ce téléphone. Faites une sauvegarde de temps en temps : <b>Menu ☰ → Paramètres → Sauvegarde</b>, et gardez le fichier sur WhatsApp ou par e-mail.',"go('params')",'Ouvrir les paramètres'],
  ['📴','Sans internet ?','Pas de problème : VIGIE marche sans connexion. Internet sert seulement pour envoyer vos images et votre catalogue sur WhatsApp.','',''],
 ];
 function vAide(){return head('Aide','Touchez une question pour voir la réponse.')+`<div class="card aide">${AIDE.map(([e,t,txt,fn,b],i)=>`<details ${i===0?'open':''}><summary>${ico(({'🛒':'cart','📥':'dl','📦':'box','💸':'wallet','📲':'send','📖':'book','💬':'msg','🤝':'users','💾':'lock','📴':'wifioff'})[e]||'help')}${t}</summary><p>${txt}</p>${fn?`<button class="btn s" onclick="${fn}">${b}</button>`:''}</details>`).join('')}</div>`}
@@ -2641,9 +2686,9 @@ async function recupMake(x){
   const a={id,name:n,biz:S_(x.entreprise&&x.entreprise.nom||n,80),color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:'vide',created:new Date().toISOString()};
   DB_NAME=a.db;KEY=a.key;CK=null;D=x;idb=await idbOpen();await idbWrite();try{idb.close()}catch(_){}idb=null;
   ACC.list.push(a);await regSave();try{sessionStorage.setItem('vigie_recup',String((x.produits||[]).length)+'|'+String((x.clients||[]).length)+'|'+String((x.ventes||[]).length))}catch(_){}
-  await enterAcc(a)}catch(err){console.warn(err);recupErr('La récupération n\'a pas abouti. Rien n\'a été modifié dans votre ancienne VIGIE : réessayez, ou restaurez plus tard depuis Plus → Paramètres.')}}
+  await enterAcc(a)}catch(err){console.warn(err);recupErr('La récupération n\'a pas abouti. Rien n\'a été modifié dans votre ancienne VIGIE : réessayez, ou restaurez plus tard depuis Menu ☰ → Paramètres.')}}
 function recupDone(){let t=null;try{t=sessionStorage.getItem('vigie_recup');sessionStorage.removeItem('vigie_recup')}catch(_){}if(!t)return;const [p,c,v]=t.split('|').map(Number);
- setTimeout(()=>modal(`<h2>Vos données sont revenues ✓</h2><p style="margin-bottom:12px">${pl(p,'produit')}, ${pl(c,'client')} et ${pl(v,'vente')} ont été récupérés.</p><p class="hint" style="margin-bottom:14px">Vous pouvez maintenant découvrir le <b>Catalogue</b>. Une fois que vous avez vérifié vos données, l'ancienne VIGIE peut être désinstallée.<br>Pour protéger ce compte par un code PIN : Plus → Paramètres → Comptes.</p><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" onclick="closeM();go('catalogue')">Voir le catalogue</button></div>`),400)}
+ setTimeout(()=>modal(`<h2>Vos données sont revenues ✓</h2><p style="margin-bottom:12px">${pl(p,'produit')}, ${pl(c,'client')} et ${pl(v,'vente')} ont été récupérés.</p><p class="hint" style="margin-bottom:14px">Vous pouvez maintenant découvrir le <b>Catalogue</b>. Une fois que vous avez vérifié vos données, l'ancienne VIGIE peut être désinstallée.<br>Pour protéger ce compte par un code PIN : Menu ☰ → Paramètres → Comptes.</p><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" onclick="closeM();go('catalogue')">Voir le catalogue</button></div>`),400)}
 /* ================= LIVRE NUMÉRIQUE EN LIGNE (1.9.7) =================
    Le catalogue est mis en ligne (pages + boutons Commander) et partagé sur WhatsApp
    sous forme de lien : le client l'ouvre et le feuillette comme un magazine.
@@ -2684,7 +2729,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.22.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.23.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3294,12 +3339,12 @@ async function hashPin(pin,salt){const txt=salt+':'+pin;try{if(crypto.subtle){co
  let h=5381;for(const c of txt)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+(h>>>0).toString(16)}
 async function oldDataExists(){if(localStorage.getItem('vigie_data_v1'))return true;try{if(indexedDB.databases){const l=await indexedDB.databases();return l.some(d=>d.name==='vigie_db')}}catch(e){}return false}
 function lockHTML(inner,cls){let el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}el.className=cls||'';
- el.innerHTML=`<div class="lk"><div class="brandL"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" style="fill:var(--primary)"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/><path d="M11 28l5-4 4 2 8-7" stroke="#4ADE80" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
+ el.innerHTML=`<div class="lk"><div class="brandL"><svg width="36" height="36" viewBox="0 0 512 512" class="vlogo"><defs><linearGradient id="sE2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#166B55"/><stop offset="1" stop-color="#083328"/></linearGradient><linearGradient id="sB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD9AE"/><stop offset=".55" stop-color="#C2A46B"/><stop offset="1" stop-color="#8C7444"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#121614"/><path d="M196 206V176Q196 114 256 114Q316 114 316 176V206" fill="none" stroke="url(#sB2)" stroke-width="18" stroke-linecap="round"/><path d="M146 196H366Q378 196 380 208L398 398Q400 424 374 424H138Q112 424 114 398L132 208Q134 196 146 196Z" fill="url(#sE2)"/><path d="M200 262L256 364L312 262" fill="none" stroke="#F7F6F2" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="372" cy="196" r="50" fill="url(#sB2)" stroke="#121614" stroke-width="8"/><path d="M372 168V198L390 210" fill="none" stroke="#121614" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>VIGIE</b></div>${inner}</div>`}
 /* 1.17 : page de connexion. On entre avec son numéro de téléphone et son code personnel.
    - boutique déjà sur cet appareil : le code est vérifié sur place (marche aussi sans internet) ;
    - sinon : la boutique est téléchargée depuis le compte en ligne de ce numéro. */
 /* 1.18 : page d'accueil (ouverture sans session, après Déconnexion) : deux choix seulement. */
-function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-logo"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" style="fill:var(--primary)"/><ellipse cx="20" cy="19" rx="9" ry="6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="19" r="2.6" fill="#F97316"/></svg>VIGIE</div></div>
+function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-logo"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true" class="vlogo"><defs><linearGradient id="sE3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#166B55"/><stop offset="1" stop-color="#083328"/></linearGradient><linearGradient id="sB3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD9AE"/><stop offset=".55" stop-color="#C2A46B"/><stop offset="1" stop-color="#8C7444"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#121614"/><path d="M196 206V176Q196 114 256 114Q316 114 316 176V206" fill="none" stroke="url(#sB3)" stroke-width="18" stroke-linecap="round"/><path d="M146 196H366Q378 196 380 208L398 398Q400 424 374 424H138Q112 424 114 398L132 208Q134 196 146 196Z" fill="url(#sE3)"/><path d="M200 262L256 364L312 262" fill="none" stroke="#F7F6F2" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="372" cy="196" r="50" fill="url(#sB3)" stroke="#121614" stroke-width="8"/><path d="M372 168V198L390 210" fill="none" stroke="#121614" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>VIGIE</div></div>
  <h1>Gardez le contrôle de votre commerce</h1><p class="s">Ventes, stock, dépenses et un catalogue que vos clients feuillettent comme un livre.</p>
  <div class="ld-pts"><span>Chiffre d'affaires en direct</span><span>Catalogue numérique</span><span>Marche sans internet</span></div>
  <div class="lg-land"><button class="btn" onclick="showCreate()">Créer un compte ${si('arrow')}</button></div>
@@ -3450,6 +3495,36 @@ const EMERAUDE={pk:{paper:'#F7F6F2',ink:'#121614',mut:'#6C716D',line:'#E4E1D8',w
  FONT='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif';
  const cv=cssVar;cssVar=function(n,d){return n==='--primary'?t.cover:cv(n,d)};
  brandTh=function(){return{bg:t.cover,dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}catch(e){console.warn('thème',e)}})();
+
+/* 1.23 : menu à trois traits. Les parties moins utilisées, le compte et la déconnexion sont regroupés ici. */
+function mnIt(k,t,sub,fn){return`<button class="mnI" onclick="mnClose();${fn}"><span class="mnIc">${si(k)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`}
+function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementById('mnP');if(!d||!p)return;
+ const st=document.getElementById('dbst'),ok=st&&st.classList.contains('ok'),e=D&&D.entreprise||{},sm=simple();
+ p.innerHTML=`<div class="mnH"><div class="mnHt">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<span><b>${esc(e.nom||'Ma boutique')}</b><small>${esc(CUR?CUR.name:'')}</small></span><button class="mnX" aria-label="Fermer le menu" onclick="mnClose()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="mnSt ${st?st.className.replace('dbst',''):''}"><i></i>${st?esc(st.title||''):''}</div></div>
+ <nav class="mnL" aria-label="Menu">
+ <p class="mnG">Ma boutique</p>
+ ${mnIt('clip','Commandes','Commandes des clients',"go('commandes')")}
+ ${mnIt('users','Clients','Qui me doit de l\'argent',"go('clients')")}
+ ${mnIt('wallet','Dépenses et caisse','Ce qui sort de la caisse',"go('depenses')")}
+ ${mnIt('chart','Mes chiffres','Rapports et export Excel',"go('rapports')")}
+ ${mnIt('trend','Tableau de bord détaillé','Graphiques du mois',"go('dash')")}
+ <p class="mnG">Me faire connaître</p>
+ ${mnIt('store','Ma vitrine','Le lien de mon catalogue',"go('catalogue');setTimeout(fVitrine,80)")}
+ ${mnIt('mega','Faire connaître VIGIE','QR code à faire scanner','fPartageVigie()')}
+ <p class="mnG">Réglages</p>
+ ${mnIt('gear','Paramètres','Boutique, sauvegarde, compte',"go('params')")}
+ ${mnIt('key','Mon compte','Gérer les comptes de cet appareil','accMenu()')}
+ ${mnIt('dl','Récupérer mes données','Depuis l\'ancienne VIGIE','recupGo()')}
+ ${mnIt('help','Aide','Comment faire ?',"go('aide')")}
+ ${mnIt('grid',sm?'Mode complet':'Mode simple',sm?'Tous les menus':'Moins de menus',`setSimple(${sm?'false':'true'})`)}
+ </nav>
+ ${CUR?`<button class="mnOut" onclick="mnClose();logoutAsk()">${si('logout')}Déconnexion</button>`:''}`;
+ d.hidden=false;requestAnimationFrame(()=>d.classList.add('in'));document.body.classList.add('mnOn');
+ const b=document.getElementById('mnBtn');if(b)b.setAttribute('aria-expanded','true');setTimeout(()=>{const x=p.querySelector('.mnX');x&&x.focus()},60)}
+function mnClose(){const d=document.getElementById('mnDr');if(!d||d.hidden)return;d.classList.remove('in');document.body.classList.remove('mnOn');
+ const b=document.getElementById('mnBtn');if(b){b.setAttribute('aria-expanded','false')}setTimeout(()=>{d.hidden=true},220)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mnClose()});
 boot();
 </script>
 </body>
