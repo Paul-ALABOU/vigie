@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121614">
+<title>Catalogue (aperçu) — VIGIE</title>
+<meta property="og:title" content="Feuilletez notre catalogue">
+<meta property="og:description" content="Feuilletez-le comme un livre : glissez le doigt vers la gauche pour tourner les pages, puis commandez sur WhatsApp.">
+<meta property="og:image" content="https://paul-alabou.github.io/vigie/livre/apercu.jpg">
+<meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+/* Livre numérique VIGIE : le client feuillette le catalogue comme un magazine,
+   en glissant de droite à gauche. Les boutons COMMANDER ouvrent WhatsApp. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#121614;color:#fff;font:15px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:700;letter-spacing:.3px}
+.top b{font-family:var(--serif);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top a{flex:none;color:#fff;background:#0E4D3C;border:1px solid #C2A46B;border-radius:99px;padding:7px 14px;font-size:13px;text-decoration:none}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 10px;position:relative}
+#book{box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.page{background:#fff;overflow:hidden;position:relative}
+.page img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.page a.hs{position:absolute;display:block;border-radius:10px}
+.page a.hs:active{background:rgba(14,77,60,.16)}
+.bar{flex:none;display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 14px 14px}
+.bar button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.bar button:disabled{opacity:.3}
+.bar span{min-width:92px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+/* Guide « feuilletez comme un livre » : affiché à l'ouverture tant que le client n'a jamais tourné de page */
+.coach{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(14,13,20,.8);cursor:pointer;transition:opacity .35s}
+.coach[hidden]{display:none}
+.coach.off{opacity:0;pointer-events:none}
+.cc{max-width:330px;text-align:center;background:#fff;color:#1b1a22;border-radius:22px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cc h2{font-size:22px;line-height:1.2;margin:16px 0 8px}
+.cc p{font-size:16px;color:#4a4858;margin-bottom:6px}
+.cc p.s{font-size:13px;color:#8a8796;margin-bottom:16px}
+.cc button{width:100%;border:0;border-radius:99px;background:#1b1a22;color:#fff;font:700 16px/1 inherit;padding:15px;cursor:pointer}
+.demo{position:relative;width:150px;height:110px;margin:0 auto;perspective:500px}
+.demo .pg{position:absolute;top:0;width:75px;height:110px;border-radius:4px;background:linear-gradient(#e9e6f5 0 22%,#fff 22% 30%,#f1eff8 30% 100%)}
+.demo .l{left:0;box-shadow:inset -10px 0 14px -10px rgba(0,0,0,.25)}
+.demo .r{left:75px;background:linear-gradient(#f6c9b8 0 55%,#fff 55% 70%,#1b1a22 70% 76%,#fff 76%)}
+.demo .t{left:75px;transform-origin:left center;background:linear-gradient(#f6c9b8 0 55%,#fff 55% 70%,#1b1a22 70% 76%,#fff 76%);box-shadow:0 0 12px rgba(0,0,0,.18);animation:turn 2.4s ease-in-out infinite}
+@keyframes turn{0%,15%{transform:rotateY(0)}60%,100%{transform:rotateY(-180deg);filter:brightness(.85)}}
+.demo .h{position:absolute;font-size:38px;line-height:1;top:62px;left:118px;animation:hand 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+@keyframes hand{0%,10%{transform:translateX(0);opacity:0}15%{opacity:1}60%{transform:translateX(-110px);opacity:1}75%,100%{transform:translateX(-110px);opacity:0}}
+/* rappel discret sous le livre, jusqu'à la première page tournée */
+.tip{flex:none;text-align:center;font-size:14px;font-weight:600;color:#fff;padding:0 14px 4px;min-height:22px;transition:opacity .4s}
+.tip i{font-style:normal;display:inline-block;animation:sw 1.4s ease-in-out infinite}
+@keyframes sw{0%{transform:translateX(12px)}60%,100%{transform:translateX(-12px);opacity:.3}}
+.tip.off{opacity:0}
+.bar button.pulse{background:#0E4D3C;animation:pl 1.6s ease-out infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(194,164,107,.6)}100%{box-shadow:0 0 0 16px rgba(194,164,107,0)}}
+.tabs{flex:none;display:flex;gap:6px;margin:0 14px 6px;padding:4px;border-radius:99px;background:rgba(255,255,255,.1)}
+.tabs[hidden]{display:none}
+.stage[hidden],.bar[hidden],.tip[hidden]{display:none}
+.tabs button{flex:1;border:0;border-radius:99px;padding:10px 8px;background:none;color:#fff;font:700 15px/1 inherit;cursor:pointer}
+.tabs button.on{background:#fff;color:#1b1a22}
+.shop{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 110px;-webkit-overflow-scrolling:touch}
+.shop[hidden]{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.chips button{flex:none;border:0;border-radius:99px;padding:9px 14px;background:rgba(255,255,255,.12);color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.chips button.on{background:#fff;color:#1b1a22}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.it{background:#fff;color:#1b1a22;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.it canvas{width:100%;aspect-ratio:1;display:block;background:#eee}
+.it .b{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.it .n{font-weight:800;font-size:14px;line-height:1.25;text-transform:uppercase}
+.it .d{font-size:12px;color:#77757f;line-height:1.3}
+.it .p{font-weight:800;font-size:17px;margin-top:auto}.it .p.pr{color:#E5484D}.it .p s{color:#8c8c93;font-weight:500;font-size:13px;margin-left:6px}
+.it .add{margin-top:6px;border:0;border-radius:99px;background:#141414;color:#fff;font:700 15px/1 inherit;padding:12px;cursor:pointer}
+.it .q{margin-top:6px;display:flex;align-items:center;justify-content:space-between;background:#E8F7EE;border-radius:99px}
+.it .q button{width:44px;height:44px;border:0;border-radius:50%;background:#1FAF5A;color:#fff;font:800 22px/1 inherit;cursor:pointer}
+.it .q b{font-size:17px}
+.cart{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:18px;background:#1FAF5A;color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.6)}
+.cart[hidden]{display:none}
+.cart span{flex:1;font-weight:700;line-height:1.25}.cart small{display:block;font-weight:600;opacity:.9}
+.cart a{flex:none;background:#fff;color:#137a3f;border-radius:99px;padding:12px 16px;font-weight:800;text-decoration:none}
+.msg{max-width:420px;text-align:center;padding:24px;color:#d6d4e2}
+.msg h1{font-size:22px;color:#fff;margin-bottom:8px}
+.load{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.exp{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#F2780C;color:#fff;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.exp[hidden]{display:none}
+.exp a{flex:none;color:#F2780C;background:#fff;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:700}
+.foot{flex:none;text-align:center;padding:0 10px 6px;font-size:11px;color:rgba(255,255,255,.35)}
+.foot a{color:inherit}
+@media (prefers-reduced-motion:reduce){.tip i,.load,.demo .t,.demo .h,.bar button.pulse{animation:none}}
+
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Times New Roman",serif}
+/* ---- panier (1.22) ---- */
+.top{position:relative;min-height:64px}
+.cartb{flex:none;position:relative;width:46px;height:46px;border-radius:50%;border:1px solid rgba(194,164,107,.6);background:rgba(255,255,255,.06);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.cartb[hidden]{display:none}
+.cartb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cartb i{position:absolute;top:-5px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#C2A46B;color:#121614;font:800 12px/21px "Segoe UI",Roboto,Arial,sans-serif;font-style:normal;text-align:center}
+.cartb i[hidden]{display:none}
+.cartb.pop{animation:pop .45s ease-out}
+@keyframes pop{35%{transform:scale(1.2)}}
+.cartgo{position:absolute;left:12px;top:calc(100% - 4px);z-index:16;display:flex;align-items:center;gap:8px;border:1px solid #C2A46B;border-radius:99px;background:#0E4D3C;color:#fff;font:700 14px/1 "Segoe UI",Roboto,Arial,sans-serif;padding:11px 16px;box-shadow:0 12px 26px -10px rgba(0,0,0,.75);cursor:pointer}
+.cartgo[hidden]{display:none}
+.cartgo small{font-weight:600;color:#E9DCC0}
+.page a.hs.add{border-radius:50%}
+.page a.hs .hq{position:absolute;top:8%;right:8%;min-width:44%;height:44%;max-width:30px;max-height:30px;min-height:20px;border-radius:99px;background:#C2A46B;color:#121614;font:800 12px/1 "Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;max-width:88vw;padding:11px 16px;border-radius:12px;background:#F7F6F2;color:#121614;font-weight:600;font-size:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,11,.6)}
+.sheet[hidden]{display:none}
+.sh-in{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#F7F6F2;color:#121614;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border-top:2px solid #C2A46B}
+.sh-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sh-h h2{flex:1;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2}
+.sh-x{width:40px;height:40px;border-radius:50%;border:1px solid #E4E1D8;background:#fff;color:#121614;font-size:22px;line-height:1;cursor:pointer}
+.sh-s{font-size:13px;color:#6C716D;margin-bottom:8px}
+.ln{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #E4E1D8}
+.ln .t{flex:1;min-width:0}
+.ln .t b{display:block;font-size:14px;line-height:1.25;text-transform:uppercase;letter-spacing:.3px}
+.ln .t small{display:block;font-size:12px;color:#6C716D;margin-top:2px}
+.ln .m{flex:none;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qt{flex:none;display:flex;align-items:center;gap:2px;border:1px solid #E4E1D8;border-radius:99px;background:#fff}
+.qt button{width:36px;height:36px;border:0;border-radius:50%;background:none;color:#0E4D3C;font:800 20px/1 inherit;cursor:pointer}
+.qt b{min-width:22px;text-align:center;font-size:15px}
+.tot{display:flex;align-items:baseline;justify-content:space-between;padding:14px 0 4px;font-size:15px}
+.tot b{font-family:var(--serif);font-size:26px;font-weight:600}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:99px;background:#0E4D3C;color:#fff;font:700 16px/1 "Segoe UI",Roboto,Arial,sans-serif;padding:17px;margin-top:12px;text-decoration:none;cursor:pointer}
+.go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.go[disabled]{opacity:.4}
+.lk{display:block;width:100%;margin-top:8px;border:0;background:none;color:#0E4D3C;font:600 14px/1.3 inherit;padding:10px;text-decoration:underline;cursor:pointer}
+.sell{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid #E4E1D8;border-radius:12px;background:#fff;font-size:13px;color:#3B403C}
+.sell svg{width:18px;height:18px;flex:none;fill:none;stroke:#0E4D3C;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.empty{padding:22px 4px;text-align:center;color:#6C716D}
+.ok-m{margin-top:10px;font-size:13px;color:#3B403C;text-align:center}
+.it .add{background:#0E4D3C}
+.it .q{background:#E9F0EC}.it .q button{background:#0E4D3C}
+.tabs button.on{color:#121614}
+@media (prefers-reduced-motion:reduce){.cartb.pop{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button></div>
+<div class="exp" id="exp" hidden></div>
+<div class="tabs" id="tabs" hidden role="tablist"><button id="t_book" class="on" role="tab" aria-selected="true">📖 Feuilleter</button><button id="t_shop" role="tab" aria-selected="false">🛍️ Boutique</button></div>
+<div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div>
+<div class="coach" id="coach" hidden role="dialog" aria-label="Comment feuilleter"><div class="cc">
+ <div class="demo" aria-hidden="true"><div class="pg l"></div><div class="pg r"></div><div class="pg t"></div><span class="h">👆</span></div>
+ <h2>Feuilletez comme un livre</h2>
+ <p id="cct">Glissez votre doigt <b>de droite à gauche</b> pour tourner les pages.</p>
+ <p class="s" id="ccs">Touchez « + » sous un article pour l'ajouter à votre panier.</p>
+ <button id="ccgo" type="button">Ouvrir le catalogue</button>
+</div></div></div>
+<div class="tip off" id="tip"></div>
+<div class="shop" id="btq" hidden><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div>
+<div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button></div>
+<div class="sheet" id="sh" hidden role="dialog" aria-modal="true" aria-labelledby="sh_t"><div class="sh-in"><div class="sh-h"><h2 id="sh_t">Mon panier</h2><button type="button" class="sh-x" id="sh_x" aria-label="Fermer">×</button></div><div id="sh_b"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
+<script src="../../livre/page-flip.browser.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(String(u||''))?String(u):'';
+function fail(t,d){$('load').remove();$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p></div>`}
+/* d'où vient le catalogue : #c=<nuage>/<identifiant> (catalogue partagé) ou ?demo */
+function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c');
+ /* sécurité : seuls les catalogues hébergés sur le compte VIGIE sont affichés */
+ if(c&&/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');return{id,json:`https://res.cloudinary.com/${cloud}/raw/upload/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/vigie/${id}/`}}
+ if(c)return null;
+ if(h.has('apercu'))return{id:'apercu',local:true};
+ return{json:'../../livre/demo/catalogue.json',base:'../../livre/demo/'}}
+async function start(){const src=source();let d;if(!src)return fail('Lien non reconnu','Ce lien ne vient pas de VIGIE. Demandez au vendeur de vous renvoyer son catalogue.');
+ try{if(src.local){const o=JSON.parse(localStorage.getItem('vigie_apercu_livre')||'null');if(!o||!o.data)throw 0;d=o.data;src.imgs=o.imgs||{}}else{const r=await fetch(src.json,{cache:'no-cache'});if(!r.ok)throw 0;d=await r.json()}}catch(e){return fail('Catalogue introuvable','Le lien est peut-être incomplet. Demandez au vendeur de vous le renvoyer.')}
+ if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
+ /* sécurité : catalogues retirés après signalement (liste tenue à jour sur le site) */
+ if(src.id){try{const b=await fetch('bloques.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{});if(Array.isArray(b.ids)&&b.ids.includes(src.id))return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.')}catch(e){}}
+ const shop=String(d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;
+ const wa=safeUrl(d.wa);if(wa){$('wa').href=wa;$('wa').style.display=''}
+ /* catalogue expiré : on prévient le client que les prix ont pu changer */
+ const now=new Date(),td=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
+  e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
+ const book=$('book');
+ CART.init(d,src,wa,shop);
+ book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^p\d{2}\.jpg$/.test(nm))return'';const img=src.local?(/^data:image\/jpeg;base64,/.test(src.imgs[nm]||'')?src.imgs[nm]:''):src.base+nm;
+  const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
+   if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
+   if(CART.on&&l.ph)return'';
+   if(l.u){const u=safeUrl(l.u);return u?`<a class="hs" href="${esc(u)}" target="_blank" rel="noopener" style="${st}" aria-label="Commander"></a>`:''}
+   if(Number.isInteger(l.d))return`<a class="hs" href="#" data-go="${l.d}" style="${st}" aria-label="Aller à la page ${l.d+1}"></a>`;return''}).join('');
+  return`<div class="page" data-density="${i===0||i===d.pages.length-1?'hard':'soft'}"><img src="${esc(img)}" alt="Page ${i+1}" ${i>2?'loading="lazy"':''}>${hs}</div>`}).join('');
+ const fit=()=>{const st=$('stage').getBoundingClientRect(),pw=Math.floor(Math.min(st.width-20,(st.height-10)*W/H));return{w:pw,h:Math.floor(pw*H/W)}};
+ let sz=fit();const two=innerWidth>=900&&innerWidth/innerHeight>1.2;if(two){const pw=Math.floor(Math.min(($('stage').clientWidth-40)/2,($('stage').clientHeight-10)*W/H));sz={w:pw,h:Math.floor(pw*H/W)}}
+ $('load').remove();book.hidden=false;
+ const pf=new St.PageFlip(book,{width:sz.w,height:sz.h,size:'fixed',usePortrait:!two,showCover:true,maxShadowOpacity:.55,mobileScrollSupport:false,flippingTime:850,swipeDistance:24,clickEventForward:true,showPageCorners:true});
+ pf.loadFromHTML(book.querySelectorAll('.page'));
+ const N=d.pages.length,upd=()=>{const i=pf.getCurrentPageIndex();$('num').textContent=`${i+1} / ${N}`;$('prev').disabled=i<=0;$('next').disabled=i>=N-1};
+ pf.on('flip',()=>{upd();learnt()});upd();$('bar').hidden=false;
+ $('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
+ addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
+ book.addEventListener('click',e=>{const f=e.target.closest('a[data-f]');if(f){e.preventDefault();e.stopPropagation();CART.add(f.dataset.f,1,true);return}const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
+ CART.paint();
+ /* glissement lent du doigt : on tourne quand même la page */
+ let tx=null,ty=0,ti=0;book.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ti=pf.getCurrentPageIndex()},{passive:true});
+ book.addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;
+  if(!(Math.abs(dx)>45&&dy<Math.abs(dx)))return;let n=0;const chk=()=>{if(pf.getState()!=='read'&&n++<25)return setTimeout(chk,60);if(pf.getCurrentPageIndex()===ti)dx<0?pf.flipNext('bottom'):pf.flipPrev('bottom')};setTimeout(chk,80)},{passive:true});
+ /* Guide pour les clients qui ne savent pas qu'il faut feuilleter */
+ const fine=matchMedia('(pointer:fine)').matches,vu=(()=>{try{return localStorage.getItem('vigie_livre_vu')==='1'}catch(e){return false}})();
+ if(fine){$('cct').innerHTML='Cliquez sur la page de droite (ou sur la flèche <b>›</b>) pour tourner les pages.'}
+ let done=false,peekT=0;
+ const tip=$('tip');tip.innerHTML=fine?'Cliquez sur la page ou sur <b>›</b> pour tourner les pages':'<i>👆</i> Glissez vers la gauche pour tourner les pages';
+ /* le coin de la page se soulève tout seul pour montrer qu'elle se tourne */
+ const peek=(k)=>{if(done)return;try{const fc=pf.getFlipController(),r=book.getBoundingClientRect();fc.showCorner({x:r.width-6,y:r.height-6});setTimeout(()=>{try{fc.stopMove()}catch(e){}},900)}catch(e){}
+  if(k>1)peekT=setTimeout(()=>peek(k-1),3500)};
+ const nudge=()=>{if(done)return;tip.classList.remove('off');$('next').classList.add('pulse');peekT=setTimeout(()=>peek(3),500)};
+ function learnt(){if(done)return;done=true;clearTimeout(peekT);tip.classList.add('off');$('next').classList.remove('pulse');closeCoach();try{localStorage.setItem('vigie_livre_vu','1')}catch(e){}}
+ const coach=$('coach');function closeCoach(){if(coach.hidden||coach.classList.contains('off'))return;coach.classList.add('off');setTimeout(()=>{coach.hidden=true},400);nudge()}
+ coach.addEventListener('click',closeCoach);
+ /* si le client glisse déjà sur le guide, on tourne directement la page */
+ let cx=null;coach.addEventListener('touchstart',e=>{cx=e.touches[0].clientX},{passive:true});
+ coach.addEventListener('touchend',e=>{if(cx==null)return;const dx=e.changedTouches[0].clientX-cx;cx=null;if(dx<-40){closeCoach();setTimeout(()=>pf.flipNext('bottom'),350)}},{passive:true});
+ if(!vu&&N>1){coach.hidden=false}else if(N>1){nudge();setTimeout(()=>{if(!done)tip.classList.add('off')},7000)}
+ addEventListener('orientationchange',()=>setTimeout(()=>location.reload(),300));
+ shopInit(d,src,wa,shop,pf);
+ window.__pf=pf}
+/* Vue « Boutique » : le catalogue comme un petit site, avec le même panier que les pages. */
+function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
+ const items=CART.items;if(!items.length)return;
+ $('tabs').hidden=false;if(!CART.on)$('ccs').innerHTML='Ou touchez <b>Boutique</b> pour choisir plusieurs articles et commander en une fois.';
+ $('t_book').textContent='Feuilleter';$('t_shop').textContent='Boutique';
+ const cats=[...new Set(items.map(q=>String(q.c||'')).filter(Boolean))];let cat='',built=false;
+ const imgs={};const pg=g=>imgs[g]||(imgs[g]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(src.imgs[d.pages[g].img]||''):src.base+d.pages[g].img}));
+ function draw(cv,q){pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r,s=Math.min(w,h);cv.width=cv.height=360;cv.getContext('2d').drawImage(im,(x+(w-s)/2)*k,(y+(h-s)/2)*k,s*k,s*k,0,0,360,360)})}
+ function card(q,i){const n=CART.qty(q.f);return`<div class="it" data-i="${i}"><canvas aria-hidden="true"></canvas><div class="b"><span class="n">${esc(q.n)}</span>${q.d?`<span class="d">${esc(q.d)}</span>`:''}<span class="p ${q.o>0?'pr':''}">${CART.num(q.p)} F${q.o>0?`<s>${CART.num(q.o)} F</s>`:''}</span>
+  ${n?`<div class="q"><button data-a="-" aria-label="Retirer un">−</button><b>${n}</b><button data-a="+" aria-label="Ajouter un">+</button></div>`:`<button class="add" data-a="+">+ Ajouter</button>`}</div></div>`}
+ function grid(){const L=items.map((q,i)=>[q,i]).filter(([q])=>!cat||q.c===cat);$('grid').innerHTML=L.map(([q,i])=>card(q,i)).join('');$('grid').querySelectorAll('.it').forEach(el=>draw(el.querySelector('canvas'),items[+el.dataset.i]))}
+ function chips(){$('chips').innerHTML=cats.length>1?['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'Tout'}</button>`).join(''):''}
+ CART.onChange(f=>{if(!built)return;$('grid').querySelectorAll('.it').forEach(el=>{const q=items[+el.dataset.i];if(f&&q.f!==f)return;const tmp=document.createElement('div');tmp.innerHTML=card(q,+el.dataset.i);const nw=tmp.firstElementChild;nw.querySelector('canvas').replaceWith(el.querySelector('canvas'));el.replaceWith(nw)})});
+ $('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const q=items[+b.closest('.it').dataset.i];CART.add(q.f,b.dataset.a==='+'?1:-1,b.dataset.a==='+')});
+ $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;cat=b.dataset.c;chips();grid()});
+ const show=s=>{$('t_book').classList.toggle('on',!s);$('t_shop').classList.toggle('on',s);$('t_book').setAttribute('aria-selected',!s);$('t_shop').setAttribute('aria-selected',s);
+  $('stage').hidden=s;$('bar').hidden=s;$('tip').hidden=s;$('btq').hidden=!s;if(s&&!built){built=true;chips();grid()}
+  try{const c=$('coach');if(s&&c&&!c.hidden)c.click()}catch(e){}};
+ $('t_book').onclick=()=>show(false);$('t_shop').onclick=()=>show(true);
+ if(/(^|&)v=boutique(&|$)/.test(location.hash.slice(1)))show(true)}
+/* ===== Panier (1.22) =====
+   « + » sous un article -> le panier (en haut à gauche) se remplit ; « Passer ma commande » ->
+   récapitulatif (articles + montant) -> « Valider mon panier » ouvre WhatsApp au numéro du
+   vendeur écrit dans le catalogue au moment de sa création (personne ne peut le changer ensuite). */
+const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[];const T={};
+ const num=n=>Math.round(+n).toLocaleString('fr-FR').replace(/ | /g,' ');
+ const telAff=t=>t.startsWith('225')&&t.length===13?'+225 '+t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
+ const IWA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>';
+ const ILK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+ function load(){try{const o=JSON.parse(localStorage.getItem(key)||'{}');Object.entries(o).forEach(([f,n])=>{n=Math.min(99,Math.max(0,Math.floor(+n)||0));if(n&&by.has(f))cart.set(f,n)})}catch(e){}}
+ function store(){try{const o={};cart.forEach((n,f)=>o[f]=n);cart.size?localStorage.setItem(key,JSON.stringify(o)):localStorage.removeItem(key)}catch(e){}}
+ function count(){let n=0;cart.forEach(k=>n+=k);return n}
+ function total(){let t=0;cart.forEach((k,f)=>t+=k*by.get(f).p);return t}
+ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(T.t);T.t=setTimeout(()=>e.classList.remove('on'),1600)}
+ function paint(f){const n=count(),b=$('cartb'),i=$('cartn');i.textContent=n>99?'99+':n;i.hidden=!n;b.setAttribute('aria-label',n?`Mon panier : ${n} article${n>1?'s':''}`:'Mon panier, vide');
+  $('cartgo').hidden=!n;$('cartgo_t').textContent=n?`${n} article${n>1?'s':''} · ${num(total())} F`:'';
+  document.querySelectorAll('#book a.hs.add').forEach(a=>{const k=cart.get(a.dataset.f)||0;let q=a.querySelector('.hq');if(!k){if(q)q.remove();return}if(!q){q=document.createElement('span');q.className='hq';q.setAttribute('aria-hidden','true');a.appendChild(q)}q.textContent=k});
+  subs.forEach(fn=>{try{fn(f)}catch(e){}})}
+ function add(f,dn,say){const q=by.get(f);if(!q)return;const n=Math.min(99,Math.max(0,(cart.get(f)||0)+dn));n?cart.set(f,n):cart.delete(f);store();paint(f);
+  if(dn>0){const b=$('cartb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(say)toast(`${q.n} ajouté au panier`)}
+  if(!$('sh').hidden)(T.v==='recap'?recap:view)()}
+ function msg(){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
+  return`Bonjour ${shop} 👋\nVoici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${/^CAT-[\w-]{4,12}$/.test(d0.code||'')?'\nCatalogue : '+d0.code:''}\n\nMerci de me confirmer la disponibilité.`}
+ function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
+ function close(){$('sh').hidden=true;document.body.style.overflow=''}
+ function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}
+ function view(){T.v='cart';$('sh_t').textContent='Mon panier';const n=count();
+  $('sh_b').innerHTML=n?`<p class="sh-s">${n} article${n>1?'s':''} · touchez − ou + pour changer les quantités</p>${lines(true)}<div class="tot"><span>Total</span><b>${num(total())} F</b></div>
+  <button type="button" class="go" data-act="recap">Passer ma commande</button><button type="button" class="lk" data-act="close">Continuer mes achats</button>`
+  :`<div class="empty">Votre panier est vide.<br>Touchez <b>+</b> sous un article pour l'ajouter.</div><button type="button" class="go" data-act="close">Voir le catalogue</button>`;open()}
+ function recap(){T.v='recap';if(!count())return view();$('sh_t').textContent='Récapitulatif de ma commande';
+  const u=tel?`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`:'';
+  $('sh_b').innerHTML=`<p class="sh-s">Vérifiez votre commande avant de l'envoyer.</p>${lines(false)}<div class="tot"><span>Montant de la commande</span><b>${num(total())} F</b></div>
+  ${tel?`<div class="sell">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}</span></div>`:''}
+  ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
+  <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open()}
+ function init(d,src,wa,sh){d0=d;shop=sh;const P=d.pages.length;
+  items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
+  items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
+  tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
+  on=!!(d.cart&&items.length&&d.pages.some(p=>(p.links||[]).some(l=>typeof l.f==='string'&&by.has(l.f))));
+  key='vigie_panier_'+(src.id||'demo');if(!on)return;
+  load();$('cartb').hidden=false;if(tel)$('wa').style.display='none';
+  $('cartb').onclick=view;$('cartgo').onclick=recap;$('sh_x').onclick=close;
+  $('sh').addEventListener('click',e=>{if(e.target===$('sh'))return close();const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;k==='recap'?recap():k==='cart'?view():close();return}
+   const b=e.target.closest('button[data-f]');if(b)add(b.dataset.f,b.dataset.a==='+'?1:-1,false)});
+  $('sh').addEventListener('click',e=>{if(e.target.closest('#valid')){const m=$('ok_m');if(m)m.innerHTML='Commande prête dans WhatsApp. Pensez à toucher <b>Envoyer</b>.'}},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)close()})}
+ return{init,add,paint,num,get on(){return on},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
+start();
+}
+</script>
+</body>
+</html>
