@@ -57,6 +57,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mut);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;background:#FBFAF6}
 td{padding:10px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#FBFAF6}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.tw table tr:last-child td{border-bottom:0}
+.vsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.vsel .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}
+.vsel .seg button{background:none;color:var(--onyx);border:0;border-radius:99px;padding:7px 14px;font:600 13.5px Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}.vsel .seg button.on{background:var(--p);color:#fff}
+.vsel #vinfo{font-size:13px}
+.vsum{font-size:14.5px;margin:2px 0 6px;line-height:1.5}.vsum b{font-weight:700}
+.vg{margin-top:14px}.vgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}.vgh h3{margin:0;font:700 16px var(--serif)}.vgh .mut{font-size:13px}
+.vb{display:inline-block;border-radius:99px;font-size:11.5px;font-weight:700;padding:3px 9px;white-space:nowrap}.vb.nv{background:#E3F1EA;color:#0E4D3C}.vb.ov{background:#FBEFE3;color:#9A5B1E}
+.dl{list-style:none;padding:0;margin:0}.dl li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.dl li:last-child{border-bottom:0}
+.dl .di{width:36px;height:36px;border-radius:10px;background:#F3EEDF;display:grid;place-items:center;flex:none}.dl .di svg{width:19px;height:19px;fill:none;stroke:#9A7B3E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dl .dm{flex:1;min-width:0;font-size:14px;line-height:1.45}.dl .dm>b{display:block;overflow-wrap:anywhere}.dl .dm small{display:block;color:var(--mut);font-size:12.5px}.dl .dm .us{display:block;margin-top:2px}.dl .dm .hn{display:block;color:#9A5B1E;font-size:12.5px;margin-top:2px}
+.dl .dr{text-align:right;font-size:12.5px;color:var(--mut);white-space:nowrap;flex:none}
+.vmore{margin-top:6px;background:none;color:var(--p);border:0;box-shadow:none;padding:4px 0;font-weight:700;cursor:pointer}
+@media(max-width:600px){.dl li{flex-wrap:wrap}.dl .dr{width:100%;text-align:left;padding-left:48px}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.don{background:#0E7A55;box-shadow:0 0 0 3px #0E7A5533}.dday{background:var(--gold)}.doff{background:#CFCCC3}select{padding:10px 10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
 .ok{color:var(--ok);font-weight:700}.warn{color:#9A5B12;font-weight:700}.mut{color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
@@ -100,6 +112,7 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
  <div class="me"><div class="av" id="av">A</div><b id="rl">Administrateur</b><span id="who"></span></div>
  <nav class="nav" id="nav">
   <a href="#tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
+  <a href="#versions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg><span>Versions</span></a>
   <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
   <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
   <a href="#missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Missions</span></a>
@@ -122,18 +135,25 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
   <button id="go" class="l" style="width:100%;margin-top:8px">Se connecter</button></details>
  </div>
  <div id="app" hidden>
-  <div class="kpis" id="kpis"><span id="tdb" style="position:absolute;margin-top:-90px"></span></div>
+  <div class="vsel"><span id="tdb" style="position:absolute;margin-top:-90px"></span><div class="seg" role="group" aria-label="Chiffres affichés"><button data-v="new" class="on" id="vnew">Dernière version</button><button data-v="all" id="vall">Toutes les versions</button></div><span class="mut" id="vinfo"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card sec" id="versions">
+   <div class="ch"><h2>Versions des appareils</h2><span class="tag" id="vtag"></span></div>
+   <p class="vsum" id="vsum"></p>
+   <div id="vlist"></div>
+   <p class="note">Chaque installation et chaque navigateur compte comme un appareil : le même téléphone ouvert dans l'appli et dans Chrome apparaît deux fois. Le nom de l'utilisateur n'est connu que si l'appareil est relié à un compte (nom saisi à la création du compte) ; sinon on ne voit que la boutique ouverte sur l'appareil, ou rien. Le nom du téléphone vient d'Android ou du commerçant (Paramètres) ; un iPhone ne donne que « iPhone ».</p>
+  </div>
   <div class="row">
-   <div class="card"><div class="ch"><h2>Installations et comptes créés</h2><span class="tag">30 derniers jours</span></div><div id="chart"></div><div class="leg"><span><i style="background:#0E4D3C"></i>Installations</span><span><i style="background:#C2A46B"></i>Comptes créés</span></div></div>
+   <div class="card"><div class="ch"><h2>Installations et comptes créés</h2><span class="tag">30 derniers jours · toutes versions</span></div><div id="chart"></div><div class="leg"><span><i style="background:#0E4D3C"></i>Installations</span><span><i style="background:#C2A46B"></i>Comptes créés</span></div></div>
    <div class="card"><div class="ch"><h2>Numéros vérifiés</h2></div><div class="donut" id="donut"></div></div>
   </div>
   <div class="row">
    <div class="card"><div class="ch"><h2>Croissance des comptes</h2><span class="tag">total cumulé</span></div><div id="curve"></div></div>
-   <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées</h2><div id="vers"></div></div>
+   <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées <span class="mut" style="font:500 13px Inter,system-ui,sans-serif">toutes</span></h2><div id="vers"></div></div>
   </div>
   <div class="card sec" id="appareils">
    <h2>Appareils connectés <span class="mut" id="dn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
-   <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select></div>
+   <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select><select id="dv"><option value="all">Toutes les versions</option><option value="new" selected>Dernière version</option><option value="old">Anciennes versions</option></select></div>
    <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
    <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
   </div>
@@ -241,11 +261,38 @@ async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
 const KI=['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>', '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>', '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg>', '<svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>', '<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>'];
-function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I.filter(x=>new Date(x.dernier)>ago(30)).length,c7=C.filter(x=>new Date(x.vu_le)>ago(7)).length,new7=C.filter(x=>new Date(x.cree_le)>ago(7)).length,ins7=I.filter(x=>new Date(x.premier)>ago(7)).length,cat=C.reduce((s,x)=>s+(x.nb_catalogues||0),0);
+let VMODE='new',VJ='',LAST='';const VOPEN=new Set();
+const vnum=v=>String(v||'').split('.').map(n=>parseInt(n,10)||0),vcmp=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+const isNew=x=>!!LAST&&vcmp(x.version,LAST)>=0;
+async function lastVer(){for(const u of['../version.json','../../version.json']){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.v)return String(j.v)}}catch(e){}}return''}
+const ICP='<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',ICO='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>';
+function vuser(x){const b=x.b;if(b)return`Utilisateur : <b>${esc(b.nom||'nom non renseigné')}</b> · boutique ${esc(b.boutique||'sans nom')}`;
+ if(x.boutique)return`Boutique ouverte sur l'appareil : <b>${esc(x.boutique)}</b> · <span class="mut">pas relié à un compte, nom de l'utilisateur inconnu</span>`;
+ return'<span class="mut">Utilisateur inconnu : aucune boutique ouverte sur cet appareil</span>'}
+function vhint(x){if(isNew(x))return'';const f=x.mode==='fichier'||x.plateforme==='pc-fichier';
+ if(f)return'Copie en fichier sur le PC : elle ne se met jamais à jour seule. Ouvrir VIGIE par son adresse en ligne pour passer en '+LAST+'.';
+ if(/linux/i.test(x.systeme||'')&&!x.b&&!x.boutique)return'Ordinateur Linux sans boutique : sans doute une simple visite ou un test.';
+ if(new Date(x.dernier)<ago(30))return'Pas ouvert depuis plus de 30 jours.';
+ return'Passera en '+LAST+' à sa prochaine ouverture avec Internet.'}
+function versions(){const cm={};C.forEach(x=>cm[x.id]=x);const L=I.map(x=>Object.assign({},x,{b:cm[x.compte]}));
+ const nN=L.filter(isNew).length,nO=L.length-nN,oA=L.filter(x=>!isNew(x)&&new Date(x.dernier)>ago(7)).length;
+ $('vtag').textContent=L.length+' appareil(s)';
+ const who=L.filter(x=>!isNew(x)).map(x=>x.b&&x.b.nom).filter(Boolean),wu=[...new Set(who)];
+ $('vsum').innerHTML=!L.length?'Aucun appareil pour le moment.':`<b>${esc(LAST)}</b> est la dernière version : <b>${nf(nN)}</b> appareil(s) l'utilisent. `+(nO?`<b>${nf(nO)}</b> appareil(s) sont encore sur une ancienne version, dont ${nf(oA)} ouvert(s) ces 7 derniers jours`+(wu.length?` (utilisateurs connus : ${wu.map(esc).join(', ')})`:'')+'.':'Aucun appareil sur une ancienne version.');
+ const g={};L.forEach(x=>{const v=x.version||'?';(g[v]=g[v]||[]).push(x)});
+ $('vlist').innerHTML=Object.keys(g).sort((a,b)=>vcmp(b,a)).map(v=>{const R=g[v].sort((a,b)=>new Date(b.dernier)-new Date(a.dernier)),nw=vcmp(v,LAST)>=0,op=VOPEN.has(v),sh=op?R:R.slice(0,6);
+  return`<div class="vg"><div class="vgh"><h3>${esc(v)}</h3><span class="vb ${nw?'nv':'ov'}">${nw?'Dernière version':'Ancienne version'}</span><span class="mut">${nf(R.length)} appareil(s)</span></div><ul class="dl">`+sh.map(x=>{const t=new Date(x.dernier),on=t>Date.now()-15*60e3,td=day(t)===day(Date.now()),pc=x.plateforme==='ordinateur'||x.plateforme==='pc-fichier',h=vhint(x);
+   return`<li><span class="di">${pc?ICO:ICP}</span><div class="dm"><b>${esc(x.appareil||PLAT[x.plateforme]||'Appareil sans nom')}</b><small>${esc([PLAT[x.plateforme]||x.plateforme,x.systeme,MODE[x.mode]||x.mode].filter(Boolean).join(' · '))}</small><span class="us">${vuser(x)}</span>${h?`<span class="hn">${esc(h)}</span>`:''}</div><div class="dr"><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':rel(x.dernier)}</div></li>`}).join('')+`</ul>${R.length>6?`<button class="vmore" data-v="${esc(v)}">${op?'Réduire':'Voir les '+(R.length-6)+' autres'}</button>`:''}</div>`}).join('');
+ document.querySelectorAll('.vmore').forEach(b=>b.onclick=()=>{const v=b.dataset.v;VOPEN.has(v)?VOPEN.delete(v):VOPEN.add(v);versions()})}
+function paint(){LAST=I.reduce((m,x)=>vcmp(x.version,m)>0?x.version:m,VJ||'0');if(LAST==='0')LAST='';
+ const IA=I,IV=VMODE==='new'?I.filter(isNew):I;{const I=IV;
+ $('vnew').textContent='Dernière version'+(LAST?' ('+LAST+')':'');document.querySelectorAll('.vsel .seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===VMODE));
+ $('vinfo').textContent=VMODE==='new'?'Appareils : '+IV.length+' sur '+IA.length+' sont en '+LAST+'. Comptes et catalogues : toutes versions.':'Tous les appareils, quelle que soit leur version.';
+ const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I.filter(x=>new Date(x.dernier)>ago(30)).length,c7=C.filter(x=>new Date(x.vu_le)>ago(7)).length,new7=C.filter(x=>new Date(x.cree_le)>ago(7)).length,ins7=I.filter(x=>new Date(x.premier)>ago(7)).length,cat=C.reduce((s,x)=>s+(x.nb_catalogues||0),0),c7v=VMODE==='new'?new Set(I.filter(x=>x.compte&&new Date(x.dernier)>ago(7)).map(x=>x.compte)).size:c7;
  const onl=I.filter(x=>new Date(x.dernier)>Date.now()-15*60e3).length,tdy=I.filter(x=>day(x.dernier)===day(Date.now())).length;
- $('kpis').innerHTML=[['En ligne maintenant',onl,`${tdy} appareil(s) aujourd'hui`],['Installations',I.length,`+${ins7} cette semaine`],['Appareils actifs (7 j)',in7,`${in30} sur 30 jours`],['Comptes créés',C.length,`+${new7} cette semaine`],['Comptes actifs (7 j)',c7,C.length?Math.round(c7*100/C.length)+' % des comptes':''],['Catalogues créés',cat,'par les comptes en ligne']]
+ $('kpis').innerHTML=[['En ligne maintenant',onl,`${tdy} appareil(s) aujourd'hui`],['Installations',I.length,`+${ins7} cette semaine`],['Appareils actifs (7 j)',in7,`${in30} sur 30 jours`],['Comptes créés',C.length,`+${new7} cette semaine · toutes versions`],['Comptes actifs (7 j)',c7v,VMODE==='new'?'sur un appareil en '+LAST:(C.length?Math.round(c7*100/C.length)+' % des comptes':'')],['Catalogues créés',cat,'toutes versions']]
   .map(([l,v,s],n)=>`<div class="card kpi${n?'':' hi'}"><span class="ki">${KI[n]}</span><small>${l}</small><b>${nf(v)}</b><i>${esc(s)}</i></div>`).join('');$('upd').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
- const days=[...Array(30)].map((_,i)=>day(ago(29-i))),ci={},cc={};I.forEach(x=>{const d=day(x.premier);ci[d]=(ci[d]||0)+1});C.forEach(x=>{const d=day(x.cree_le);cc[d]=(cc[d]||0)+1});
+ }const days=[...Array(30)].map((_,i)=>day(ago(29-i))),ci={},cc={};I.forEach(x=>{const d=day(x.premier);ci[d]=(ci[d]||0)+1});C.forEach(x=>{const d=day(x.cree_le);cc[d]=(cc[d]||0)+1});
  const W=680,H=200,P=28,mx=Math.max(1,...days.map(d=>Math.max(ci[d]||0,cc[d]||0))),bw=(W-P)/30;
  let s=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Installations et comptes par jour">`;
  [0,.5,1].forEach(f=>{const y=H-f*(H-10);s+=`<line x1="${P}" x2="${W}" y1="${y}" y2="${y}" stroke="#ECE8DE"/><text x="0" y="${y+4}">${Math.round(mx*f)}</text>`});
@@ -259,17 +306,17 @@ function paint(){const in7=I.filter(x=>new Date(x.dernier)>ago(7)).length,in30=I
  {const W=680,H=170,P=28,base=C.filter(x=>new Date(x.cree_le)<=ago(30)).length;let t=base;const pts=days.map((d,i)=>{t+=cc[d]||0;return[P+i*(W-P)/29,t]}),mx2=Math.max(1,t),y=v=>H-(v/mx2)*(H-12);
   const ln=pts.map(([x,v],i)=>(i?'L':'M')+x.toFixed(1)+' '+y(v).toFixed(1)).join(' ');
   $('curve').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Nombre total de comptes sur 30 jours"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2A46B" stop-opacity=".45"/><stop offset="1" stop-color="#C2A46B" stop-opacity="0"/></linearGradient></defs>${[0,.5,1].map(f=>`<line x1="${P}" x2="${W}" y1="${y(mx2*f)}" y2="${y(mx2*f)}" stroke="#ECE8DE"/><text x="0" y="${y(mx2*f)+4}">${Math.round(mx2*f)}</text>`).join('')}<path d="${ln} L${W} ${H} L${P} ${H} Z" fill="url(#gA)"/><path d="${ln}" fill="none" stroke="#0E4D3C" stroke-width="2.5" stroke-linejoin="round"/>${days.map((d,i)=>i%5===0?`<text x="${P+i*(W-P)/29}" y="${H+16}">${d.slice(8)}/${d.slice(5,7)}</text>`:'').join('')}<circle cx="${pts[29][0]}" cy="${y(t)}" r="4.5" fill="#C2A46B" stroke="#fff" stroke-width="2"/></svg>`;}
- $('plat').innerHTML=bars(grp(I,'plateforme'));$('vers').innerHTML=bars(grp(I,'version'));table();devs()}
+ $('plat').innerHTML=bars(grp(IV,'plateforme'));$('vers').innerHTML=bars(grp(I,'version').sort((a,b)=>vcmp(b[0],a[0])));table();devs();versions()}
 const PLAT={android:'Téléphone Android',iphone:'iPhone',ordinateur:'Ordinateur','pc-fichier':'PC (fichier)'},MODE={appli:'Application installée',navigateur:'Navigateur',fichier:'Fichier sur PC'};
 function rel(d){const m=Math.round((Date.now()-new Date(d))/60e3);if(m<1)return"à l'instant";if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function btqCell(x){const n=(x.b&&(x.b.boutique||x.b.nom))||x.boutique||'',ok=!!x.b;
  return(n?'<b>'+esc(n)+'</b>':'<span class="mut">boutique non transmise</span>')+'<br><small class="'+(ok?'ok':'warn')+'">'+(ok?'☁️ synchronisée':'⚠️ synchronisation non activée')+'</small>'}
 function devs(){const q=$('dq').value.trim().toLowerCase(),f=$('df').value,cm={};C.forEach(x=>cm[x.id]=x);
  const lim={on:Date.now()-15*60e3,day:new Date(new Date().toDateString()).getTime(),7:ago(7),all:0}[f];
- const L=I.filter(x=>new Date(x.dernier)>=lim).map(x=>Object.assign({},x,{b:cm[x.compte]})).filter(x=>!q||[x.appareil,x.systeme,x.plateforme,x.boutique,x.b&&x.b.boutique,x.b&&x.b.nom].join(' ').toLowerCase().includes(q));
+ const dv=$('dv').value,L=I.filter(x=>new Date(x.dernier)>=lim&&(dv==='all'||(dv==='new')===isNew(x))).map(x=>Object.assign({},x,{b:cm[x.compte]})).filter(x=>!q||[x.appareil,x.systeme,x.plateforme,x.boutique,x.b&&x.b.boutique,x.b&&x.b.nom].join(' ').toLowerCase().includes(q));
  $('dn').textContent='· '+L.length+' appareil(s)';
  $('db').innerHTML=L.map(x=>{const t=new Date(x.dernier),on=t>Date.now()-15*60e3,td=day(t)===day(Date.now());
-  return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${btqCell(x)}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
+  return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${btqCell(x)}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}${LAST?`<br><span class="vb ${isNew(x)?'nv':'ov'}">${isNew(x)?'dernière':'ancienne'}</span>`:''}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
 function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q||[x.boutique,x.nom,x.tel,x.ville].join(' ').toLowerCase().includes(q));
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
@@ -336,7 +383,7 @@ async function exportOk(){await rpc('admin_export');return true}
 $('eqa').onclick=async()=>{const m=$('eqem').value.trim().toLowerCase(),nm=$('eqnm').value.trim(),r=$('eqrl').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return alert('Entrez l\'e-mail du membre.');
  if(!confirm('Donner l\'accès « '+RL[r]+' » à '+m+' ?'))return;$('eqa').disabled=true;try{await invite(m,nm,r);$('eqem').value='';$('eqnm').value='';alert('Accès donné ✓ '+m+' peut entrer avec « Recevoir un lien de connexion ».');equipe()}catch(e){alert(e.message)}finally{$('eqa').disabled=false}};
 function out(){TOK=null;try{localStorage.removeItem(KEY)}catch(_){}$('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('who').textContent='';document.body.classList.remove('n1','n2','n3');document.body.classList.add('anon')}
-$('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;setInterval(()=>{if(0&&TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
+$('go').onclick=login;$('lk').onclick=link;$('em').onkeydown=e=>{if(e.key==='Enter')link()};$('pw').onkeydown=e=>{if(e.key==='Enter')login()};$('out').onclick=out;$('q').oninput=table;$('dq').oninput=devs;$('df').onchange=devs;$('dv').onchange=devs;document.querySelectorAll('.vsel .seg button').forEach(b=>b.onclick=()=>{VMODE=b.dataset.v;$('dv').value=VMODE==='new'?'new':'all';paint()});lastVer().then(v=>{VJ=v;if(TOK&&!$('app').hidden&&I.length)paint()});setInterval(()=>{if(0&&TOK&&!$('app').hidden&&document.visibilityState==='visible')load()},60e3);$('csv').onclick=csv;$('rf').onclick=load;
 $('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
 $('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return alert('Numéro invalide.');if(!confirm('Avez-vous reçu un message WhatsApp depuis ce numéro même ?'))return;
  try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
@@ -349,7 +396,14 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
  const B=[['Boutique Awa','Awa','2250707070707','Cocody'],['Chez Moussa','Moussa','2250505123456','Adjamé'],['Elegance Mode','Fatou','2250102030405','Yopougon'],['Pharma Plus','Kouamé','2250788990011','Plateau'],['Tech Store','Yao','2250144556677','Marcory'],['Alimentation Sita','Sita','2250566778899','Abobo'],['Beauté Divine','Aïcha','2250712345678','Treichville'],['Quincaillerie Koffi','Koffi','2250598765432','Bouaké'],['Le Bon Pain','Ibrahim','2250711223344','Cocody'],['Mode Kids','Mariam','2250155667788','Riviera'],['Boutique de PAUL','Paul','2250711477531','Abidjan'],['Super Marché Nour','Nour','2250744332211','Koumassi']];
  C=B.map((b,i)=>({id:'c'+i,boutique:b[0],nom:b[1],tel:b[2],ville:b[3],plateforme:['android','android','iphone','ordinateur'][i%4],version:i%3?'1.25.0':'1.24.0',cree_le:new Date(now-(rnd()*40)*Dd).toISOString(),vu_le:new Date(now-(rnd()*9)*Dd).toISOString(),nb_produits:Math.floor(rnd()*120),nb_catalogues:Math.floor(rnd()*4)}));
  const AP=['Samsung Galaxy A15','Tecno Spark 20','Infinix Hot 40','iPhone','Itel A70','PC de la boutique','Redmi 13C','Samsung Galaxy A05'];
- I=[];for(let i=0;i<46;i++){const c=C[i%C.length],pl=['android','android','android','iphone','ordinateur'][i%5],last=i<4?now-(i*3)*6e4:now-rnd()*12*Dd;I.push({id:'i'+i,compte:i<30?c.id:null,boutique:i<30?'':'',appareil:i%7===6?'':AP[i%AP.length],systeme:pl==='iphone'?'iOS 18 · Safari':pl==='ordinateur'?'Windows 11 · Chrome':'Android 14 · Chrome',plateforme:pl,mode:['appli','navigateur','appli','fichier'][i%4],version:['1.25.0','1.24.0','1.23.0','1.22.1'][Math.floor(rnd()*4)],premier:new Date(now-rnd()*32*Dd).toISOString(),dernier:new Date(last).toISOString(),jours:1+Math.floor(rnd()*30)})}
+ const m_=n=>new Date(now-n*6e4).toISOString(),d_=n=>new Date(now-n*Dd).toISOString();
+ /* appareils d'exemple : un mélange réaliste de versions, de téléphones et de PC (noms fictifs) */
+ const DV=[['1.25.0','android','appli','Boutique Awa — Samsung Galaxy A15','Android 14',0,2,20],['1.25.0','android','appli','Chez Moussa — Tecno Spark 20','Android 13',1,45,14],['1.25.0','ordinateur','navigateur','Pharma Plus — PC Windows','Windows 11 · Chrome',3,180,9],
+  ['1.25.0','iphone','navigateur','iPhone','iOS 18 · Safari',2,600,6],['1.25.0','android','navigateur','Téléphone Android','Android 10 · Chrome',null,30,1],['1.24.0','android','appli','Tech Store — Infinix Hot 40','Android 14',4,2*1440,11],
+  ['1.24.0','ordinateur','navigateur','','Linux · Chrome',null,1440,1],['1.21.0','ordinateur','appli','Boutique de PAUL — PC Windows','Windows 11 · Edge',10,1.2*1440,8],['1.15.4','pc-fichier','fichier','BOUTIQUE DE PAUL — PC Windows','Windows 11 · Edge','b:Boutique de PAUL',1.5*1440,5],
+  ['1.15.5','android','navigateur','','Android 10 · Chrome',null,6*1440,1],['1.15.5','ordinateur','navigateur','','Windows 11 · Chrome',null,6*1440,1],['1.15.5','ordinateur','navigateur','','Linux · Chrome',null,6*1440,1],
+  ['1.15.3','android','navigateur','Beauté Divine — Itel A70','Android 12 · Chrome',6,7*1440,3],['1.15.1','android','navigateur','','Android 10 · Chrome',null,7*1440,1],['1.15.5','android','appli','Elegance Mode — Redmi 13C','Android 13','b:Elegance Mode',40*1440,4]];
+ I=DV.map((x,i)=>({id:'i'+i,version:x[0],plateforme:x[1],mode:x[2],appareil:x[3],systeme:x[4],compte:typeof x[5]==='number'?C[x[5]].id:null,boutique:typeof x[5]==='string'?x[5].slice(2):'',premier:d_(10+i),dernier:m_(x[6]),jours:x[7]}));
  V=[{tel:'2250505123456',boutique:'Chez Moussa',code:'VIGIE-K7M2QP',cree_le:new Date(now-25*6e4).toISOString()},{tel:'2250155667788',boutique:'Mode Kids',code:'VIGIE-3HXW9A',cree_le:new Date(now-3*H).toISOString()}];
  VOK={'2250707070707':1,'2250711477531':1,'2250102030405':1,'2250788990011':1,'2250744332211':1};
  let WA='2250700000000';
