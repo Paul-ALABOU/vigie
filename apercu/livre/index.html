@@ -157,7 +157,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .rv-g{display:flex;flex-wrap:wrap;gap:8px}.rv-b{border:1.5px solid #D9D4C7;background:#fff;border-radius:99px;padding:9px 13px;font:600 14px "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;color:#121614}
 .rv-b.on{background:#0E4D3C;border-color:#0E4D3C;color:#fff}.rv-w{color:#6B6A63;font-size:13.5px}.rv-e{color:#B42318;font-size:13.5px;min-height:1em;margin:10px 0 0}
 .rv-x{border:0;background:none;color:#B42318;font:600 13px "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;padding:6px}
-.rv-ok{display:flex;flex-direction:column;gap:6px;background:rgba(14,77,60,.08);border:1px solid rgba(14,77,60,.25);border-radius:14px;padding:14px;margin-bottom:14px;color:#121614}.rv-ok b{color:#0E4D3C;font-size:16px}
+.rv-code{display:block;margin:8px 0;font-size:15px}.rv-code b{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:3px;color:var(--em,#0E4D3C)}.rv-ok{display:flex;flex-direction:column;gap:6px;background:rgba(14,77,60,.08);border:1px solid rgba(14,77,60,.25);border-radius:14px;padding:14px;margin-bottom:14px;color:#121614}.rv-ok b{color:#0E4D3C;font-size:16px}
 .it .add.on{background:#0E4D3C;color:#fff;border-color:#0E4D3C}
 </style>
 </head>
@@ -234,6 +234,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
    if(CART.on&&l.ph)return'';
+   if(l.u&&CART.rdv)return`<a class="hs" href="#" data-rdv="1" style="${st}" aria-label="Prendre rendez-vous"></a>`;
    if(l.u){const u=safeUrl(l.u);return u?`<a class="hs" href="${esc(u)}" target="_blank" rel="noopener" style="${st}" aria-label="Commander"></a>`:''}
    if(Number.isInteger(l.d))return`<a class="hs" href="#" data-go="${l.d}" style="${st}" aria-label="Aller à la page ${l.d+1}"></a>`;return''}).join('');
   return`<div class="page" data-density="${i===0||i===d.pages.length-1?'hard':'soft'}"><img src="${esc(img)}" alt="Page ${i+1}" ${i>2?'loading="lazy"':''}>${hs}</div>`}).join('');
@@ -247,7 +248,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  $('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
  addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
  ['pointerdown','mousedown','touchstart'].forEach(t=>book.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('a[data-f]'))e.stopPropagation()},{capture:true,passive:true}));
- book.addEventListener('click',e=>{const f=e.target.closest('a[data-f]');if(f){e.preventDefault();e.stopPropagation();CART.add(f.dataset.f,1,true);return}const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
+ book.addEventListener('click',e=>{const f=e.target.closest('a[data-f]');if(f){e.preventDefault();e.stopPropagation();CART.add(f.dataset.f,1,true);return}const r=e.target.closest('a[data-rdv]');if(r){e.preventDefault();e.stopPropagation();if(CART.count())$('cartgo').click();else CART.toast('Touchez + sous un modèle pour le choisir, puis prenez rendez-vous.');return}const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
  CART.paint();
  /* glissement lent du doigt : on tourne quand même la page */
  let tx=null,ty=0,ti=0;book.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ti=pf.getCurrentPageIndex()},{passive:true});
@@ -301,38 +302,43 @@ function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
    récapitulatif (articles + montant) -> « Valider mon panier » ouvre WhatsApp au numéro du
    vendeur écrit dans le catalogue au moment de sa création (personne ne peut le changer ensuite). */
 const APRDV0=(()=>{/* aperçu 1.31 : serveur des rendez-vous simulé (gardé sur cet appareil, partagé entre l'appli et la visionneuse de l'aperçu).
-   Mêmes règles que le serveur : horaires, pas de 30 min, un seul client par créneau, limites de demandes. */
+   Mêmes règles que le serveur : horaires, pas de 30 min, un seul rendez-vous confirmé par créneau, demandes avec code WhatsApp qui ne bloquent rien et s'effacent, limites de demandes. */
 return(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='vigie_apercu_rdvn';
  const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const mn=h=>{const m=/^(\d{2}):(\d{2})$/.exec(h||'');return m?+m[1]*60+ +m[2]:NaN},hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
  const today=()=>new Date().toISOString().slice(0,10),nowMin=()=>{const d=new Date();return d.getUTCHours()*60+d.getUTCMinutes()};
  const dow=j=>String((new Date(j+'T12:00:00Z').getUTCDay()+6)%7+1),addD=(j,n)=>new Date(new Date(j+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
+ const code=()=>{const a=new Uint8Array(3);(globalThis.crypto||{getRandomValues:x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*256|0;return x}}).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()};
  const hor=()=>get(KH,{'1':['08:00','18:00'],'2':['08:00','18:00'],'3':['08:00','18:00'],'4':['08:00','18:00'],'5':['08:00','18:00'],'6':['09:00','16:00']});
- const list=()=>get(KL,null)||seed();
- function seed(){const t=today(),L=[{ref:'RDV-000001',nom:'Awa Koné',tel:'2250701020304',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',cree_le:new Date().toISOString()},
-  {ref:'RDV-000002',nom:'Mariam Traoré',tel:'2250505050505',modeles:[{f:'REF-002',n:'Tissage',p:20000},{f:'REF-004',n:'Soin du cheveu',p:5000}],jour:addD(t,2),heure:'14:30',duree:null,statut:'demande',cree_le:new Date().toISOString()},
-  {ref:'RDV-000003',nom:'Fatou Bamba',tel:'2250101010101',modeles:[{f:'REF-003',n:'Nattes collées',p:8000}],jour:addD(t,1),heure:'15:00',duree:90,statut:'confirme',cree_le:new Date().toISOString()}];
-  put(KL,L);put(KN,3);return L}
- const libre=(L,j,t,d,sauf)=>!L.some(r=>r.ref!==sauf&&r.jour===j&&(r.statut==='demande'||r.statut==='confirme')&&mn(r.heure)<t+d&&t<mn(r.heure)+(r.statut==='confirme'&&r.duree?r.duree:30));
- function creneaux(j){const H=hor();let lib=[];if(j&&j>=today()&&j<=addD(today(),60)&&H[dow(j)]){const L=list(),de=mn(H[dow(j)][0]),a=mn(H[dow(j)][1]);
+ /* une demande non confirmée « vit » 48 h au plus, et jamais après l'heure demandée ; elle ne bloque aucun créneau */
+ const vivant=r=>r.statut==='demande'&&Date.now()-Date.parse(r.cree_le)<48*36e5&&Date.parse(r.jour+'T'+r.heure+':00Z')>Date.now();
+ const raw=()=>{const L=get(KL,null)||seed();let ch=false;for(const r of L)if(r.statut==='demande'&&!/^[0-9A-F]{6}$/.test(r.code||'')){r.code=code();ch=true}if(ch)put(KL,L);return L};
+ function seed(){const t=today(),c=new Date().toISOString(),L=[{ref:'RDV-000001',nom:'Awa Koné',tel:'2250701020304',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',code:code(),cree_le:c},
+  {ref:'RDV-000002',nom:'Mariam Traoré',tel:'2250505050505',modeles:[{f:'REF-002',n:'Tissage',p:20000},{f:'REF-004',n:'Soin du cheveu',p:5000}],jour:addD(t,2),heure:'14:30',duree:null,statut:'demande',code:code(),cree_le:c},
+  {ref:'RDV-000003',nom:'Fatou Bamba',tel:'2250101010101',modeles:[{f:'REF-003',n:'Nattes collées',p:8000}],jour:addD(t,1),heure:'15:00',duree:90,statut:'confirme',cree_le:c},
+  {ref:'RDV-000004',nom:'Inconnu',tel:'2250799999999',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',code:code(),cree_le:c}];
+  put(KL,L);put(KN,4);return L}
+ const list=()=>{const L=raw();return L.map(r=>{const o=Object.assign({},r);if(r.statut==='demande'){if(!vivant(r)){o.statut='expire';delete o.code}else o.autres=L.filter(x=>x!==r&&x.jour===r.jour&&x.heure===r.heure&&vivant(x)).length}else delete o.code;return o})};
+ const libre=(L,j,t,d,sauf)=>!L.some(r=>r.ref!==sauf&&r.jour===j&&r.statut==='confirme'&&mn(r.heure)<t+d&&t<mn(r.heure)+(r.duree||30));
+ function creneaux(j){const H=hor();let lib=[];if(j&&j>=today()&&j<=addD(today(),60)&&H[dow(j)]){const L=raw(),de=mn(H[dow(j)][0]),a=mn(H[dow(j)][1]);
   for(let t=de;t+30<=a;t+=30){if(j===today()&&t<=nowMin()+30)continue;if(libre(L,j,t,30,null))lib.push(hh(t))}}return{jours:H,libres:lib}}
- function demander(b){const L=list(),H=hor(),nm=String(b.p_nom||'').trim().slice(0,60).replace(/[<>]/g,'');let tl=String(b.p_tel||'').replace(/\D/g,'');if(tl.length===10)tl='225'+tl;
+ function demander(b){const L=raw(),H=hor(),nm=String(b.p_nom||'').trim().slice(0,60).replace(/[<>]/g,'');let tl=String(b.p_tel||'').replace(/\D/g,'');if(tl.length===10)tl='225'+tl;
   if(nm.length<2)return{err:'nom'};if(!/^\d{8,15}$/.test(tl))return{err:'tel'};const j=b.p_jour,t=mn(b.p_heure);if(!/^\d{2}:\d{2}$/.test(b.p_heure||''))return{err:'heure'};
   if(!j||j<today()||j>addD(today(),60)||(j===today()&&t<=nowMin()+30))return{err:'date'};
   if(!Array.isArray(b.p_modeles)||!b.p_modeles.length||b.p_modeles.some(m=>!/^REF-\d{3,5}$/.test(m&&m.f||'')))return{err:'modeles'};
   const h=H[dow(j)];if(!h||t<mn(h[0])||t+30>mn(h[1])||(t-mn(h[0]))%30)return{err:'ferme'};
-  if(L.filter(r=>r.tel===tl&&r.statut==='demande').length>=2)return{err:'trop_attente'};if(!libre(L,j,t,30,null))return{err:'pris'};
-  const n=(get(KN,3)|0)+1,ref='RDV-'+String(n).padStart(6,'0');put(KN,n);
-  L.push({ref,nom:nm,tel:tl,modeles:b.p_modeles.slice(0,20).map(m=>({f:m.f,n:String(m.n||m.f).slice(0,60),p:m.p|0})),jour:j,heure:b.p_heure,duree:null,statut:'demande',cree_le:new Date().toISOString()});put(KL,L);
-  return{ref,jour:j,heure:b.p_heure}}
- function confirmer(b){const L=list(),r=L.find(x=>x.ref===b.ref);if(!r)return{err:'introuvable'};if(!/^(demande|confirme)$/.test(r.statut))return{err:'statut'};
+  if(L.filter(r=>r.tel===tl&&vivant(r)).length>=2)return{err:'trop_attente'};if(!libre(L,j,t,30,null))return{err:'pris'};
+  const n=(get(KN,4)|0)+1,ref='RDV-'+String(n).padStart(6,'0'),c=code();put(KN,n);
+  L.push({ref,nom:nm,tel:tl,modeles:b.p_modeles.slice(0,20).map(m=>({f:m.f,n:String(m.n||m.f).slice(0,60),p:m.p|0})),jour:j,heure:b.p_heure,duree:null,statut:'demande',code:c,cree_le:new Date().toISOString()});put(KL,L);
+  return{ref,code:c,jour:j,heure:b.p_heure}}
+ function confirmer(b){const L=raw(),r=L.find(x=>x.ref===b.ref);if(!r)return{err:'introuvable'};if(!(r.statut==='confirme'||vivant(r)))return{err:'statut'};
   const t=mn(b.heure),d=b.duree|0;if(isNaN(t)||d<10||d>480)return{err:'donnees'};if(!b.jour||b.jour<today()||b.jour>addD(today(),90))return{err:'date'};
   if(!libre(L,b.jour,t,d,r.ref))return{err:'occupe'};const ch=b.jour!==r.jour||b.heure!==r.heure;Object.assign(r,{jour:b.jour,heure:b.heure,duree:d,statut:'confirme'});put(KL,L);
   return{ok:true,ref:r.ref,nom:r.nom,tel:r.tel,jour:r.jour,heure:r.heure,duree:d,change:ch}}
- function refuser(b){const L=list(),r=L.find(x=>x.ref===b.ref&&/^(demande|confirme)$/.test(x.statut));if(!r)return{err:'introuvable'};r.statut=r.statut==='confirme'?'annule':'refuse';put(KL,L);
+ function refuser(b){const L=raw(),r=L.find(x=>x.ref===b.ref&&/^(demande|confirme)$/.test(x.statut));if(!r)return{err:'introuvable'};r.statut=r.statut==='confirme'?'annule':'refuse';put(KL,L);
   return{ok:true,ref:r.ref,nom:r.nom,tel:r.tel,jour:r.jour,heure:r.heure,statut:r.statut}}
  function horSet(o){const out={};for(const k in o){const v=o[k];if(!/^[1-7]$/.test(k)||!Array.isArray(v)||v.length!==2||isNaN(mn(v[0]))||isNaN(mn(v[1]))||v[0]>=v[1])return{err:'donnees'};out[k]=[v[0],v[1]]}put(KH,out);return{ok:true,jours:out}}
- return{creneaux,demander,confirmer,refuser,horSet,hor,list,nAtt:()=>list().filter(r=>r.statut==='demande').length}})();})();
+ return{creneaux,demander,confirmer,refuser,horSet,hor,list,raw,nAtt:()=>raw().filter(vivant).length}})();})();
 const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[],verif='',rdv=false,cid='';const T={};
  const num=n=>Math.round(+n).toLocaleString('fr-FR').replace(/ | /g,' ');
  const telAff=t=>t.startsWith('225')&&t.length===13?'+225 '+t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
@@ -343,7 +349,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function count(){let n=0;cart.forEach(k=>n+=k);return n}
  function total(){let t=0;cart.forEach((k,f)=>t+=k*by.get(f).p);return t}
  function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(T.t);T.t=setTimeout(()=>e.classList.remove('on'),1600)}
- function paint(f){const n=count(),b=$('cartb'),i=$('cartn');i.textContent=n>99?'99+':n;i.hidden=!n;b.setAttribute('aria-label',n?`Mon panier : ${n} article${n>1?'s':''}`:'Mon panier, vide');
+ function paint(f){const n=count(),b=$('cartb'),i=$('cartn');i.textContent=n>99?'99+':n;i.hidden=!n;b.setAttribute('aria-label',rdv?(n?`Mes modèles : ${n}`:'Mes modèles, aucun choisi'):n?`Mon panier : ${n} article${n>1?'s':''}`:'Mon panier, vide');
   $('cartgo').hidden=!n;$('carth').hidden=!!n;$('cartgo_t').textContent=n?(rdv?`${n} modèle${n>1?'s':''}`:`${n} article${n>1?'s':''} · ${num(total())} F`):'';
   document.querySelectorAll('#book a.hs.add').forEach(a=>{const k=cart.get(a.dataset.f)||0;let q=a.querySelector('.hq');if(!k){if(q)q.remove();return}if(!q){q=document.createElement('span');q.className='hq';q.setAttribute('aria-hidden','true');a.appendChild(q)}q.textContent=k});
   subs.forEach(fn=>{try{fn(f)}catch(e){}})}
@@ -374,7 +380,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  const jLong=j=>{const x=new Date(j+'T12:00:00Z');return x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
  let rpcRdv=async(fn,b)=>{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'});if(!r.ok)throw new Error('http');return r.json()};
  const RV={jours:null,j:'',h:''};
- const RERR={indisponible:'Ce salon ne prend pas de rendez-vous en ligne pour le moment.',pris:'Ce créneau vient d\'être pris : choisissez une autre heure.',ferme:'Cette heure est en dehors des horaires du salon.',
+ const RERR={indisponible:'Ce salon ne prend pas de rendez-vous en ligne pour le moment.',pris:'Cette heure est déjà réservée : choisissez une autre heure.',ferme:'Cette heure est en dehors des horaires du salon.',
   date:'Choisissez un jour et une heure à venir.',trop_attente:'Vous avez déjà 2 demandes en attente chez ce salon : attendez sa réponse.',trop:'Trop de demandes aujourd\'hui : réessayez demain.',
   nom:'Indiquez votre nom.',tel:'Indiquez votre numéro WhatsApp (10 chiffres).',heure:'Choisissez une heure.',modeles:'Choisissez au moins un modèle.'};
  function rdvLines(){return[...cart].map(([f])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>Réf. ${esc(q.f)}${+q.p>0?' · '+num(q.p)+' F':''}</small></span><button type="button" class="rv-x" data-f="${esc(f)}" data-a="-" aria-label="Retirer ${esc(q.n)}">Retirer</button></div>`}).join('')}
@@ -406,13 +412,13 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   b.disabled=true;E.textContent='';const mods=[...cart].map(([f])=>{const q=by.get(f);return{f:q.f,n:q.n,p:Math.max(0,Math.round(+q.p)||0)}}).slice(0,20);
   try{const j=await rpcRdv('rdv_demander',{p_id:cid,p_nom:nm,p_tel:tl,p_modeles:mods,p_jour:RV.j,p_heure:RV.h});
    if(!j||j.err||!/^RDV-\d{6,}$/.test(j.ref||'')){b.disabled=false;E.textContent=RERR[j&&j.err]||'La demande n\'a pas pu être enregistrée. Réessayez.';if(j&&j.err==='pris')rdvHeures();return}
-   rdvFait(j.ref,RV.j,RV.h,mods)}
+   rdvFait(j.ref,/^[A-Z0-9]{6}$/.test(j.code||'')?j.code:'',RV.j,RV.h,mods)}
   catch(e){b.disabled=false;E.textContent='Connexion impossible. Vérifiez internet puis réessayez.'}}
- function rdvFait(ref,j,h,mods){T.v='fait';$('sh_t').textContent='Demande envoyée';
-  const m=`Bonjour ${shop} 👋\nJe viens de demander un rendez-vous sur votre catalogue VIGIE.\nRéf. ${ref}\n📅 ${jLong(j)} à ${h.replace(':','h')}\n\nModèles choisis :\n${mods.map(q=>'• '+q.n+' (réf. '+q.f+')').join('\n')}\n\nMerci de me confirmer l'heure et la durée.`;
+ function rdvFait(ref,code,j,h,mods){T.v='fait';$('sh_t').textContent='Dernière étape';
+  const m=`Bonjour ${shop} 👋\nJe viens de demander un rendez-vous sur votre catalogue VIGIE.\nRéf. ${ref}\nCode : ${code}\n📅 ${jLong(j)} à ${h.replace(':','h')}\n\nModèles choisis :\n${mods.map(q=>'• '+q.n+' (réf. '+q.f+')').join('\n')}\n\nMerci de me confirmer l'heure et la durée.`;
   const u=tel?`https://wa.me/${tel}?text=${encodeURIComponent(m)}`:'';
-  $('sh_b').innerHTML=`<div class="rv-ok"><b>✓ Demande ${esc(ref)} enregistrée</b><span>${esc(jLong(j))} à ${esc(h.replace(':','h'))} chez ${esc(shop)}. Le salon va confirmer et vous dire la durée.</span></div>
-  ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>Prévenir ${esc(shop)} sur WhatsApp</a><p class="ok-m">WhatsApp s'ouvre avec votre demande écrite : touchez Envoyer.</p>`:''}
+  $('sh_b').innerHTML=`<div class="rv-ok"><b>Demande ${esc(ref)} pas encore confirmée</b><span>${esc(jLong(j))} à ${esc(h.replace(':','h'))} chez ${esc(shop)}.</span>${code?`<span class="rv-code">Votre code : <b>${esc(code)}</b></span>`:''}<span>Pour la valider, envoyez maintenant ce code par WhatsApp depuis votre propre numéro. Sans ce message, le salon ne peut pas confirmer et la demande s'efface.</span></div>
+  ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>Envoyer le code à ${esc(shop)} sur WhatsApp</a><p class="ok-m">WhatsApp s'ouvre avec votre demande et le code : touchez Envoyer. Le salon vous confirmera l'heure et la durée.</p>`:''}
   <button type="button" class="lk" data-act="close">Fermer</button>`;cart.clear();store();paint()}
  function init(d,src,wa,sh,vr,btq,rv){d0=d;shop=sh;verif=vr||'';rdv=!!rv;cid=String(src.id||'');const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
@@ -436,7 +442,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   $('sh').addEventListener('click',e=>{if(e.target.closest('#valid')){const m=$('ok_m');if(m)m.innerHTML='Commande prête dans WhatsApp. Pensez à toucher <b>Envoyer</b>.'}},true);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)close()})}
  rpcRdv=async(fn,b)=>{await new Promise(r=>setTimeout(r,250));return fn==='rdv_creneaux'?APRDV0.creneaux(b.p_jour):fn==='rdv_demander'?APRDV0.demander(b):{err:'indisponible'}};
- return{init,add,paint,num,get on(){return on},get rdv(){return rdv},setRpc:fn=>{rpcRdv=fn},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
+ return{init,add,paint,num,count,toast,get on(){return on},get rdv(){return rdv},setRpc:fn=>{rpcRdv=fn},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
 /* les données du catalogue ne changent plus une fois affichées */
 function deepFreeze(o){if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);Object.values(o).forEach(deepFreeze)}return o}
 start();

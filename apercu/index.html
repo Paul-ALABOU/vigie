@@ -1100,7 +1100,7 @@ body.t-blue.dark .ld-art{background:linear-gradient(180deg,#0A2E52 0%,#003366 10
 .req{color:#B42318;font-weight:700}
 .pfV{display:inline-block!important;margin-top:6px!important;font-size:12.5px!important;color:var(--muted)}.pfV.ok{color:#0E4D3C!important;font-weight:700;background:rgba(14,77,60,.09);padding:3px 10px;border-radius:20px}
 body.dark .pfV.ok{color:#86EFAC!important;background:rgba(134,239,172,.12)}.mnV{color:#0E4D3C;font-weight:700}body.dark .mnV{color:#86EFAC}
-.rdvG{font-size:15px;margin:18px 2px 8px}.rdvC{margin-bottom:10px}.rdvH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rdvH b{font-size:15px}
+.rdvG{font-size:15px;margin:18px 2px 8px}.rdvCode{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:9px 11px;border:1px dashed var(--brass,#C2A46B);border-radius:10px;font-size:13px}.rdvCode b{font-family:ui-monospace,monospace;font-size:18px;letter-spacing:3px;color:var(--em,#0E4D3C)}.rdvCode span{color:var(--mut,#5b625e);font-size:12px}.rdvAu{margin:4px 0}.rdvC{margin-bottom:10px}.rdvH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rdvH b{font-size:15px}
 .rdvT{display:flex;justify-content:space-between;gap:8px;margin:6px 0 4px;flex-wrap:wrap}.rdvT small{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}.rdvM{line-height:1.5}
 .rdvHo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rdvHo .ic{margin-right:6px}
 .horL{display:flex;flex-direction:column;gap:6px}.horR{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
@@ -4177,22 +4177,24 @@ async function rdvCharger(){if(!CUR){RDV.err='co';return rdvPaint()}
   RDV.h=Object.keys(RDV.j).length>0;RDV.n=RDV.l.filter(x=>x.statut==='demande').length;RDV.k=RDV.n+':'+today();RDV.err='';notifDot()}
  catch(e){if(e.code==='annule')return;RDV.err=e.message||'Connexion impossible'}rdvPaint()}
 function vRdv(){setTimeout(rdvCharger,30);
- return head('Rendez-vous','Vos clients choisissent leurs modèles dans votre catalogue et demandent un jour et une heure. Vous confirmez et fixez la durée.',`<button class="btn l" onclick="rdvHoraires()">${ico('clock')}Mes horaires</button>`)+'<div id="rdvZ"><div class="card"><p class="hint">Chargement des rendez-vous…</p></div></div>'}
+ return head('Rendez-vous','Vos clients choisissent leurs modèles et demandent un jour et une heure. Chaque demande a un code : confirmez seulement si vous avez reçu ce code par WhatsApp depuis le numéro du client.',`<button class="btn l" onclick="rdvHoraires()">${ico('clock')}Mes horaires</button>`)+'<div id="rdvZ"><div class="card"><p class="hint">Chargement des rendez-vous…</p></div></div>'}
 function rdvPaint(){const z=document.getElementById('rdvZ');if(!z)return;
  if(RDV.err==='co'){z.innerHTML='<div class="card"><p>Reliez d\'abord la boutique à son numéro (Paramètres) : les demandes de rendez-vous arrivent sur le serveur VIGIE.</p></div>';return}
  if(RDV.err){z.innerHTML=`<div class="card"><p class="err">${esc(RDV.err)}</p><div class="actions"><button class="btn" onclick="rdvCharger()">Réessayer</button></div></div>`;return}
  const L=RDV.l||[],td=today(),dem=L.filter(x=>x.statut==='demande'),av=L.filter(x=>x.statut==='confirme'&&x.jour>=td),old=L.filter(x=>!dem.includes(x)&&!av.includes(x));
  const hj=RDV.j||{},hl=[1,2,3,4,5,6,7].filter(d=>hj[d]).map(d=>`${RDV_J[d].slice(0,3)}. ${esc(hj[d][0])}–${esc(hj[d][1])}`).join(' · ');
  const card=x=>{const r=rdvRef(x.ref),mo=(Array.isArray(x.modeles)?x.modeles:[]).map(m=>esc(String(m.n||m.f||''))+(m.p?' · '+num(m.p)+' F':'')).join('<br>');
-  const st=x.statut==='demande'?'<span class="tag w">À confirmer</span>':x.statut==='confirme'?'<span class="tag ok">Confirmé</span>':`<span class="tag">${x.statut==='refuse'?'Refusé':'Annulé'}</span>`;
+  const st=x.statut==='demande'?'<span class="tag w">À confirmer</span>':x.statut==='confirme'?'<span class="tag ok">Confirmé</span>':`<span class="tag">${x.statut==='refuse'?'Refusé':x.statut==='expire'?'Expirée':'Annulé'}</span>`;
+  const cd=x.statut==='demande'&&/^[0-9A-F]{6}$/.test(x.code||'')?x.code:'',au=Math.max(0,Math.floor(+x.autres||0));
   return`<div class="card rdvC"><div class="rdvH"><b>${esc(rdvJour(x.jour))} · ${esc(x.heure)}${x.duree?' · '+rdvDur(x.duree):''}</b>${st}</div>
   <div class="rdvT"><span>${esc(x.nom)} · ${esc(telAff(String(x.tel||'')))}</span><small>${r}</small></div><div class="hint rdvM">${mo||'Aucun modèle indiqué'}</div>
+  ${cd?`<div class="rdvCode">Code <b>${cd}</b><span>Confirmez seulement si ce code vous est arrivé par WhatsApp depuis le ${esc(telAff(String(x.tel||'')))}. Sinon, la demande s'effacera seule.</span></div>`:''}${au?`<div class="hint rdvAu">${au} autre${au>1?'s':''} demande${au>1?'s':''} pour la même heure : le premier que vous confirmez prend le créneau.</div>`:''}
   ${x.statut==='demande'||x.statut==='confirme'?`<div class="actions"><button class="btn l s" onclick="rdvRefuser('${r}')">${x.statut==='demande'?'Refuser':'Annuler'}</button><button class="btn s" onclick="rdvConfirmer('${r}')">${x.statut==='demande'?'Confirmer':'Changer l\'heure'}</button></div>`:''}</div>`};
  z.innerHTML=(RDV.srv===false?'<div class="alert">Le serveur VIGIE ne voit pas encore votre type de boutique : les rendez-vous s\'activent après la prochaine synchronisation.</div>':'')
   +`<div class="card rdvHo"><div><b>${ico('clock')}Horaires d'ouverture</b><div class="hint">${hl||'<b>Pas encore indiqués</b> : sans eux, vos clients ne peuvent pas choisir d\'heure.'}</div></div><button class="btn ${hl?'l ':''}s" onclick="rdvHoraires()">${hl?'Modifier':'Régler mes horaires'}</button></div>`
   +`<h3 class="rdvG">À confirmer (${dem.length})</h3>${dem.length?dem.map(card).join(''):'<p class="hint">Aucune demande en attente.</p>'}
   <h3 class="rdvG">À venir (${av.length})</h3>${av.length?av.map(card).join(''):'<p class="hint">Aucun rendez-vous confirmé à venir.</p>'}
-  ${old.length?`<h3 class="rdvG">Passés, refusés ou annulés</h3>${old.slice(0,30).map(card).join('')}`:''}`}
+  ${old.length?`<h3 class="rdvG">Passés, refusés, annulés ou expirés</h3>${old.slice(0,30).map(card).join('')}`:''}`}
 function rdvHoraires(){const hj=RDV.j||{};
  const row=d=>{const h=hj[d];return`<div class="horR"><label class="horJ"><input type="checkbox" id="ho_${d}" ${h?'checked':''} onchange="document.getElementById('hz_${d}').classList.toggle('off',!this.checked)">${RDV_J[d]}</label>
   <span class="horZ${h?'':' off'}" id="hz_${d}"><input type="time" step="900" id="hd_${d}" value="${esc(h?h[0]:'08:00')}" aria-label="${RDV_J[d]} : ouverture"><span>à</span><input type="time" step="900" id="hf_${d}" value="${esc(h?h[1]:'18:00')}" aria-label="${RDV_J[d]} : fermeture"></span></div>`};
@@ -4207,7 +4209,7 @@ async function rdvHorOk(){const o={},E=document.getElementById('ho_e'),b=documen
  catch(e){b.disabled=false;if(e.code!=='annule')E.textContent=e.code==='donnees'?'Horaires non valables : vérifiez chaque jour.':e.message}}
 function rdvConfirmer(ref){const x=(RDV.l||[]).find(r=>r.ref===ref);if(!x)return;const r=rdvRef(x.ref);
  modal(`<h2>${x.statut==='demande'?'Confirmer le rendez-vous':'Changer l\'heure du rendez-vous'}</h2>
- <p class="hint" style="margin-bottom:10px">${esc(x.nom)} · ${esc(telAff(String(x.tel||'')))} · ${r}<br>Demandé pour ${esc(rdvJour(x.jour))} à ${esc(x.heure)}. Vous pouvez proposer une autre heure.</p>
+ <p class="hint" style="margin-bottom:10px">${esc(x.nom)} · ${esc(telAff(String(x.tel||'')))} · ${r}<br>Demandé pour ${esc(rdvJour(x.jour))} à ${esc(x.heure)}. Vous pouvez proposer une autre heure.</p>${x.statut==='demande'&&/^[0-9A-F]{6}$/.test(x.code||'')?`<div class="rdvCode">Code <b>${x.code}</b><span>Avez-vous reçu ce code par WhatsApp depuis ce numéro ? Sinon, ne confirmez pas.</span></div>`:''}
  <div class="row2"><div class="f"><label for="rd_j">Jour</label><input id="rd_j" type="date" value="${esc(x.jour)}" min="${today()}"></div><div class="f"><label for="rd_h">Heure</label><input id="rd_h" type="time" step="300" value="${esc(x.heure)}"></div></div>
  <div class="f"><label for="rd_d">Durée du rendez-vous</label><select id="rd_d">${RDV_DUR.map(m=>`<option value="${m}" ${m===(x.duree||60)?'selected':''}>${rdvDur(m)}</option>`).join('')}</select><div class="hint">Pendant cette durée, personne d'autre ne peut prendre ce créneau.</div></div>
  <div class="err" id="rd_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn" id="rd_go" onclick="rdvConfOk('${r}')">Confirmer</button></div>`)}
@@ -4215,7 +4217,7 @@ async function rdvConfOk(ref){const j=val('rd_j'),h=val('rd_h'),d=+val('rd_d'),E
  if(!/^\d{4}-\d{2}-\d{2}$/.test(j)||!/^\d{2}:\d{2}$/.test(h))return E.textContent='Choisissez le jour et l\'heure.';
  b.disabled=true;E.textContent='';
  try{const r=await sbFn('compte',{action:'rdv_confirmer',ref,jour:j,heure:h,duree:d},await sbTok(true));rdvWa(r,r.change?'autre':'conf');rdvCharger()}
- catch(e){b.disabled=false;if(e.code==='annule')return;E.textContent=e.code==='occupe'?'Ce créneau chevauche un autre rendez-vous ou une demande : choisissez une autre heure ou une durée plus courte.':e.code==='date'?'Choisissez une date à venir (90 jours au plus).':e.message}}
+ catch(e){b.disabled=false;if(e.code==='annule')return;E.textContent=e.code==='occupe'?'Ce créneau chevauche un autre rendez-vous confirmé : choisissez une autre heure ou une durée plus courte.':e.code==='date'?'Choisissez une date à venir (90 jours au plus).':e.code==='statut'?'Cette demande a expiré ou n\'est plus en attente : rechargez la liste.':e.message}}
 async function rdvRefuser(ref){const x=(RDV.l||[]).find(r=>r.ref===ref);if(!x)return;
  if(!confirm((x.statut==='demande'?'Refuser':'Annuler')+' le rendez-vous de '+x.nom+' ('+rdvJour(x.jour)+' à '+x.heure+') ?'))return;
  try{const r=await sbFn('compte',{action:'rdv_refuser',ref},await sbTok(true));rdvWa(r,r.statut==='annule'?'annule':'refuse');rdvCharger()}
@@ -4308,7 +4310,7 @@ function pisteCat(k){const t=PISTES[k];if(!t)return;Object.assign(PK,t.pk);TILES
  brandTh=function(){return{bg:t.cover,dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}
 async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function(){};flush=async function(){};idbWrite=async function(){};regSave=async function(){};dbOK=false;
  /* protections : l'exemple ne touche à aucune vraie boutique de l'appareil ni au serveur */
- try{const SP=Storage.prototype,si=SP.setItem,ri=SP.removeItem,cl=SP.clear,ok=(o,k)=>o!==localStorage||k==='vigie_ca_cache'||k==='vigie_apercu_livre';SP.setItem=function(k,v){if(ok(this,k))return si.call(this,k,v)};SP.removeItem=function(k){if(ok(this,k))return ri.call(this,k)};SP.clear=function(){if(this!==localStorage)return cl.call(this)}}catch(e){}
+ try{const SP=Storage.prototype,si=SP.setItem,ri=SP.removeItem,cl=SP.clear,ok=(o,k)=>o!==localStorage||k==='vigie_ca_cache'||k==='vigie_apercu_livre'||/^vigie_apercu_(rdv|rdvn|hor)$/.test(k);SP.setItem=function(k,v){if(ok(this,k))return si.call(this,k,v)};SP.removeItem=function(k){if(ok(this,k))return ri.call(this,k)};SP.clear=function(){if(this!==localStorage)return cl.call(this)}}catch(e){}
  try{indexedDB.deleteDatabase=()=>({});const op=indexedDB.open.bind(indexedDB);indexedDB.open=(n,v)=>{if(String(n).startsWith('vigie'))throw new Error('aperçu');return op(n,v)}}catch(e){}
  const f0=window.fetch.bind(window);window.fetch=(u,o)=>/supabase|cloudinary/.test(String(u&&u.url||u))?Promise.reject(new Error('aperçu : pas de serveur')):f0(u,o);
  CUR={id:'apercu',name:'Awa Koné',biz:'Boutique Awa',color:'#0F766E'};D=demo();if(!/[?&]photos=non\b/.test(location.search))try{demoPhotos(D)}catch(e){}initPrefs();try{demoVit()}catch(e){console.warn(e)}
@@ -4401,38 +4403,43 @@ if(/[?&]demo\b/.test(location.search)){demoLivre();demoCat();demoTel();demoDsp()
   return{ref,whatsapp:'2250711477531',serie:'VG-00001',boutique:(D&&D.entreprise&&D.entreprise.nom)||'Ma boutique'}}})();
 </script>
 <script>/* aperçu 1.31 : serveur des rendez-vous simulé (gardé sur cet appareil, partagé entre l'appli et la visionneuse de l'aperçu).
-   Mêmes règles que le serveur : horaires, pas de 30 min, un seul client par créneau, limites de demandes. */
+   Mêmes règles que le serveur : horaires, pas de 30 min, un seul rendez-vous confirmé par créneau, demandes avec code WhatsApp qui ne bloquent rien et s'effacent, limites de demandes. */
 window.APRDV=(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='vigie_apercu_rdvn';
  const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const mn=h=>{const m=/^(\d{2}):(\d{2})$/.exec(h||'');return m?+m[1]*60+ +m[2]:NaN},hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
  const today=()=>new Date().toISOString().slice(0,10),nowMin=()=>{const d=new Date();return d.getUTCHours()*60+d.getUTCMinutes()};
  const dow=j=>String((new Date(j+'T12:00:00Z').getUTCDay()+6)%7+1),addD=(j,n)=>new Date(new Date(j+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
+ const code=()=>{const a=new Uint8Array(3);(globalThis.crypto||{getRandomValues:x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*256|0;return x}}).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()};
  const hor=()=>get(KH,{'1':['08:00','18:00'],'2':['08:00','18:00'],'3':['08:00','18:00'],'4':['08:00','18:00'],'5':['08:00','18:00'],'6':['09:00','16:00']});
- const list=()=>get(KL,null)||seed();
- function seed(){const t=today(),L=[{ref:'RDV-000001',nom:'Awa Koné',tel:'2250701020304',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',cree_le:new Date().toISOString()},
-  {ref:'RDV-000002',nom:'Mariam Traoré',tel:'2250505050505',modeles:[{f:'REF-002',n:'Tissage',p:20000},{f:'REF-004',n:'Soin du cheveu',p:5000}],jour:addD(t,2),heure:'14:30',duree:null,statut:'demande',cree_le:new Date().toISOString()},
-  {ref:'RDV-000003',nom:'Fatou Bamba',tel:'2250101010101',modeles:[{f:'REF-003',n:'Nattes collées',p:8000}],jour:addD(t,1),heure:'15:00',duree:90,statut:'confirme',cree_le:new Date().toISOString()}];
-  put(KL,L);put(KN,3);return L}
- const libre=(L,j,t,d,sauf)=>!L.some(r=>r.ref!==sauf&&r.jour===j&&(r.statut==='demande'||r.statut==='confirme')&&mn(r.heure)<t+d&&t<mn(r.heure)+(r.statut==='confirme'&&r.duree?r.duree:30));
- function creneaux(j){const H=hor();let lib=[];if(j&&j>=today()&&j<=addD(today(),60)&&H[dow(j)]){const L=list(),de=mn(H[dow(j)][0]),a=mn(H[dow(j)][1]);
+ /* une demande non confirmée « vit » 48 h au plus, et jamais après l'heure demandée ; elle ne bloque aucun créneau */
+ const vivant=r=>r.statut==='demande'&&Date.now()-Date.parse(r.cree_le)<48*36e5&&Date.parse(r.jour+'T'+r.heure+':00Z')>Date.now();
+ const raw=()=>{const L=get(KL,null)||seed();let ch=false;for(const r of L)if(r.statut==='demande'&&!/^[0-9A-F]{6}$/.test(r.code||'')){r.code=code();ch=true}if(ch)put(KL,L);return L};
+ function seed(){const t=today(),c=new Date().toISOString(),L=[{ref:'RDV-000001',nom:'Awa Koné',tel:'2250701020304',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',code:code(),cree_le:c},
+  {ref:'RDV-000002',nom:'Mariam Traoré',tel:'2250505050505',modeles:[{f:'REF-002',n:'Tissage',p:20000},{f:'REF-004',n:'Soin du cheveu',p:5000}],jour:addD(t,2),heure:'14:30',duree:null,statut:'demande',code:code(),cree_le:c},
+  {ref:'RDV-000003',nom:'Fatou Bamba',tel:'2250101010101',modeles:[{f:'REF-003',n:'Nattes collées',p:8000}],jour:addD(t,1),heure:'15:00',duree:90,statut:'confirme',cree_le:c},
+  {ref:'RDV-000004',nom:'Inconnu',tel:'2250799999999',modeles:[{f:'REF-001',n:'Tresses africaines',p:15000}],jour:addD(t,1),heure:'10:00',duree:null,statut:'demande',code:code(),cree_le:c}];
+  put(KL,L);put(KN,4);return L}
+ const list=()=>{const L=raw();return L.map(r=>{const o=Object.assign({},r);if(r.statut==='demande'){if(!vivant(r)){o.statut='expire';delete o.code}else o.autres=L.filter(x=>x!==r&&x.jour===r.jour&&x.heure===r.heure&&vivant(x)).length}else delete o.code;return o})};
+ const libre=(L,j,t,d,sauf)=>!L.some(r=>r.ref!==sauf&&r.jour===j&&r.statut==='confirme'&&mn(r.heure)<t+d&&t<mn(r.heure)+(r.duree||30));
+ function creneaux(j){const H=hor();let lib=[];if(j&&j>=today()&&j<=addD(today(),60)&&H[dow(j)]){const L=raw(),de=mn(H[dow(j)][0]),a=mn(H[dow(j)][1]);
   for(let t=de;t+30<=a;t+=30){if(j===today()&&t<=nowMin()+30)continue;if(libre(L,j,t,30,null))lib.push(hh(t))}}return{jours:H,libres:lib}}
- function demander(b){const L=list(),H=hor(),nm=String(b.p_nom||'').trim().slice(0,60).replace(/[<>]/g,'');let tl=String(b.p_tel||'').replace(/\D/g,'');if(tl.length===10)tl='225'+tl;
+ function demander(b){const L=raw(),H=hor(),nm=String(b.p_nom||'').trim().slice(0,60).replace(/[<>]/g,'');let tl=String(b.p_tel||'').replace(/\D/g,'');if(tl.length===10)tl='225'+tl;
   if(nm.length<2)return{err:'nom'};if(!/^\d{8,15}$/.test(tl))return{err:'tel'};const j=b.p_jour,t=mn(b.p_heure);if(!/^\d{2}:\d{2}$/.test(b.p_heure||''))return{err:'heure'};
   if(!j||j<today()||j>addD(today(),60)||(j===today()&&t<=nowMin()+30))return{err:'date'};
   if(!Array.isArray(b.p_modeles)||!b.p_modeles.length||b.p_modeles.some(m=>!/^REF-\d{3,5}$/.test(m&&m.f||'')))return{err:'modeles'};
   const h=H[dow(j)];if(!h||t<mn(h[0])||t+30>mn(h[1])||(t-mn(h[0]))%30)return{err:'ferme'};
-  if(L.filter(r=>r.tel===tl&&r.statut==='demande').length>=2)return{err:'trop_attente'};if(!libre(L,j,t,30,null))return{err:'pris'};
-  const n=(get(KN,3)|0)+1,ref='RDV-'+String(n).padStart(6,'0');put(KN,n);
-  L.push({ref,nom:nm,tel:tl,modeles:b.p_modeles.slice(0,20).map(m=>({f:m.f,n:String(m.n||m.f).slice(0,60),p:m.p|0})),jour:j,heure:b.p_heure,duree:null,statut:'demande',cree_le:new Date().toISOString()});put(KL,L);
-  return{ref,jour:j,heure:b.p_heure}}
- function confirmer(b){const L=list(),r=L.find(x=>x.ref===b.ref);if(!r)return{err:'introuvable'};if(!/^(demande|confirme)$/.test(r.statut))return{err:'statut'};
+  if(L.filter(r=>r.tel===tl&&vivant(r)).length>=2)return{err:'trop_attente'};if(!libre(L,j,t,30,null))return{err:'pris'};
+  const n=(get(KN,4)|0)+1,ref='RDV-'+String(n).padStart(6,'0'),c=code();put(KN,n);
+  L.push({ref,nom:nm,tel:tl,modeles:b.p_modeles.slice(0,20).map(m=>({f:m.f,n:String(m.n||m.f).slice(0,60),p:m.p|0})),jour:j,heure:b.p_heure,duree:null,statut:'demande',code:c,cree_le:new Date().toISOString()});put(KL,L);
+  return{ref,code:c,jour:j,heure:b.p_heure}}
+ function confirmer(b){const L=raw(),r=L.find(x=>x.ref===b.ref);if(!r)return{err:'introuvable'};if(!(r.statut==='confirme'||vivant(r)))return{err:'statut'};
   const t=mn(b.heure),d=b.duree|0;if(isNaN(t)||d<10||d>480)return{err:'donnees'};if(!b.jour||b.jour<today()||b.jour>addD(today(),90))return{err:'date'};
   if(!libre(L,b.jour,t,d,r.ref))return{err:'occupe'};const ch=b.jour!==r.jour||b.heure!==r.heure;Object.assign(r,{jour:b.jour,heure:b.heure,duree:d,statut:'confirme'});put(KL,L);
   return{ok:true,ref:r.ref,nom:r.nom,tel:r.tel,jour:r.jour,heure:r.heure,duree:d,change:ch}}
- function refuser(b){const L=list(),r=L.find(x=>x.ref===b.ref&&/^(demande|confirme)$/.test(x.statut));if(!r)return{err:'introuvable'};r.statut=r.statut==='confirme'?'annule':'refuse';put(KL,L);
+ function refuser(b){const L=raw(),r=L.find(x=>x.ref===b.ref&&/^(demande|confirme)$/.test(x.statut));if(!r)return{err:'introuvable'};r.statut=r.statut==='confirme'?'annule':'refuse';put(KL,L);
   return{ok:true,ref:r.ref,nom:r.nom,tel:r.tel,jour:r.jour,heure:r.heure,statut:r.statut}}
  function horSet(o){const out={};for(const k in o){const v=o[k];if(!/^[1-7]$/.test(k)||!Array.isArray(v)||v.length!==2||isNaN(mn(v[0]))||isNaN(mn(v[1]))||v[0]>=v[1])return{err:'donnees'};out[k]=[v[0],v[1]]}put(KH,out);return{ok:true,jours:out}}
- return{creneaux,demander,confirmer,refuser,horSet,hor,list,nAtt:()=>list().filter(r=>r.statut==='demande').length}})();
+ return{creneaux,demander,confirmer,refuser,horSet,hor,list,raw,nAtt:()=>raw().filter(vivant).length}})();
 
 (function(){const sbR=sbFn,tk0=sbTok;SYN.verifie=false;
  sbTok=async u=>{try{return await tk0(u)}catch(e){return'apercu'}};
