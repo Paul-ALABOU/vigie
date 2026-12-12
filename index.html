@@ -528,7 +528,11 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 .cat-pts{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
 .cat-pts li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--ink)}
 .cat-pts b{width:30px;height:30px;border-radius:9px;background:var(--primary-soft);display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
-.cat-hero-b{display:flex;gap:10px;flex-wrap:wrap}
+.cat-hero-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.cat-hero-b .btn{min-width:0;white-space:normal;justify-content:center;text-align:center;line-height:1.25}
+.cat-hero-b .btn .ic{flex:0 0 auto}
+.cat-hero-b .cat-go,.cat-hero-b .cat-w{grid-column:1/-1}
+.cat-go.cat-sh{background:#fff;color:var(--primary);border:1.5px solid var(--primary);box-shadow:none}
 .cat-go{font-size:16px;padding:14px 26px;min-height:50px}
 .cat-hero-s{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
 .cat-hero-s a{color:var(--primary);font-weight:600}
@@ -1797,7 +1801,7 @@ function catSan(x){const o={};if(/^[a-z0-9]{12}$/.test(String(x.id||'')))o.id=St
  if(/^https:\/\/paul-alabou\.github\.io\/vigie\/livre\/#c=eu6xveed\/[a-z0-9]{12}$/.test(String(x.u||'')))o.u=String(x.u);return o}
 function catAct(k){const st=k.st,pend=st==='a_payer'||st==='declare'||st==='refuse',v=catVie(k);
  if(v.e!=='valable')return`<div class="cat-st-a"><span class="tag no">${ico('lock')}Verrouillé · supprimé le ${fd(v.sup)}</span>${k.px&&k.px.length?`<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}</div>`;
- return`<div class="cat-st-a">${pend?`<span class="tag ${st==='refuse'?'no':'pend'}">${ST_LBL[st]}${st==='a_payer'&&k.pr?' · '+num(k.pr)+' F':''}</span>`:st==='paye'?'<span class="tag ok">Payé</span>':''}${k.px&&k.px.length?`<button class="btn l s" onclick="closeM();pdfGo(catById('${esc(k.c)}'))">${pend?'Payer ou vérifier':'Parcourir'}</button><button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}${k.u?`<a class="btn l s" href="${esc(k.u)}" target="_blank" rel="noopener">Voir en ligne</a>`:''}</div>`}
+ return`<div class="cat-st-a">${pend?`<span class="tag ${st==='refuse'?'no':'pend'}">${ST_LBL[st]}${st==='a_payer'&&k.pr?' · '+num(k.pr)+' F':''}</span>`:st==='paye'?'<span class="tag ok">Payé</span>':''}${k.px&&k.px.length?`<button class="btn l s" onclick="closeM();pdfGo(catById('${esc(k.c)}'))">${pend?'Payer ou vérifier':'Parcourir'}</button>${pend?'':`<button class="btn s" onclick="catPartage('${esc(k.c)}')">Partager</button>`}<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}${k.u?`<a class="btn l s" href="${esc(k.u)}" target="_blank" rel="noopener">Voir en ligne</a>`:''}</div>`}
 function vDash(){
  const k=kpis(),now=new Date(),mob=matchMedia('(max-width:900px)').matches;
  const recent=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,6);
@@ -2183,10 +2187,19 @@ function catCard(p){const sel=CS.has(p.id),b=catBadges(p);
  <div class="cat-b"><span class="cat-cap">${esc(p.ref)} · ${esc(p.cat)}</span><b class="cat-nm">${esc(p.nom)}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><i class="cat-plus" aria-hidden="true"></i></div></div>`}
 /* aplat de la couleur du produit, comme dans le catalogue envoyé */
 function catTile(img){try{const f=imgInfo(img);if(!f)return;const ph=img.parentElement;ph.style.background=f.tile;ph.classList.toggle('cut',!!f.cut)}catch(e){}}
+/* 1.28.1 : boutons du haut de « Votre catalogue » */
+function catHeroB(last,lk){const c=last?esc(last.c):'',has=!!(last&&last.px&&last.px.length),P_=[],S=[];
+ if(has&&lk)P_.push(`<button class="btn cat-go" onclick="catEdit('${c}')">${ico('pen')}Modifier mon catalogue</button>`);
+ else if(has){P_.push(`<button class="btn cat-go" onclick="pdfGo(catById('${c}'))">${ico('book')}Parcourir mon catalogue</button>`,`<button class="btn cat-go cat-sh" onclick="catPartage('${c}')">${ico('send')}Partager mon catalogue</button>`);S.push(`<button class="btn l" onclick="catEdit('${c}')">${ico('pen')}Modifier mon catalogue</button>`)}
+ else P_.push(`<button class="btn cat-go" onclick="fPdf()">${ico('book')}Créer mon catalogue</button>`);
+ S.push(`<button class="btn l" onclick="fVitrine()">${ico('store')}Ma vitrine</button>`);if(P().livre)S.push(`<button class="btn l" onclick="ezAffiche()">${ico('qr')}Affiche QR code</button>`);
+ if(S.length%2)S[S.length-1]=S[S.length-1].replace('class="btn l"','class="btn l cat-w"');return P_.join('')+S.join('')}
+/* Partager : ouvre le catalogue tel qu'envoyé, puis directement l'envoi aux clients (ou le paiement s'il reste à débloquer) */
+let CAT_SH=0;function catPartage(c){const k=catById(c);if(!k)return toast('Catalogue introuvable');if(catLocked(k))return pdfGo(k);closeM();CAT_SH=1;Promise.resolve(pdfGo(k)).finally(()=>{CAT_SH=0})}
 function catHero(all){catPurge();const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0],lv=last?catVie(last):null,lk=!!(lv&&lv.e!=='valable');
  return`<section class="card cat-hero"><div class="cat-hero-t"><span class="cat-kick">Votre catalogue ${vx('Touchez le bouton vert. VIGIE fabrique un catalogue avec vos produits, à envoyer sur WhatsApp.')}</span><h2>Un magazine de vos produits, prêt à envoyer</h2>
  <ul class="cat-pts"><li><b>${si('book')}</b>Vos clients le feuillettent comme un magazine</li><li><b>${si('msg')}</b>Ils commandent sur WhatsApp en un geste</li><li><b>${si('lock')}</b>Prix datés et photos à votre nom</li></ul>
- <div class="cat-hero-b">${last&&last.px&&last.px.length?(lk?`<button class="btn cat-go" onclick="catEdit('${esc(last.c)}')">${ico('pen')}Modifier mon catalogue</button>`:`<button class="btn cat-go" onclick="pdfGo(catById('${esc(last.c)}'))">${ico('book')}Parcourir mon catalogue</button><button class="btn l" onclick="catEdit('${esc(last.c)}')">${ico('pen')}Modifier mon catalogue</button>`):`<button class="btn cat-go" onclick="fPdf()">${ico('book')}Créer mon catalogue</button>`}<button class="btn l" onclick="fVitrine()">${ico('store')}Ma vitrine</button>${P().livre?`<button class="btn l" onclick="ezAffiche()">${ico('qr')}Affiche QR code</button>`:''}</div>
+ <div class="cat-hero-b">${catHeroB(last,lk)}</div>
  <p class="cat-hero-s"><span>${w.on?'✓ Filigrane activé':'Photos sans filigrane'} · <a href="#" onclick="event.preventDefault();fWm()">${w.on?'Modifier':'Activer'}</a></span>${last?(lk?`<span class="cat-lk">${si('lock')} Votre catalogue « ${esc(last.t)} » est verrouillé depuis le ${fd(lv.fin)} : vos clients ne peuvent plus l'ouvrir. Il sera supprimé le ${fd(lv.sup)}. Touchez Modifier pour en faire une nouvelle version.</span>`:`<span>Mon catalogue : « ${esc(last.t)} », valable jusqu'au ${fd(lv.fin)}</span>`):''}</p></div>
  <div class="cat-hero-v" aria-hidden="true">${[0,1,2].map(i=>{const p=ph[i];return`<div class="cat-pg cat-pg${i}"><div class="cat-pg-ph">${p?`<img src="${p.photo}" alt="" onload="catTile(this)">`:''}</div><i></i><i></i><span class="cat-pg-btn"></span></div>`}).join('')}</div></section>`}
 function catSelBar(){const n=CS.size,f=catFmt();
@@ -2716,7 +2729,7 @@ async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp;
  const e=q.etat,lk=!!(e&&e.pages_ok<pp);catLog(title,L,{re:PDF_PX?1:0,sr:star.map(p=>p.id),id:q.id||undefined,m:dsp,k:kick,s:withStar?1:0,w:withWm?1:0,vd,pp,st:e?e.statut:undefined,pr:e?e.prix:undefined,po:e?e.pages_ok:undefined});
  let shown=pages;if(lk){const fr=catFree();let j=0;shown=[];try{for(let i=0;i<N;i++){const isP=plan[i].t==='p'&&plan[i].cats;if(isP)j++;shown.push(isP&&j>fr?{blob:await pgLock(pages[i].blob,e.prix),links:[]}:pages[i])}}catch(er){console.error(er);closeM();return toast('Impossible de préparer l\'aperçu sur cet appareil')}}
  const pdf=lk?null:buildPdf(pages,title);PDFD={code:PDFD_C,id:q.id||'',exp:PDFD_EXP,blob:pdf,url:pdf?URL.createObjectURL(pdf):'',name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,items:PDF_IT.sort((a,b)=>a.k-b.k).map(({k,...o})=>o),re:{t:title,k:kick,s:withStar?1:0,w:withWm?1:0,vd,L,d:dsp},pages:shown.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};
- if(lk)PDFD.lock={etat:e,pp,full:pages};BK=0;pdfShow()}
+ if(lk)PDFD.lock={etat:e,pp,full:pages};BK=0;pdfShow();if(CAT_SH){CAT_SH=0;if(PDFD.lock)toast('Débloquez d\'abord votre catalogue : vous pourrez ensuite le partager');else livreGo()}}
 function pdfCanShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})]}))}catch(e){return false}}
 async function pdfShare(){try{ezSent();await navigator.share({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})],title:PDFD.title})}catch(e){if(e&&e.name!=='AbortError')toast('Envoi impossible : enregistrez le PDF puis envoyez-le depuis WhatsApp.')}}
 function pdfImgs(){if(PDFD&&PDFD.lock)return toast('Débloquez d\'abord votre catalogue');CATIMG.forEach(i=>URL.revokeObjectURL(i.url));CATIMG=PDFD.pages.map((p,k)=>{const b=p.blob;return{p:{nom:'Page '+(k+1)},blob:b,url:URL.createObjectURL(b),name:`${slug(PDFD.title)}_page_${String(k+1).padStart(2,'0')}.jpg`}});catPreview()}
@@ -3023,7 +3036,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.28.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.28.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
