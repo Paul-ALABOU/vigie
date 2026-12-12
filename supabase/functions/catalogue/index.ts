@@ -1,4 +1,4 @@
-// VIGIE 1.27 : fonction serveur « catalogue » (1.25 + catalogues payants + mise en page figée)
+// VIGIE 1.28 : fonction serveur « catalogue » (1.25 + catalogues payants + mise en page figée + validité 30 jours)
 // Seule une boutique connectée peut mettre un catalogue en ligne. Le serveur réserve l'identifiant
 // du catalogue au nom de la boutique (et de son numéro vérifié), puis signe l'envoi vers Cloudinary.
 // Le lecteur (livre/) affiche le numéro enregistré ici, jamais celui écrit dans le fichier.
@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
     if (b.action === 'devis') {
       // b.pages : pages d'articles (couverture, sommaire, coups de cœur et dernière page sont offerts)
       const n = Math.floor(Number(b.pages));
-      if (!idOk(b.id) || !(n >= 1 && n <= 40)) return rep({ err: 'donnees' }, 400);
+      // 1.28 : plus de plafond à 20 pages ; plafond technique 120 pages d'articles (un catalogue garde 120 articles au plus)
+      if (!idOk(b.id) || !(n >= 1 && n <= 120)) return rep({ err: 'donnees' }, 400);
       // 1.27 : mise en page (1, 2 ou 4 photos par page), figée par le serveur pour chaque catalogue ; appli 1.26 : sans mise en page
       const dsp = b.disposition === undefined ? null : Number(b.disposition);
       if (dsp !== null && ![1, 2, 4].includes(dsp)) return rep({ err: 'donnees' }, 400);
@@ -81,9 +82,9 @@ Deno.serve(async (req) => {
       return rep({ etats: out });
     }
     if (b.action === 'signer') {
-      // b.id : identifiant tiré par l'appli ; b.pages : nombre total d'images (23 au plus : 20 pages d'articles + 3 ou 4 offertes)
+      // b.id : identifiant tiré par l'appli ; b.pages : nombre total d'images (124 au plus : 120 pages d'articles + 3 ou 4 offertes)
       const n = Math.floor(Number(b.pages));
-      if (!idOk(b.id) || !(n >= 1 && n <= 24)) return rep({ err: 'donnees' }, 400);
+      if (!idOk(b.id) || !(n >= 1 && n <= 124)) return rep({ err: 'donnees' }, 400);
       let { data: ok, error } = await admin.rpc('vg_catalogue_signable', { p_compte: u.id, p_id: b.id, p_total: n });
       if (error) throw error;
       if (!ok) {
@@ -102,6 +103,30 @@ Deno.serve(async (req) => {
       const sig: Record<string, string> = {};
       for (const nm of noms) sig[nm] = await signer({ overwrite: 'false', public_id: `vigie/${b.id}/${nm}`, timestamp: ts }, sec);
       return rep({ cle: key, ts, sig });
+    }
+    if (b.action === 'purger') {
+      // 1.28 : catalogues dont la validité (30 jours) et le verrouillage (3 jours) sont passés : marqués supprimés,
+      // puis leurs pages en ligne effacées chez Cloudinary (si les clés sont posées). Seulement ceux de la boutique connectée.
+      const ids: unknown[] = Array.isArray(b.ids) ? b.ids.slice(0, 30) : [];
+      if (!ids.length || !ids.every(idOk)) return rep({ err: 'donnees' }, 400);
+      const key = Deno.env.get('CLOUDINARY_API_KEY'), sec = Deno.env.get('CLOUDINARY_API_SECRET');
+      const faits: string[] = [];
+      for (const id of ids as string[]) {
+        const { data: ok, error } = await admin.rpc('vg_catalogue_supprimer', { p_compte: u.id, p_id: id });
+        if (error) throw error;
+        if (!ok) continue;
+        faits.push(id);
+        if (key && sec) {
+          const auth = 'Basic ' + btoa(`${key}:${sec}`);
+          for (const t of ['image', 'raw']) {
+            try {
+              await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/resources/${t}/upload?prefix=${encodeURIComponent(`vigie/${id}/`)}`,
+                { method: 'DELETE', headers: { Authorization: auth } });
+            } catch (e) { console.warn('cloudinary', id, t, e); }
+          }
+        }
+      }
+      return rep({ supprimes: faits, pages_effacees: !!(key && sec) });
     }
     if (b.action === 'ancien') {
       // Catalogue publié avant la 1.25 : on l'enregistre seulement si le numéro qu'il porte est celui de la boutique.
