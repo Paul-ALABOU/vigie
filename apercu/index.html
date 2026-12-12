@@ -3579,8 +3579,8 @@ const PISTES={a:{nom:'Banque privée',pk:{paper:'#FAF8F4',ink:'#001F3F',mut:'#6E
  b:{nom:'Maison émeraude',pk:{paper:'#F7F6F2',ink:'#121614',mut:'#6C716D',line:'#E4E1D8',wa:'#0E4D3C'},tiles:['#0E4D3C','#3D6B5C','#8C7444','#1F3B33','#C2A46B','#2F5D50','#5E6B5F','#14614D'],cover:'#0E4D3C',acc:'#E3CFA0',serif:true}};
 function pisteCat(k){const t=PISTES[k];if(!t)return;Object.assign(PK,t.pk);TILES.splice(0,TILES.length,...t.tiles);
  if(t.serif)FONT='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif';
- const cv=cssVar;cssVar=function(n,d){return n==='--primary'?t.cover:cv(n,d)};
- brandTh=function(){return{bg:t.cover,dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}
+ const cv=cssVar;cssVar=function(n,d){return n==='--primary'?(typeof catPal==='function'?catPal().cover:t.cover):cv(n,d)};
+ brandTh=function(){return{bg:(typeof catPal==='function'?catPal().cover:t.cover),dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}
 async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function(){};flush=async function(){};idbWrite=async function(){};regSave=async function(){};dbOK=false;
  /* protections : l'exemple ne touche à aucune vraie boutique de l'appareil ni au serveur */
  try{const SP=Storage.prototype,si=SP.setItem,ri=SP.removeItem,cl=SP.clear,ok=(o,k)=>o!==localStorage||k==='vigie_ca_cache'||k==='vigie_apercu_livre';SP.setItem=function(k,v){if(ok(this,k))return si.call(this,k,v)};SP.removeItem=function(k){if(ok(this,k))return ri.call(this,k)};SP.clear=function(){if(this!==localStorage)return cl.call(this)}}catch(e){}
