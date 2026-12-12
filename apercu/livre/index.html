@@ -195,7 +195,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
    if(Number.isInteger(l.d))return`<a class="hs" href="#" data-go="${l.d}" style="${st}" aria-label="Aller à la page ${l.d+1}"></a>`;return''}).join('');
   return`<div class="page" data-density="${i===0||i===d.pages.length-1?'hard':'soft'}"><img src="${esc(img)}" alt="Page ${i+1}" ${i>2?'loading="lazy"':''}>${hs}</div>`}).join('');
  const fit=()=>{const st=$('stage').getBoundingClientRect(),pw=Math.floor(Math.min(st.width-20,(st.height-10)*W/H));return{w:pw,h:Math.floor(pw*H/W)}};
- let sz=fit();const two=innerWidth>=900&&innerWidth/innerHeight>1.2;if(two){const pw=Math.floor(Math.min(($('stage').clientWidth-40)/2,($('stage').clientHeight-10)*W/H));sz={w:pw,h:Math.floor(pw*H/W)}}
+ $('bar').hidden=false;let sz=fit();const two=innerWidth>=900&&innerWidth/innerHeight>1.2;if(two){const pw=Math.floor(Math.min(($('stage').clientWidth-40)/2,($('stage').clientHeight-10)*W/H));sz={w:pw,h:Math.floor(pw*H/W)}}
  $('load').remove();book.hidden=false;
  const pf=new St.PageFlip(book,{width:sz.w,height:sz.h,size:'fixed',usePortrait:!two,showCover:true,maxShadowOpacity:.55,mobileScrollSupport:false,flippingTime:850,swipeDistance:24,clickEventForward:true,showPageCorners:true});
  pf.loadFromHTML(book.querySelectorAll('.page'));
