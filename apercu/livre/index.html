@@ -100,7 +100,11 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .cartb i[hidden]{display:none}
 .cartb.pop{animation:pop .45s ease-out}
 @keyframes pop{35%{transform:scale(1.2)}}
-.cartgo{position:absolute;left:12px;top:calc(100% - 4px);z-index:16;display:flex;align-items:center;gap:8px;border:1px solid #C2A46B;border-radius:99px;background:#0E4D3C;color:#fff;font:700 14px/1 "Segoe UI",Roboto,Arial,sans-serif;padding:11px 16px;box-shadow:0 12px 26px -10px rgba(0,0,0,.75);cursor:pointer}
+.cartrow{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px 8px}
+.cartrow[hidden]{display:none}
+.cartrow .hint{font-size:13px;color:rgba(255,255,255,.62)}
+.cartrow .hint[hidden]{display:none}
+.cartgo{display:flex;align-items:center;gap:8px;border:1px solid #C2A46B;border-radius:99px;background:#0E4D3C;color:#fff;font:700 14px/1 "Segoe UI",Roboto,Arial,sans-serif;padding:11px 16px;box-shadow:0 12px 26px -10px rgba(0,0,0,.75);cursor:pointer}
 .cartgo[hidden]{display:none}
 .cartgo small{font-weight:600;color:#E9DCC0}
 .page a.hs.add{border-radius:50%}
@@ -139,7 +143,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 </style>
 </head>
 <body>
-<div class="top"><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button></div>
+<div class="top"><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div><div class="cartrow" id="cartrow" hidden><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button><span class="hint" id="carth">Votre panier est vide : touchez + sous un article.</span></div>
 <div class="exp" id="exp" hidden></div>
 <div class="tabs" id="tabs" hidden role="tablist"><button id="t_book" class="on" role="tab" aria-selected="true">📖 Feuilleter</button><button id="t_shop" role="tab" aria-selected="false">🛍️ Boutique</button></div>
 <div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div>
@@ -182,7 +186,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
   e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
  const book=$('book');
- CART.init(d,src,wa,shop);
+ CART.init(d,src,wa,shop);if(CART.items.length)$('tabs').hidden=false;
  book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^p\d{2}\.jpg$/.test(nm))return'';const img=src.local?(/^data:image\/jpeg;base64,/.test(src.imgs[nm]||'')?src.imgs[nm]:''):src.base+nm;
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
@@ -259,7 +263,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function total(){let t=0;cart.forEach((k,f)=>t+=k*by.get(f).p);return t}
  function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(T.t);T.t=setTimeout(()=>e.classList.remove('on'),1600)}
  function paint(f){const n=count(),b=$('cartb'),i=$('cartn');i.textContent=n>99?'99+':n;i.hidden=!n;b.setAttribute('aria-label',n?`Mon panier : ${n} article${n>1?'s':''}`:'Mon panier, vide');
-  $('cartgo').hidden=!n;$('cartgo_t').textContent=n?`${n} article${n>1?'s':''} · ${num(total())} F`:'';
+  $('cartgo').hidden=!n;$('carth').hidden=!!n;$('cartgo_t').textContent=n?`${n} article${n>1?'s':''} · ${num(total())} F`:'';
   document.querySelectorAll('#book a.hs.add').forEach(a=>{const k=cart.get(a.dataset.f)||0;let q=a.querySelector('.hq');if(!k){if(q)q.remove();return}if(!q){q=document.createElement('span');q.className='hq';q.setAttribute('aria-hidden','true');a.appendChild(q)}q.textContent=k});
   subs.forEach(fn=>{try{fn(f)}catch(e){}})}
  function add(f,dn,say){const q=by.get(f);if(!q)return;const n=Math.min(99,Math.max(0,(cart.get(f)||0)+dn));n?cart.set(f,n):cart.delete(f);store();paint(f);
@@ -286,7 +290,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
   on=!!(d.cart&&items.length&&d.pages.some(p=>(p.links||[]).some(l=>typeof l.f==='string'&&by.has(l.f))));
   key='vigie_panier_'+(src.id||'demo');if(!on)return;
-  load();$('cartb').hidden=false;if(tel)$('wa').style.display='none';
+  load();$('cartb').hidden=false;$('cartrow').hidden=false;if(tel)$('wa').style.display='none';
   $('cartb').onclick=view;$('cartgo').onclick=recap;$('sh_x').onclick=close;
   $('sh').addEventListener('click',e=>{if(e.target===$('sh'))return close();const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;k==='recap'?recap():k==='cart'?view():close();return}
    const b=e.target.closest('button[data-f]');if(b)add(b.dataset.f,b.dataset.a==='+'?1:-1,false)});
