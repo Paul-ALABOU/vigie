@@ -1355,6 +1355,7 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .pay-fr{all:unset;cursor:pointer;color:#0E4D3C;text-decoration:underline;font-size:13.5px;font-weight:600}
 body.dark .pay{background:#121a17;color:#F7F6F2}body.dark .pay-h small{color:#AEB8B2}body.dark .pay-n{color:#E3CFA0}
 .dsp-g{display:grid;gap:8px}
+.dsp-auto{cursor:default}
 .dsp-c{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line,#E4E1D8);border-radius:14px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .dsp-c.on{border-color:var(--primary,#0E4D3C);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary,#0E4D3C) 14%,transparent)}
 .dsp-c.off{opacity:.5;cursor:not-allowed}
@@ -2497,9 +2498,26 @@ function dspSel(){const b=pdfBase(),s=val('pd_s');let L=b;if(s==='sel')L=L.filte
 function dspCards(L,cur){const fr=catFree(),mx=catMax(),st=(document.getElementById('pd_star')||{checked:true}).checked;
  return DSP.map(d=>{const star=st&&L.length>4?pdfStar(L).slice(0,d):[],pp=pdfPlan(L,star,d).pp,px=catPrix(pp),trop=pp>mx;
   return`<button type="button" role="radio" aria-checked="${d===cur}" class="dsp-c${d===cur?' on':''}${trop?' off':''}" ${trop?'aria-disabled="true"':''} onclick="dspPick(${d})"><span class="dsp-v dsp-v${d}" aria-hidden="true">${'<i></i>'.repeat(d)}</span><span class="dsp-t"><b>${DSP_LBL[d]}</b><small>${DSP_SUB[d]}</small><small>${pp} page${pp>1?'s':''} d'articles</small></span><span class="dsp-p">${trop?'Trop d\'articles ('+mx+' pages au plus)':px?num(px)+' F':'Gratuit'}</span></button>`}).join('')}
-function dspMaj(){const g=document.getElementById('pd_dg');if(!g)return;const L=dspSel();let cur=dspOf({d:val('pd_d')});g.innerHTML=dspCards(L,cur);
- const on=g.querySelector('.dsp-c.on');if(on&&on.classList.contains('off')){const ok=[...g.querySelectorAll('.dsp-c:not(.off)')].pop();if(ok)ok.click()}}
-function dspPick(d){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d');if(!g||!i)return;const c=g.querySelectorAll('.dsp-c')[DSP.indexOf(d)];if(c&&c.classList.contains('off'))return toast('Trop d\'articles pour cette formule : choisissez moins d\'articles');i.value=d;dspMaj()}
+/* 1.27 : mise en page choisie par VIGIE selon la taille des photos, sans intervention du vendeur.
+   Les photos sont gardées à 900 px au plus (côté le plus long). Grande photo (800 px et plus) : 1 par page ;
+   moyenne (500 px et plus) : 2 par page ; petite : 4 par page. On regarde 8 photos sur 10 (les plus petites
+   comptent), pour qu'aucune page ne montre une photo floue. Si le catalogue dépasse alors la limite de pages,
+   VIGIE met plus de photos par page. */
+const PHDIM=new Map();
+function phDim(u){if(typeof u!=='string'||!u.startsWith('data:image/jpeg;base64,'))return null;const k=u.length+':'+u.slice(-24);if(PHDIM.has(k))return PHDIM.get(k);let r=null;
+ try{let z=u.slice(23,23+24000).replace(/=+$/,'');z=z.slice(0,z.length-z.length%4);const b=atob(z);for(let i=2;i+9<b.length;){if(b.charCodeAt(i)!==255){i++;continue}const m=b.charCodeAt(i+1);
+  if(m>=192&&m<=207&&m!==196&&m!==200&&m!==204){r={h:b.charCodeAt(i+5)*256+b.charCodeAt(i+6),w:b.charCodeAt(i+7)*256+b.charCodeAt(i+8)};break}
+  if(m===216||m===1||(m>=208&&m<=215)){i+=2;continue}i+=2+b.charCodeAt(i+2)*256+b.charCodeAt(i+3)}}catch(e){r=null}
+ if(r&&!(r.w>0&&r.h>0))r=null;PHDIM.set(k,r);if(PHDIM.size>500)PHDIM.delete(PHDIM.keys().next().value);return r}
+function dspTaille(L){const T=L.map(p=>phDim(p.photo)).filter(Boolean).map(d=>Math.max(d.w,d.h)).sort((a,b)=>a-b);if(!T.length)return 4;
+ const t=T[Math.floor(T.length*0.2)];return t>=800?1:t>=500?2:4}
+function dspAuto(L,st){const q=dspTaille(L);for(const d of DSP.filter(d=>d>=q)){const star=st&&L.length>4?pdfStar(L).slice(0,d):[];if(pdfPlan(L,star,d).pp<=catMax())return d}return 4}
+const DSP_WHY={1:'Vos photos sont grandes et nettes : chaque article a sa page.',2:'Vos photos sont de taille moyenne : 2 par page pour qu\'elles restent nettes.',4:'Vos photos sont petites ou nombreuses : 4 par page pour qu\'elles restent nettes.'};
+function dspCard(L){const st=(document.getElementById('pd_star')||{checked:true}).checked,d=dspAuto(L,st),q=dspTaille(L),star=st&&L.length>4?pdfStar(L).slice(0,d):[],pp=pdfPlan(L,star,d).pp,px=catPrix(pp),trop=pp>catMax();
+ const why=d!==q?'Beaucoup d\'articles : VIGIE met '+(d===2?'2':'4')+' photos par page pour rester sous '+catMax()+' pages.':(L.some(p=>phDim(p.photo))?DSP_WHY[d]:'Vos articles n\'ont pas encore de photo : 4 par page.');
+ return{d,html:`<div class="dsp-c on dsp-auto" role="status"><span class="dsp-v dsp-v${d}" aria-hidden="true">${'<i></i>'.repeat(d)}</span><span class="dsp-t"><b>${DSP_LBL[d]}</b><small>${esc(why)}</small><small>${pp} page${pp>1?'s':''} d'articles</small></span><span class="dsp-p">${trop?'Trop d\'articles ('+catMax()+' pages au plus)':px?num(px)+' F':'Gratuit'}</span></div>`}}
+function dspMaj(){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d');if(!g)return;const r=dspCard(dspSel());g.innerHTML=r.html;if(i)i.value=r.d}
+function dspPick(){}
 function fPdf(){setTimeout(catTarFetch,50);const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=b.filter(p=>CS.has(p.id)).length,mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w=wmCfg(),wa=waNum(),nph=b.filter(p=>p.photo).length,nld=b.filter(p=>!p.photo&&p.phr).length,nmq=b.length-nph-nld;
  if(!b.length)return modal(`<h2>Mon catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>Ajoutez d'abord vos produits, avec leur photo et leur prix.</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fProd()">${ico('cam')}Ajouter un produit</button></div>`);
  const n=sel||b.length;
@@ -2510,7 +2528,7 @@ function fPdf(){setTimeout(catTarFetch,50);const b=pdfBase(),cats=[...new Set(b.
  <li class="${wa?'ok':'todo'}"><span class="cs-n">3</span><span class="cs-t"><b>Votre numéro WhatsApp</b><small>${wa?'Les commandes arriveront au '+esc(wa):'Vos clients commanderont à ce numéro'}</small>${accTel()?`<span class="cs-m cs-lock">${si('lock')}<span>Numéro de votre compte : lui seul reçoit les commandes.</span></span>`:''}
  ${accTel()?'':`<div class="f ${wa?'ez-hide':''}" id="pd_waf"><input id="pd_wa" type="tel" inputmode="tel" maxlength="20" aria-label="Votre numéro WhatsApp" placeholder="Ex. 07 07 07 07 07" value="${esc(wa||'')}"></div>`}</span>${wa?si('check'):''}</li>
  </ol>
- <div class="f dsp-f"><span class="lbl" id="pd_dl">Choisissez votre formule</span><input type="hidden" id="pd_d" value="4"><div class="dsp-g" role="radiogroup" aria-labelledby="pd_dl" id="pd_dg">${dspCards(sel?b.filter(p=>CS.has(p.id)):b,4)}</div><span class="hint">${si('lock')} La mise en page ne pourra plus être changée pour ce catalogue. Le prix dépend du nombre de pages d'articles ; jusqu'à ${catFree()} pages, c'est gratuit.</span></div>
+ <div class="f dsp-f"><span class="lbl" id="pd_dl">Mise en page choisie par VIGIE</span><input type="hidden" id="pd_d" value="${dspCard(sel?b.filter(p=>CS.has(p.id)):b).d}"><div class="dsp-g" aria-labelledby="pd_dl" id="pd_dg">${dspCard(sel?b.filter(p=>CS.has(p.id)):b).html}</div><span class="hint">${si('lock')} VIGIE choisit la mise en page selon la taille de vos photos ; elle ne changera plus pour ce catalogue. Le prix dépend du nombre de pages d'articles ; jusqu'à ${catFree()} pages, c'est gratuit.</span></div>
  <button class="btn ez-big ez-go" onclick="pdfGo()">${ico('book')}Créer mon catalogue</button>
  <details class="more ez-more"><summary>${ico('gear')}Changer les options</summary>
  <div class="f"><label for="pd_s">Articles</label><select id="pd_s" onchange="dspMaj()">${sel?`<option value="sel" selected>Ma sélection (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous mes articles (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
