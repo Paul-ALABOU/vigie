@@ -78,6 +78,17 @@ body.n1 [data-min="2"],body.n1 [data-min="3"],body.n2 [data-min="3"]{display:non
 .niv>div.moi{border-color:var(--gold);box-shadow:0 0 0 2px #C2A46B33}
 .lv{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#F3EEDF;color:#7A5F2B}.lv.chef{background:var(--p);color:#fff}.lv.manager{background:#E3EFE9;color:var(--p)}
 .eqf{display:grid;grid-template-columns:1fr 1.4fr .9fr auto;gap:8px;margin-bottom:6px}
+body.n2 [data-max="1"],body.n3 [data-max="1"]{display:none!important}
+.mis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mi{border:1px solid var(--line);border-radius:14px;padding:14px;background:#FBFAF7;min-width:0}
+.mi h3,.sec h3{font:700 16px var(--serif);margin:0 0 4px}.sec h3{margin-top:18px}
+.mi .note{margin:0 0 10px}.mi .eqf{grid-template-columns:1fr 1fr}.mi .eqf button{grid-column:1/-1}
+.mi textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin:2px 0 8px;resize:vertical}
+.bl{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;max-height:220px;overflow:auto}
+.bl button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 12px;border-radius:12px;font-weight:500}
+.bl button.on{border-color:var(--p);box-shadow:0 0 0 2px #0E4D3C22}.bl small{color:var(--mut);white-space:nowrap}
+.hz td:nth-child(n+3){white-space:nowrap}
+@media(max-width:860px){.mis{grid-template-columns:1fr}}
 @media(max-width:860px){.niv{grid-template-columns:1fr}.eqf{grid-template-columns:1fr}}
 body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
 [hidden]{display:none!important}
@@ -91,8 +102,9 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
   <a href="#tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
   <a href="#appareils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span>Appareils</span></a>
   <a href="#vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Vérifications</span><em id="vbadge" hidden></em></a>
+  <a href="#missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Missions</span></a>
   <a href="#comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Comptes</span></a>
-  <a href="#equipe" data-min="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Équipe</span></a>
+  <a href="#equipe" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Équipe</span></a>
  </nav>
  <div class="sp"></div>
  <button class="outb" id="out" hidden>Se déconnecter</button>
@@ -126,13 +138,39 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
    <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
   </div>
   <div class="card sec" id="vcard">
-   <h2>Vérification des numéros <span class="mut" id="vn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
-   <p class="note" style="margin:0 0 10px">Le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
+   <h2>Ouverture des boutiques <span class="mut" id="vn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <p class="note" style="margin:0 0 10px">Valider l'ouverture d'une boutique, c'est vérifier son numéro : le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
    <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro.</p>
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
    <div data-min="2"><h2 style="margin-top:18px">Code de déblocage</h2>
    <p class="note" style="margin:0 0 10px">Pour un commerçant qui a perdu sa clé de secours et n'a pas d'empreinte. <b>Donnez-le seulement en réponse à un message WhatsApp reçu depuis le numéro de la boutique</b>, jamais à un autre numéro. Valable 30 minutes, une seule fois.</p>
    <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button class="l" id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div></div>
+  </div>
+  <div class="card sec" id="missions">
+   <h2>Missions auprès des boutiques</h2>
+   <div class="mis">
+    <div class="mi"><h3>Commande pour un client</h3>
+     <p class="note">Choisissez la boutique, notez le client, puis passez la commande avec lui dans le catalogue. Le message WhatsApp part vers la boutique avec le nom du client et une référence.</p>
+     <input id="mbq" placeholder="Boutique : nom ou numéro" style="margin-bottom:8px">
+     <div id="mbl" class="bl"></div>
+     <div class="eqf"><input id="mcn" placeholder="Nom du client" maxlength="60"><input id="mct" inputmode="tel" placeholder="Téléphone du client (facultatif)"><button id="mco">Ouvrir le catalogue de la boutique</button></div>
+     <div id="mcr" class="ok"></div>
+    </div>
+    <div class="mi"><h3>Assistance client</h3>
+     <p class="note">Notez chaque aide apportée à un client ou à une boutique : votre responsable la voit.</p>
+     <div class="eqf"><input id="mab" placeholder="Boutique (facultatif)" maxlength="80"><input id="mac" placeholder="Client" maxlength="60"></div>
+     <select id="mao" style="width:100%;margin-bottom:8px"><option>Connexion ou code oublié</option><option>Commande</option><option>Catalogue</option><option>Paiement</option><option>Installation de l'appli</option><option>Autre</option></select>
+     <textarea id="man" maxlength="500" placeholder="Ce qui a été fait"></textarea>
+     <button id="maa">Enregistrer la fiche</button>
+    </div>
+   </div>
+   <h3>Fiches d'assistance <span class="mut" id="mfn" style="font:500 13px Inter,system-ui,sans-serif"></span></h3>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Boutique</th><th>Client</th><th>Objet</th><th>Note</th></tr></thead><tbody id="mfb"></tbody></table></div>
+   <h3>Vérifier une référence de commande</h3>
+   <p class="note" style="margin:0 0 8px">Une boutique demande si une commande vient bien de VIGIE : entrez la référence écrite dans son message.</p>
+   <div class="tools"><input id="mrf" placeholder="VIGIE-C-…" maxlength="20"><button class="l" id="mrv">Vérifier</button></div><div id="mrr"></div>
+   <div data-max="1"><h3>Mes actions du jour</h3>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Action</th><th>Numéro, client ou référence</th></tr></thead><tbody id="mjb"></tbody></table></div></div>
   </div>
   <div class="card sec" id="comptes">
    <h2>Comptes commerçants</h2>
@@ -140,20 +178,25 @@ body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
    <div class="tw"><table><thead><tr><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
   </div>
-  <div class="card sec" id="equipe" data-min="3">
+  <div class="card sec" id="equipe" data-min="2">
    <h2>Équipe du back office <span class="mut" id="eqn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
    <div class="niv">
-    <div data-r="agent"><b>Agent</b><small>Le travail du jour</small><ul><li>Tableau de bord et appareils</li><li>Liste des comptes (lecture)</li><li>Valider les numéros WhatsApp</li><li class="non">Pas de code de déblocage</li><li class="non">Pas d'export ni de réglages</li></ul></div>
-    <div data-r="manager"><b>Manager</b><small>Tout ce que fait l'agent, plus</small><ul><li>Créer un code de déblocage</li><li>Retirer une vérification</li><li>Exporter les comptes (CSV)</li><li class="non">Pas de réglages ni d'équipe</li></ul></div>
-    <div data-r="chef"><b>Chef d'agence</b><small>Tout, plus</small><ul><li>Numéro WhatsApp de vérification</li><li>Ajouter, changer de niveau ou retirer un membre</li><li>Journal des actions sensibles</li></ul></div>
+    <div data-r="agent"><b>Agent</b><small>Le travail avec les boutiques</small><ul><li>Valider l'ouverture d'une boutique</li><li>Passer une commande pour un client</li><li>Assister un client (fiches)</li><li>Voir ses propres actions</li><li class="non">Pas d'équipe, de code de déblocage ni d'export</li></ul></div>
+    <div data-r="manager"><b>Manager</b><small>Responsable des agents</small><ul><li>Ajouter ou retirer un agent</li><li>Voir les actions et les heures des agents</li><li>Code de déblocage, retrait d'une vérification, export</li><li class="non">Aucun droit sur un manager ou un chef d'agence</li></ul></div>
+    <div data-r="chef"><b>Chef d'agence</b><small>Responsable des managers et des agents</small><ul><li>Ajouter, changer de niveau ou retirer un manager ou un agent</li><li>Voir leurs actions et leurs heures</li><li>Numéro WhatsApp de vérification</li><li class="non">Un autre chef d'agence ne s'ajoute que dans la base</li></ul></div>
    </div>
-   <h2 style="font-size:16px">Ajouter un membre</h2>
-   <div class="eqf"><input id="eqnm" placeholder="Nom (ex. Awa K.)" maxlength="60"><input id="eqem" type="email" placeholder="E-mail du membre"><select id="eqrl"><option value="agent">Agent</option><option value="manager">Manager</option><option value="chef">Chef d'agence</option></select><button id="eqa">Ajouter</button></div>
-   <p class="note" style="margin:0 0 12px">Le membre entre ensuite sur cette page avec « Recevoir un lien de connexion » et son e-mail. Vous ne pouvez pas changer votre propre niveau.</p>
+   <h3>Ajouter un membre</h3>
+   <div class="eqf"><input id="eqnm" placeholder="Nom (ex. Awa K.)" maxlength="60"><input id="eqem" type="email" placeholder="E-mail du membre"><select id="eqrl"><option value="agent">Agent</option></select><button id="eqa">Ajouter</button></div>
+   <p class="note" style="margin:0 0 12px">Le membre entre ensuite sur cette page avec « Recevoir un lien de connexion » et son e-mail. Personne ne peut changer son propre niveau ni toucher un niveau égal ou supérieur au sien.</p>
    <div class="tw"><table><thead><tr><th>Membre</th><th>E-mail</th><th>Niveau</th><th>Ajouté le</th><th>Dernière connexion</th><th></th></tr></thead><tbody id="eqb"></tbody></table></div>
-   <h2 style="margin-top:18px">Journal des actions</h2>
-   <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Action</th><th>Numéro ou membre</th></tr></thead><tbody id="jnb"></tbody></table></div>
-   <p class="note">Validations, codes de déblocage, exports, changements de réglage et d'équipe : 200 dernières actions.</p>
+   <h3>Heures de travail</h3>
+   <div class="tools"><input type="date" id="hj" style="max-width:190px"></div>
+   <div class="tw"><table class="hz"><thead><tr><th>Membre</th><th>Niveau</th><th>Arrivée</th><th>Départ</th><th>Temps sur la page</th><th>Actions</th><th>Dernière action</th><th></th></tr></thead><tbody id="hb"></tbody></table></div>
+   <p class="note">Arrivée : première ouverture de la page ce jour-là. Départ : dernier signal de la page (envoyé toutes les 5 minutes tant qu'elle est ouverte à l'écran). Les heures des actions sont exactes.</p>
+   <h3>Journal des actions</h3>
+   <div class="tools"><select id="jf"><option value="">Toute l'équipe sous ma responsabilité</option></select><input type="date" id="jj" style="max-width:190px"></div>
+   <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Action</th><th>Numéro, client ou membre</th></tr></thead><tbody id="jnb"></tbody></table></div>
+   <p class="note">Vous voyez vos actions et celles des niveaux en dessous du vôtre (300 dernières). Personne ne peut modifier ni effacer le journal ou les heures.</p>
   </div>
  </div>
 </main>
@@ -164,7 +207,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK=null,EXP=0,C=[],I=[],sortK='cree_le',sortD=-1;
 async function req(path,o={}){const r=await fetch(SB.url+path,{method:o.m||(o.json?'POST':'GET'),headers:Object.assign({apikey:SB.key},TOK?{Authorization:'Bearer '+TOK}:{},o.json?{'Content-Type':'application/json'}:{},o.h||{}),body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'});
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){let em=(j&&(j.msg||j.message||j.error_description||j.err))||('Erreur '+r.status);em={niveau:'Votre niveau ne permet pas cette action.',soi:'Vous ne pouvez pas changer votre propre niveau.',email:'Adresse e-mail invalide.',role:'Niveau inconnu.'}[em]||em;const e=new Error(em);e.status=r.status;throw e}return j}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){let em=(j&&(j.msg||j.message||j.error_description||j.err))||('Erreur '+r.status);em={niveau:'Votre niveau ne permet pas cette action.',soi:'Vous ne pouvez pas agir sur votre propre compte.',email:'Adresse e-mail invalide.',role:'Niveau inconnu.',limite:'Limite du jour atteinte : réessayez demain.',client:'Indiquez le client.',boutique:'Boutique introuvable ou retirée.',numero:'Numéro invalide.'}[em]||em;const e=new Error(em);e.status=r.status;throw e}return j}
 async function all(path){let out=[],from=0;for(;;){const part=await req(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+from);out=out.concat(part||[]);if(!part||part.length<1000)break;from+=1000}return out}
 async function link(){const e=$('le'),m=$('em').value.trim();e.textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return e.textContent='Entrez une adresse e-mail.';$('lk').disabled=true;
  try{await req('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{json:{email:m,create_user:false}});$('ln').innerHTML='<b class="ok">✓ Lien envoyé à '+esc(m)+'.</b> Ouvrez l\'e-mail « Your Magic Link » (pensez aux courriers indésirables) et touchez « Log In ». Le lien reste valable 24 heures ; seul le dernier lien demandé fonctionne.'}
@@ -182,8 +225,8 @@ async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));
 async function login(){const e=$('le');e.textContent='';$('go').disabled=true;
  try{const j=await req('/auth/v1/token?grant_type=password',{json:{email:$('em').value.trim(),password:$('pw').value}});$('pw').value='';await enter(j,j.user&&j.user.email)}
  catch(err){e.textContent=err.status===400?'E-mail ou mot de passe incorrect.':err.message}finally{$('go').disabled=false}}
-function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';$('av').textContent=(m||'A').trim().charAt(0).toUpperCase();document.body.classList.remove('anon');setRole().then(load)}
-const rpc=(f,a)=>req('/rest/v1/rpc/'+f,{json:a||{}});
+function show(m){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('who').textContent=m||'';$('av').textContent=(m||'A').trim().charAt(0).toUpperCase();document.body.classList.remove('anon');setRole().then(()=>{pointer();load()})}
+function rpc(f,a){return req('/rest/v1/rpc/'+f,{json:a||{}})}
 const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{9}$/.test(d))d='225'+d;return/^\d{8,15}$/.test(d)?d:null};
 let V=[],VOK={};
 async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp',{p_tel:null}),rpc('admin_verifs'),rpc('admin_verifies')]);V=l||[];VOK={};(ok||[]).forEach(x=>VOK[x.tel]=x.verifie_le);
@@ -193,7 +236,7 @@ async function verifs(){try{const[w,l,ok]=await Promise.all([rpc('admin_whatsapp
   document.querySelectorAll('.vok').forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.i];if(!confirm('Le message WhatsApp vient bien du '+t(x.tel)+' et contient '+x.code+' ?'))return;b.disabled=true;
    try{const r=await rpc('admin_verif_valider',{p_tel:x.tel,p_code:x.code});alert(r?'Numéro vérifié ✓':'Code ou numéro introuvable.');verifs();table()}catch(e){alert(e.message);b.disabled=false}});
  }catch(e){$('vn').textContent='· indisponible (base pas encore en 1.25)';$('vbadge').hidden=true}}
-async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();if(NIV>=3)equipe()}
+async function load(){try{[C,I]=await Promise.all([all('/rest/v1/comptes?select=*&order=cree_le.desc'),all('/rest/v1/installs?select=*&order=dernier.desc')]);await verifs();paint();missions();if(NIV>=2)equipe()}
  catch(err){if(err.status===401){if(!load.r&&await refresh()){load.r=1;await load();load.r=0;return}out();$('le').textContent='Session expirée : reconnectez-vous.'}else alert('Chargement impossible : '+err.message)}}
 const day=d=>new Date(d).toISOString().slice(0,10),ago=n=>Date.now()-n*864e5;
 const nf=n=>Number(n).toLocaleString('fr-FR');
@@ -237,20 +280,55 @@ async function csv(){try{await exportOk()}catch(e){return alert(e.message)}const
 
 let ROLE='chef',NIV=3,EQ=[],JN=[];const RL={agent:'Agent',manager:'Manager',chef:"Chef d'agence"};
 function applyRole(r){ROLE=RL[r]?r:'chef';NIV={agent:1,manager:2,chef:3}[ROLE];document.body.classList.remove('n1','n2','n3');document.body.classList.add('n'+NIV);
- $('rl').textContent=RL[ROLE];$('vw').readOnly=NIV<3;document.querySelectorAll('.niv>div').forEach(d=>d.classList.toggle('moi',d.dataset.r===ROLE));if(NIV>=3)equipe()}
+ $('rl').textContent=RL[ROLE];$('vw').readOnly=NIV<3;document.querySelectorAll('.niv>div').forEach(d=>d.classList.toggle('moi',d.dataset.r===ROLE));$('eqrl').innerHTML=sous().map(r=>`<option value="${r}">${RL[r]}</option>`).join('')}
+const sous=()=>['agent','manager','chef'].slice(0,Math.max(0,NIV-1));
 async function setRole(){let r='chef';try{r=await rpc('admin_role')||'chef'}catch(e){}applyRole(r)}
-const JA={numero_valide:'Numéro validé',verification_retiree:'Vérification retirée',code_deblocage:'Code de déblocage créé',numero_whatsapp:'Numéro WhatsApp changé',export_comptes:'Export des comptes',membre_retire:'Membre retiré'};
+const JA={connexion:'Connexion',commande_client:'Commande pour un client',assistance:'Assistance client',numero_valide:'Ouverture validée (numéro)',verification_retiree:'Vérification retirée',code_deblocage:'Code de déblocage créé',numero_whatsapp:'Numéro WhatsApp changé',export_comptes:'Export des comptes',membre_retire:'Membre retiré'};
 const jact=a=>JA[a]||(a.startsWith('niveau_')?'Niveau changé : '+(RL[a.slice(7)]||a.slice(7)):a.startsWith('membre_ajoute_')?'Membre ajouté ('+(RL[a.slice(14)]||a.slice(14))+')':a);
 const jcib=c=>c&&/^225\d{10}$/.test(c)?c.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):(c||'');
-function paintEq(){const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'jamais';
- const n={agent:0,manager:0,chef:0};EQ.forEach(x=>n[x.role]=(n[x.role]||0)+1);$('eqn').textContent='· '+EQ.length+' membre(s) : '+n.chef+' chef(s) d\'agence, '+n.manager+' manager(s), '+n.agent+' agent(s)';
- $('eqb').innerHTML=EQ.map((x,i)=>{const moi=x.email&&x.email===$('who').textContent;return`<tr><td><b>${esc(x.nom||'—')}</b>${moi?' <span class="mut">(vous)</span>':''}</td><td>${esc(x.email||'')}</td><td>${moi?`<span class="lv ${x.role}">${RL[x.role]}</span>`:`<select data-i="${i}" class="eqr">${['agent','manager','chef'].map(r=>`<option value="${r}"${r===x.role?' selected':''}>${RL[r]}</option>`).join('')}</select>`}</td><td>${fd(x.ajoute_le)}</td><td>${fd(x.vu_le)}</td><td>${moi?'':`<button class="l eqx" data-i="${i}">Retirer</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Aucun membre.</td></tr>';
- $('jnb').innerHTML=JN.map(x=>`<tr><td>${fd(x.quand)}</td><td>${esc(x.par||'')}</td><td>${esc(jact(x.action))}</td><td>${esc(jcib(x.cible))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Aucune action pour l\'instant.</td></tr>';
+const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'jamais';
+const fh=d=>d?new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'—';
+const fm=m=>m?(m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'):'—';
+const today=()=>new Date().toISOString().slice(0,10);
+let HR=[];
+function paintEq(){const n={agent:0,manager:0,chef:0};EQ.forEach(x=>n[x.role]=(n[x.role]||0)+1);
+ $('eqn').textContent='· '+EQ.length+' membre(s) visibles : '+(NIV>=3?n.chef+' chef(s) d\'agence, '+n.manager+' manager(s), ':NIV===2?n.manager+' manager (vous), ':'')+n.agent+' agent(s)';
+ $('eqb').innerHTML=EQ.map((x,i)=>{const moi=x.email&&x.email===$('who').textContent;return`<tr><td><b>${esc(x.nom||'—')}</b>${moi?' <span class="mut">(vous)</span>':''}</td><td>${esc(x.email||'')}</td><td>${x.gerable?`<select data-i="${i}" class="eqr">${sous().map(r=>`<option value="${r}"${r===x.role?' selected':''}>${RL[r]}</option>`).join('')}</select>`:`<span class="lv ${esc(x.role)}">${esc(RL[x.role]||x.role)}</span>`}</td><td>${fd(x.ajoute_le)}</td><td>${fd(x.vu_le)}</td><td>${x.gerable?`<button class="l eqx" data-i="${i}">Retirer</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Aucun membre.</td></tr>';
+ const jf=$('jf').value;$('jf').innerHTML='<option value="">Toute l\'équipe sous ma responsabilité</option>'+EQ.map(x=>`<option value="${esc(x.id)}">${esc(x.nom||x.email)} · ${esc(RL[x.role]||'')}</option>`).join('');$('jf').value=jf;
+ $('jnb').innerHTML=JN.map(x=>`<tr><td>${fd(x.quand)}</td><td>${esc(x.par||'')}${x.par_role?` <span class="lv ${esc(x.par_role)}">${esc(RL[x.par_role]||x.par_role)}</span>`:''}</td><td>${esc(jact(x.action))}</td><td>${esc(jcib(x.cible))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Aucune action pour ce choix.</td></tr>';
+ $('hb').innerHTML=HR.map(x=>`<tr><td><b>${esc(x.nom||'—')}</b></td><td><span class="lv ${esc(x.role)}">${esc(RL[x.role]||x.role)}</span></td><td>${fh(x.arrivee)}</td><td>${fh(x.depart)}</td><td>${fm(x.minutes)}</td><td>${x.actions||0}</td><td>${fh(x.derniere_action)}</td><td><button class="l hzv" data-id="${esc(x.id)}">Voir ses actions</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aucun membre.</td></tr>';
+ document.querySelectorAll('.hzv').forEach(b=>b.onclick=()=>{$('jf').value=b.dataset.id;$('jj').value=$('hj').value;equipe().then(()=>$('jnb').closest('.tw').scrollIntoView({behavior:'smooth',block:'center'}))});
  document.querySelectorAll('.eqr').forEach(s=>s.onchange=async()=>{const x=EQ[+s.dataset.i];if(!confirm('Passer '+(x.nom||x.email)+' au niveau « '+RL[s.value]+' » ?')){s.value=x.role;return}
   try{await eqRole(x.id,s.value);equipe()}catch(e){alert(e.message);s.value=x.role}});
  document.querySelectorAll('.eqx').forEach(b=>b.onclick=async()=>{const x=EQ[+b.dataset.i];if(!confirm('Retirer '+(x.nom||x.email)+' du back office ? Il ne pourra plus entrer.'))return;
   try{await eqOut(x.id);equipe()}catch(e){alert(e.message)}})}
-async function equipe(){try{const[e,j]=await Promise.all([rpc('admin_equipe'),rpc('admin_journal')]);EQ=e||[];JN=j||[];paintEq()}catch(e){$('eqn').textContent='· indisponible (base pas encore en 1.25)'}}
+async function equipe(){if(!$('hj').value)$('hj').value=today();try{const[e,j,h]=await Promise.all([rpc('admin_equipe'),rpc('admin_journal',{p_membre:$('jf').value||null,p_jour:$('jj').value||null}),rpc('admin_heures',{p_jour:$('hj').value})]);EQ=e||[];JN=j||[];HR=h||[];paintEq()}catch(e){$('eqn').textContent='· indisponible (base pas encore en 1.25)'}}
+$('hj').onchange=equipe;$('jf').onchange=equipe;$('jj').onchange=equipe;
+// ---------- missions ----------
+let MB=[],MBS=null,MF=[],MJ=[];
+function paintMis(){$('mbl').innerHTML=MB.map((x,i)=>`<button type="button" data-i="${i}" class="${MBS&&MBS.id===x.id?'on':''}"><span><b>${esc(x.boutique||'Boutique')}</b>${x.verifie?' <span class="ok">✓</span>':''}</span><small>${esc(jcib(x.tel))}</small></button>`).join('')||'<p class="mut" style="margin:0">Aucune boutique trouvée.</p>';
+ document.querySelectorAll('#mbl button').forEach(b=>b.onclick=()=>{MBS=MB[+b.dataset.i];paintMis()});
+ $('mfn').textContent=NIV===1?'· les vôtres':NIV===2?'· les vôtres et celles des agents':'· managers et agents';
+ $('mfb').innerHTML=MF.map(x=>`<tr><td>${fd(x.quand)}</td><td>${esc(x.par||'')}</td><td>${esc(x.boutique||'—')}</td><td>${esc(x.client||'')}</td><td>${esc(x.objet||'')}</td><td>${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucune fiche pour l\'instant.</td></tr>';
+ $('mjb').innerHTML=MJ.map(x=>`<tr><td>${fh(x.quand)}</td><td>${esc(jact(x.action))}</td><td>${esc(jcib(x.cible))}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Aucune action aujourd\'hui.</td></tr>'}
+async function boutiques(){try{MB=await rpc('admin_boutiques',{p_q:$('mbq').value.trim()})||[]}catch(e){MB=[]}paintMis()}
+async function missions(){try{const[b,f,j]=await Promise.all([rpc('admin_boutiques',{p_q:$('mbq').value.trim()}),rpc('admin_assistances'),NIV===1?rpc('admin_journal',{p_membre:null,p_jour:today()}):Promise.resolve([])]);MB=b||[];MF=f||[];MJ=j||[]}catch(e){}paintMis()}
+{let tm;$('mbq').oninput=()=>{clearTimeout(tm);tm=setTimeout(boutiques,300)}}
+function livreUrl(id,nm,t,r){return'https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/'+encodeURIComponent(id)+'&pour='+encodeURIComponent(nm)+(t?'&ptel='+t:'')+'&ref='+encodeURIComponent(r)}
+async function commande(id,nom,tel){return rpc('admin_commande',{p_catalogue:id,p_client:nom,p_tel:tel})}
+$('mco').onclick=async()=>{const nm=$('mcn').value.trim(),t=$('mct').value.replace(/\D/g,'');$('mcr').textContent='';
+ if(!MBS)return alert('Choisissez d\'abord la boutique.');if(!nm)return alert('Indiquez le nom du client.');if(t&&!/^\d{8,15}$/.test(t))return alert('Téléphone du client invalide.');
+ const w=window.open('about:blank','_blank');$('mco').disabled=true;
+ try{const r=await commande(MBS.id,nm,t);const u=livreUrl(MBS.id,nm,t,r);
+  if(w){w.opener=null;w.location.href=u}else location.href=u;$('mcr').textContent='Référence '+r+' · le catalogue de '+(MBS.boutique||'la boutique')+' est ouvert : ajoutez les articles avec le client, puis « Valider mon panier ».';$('mcn').value='';$('mct').value='';missions()}
+ catch(e){if(w)w.close();alert(e.message)}finally{$('mco').disabled=false}};
+$('maa').onclick=async()=>{const c=$('mac').value.trim();if(!c)return alert('Indiquez le client.');$('maa').disabled=true;
+ try{await rpc('admin_assistance',{p_boutique:$('mab').value.trim(),p_client:c,p_objet:$('mao').value,p_note:$('man').value.trim()});$('mac').value='';$('mab').value='';$('man').value='';missions()}catch(e){alert(e.message)}finally{$('maa').disabled=false}};
+$('mrv').onclick=async()=>{const r=$('mrf').value.trim().toUpperCase();$('mrr').innerHTML='';if(!/^VIGIE-C-[0-9A-F]{8}$/.test(r))return $('mrr').innerHTML='<p class="warn">Une référence ressemble à VIGIE-C-1A2B3C4D.</p>';
+ try{const x=(await rpc('admin_commande_verifier',{p_ref:r})||[])[0];$('mrr').innerHTML=x?`<p class="ok">✓ Commande passée par ${esc(x.par)} le ${fd(x.quand)} pour ${esc(x.client)}${x.client_tel?' ('+esc(x.client_tel)+')':''}, boutique ${esc(x.boutique||'')}.</p>`:'<p class="warn">Référence inconnue : cette commande ne vient pas d\'un agent VIGIE.</p>'}catch(e){alert(e.message)}};
+// ---------- heures : signal de présence toutes les 5 minutes ----------
+function pointer(){if(TOK&&!$('app').hidden&&document.visibilityState==='visible')rpc('admin_pointage').catch(()=>{})}
+setInterval(pointer,5*60e3);document.addEventListener('visibilitychange',pointer);
 function eqRole(id,r){return rpc('admin_equipe_role',{p_id:id,p_role:r})}
 function eqOut(id){return rpc('admin_equipe_retirer',{p_id:id})}
 async function invite(m,nm,r){await req('/functions/v1/compte',{json:{action:'equipe_inviter',email:m,nom:nm,role:r}})}

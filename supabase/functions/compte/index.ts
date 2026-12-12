@@ -202,12 +202,15 @@ Deno.serve(async (req) => {
       // Back office : le chef d'agence ajoute un membre de l'équipe par son e-mail (niveau agent, manager ou chef).
       // Le membre entre ensuite avec « Recevoir un lien de connexion » sur la page admin.
       case 'equipe_inviter': {
+        // Chef d'agence : ajoute un manager ou un agent ; Manager : ajoute un agent.
+        // Tout est vérifié par vg_equipe_peut AVANT de créer le compte (niveau, cible, limite du jour).
         const u = await utilisateur(req); if (!u) return err('session', 401);
-        if ((await rpc<number>('vg_admin_niveau', { p_uid: u.id })) < 3) return err('niveau', 403);
         const email = String(b.email || '').trim().toLowerCase();
         const role = String(b.role || '');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120 || email.endsWith('@comptes.vigie.app')) return err('email');
         if (!['agent', 'manager', 'chef'].includes(role)) return err('role');
+        const refus = await rpc<string | null>('vg_equipe_peut', { p_par: u.id, p_email: email, p_role: role });
+        if (refus) return err(refus, refus === 'niveau' ? 403 : refus === 'limite' ? 429 : 400);
         let uid = await rpc<string | null>('vg_uid_email', { p_email: email });
         if (!uid) {
           const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
