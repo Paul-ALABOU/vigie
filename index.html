@@ -1744,7 +1744,7 @@ async function catRefresh(force){const L=(P().cats||[]).filter(k=>k.id&&(k.st===
 
 function bnInd(){const bn=document.getElementById('bnav'),ind=bn&&bn.querySelector('.bn-ind');if(!ind)return;const b=bn.querySelector('button.on'),sv=b&&b.querySelector('svg');
  if(!b||b.classList.contains('bc')||!sv||!bn.getClientRects().length||getComputedStyle(ind).display==='none'){ind.style.opacity=0;return}
- const r0=bn.getBoundingClientRect(),r=sv.getBoundingClientRect(),w=sv.offsetWidth,h=sv.offsetHeight,cx=r.left+r.width/2-r0.left-bn.clientLeft+bn.scrollLeft,cy=r.top+r.height/2-r0.top-bn.clientTop;
+ const r0=bn.getBoundingClientRect(),r=sv.getBoundingClientRect(),w=Math.round(r.width+26),h=Math.round(r.height+8),cx=r.left+r.width/2-r0.left-bn.clientLeft+bn.scrollLeft,cy=r.top+r.height/2-r0.top-bn.clientTop;
  ind.style.width=w+'px';ind.style.height=h+'px';ind.style.transform=`translate(${Math.round(cx-w/2)}px,${Math.round(cy-h/2)}px)`;ind.style.opacity=1}
 addEventListener('resize',()=>{clearTimeout(window._bni);window._bni=setTimeout(bnInd,120)});
 function catMark(x,T,o){x.save();x.globalAlpha=.75;bk(x,o?'Catalogue créé avec VIGIE':(PDFD_C&&/^VC-/.test(PDFD_C)?'Catalogue n° '+PDFD_C+'  ·  ':'')+'VIGIE',BW/2,1908,20,600,T?T.mu:PK.mut,BW-112,'center',1,0,2);x.restore()}
