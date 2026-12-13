@@ -11,6 +11,7 @@
 //        compte test (prive.comptes_test) : débloquer une formule sans Wave, avec le mot de passe choisi par le titulaire ;
 //        demandes au service client (prive.demandes, numéro SC-…) : enregistrées ici avant l'ouverture de WhatsApp,
 //        elles arrivent dans la rubrique « Tâches » du back office.
+// 1.34 : un seul catalogue gratuit par boutique (décidé dans vg_catalogue_devis) ; « tarifs » dit s'il est encore libre.
 // Déploiement : supabase functions deploy catalogue --no-verify-jwt   (la session est vérifiée ici)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -103,7 +104,10 @@ Deno.serve(async (req) => {
       // 1.27 : tarifs à jour (prix par tranche de pages), demandés par l'appli à l'ouverture du catalogue
       const { data: e, error } = await admin.rpc('vg_catalogue_tarifs');
       if (error) throw error;
-      return rep(e);
+      // 1.34 : un seul catalogue gratuit par boutique ; l'appli sait s'il est encore disponible (et lequel l'a pris)
+      const { data: g, error: eg } = await admin.rpc('vg_gratuit_info', { p_compte: u.id });
+      if (eg) throw eg;
+      return rep(e && typeof e === 'object' && !Array.isArray(e) ? { ...(e as Record<string, unknown>), gratuit: g } : e);
     }
     if (b.action === 'declarer') {
       if (!idOk(b.id)) return rep({ err: 'donnees' }, 400);
