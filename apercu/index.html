@@ -4570,5 +4570,14 @@ window.APRDV=(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='v
   if(b.action==='rdv_confirmer')return ok(A.confirmer(b));
   if(b.action==='rdv_refuser')return ok(A.refuser(b))}})();
 </script>
+<script>
+/* aperçu seulement : ?essai=feuilletage ouvre l'écran « Votre catalogue est prêt » avec 7 pages d'exemple, pour vérifier l'affichage sur téléphone */
+(function(){const q=new URLSearchParams(location.search);if(q.get('essai')!=='feuilletage')return;
+ setTimeout(async()=>{try{const lk=document.getElementById('lock');if(lk)lk.style.display='none';if(q.get('big'))document.body.classList.add('big');
+  const pg=(n,c)=>new Promise(r=>{const k=document.createElement('canvas');k.width=600;k.height=850;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,600,850);x.fillStyle='#fff';x.font='bold 64px serif';x.fillText('Page '+n,170,430);k.toBlob(r,'image/jpeg',.8)});
+  const bl=[];for(let i=1;i<=7;i++)bl.push(await pg(i,i%2?'#0E4D3C':'#7a5b2e'));
+  PDFD={code:'VC-000003',id:'',exp:'2026-12-19',blob:new Blob(['x'],{type:'application/pdf'}),url:'blob:x',name:'Catalogue.pdf',title:'Décembre 2026',items:[],pages:bl.map(b=>({blob:b,url:URL.createObjectURL(b),links:[]}))};
+  pdfShow();if(q.get('scroll'))setTimeout(()=>{document.getElementById('modal').scrollTop=+q.get('scroll')},600)}catch(e){document.title='erreur essai : '+e.message}},1800)})();
+</script>
 </body>
 </html>
