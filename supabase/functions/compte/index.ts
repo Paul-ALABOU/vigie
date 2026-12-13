@@ -5,6 +5,7 @@
 // vérification gratuite du numéro par un message WhatsApp envoyé depuis ce numéro ;
 // ajout d'un membre de l'équipe du back office par le chef d'agence ;
 // 1.27 : changement du numéro de la boutique (code actuel + clé de secours, empreinte ou code de déblocage).
+// 1.31 : état du compte (numéro vérifié), horaires d'ouverture et rendez-vous des salons.
 //
 // Secret facultatif (Edge Functions > Secrets) :
 //   GRACE_JUSQU (ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
@@ -287,6 +288,39 @@ Deno.serve(async (req) => {
         }
         await rpc('vg_equipe_ajouter', { p_par: u.id, p_uid: uid, p_role: role, p_nom: String(b.nom || '') });
         return rep({ ok: true });
+      }
+      // 1.31 : état du compte (numéro vérifié par VIGIE, rendez-vous en attente) pour l'appli
+      case 'etat': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        return rep(await rpc('vg_etat', { p_compte: u.id }));
+      }
+      // 1.31 : horaires d'ouverture et rendez-vous des salons (coiffure, couture)
+      case 'horaires': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        return rep(await rpc('vg_horaires', { p_compte: u.id }));
+      }
+      case 'horaires_set': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        if (!b.jours || typeof b.jours !== 'object' || Array.isArray(b.jours)) return err('donnees');
+        const j = await rpc<Record<string, unknown>>('vg_horaires_set', { p_compte: u.id, p_jours: b.jours });
+        return rep(j, j?.err ? 400 : 200);
+      }
+      case 'rdv_liste': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        return rep({ liste: await rpc('vg_rdv_liste', { p_compte: u.id }) });
+      }
+      case 'rdv_confirmer': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        const ref = String(b.ref || ''), jour = String(b.jour || ''), heure = String(b.heure || ''), duree = Math.floor(Number(b.duree));
+        if (!/^RDV-\d{6,}$/.test(ref) || !/^\d{4}-\d{2}-\d{2}$/.test(jour) || !/^\d{2}:\d{2}$/.test(heure) || !(duree >= 10 && duree <= 480)) return err('donnees');
+        const j = await rpc<Record<string, unknown>>('vg_rdv_confirmer', { p_compte: u.id, p_ref: ref, p_jour: jour, p_heure: heure, p_duree: duree });
+        return rep(j, j?.err ? 409 : 200);
+      }
+      case 'rdv_refuser': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        const ref = String(b.ref || ''); if (!/^RDV-\d{6,}$/.test(ref)) return err('donnees');
+        const j = await rpc<Record<string, unknown>>('vg_rdv_refuser', { p_compte: u.id, p_ref: ref });
+        return rep(j, j?.err ? 409 : 200);
       }
       default: return err('action');
     }

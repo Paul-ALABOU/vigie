@@ -410,7 +410,7 @@ function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q|
 async function csv(){try{await exportOk()}catch(e){return alert(e.message)}const k=['boutique','nom','tel','ville','activite','plateforme','version','cree_le','vu_le','nb_produits','nb_catalogues'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const t='﻿'+k.join(';')+'\n'+C.map(x=>k.map(c=>q(x[c])).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='comptes_vigie_'+day(Date.now())+'.csv';a.click()}
 
-const ACT={vetements:'Vêtements',cosmetiques:'Cosmétiques',divers:'Articles divers',restaurant:'Restaurant',coiffure_h:'Coiffure homme',coiffure_f:'Coiffure femme',couture_h:'Couture homme',couture_f:'Couture femme',couture_mixte:'Couture mixte',services:'Prestations de services'};
+const ACT={vetements:'Vêtements',cosmetiques:'Produits de beauté',divers:'Articles divers',restaurant:'Restaurant',coiffure_h:'Coiffure homme',coiffure_f:'Coiffure dame',couture_h:'Couture homme',couture_f:'Couture dame',couture_mixte:'Couture mixte',services:'Prestations de services'};
 let ROLE='chef',NIV=3,EQ=[],JN=[];const RL={agent:'Agent',manager:'Manager',chef:"Chef d'agence"};
 function applyRole(r){ROLE=RL[r]?r:'chef';NIV={agent:1,manager:2,chef:3}[ROLE];document.body.classList.remove('n1','n2','n3');document.body.classList.add('n'+NIV);
  $('rl').textContent=RL[ROLE];$('vw').readOnly=NIV<3;document.querySelectorAll('.niv>div').forEach(d=>d.classList.toggle('moi',d.dataset.r===ROLE));$('eqrl').innerHTML=sous().map(r=>`<option value="${r}">${RL[r]}</option>`).join('')}
