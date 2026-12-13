@@ -1799,6 +1799,8 @@ const catGr=()=>P().gr||{};
 function catGrSet(d,s){if(typeof d!=='boolean')return;const o={d,s:typeof s==='string'&&/^VC-\d{1,9}$/.test(s)?s:''};if(JSON.stringify(o)!==JSON.stringify(P().gr||null)){P().gr=o;save()}}
 const catGrPris=()=>catGr().d===false;
 /* 1.34.1 : catalogues de ce vendeur sur ce téléphone, lus par la visionneuse pour afficher « Revenir à l'application » */
+/* 1.34.4 : lien du catalogue ouvert depuis l'appli : le vendeur voit « Revenir à l'application » */
+function lvMoi(u){u=String(u||'');return u?u+(u.indexOf('#')>=0?'&':'#')+'moi=1':u}
 function catMesIds(){try{if(typeof D!=='object'||!D||typeof P!=='function')return;const p=P();if(!p)return;const ids=(p.cats||[]).map(k=>k.id||String(k.u||'').split('/').pop()).concat(String((p.livre||{}).u||'').split('/').pop()).filter(x=>/^[a-z0-9]{12}$/.test(x));
  let o=[];try{o=JSON.parse(localStorage.getItem('vigie_mes_cats')||'[]');if(!Array.isArray(o))o=[]}catch(_){o=[]}const n=[...new Set(o.filter(x=>/^[a-z0-9]{12}$/.test(x)).concat(ids))].slice(-120);if(JSON.stringify(n)!==JSON.stringify(o))localStorage.setItem('vigie_mes_cats',JSON.stringify(n))}catch(e){}}
 /* 1.34.1 (Paul) : un catalogue gratuit n'a pas de bouton « Modifier » ; seuls les catalogues payants en ont un */
@@ -1933,7 +1935,7 @@ function catSan(x){const o={};if(/^[a-z0-9]{12}$/.test(String(x.id||'')))o.id=St
  if(/^https:\/\/paul-alabou\.github\.io\/vigie\/livre\/#c=eu6xveed\/[a-z0-9]{12}$/.test(String(x.u||'')))o.u=String(x.u);return o}
 function catAct(k){const st=k.st,pend=st==='a_payer'||st==='declare'||st==='refuse',v=catVie(k);
  if(v.e!=='valable')return`<div class="cat-st-a"><span class="tag no">${ico('lock')}Verrouillé · supprimé le ${fd(v.sup)}</span>${k.px&&k.px.length&&!catGratuitK(k)?`<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`:''}</div>`;
- return`<div class="cat-st-a">${pend?`<span class="tag ${st==='refuse'?'no':'pend'}">${ST_LBL[st]}${st==='a_payer'&&k.pr?' · '+num(k.pr)+' F':''}</span>`:st==='paye'?'<span class="tag ok">Payé</span>':''}${k.px&&k.px.length?`<button class="btn l s" onclick="closeM();pdfGo(catById('${esc(k.c)}'))">${pend?'Payer ou vérifier':'Parcourir'}</button>${pend?'':`<button class="btn s" onclick="catPartage('${esc(k.c)}')">Partager</button>`}${catGratuitK(k)?'':`<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`}`:''}${k.u?`<a class="btn l s" href="${esc(k.u)}" target="_blank" rel="noopener">Voir en ligne</a>`:''}${TST.test&&k.id?`<button class="btn l s tst-b" onclick="closeM();tstOuvrir('${esc(k.id)}')">Formule (test)</button>`:''}</div>`}
+ return`<div class="cat-st-a">${pend?`<span class="tag ${st==='refuse'?'no':'pend'}">${ST_LBL[st]}${st==='a_payer'&&k.pr?' · '+num(k.pr)+' F':''}</span>`:st==='paye'?'<span class="tag ok">Payé</span>':''}${k.px&&k.px.length?`<button class="btn l s" onclick="closeM();pdfGo(catById('${esc(k.c)}'))">${pend?'Payer ou vérifier':'Parcourir'}</button>${pend?'':`<button class="btn s" onclick="catPartage('${esc(k.c)}')">Partager</button>`}${catGratuitK(k)?'':`<button class="btn l s" onclick="catEdit('${esc(k.c)}')">Modifier</button>`}`:''}${k.u?`<a class="btn l s" href="${esc(lvMoi(k.u))}" target="_blank" rel="noopener">Voir en ligne</a>`:''}${TST.test&&k.id?`<button class="btn l s tst-b" onclick="closeM();tstOuvrir('${esc(k.id)}')">Formule (test)</button>`:''}</div>`}
 function vDash(){
  const k=kpis(),now=new Date(),mob=matchMedia('(max-width:900px)').matches;
  const recent=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,6);
@@ -2925,7 +2927,7 @@ function fbTurn(dir){if(FB.busy||!PDFD)return;const to=FB.s+dir;if(to<0||to>fbMa
  const done=()=>{leaf.removeEventListener('animationend',done);clearTimeout(tm);FB.s=to;leaf.className='fb-leaf';FB.busy=false;fbDraw()};const tm=setTimeout(done,1100);leaf.addEventListener('animationend',done)}
 function fbMode(){const w=Math.min(innerWidth,900);const two=w>=700;if(two!==FB.two){const p=FB.two?(fbR(FB.s)??fbL(FB.s)??0):FB.s;FB.two=two;FB.s=two?Math.ceil(p/2):p;FB.s=Math.min(FB.s,fbMax())}fbDraw()}
 function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFixed(1).replace('.',','),sh=!PDFD.lock&&pdfCanShare();FB.s=0;FB.busy=false;FB.two=false;
- modal(`<button type="button" class="btn l s fb-ret" style="margin-bottom:10px" onclick="closeM()">‹ Revenir à l'application</button><h2>${PDFD.lock?'Votre catalogue est presque prêt':'Votre catalogue est prêt'}</h2><p class="hint" style="margin-bottom:10px">${N} pages${PDFD.lock?'':' · '+mo+' Mo'}. Feuilletez-le avant de le partager : touchez le bord droit d'une page pour la tourner, ou glissez le doigt.</p>
+ modal(`<button type="button" class="btn l s fb-ret" style="margin-bottom:10px" onclick="closeM()">‹ Retour à l'application</button><h2>${PDFD.lock?'Votre catalogue est presque prêt':'Votre catalogue est prêt'}</h2><p class="hint" style="margin-bottom:10px">${N} pages${PDFD.lock?'':' · '+mo+' Mo'}. Feuilletez-le avant de le partager : touchez le bord droit d'une page pour la tourner, ou glissez le doigt.</p>
  <div class="fb" id="fb"><button class="bk-b" id="fb_prev" aria-label="Page précédente" onclick="fbTurn(-1)">‹</button>
  <div class="fb-book" id="fb_book"><div class="fb-p fb-pl"><img id="fb_L" alt=""></div><div class="fb-p fb-pr"><img id="fb_R" alt=""></div>
  <div class="fb-leaf" id="fb_leaf"><div class="fb-f"><img alt=""><i></i></div><div class="fb-bk"><img alt=""><i></i></div></div><div class="fb-spine"></div></div>
@@ -3198,9 +3200,9 @@ async function livreShare(){const t=livreText(),cover=new File([PDFD.pages[0].bl
  modal(`<h2>Votre catalogue est en ligne ✓ ${vx('Votre catalogue est en ligne. Touchez le gros bouton vert pour l\'envoyer à vos clients sur WhatsApp.')}</h2>
  <p class="hint" style="margin-bottom:12px">Envoyez-le à vos clients : ils tournent les pages, ou choisissent leurs articles dans la boutique, et commandent sur votre WhatsApp.</p>
  ${fs?'<button class="btn ez-big ez-wa" onclick="ezSent();livreShareFiles()">📲 Envoyer à mes clients</button>':`<a class="btn ez-big ez-wa" onclick="ezSent()" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">📲 Envoyer sur WhatsApp</a>`}
- <div class="ez-sec"><a class="btn l" href="${esc(LIVRE.url)}" target="_blank" rel="noopener">👀 Voir mon catalogue</a><button class="btn l" onclick="ezAffiche('${esc(LIVRE.url)}')">🔳 Affiche QR code</button>${fs?`<a class="btn l" onclick="ezSent()" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">🔗 Lien seul</a>`:''}</div>
+ <div class="ez-sec"><a class="btn l" href="${esc(lvMoi(LIVRE.url))}" target="_blank" rel="noopener">👀 Voir mon catalogue</a><button class="btn l" onclick="ezAffiche('${esc(LIVRE.url)}')">🔳 Affiche QR code</button>${fs?`<a class="btn l" onclick="ezSent()" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">🔗 Lien seul</a>`:''}</div>
  <div class="lv-link"><input id="lv_u" readonly value="${esc(LIVRE.url)}" aria-label="Lien du catalogue"><button class="btn l s" onclick="livreCopy()">Copier</button></div>
- <div class="actions" style="margin-top:12px"><button class="btn l" onclick="closeM()">Fermer</button></div>`)}
+ <div class="actions" style="margin-top:12px"><button class="btn l" onclick="closeM()">‹ Retour à l'application</button></div>`)}
 async function livreShareFiles(){const cover=new File([PDFD.pages[0].blob],'Catalogue_'+slug(PDFD.title)+'.jpg',{type:'image/jpeg'});
  try{await navigator.share({files:[cover],text:livreText()})}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : utilisez « Envoyer le lien »')}}
 function livreCopy(){const i=document.getElementById('lv_u');try{navigator.clipboard.writeText(i.value).then(()=>toast('Lien copié'))}catch(e){i.select();document.execCommand('copy');toast('Lien copié')}}
@@ -3211,7 +3213,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.34.3',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.34.4',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
