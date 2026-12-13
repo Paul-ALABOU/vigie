@@ -1452,7 +1452,8 @@ body button.fb-retbar{all:unset;box-sizing:border-box;position:fixed;z-index:60;
 body button.fb-retbar span{font-size:24px;line-height:1;margin-top:-3px}
 body button.fb-retbar:focus-visible{outline:3px solid #C2A46B;outline-offset:2px}
 body:not(:has(.ov.on)) button.fb-retbar{display:none}
-body #modal.fbm{padding-top:72px}
+body.fbon .ov{padding-top:calc(74px + env(safe-area-inset-top))}
+@media (max-width:640px){body.fbon .ov .modal{max-height:calc(100dvh - 74px - env(safe-area-inset-top))}body.big.fbon .ov .modal{max-height:calc((100dvh - 74px - env(safe-area-inset-top)) / 1.14)}}
 </style>
 </head>
 <body class="t-blue">
@@ -2936,8 +2937,8 @@ function fbTurn(dir){if(FB.busy||!PDFD)return;const to=FB.s+dir;if(to<0||to>fbMa
 function fbMode(){const w=Math.min(innerWidth,900);const two=w>=700;if(two!==FB.two){const p=FB.two?(fbR(FB.s)??fbL(FB.s)??0):FB.s;FB.two=two;FB.s=two?Math.ceil(p/2):p;FB.s=Math.min(FB.s,fbMax())}fbDraw()}
 /* 1.34.5 (Paul) : on peut revenir en arrière depuis le catalogue qu'on feuillette, avec le bouton ou le geste « retour » du téléphone */
 /* 1.34.6 : le bouton est posé hors de la fenêtre qui défile (barre fixe en haut de l'écran) : il reste visible même en « texte plus grand » et quand on fait défiler */
-function fbBarOff(){const b=document.getElementById('fbRetBar');if(b)b.remove();const m=document.getElementById('modal');if(m)m.classList.remove('fbm')}
-function fbBarOn(){fbBarOff();const b=document.createElement('button');b.type='button';b.id='fbRetBar';b.className='fb-retbar';b.innerHTML='<span aria-hidden="true">‹</span> Retour à l\'application';b.onclick=fbRet;document.body.appendChild(b);document.getElementById('modal').classList.add('fbm')}
+function fbBarOff(){const b=document.getElementById('fbRetBar');if(b)b.remove();const m=document.getElementById('modal');if(m)m.classList.remove('fbm');document.body.classList.remove('fbon')}
+function fbBarOn(){fbBarOff();const b=document.createElement('button');b.type='button';b.id='fbRetBar';b.className='fb-retbar';b.innerHTML='<span aria-hidden="true">‹</span> Retour à l\'application';b.onclick=fbRet;document.body.appendChild(b);document.getElementById('modal').classList.add('fbm');document.body.classList.add('fbon')}
 let FBH=0;function fbHist(){if(FBH)return;try{history.pushState({vigie:'livre'},'');FBH=1}catch(e){}}
 function fbRet(){const o=document.getElementById('ov');if(FBH){try{history.back()}catch(e){}setTimeout(()=>{if(o.classList.contains('on'))closeM()},450)}else closeM()}
 addEventListener('popstate',()=>{if(!FBH)return;FBH=0;const o=document.getElementById('ov');if(o&&o.classList.contains('on'))closeM()});
