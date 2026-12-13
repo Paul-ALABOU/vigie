@@ -191,7 +191,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .it .pl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px}
 .it .p{font-size:15px;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .p s{font-size:12px;margin-left:4px}
-.it .add{flex:none;margin:0;width:36px;height:36px;padding:0;border-radius:11px;background:#121614;color:#fff;font:700 22px/1 inherit;display:grid;place-items:center;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+.it .add{flex:none;margin:0;width:36px;height:36px;padding:0;border-radius:11px;background:#121614;color:#fff;font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
 .it .add.on{background:#0E4D3C;border-color:#0E4D3C;font-size:17px}
 .it .q{flex:none;margin:0;gap:2px;border-radius:12px;background:#F1F0EB;padding:2px}
 .it .q button{width:32px;height:32px;border-radius:10px;font-size:18px;background:#121614}
@@ -366,7 +366,7 @@ function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
   if(q.x){if(q.img)ph(q.img).then(im=>{if(!im)return;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0)});else draw(cv,q)}
   else pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r;cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));cv.getContext('2d').drawImage(im,x*k,y*k,w*k,h*k,0,0,cv.width,cv.height)});
   return cv}
- function zoom(q){VZ.open(big(q),q.n,CART.num(q.p)+' F'+(q.f?'  ·  Réf. '+q.f:''))}
+ function zoom(q){VZ.open(big(q),q.n,CART.num(q.p)+' F'+(q.f?'  ·  '+q.f:''))}
  function grid(){const L=items.map((q,i)=>[q,i]).filter(([q])=>!cat||q.c===cat);let hx=false;$('grid').innerHTML=L.map(([q,i])=>{let h='';if(q.x&&!hx){hx=true;h=L.some(([z])=>!z.x)?'<h3 class="btq-h">Aussi dans la boutique</h3>':''}return h+card(q,i)}).join('');$('grid').querySelectorAll('.it').forEach(el=>draw(el.querySelector('canvas'),items[+el.dataset.i]))}
  function chips(){$('chips').innerHTML=cats.length>1?['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'Tout'}</button>`).join(''):''}
  CART.onChange(f=>{if(!built)return;$('grid').querySelectorAll('.it').forEach(el=>{const q=items[+el.dataset.i];if(f&&q.f!==f)return;const tmp=document.createElement('div');tmp.innerHTML=card(q,+el.dataset.i);const nw=tmp.firstElementChild;nw.querySelector('canvas').replaceWith(el.querySelector('canvas'));el.replaceWith(nw)})});
