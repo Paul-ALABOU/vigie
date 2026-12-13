@@ -68,6 +68,14 @@ async function utilisateur(req: Request) {
   return data?.user || null;
 }
 
+// 1.32 : niveau de connexion lu dans le jeton déjà vérifié par getUser (aal2 = code de l'appli d'authentification donné)
+function niveauAal(req: Request) {
+  try {
+    const t = (req.headers.get('Authorization') || '').slice(7).split('.')[1] || '';
+    return JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(t.length / 4) * 4, '='))).aal || '';
+  } catch { return ''; }
+}
+
 async function optionsConnexion(uid: string) {
   const liste = await rpc<Array<{ id: string; transports: string[] | null }>>('vg_empreintes', { p_compte: uid });
   if (!liste.length) return null;
@@ -102,7 +110,8 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return err('methode', 405);
   let b: Record<string, any>;
   try { b = await req.json(); } catch { return err('json'); }
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || null;
+  // 1.32 : adresse posée par Cloudflare (le client ne peut pas la changer) ; x-forwarded-for n'est plus lu car sa 1re valeur se falsifie
+  const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || null;
   const nomApp = typeof b.appareil === 'string' ? b.appareil.slice(0, 60) : '';
   try {
     switch (b.action) {
@@ -274,6 +283,8 @@ Deno.serve(async (req) => {
         // Chef d'agence : ajoute un manager ou un agent ; Manager : ajoute un agent.
         // Tout est vérifié par vg_equipe_peut AVANT de créer le compte (niveau, cible, limite du jour).
         const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        // 1.32 : inviter un membre exige la 2e étape du back office (code de l'appli d'authentification)
+        if (niveauAal(req) !== 'aal2') return err('aal2', 403);
         const email = String(b.email || '').trim().toLowerCase();
         const role = String(b.role || '');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120 || email.endsWith('@comptes.vigie.app')) return err('email');
