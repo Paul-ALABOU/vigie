@@ -1447,11 +1447,12 @@ body .cat-grid .cat-card.on .cat-ph{box-shadow:none}
 body .cat-chips>button{background:transparent;color:#6E736F;border:0;padding:9px 16px;font-weight:600;font-size:13.5px;transition:background .15s,color .15s}
 body .cat-chips>button:hover{color:#121614}
 body .cat-chips>button.on{background:#121614;color:#fff;box-shadow:0 6px 14px -6px rgba(18,22,20,.5)}
-/* 1.34.5 (Paul) : « Retour à l'application » bien visible en haut du catalogue qu'on feuillette, et toujours en haut quand on fait défiler */
-body #modal button.fb-ret{all:unset;box-sizing:border-box;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px;padding:13px 16px;border-radius:14px;border:1px solid #C2A46B;background:#0E4D3C;color:#fff;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:0 6px 16px -8px rgba(14,77,60,.6)}
-body #modal button.fb-ret span{font-size:24px;line-height:1;margin-top:-3px}
-body #modal button.fb-ret:focus-visible{outline:3px solid #C2A46B;outline-offset:2px}
-body .ov #modal button.fb-ret{top:-10px}
+/* 1.34.6 (Paul) : « Retour à l'application » en barre fixe en haut de l'écran, au-dessus du catalogue qu'on feuillette */
+body button.fb-retbar{all:unset;box-sizing:border-box;position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(876px,calc(100% - 24px));display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px;border-radius:14px;border:1px solid #C2A46B;background:#0E4D3C;color:#fff;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:0 8px 22px -8px rgba(0,0,0,.55)}
+body button.fb-retbar span{font-size:24px;line-height:1;margin-top:-3px}
+body button.fb-retbar:focus-visible{outline:3px solid #C2A46B;outline-offset:2px}
+body:not(:has(.ov.on)) button.fb-retbar{display:none}
+body #modal.fbm{padding-top:72px}
 </style>
 </head>
 <body class="t-blue">
@@ -2934,11 +2935,14 @@ function fbTurn(dir){if(FB.busy||!PDFD)return;const to=FB.s+dir;if(to<0||to>fbMa
  const done=()=>{leaf.removeEventListener('animationend',done);clearTimeout(tm);FB.s=to;leaf.className='fb-leaf';FB.busy=false;fbDraw()};const tm=setTimeout(done,1100);leaf.addEventListener('animationend',done)}
 function fbMode(){const w=Math.min(innerWidth,900);const two=w>=700;if(two!==FB.two){const p=FB.two?(fbR(FB.s)??fbL(FB.s)??0):FB.s;FB.two=two;FB.s=two?Math.ceil(p/2):p;FB.s=Math.min(FB.s,fbMax())}fbDraw()}
 /* 1.34.5 (Paul) : on peut revenir en arrière depuis le catalogue qu'on feuillette, avec le bouton ou le geste « retour » du téléphone */
+/* 1.34.6 : le bouton est posé hors de la fenêtre qui défile (barre fixe en haut de l'écran) : il reste visible même en « texte plus grand » et quand on fait défiler */
+function fbBarOff(){const b=document.getElementById('fbRetBar');if(b)b.remove();const m=document.getElementById('modal');if(m)m.classList.remove('fbm')}
+function fbBarOn(){fbBarOff();const b=document.createElement('button');b.type='button';b.id='fbRetBar';b.className='fb-retbar';b.innerHTML='<span aria-hidden="true">‹</span> Retour à l\'application';b.onclick=fbRet;document.body.appendChild(b);document.getElementById('modal').classList.add('fbm')}
 let FBH=0;function fbHist(){if(FBH)return;try{history.pushState({vigie:'livre'},'');FBH=1}catch(e){}}
 function fbRet(){const o=document.getElementById('ov');if(FBH){try{history.back()}catch(e){}setTimeout(()=>{if(o.classList.contains('on'))closeM()},450)}else closeM()}
 addEventListener('popstate',()=>{if(!FBH)return;FBH=0;const o=document.getElementById('ov');if(o&&o.classList.contains('on'))closeM()});
 function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFixed(1).replace('.',','),sh=!PDFD.lock&&pdfCanShare();FB.s=0;FB.busy=false;FB.two=false;
- modal(`<button type="button" class="fb-ret" onclick="fbRet()"><span aria-hidden="true">‹</span> Retour à l'application</button><h2>${PDFD.lock?'Votre catalogue est presque prêt':'Votre catalogue est prêt'}</h2><p class="hint" style="margin-bottom:10px">${N} pages${PDFD.lock?'':' · '+mo+' Mo'}. Feuilletez-le avant de le partager : touchez le bord droit d'une page pour la tourner, ou glissez le doigt.</p>
+ modal(`<h2>${PDFD.lock?'Votre catalogue est presque prêt':'Votre catalogue est prêt'}</h2><p class="hint" style="margin-bottom:10px">${N} pages${PDFD.lock?'':' · '+mo+' Mo'}. Feuilletez-le avant de le partager : touchez le bord droit d'une page pour la tourner, ou glissez le doigt.</p>
  <div class="fb" id="fb"><button class="bk-b" id="fb_prev" aria-label="Page précédente" onclick="fbTurn(-1)">‹</button>
  <div class="fb-book" id="fb_book"><div class="fb-p fb-pl"><img id="fb_L" alt=""></div><div class="fb-p fb-pr"><img id="fb_R" alt=""></div>
  <div class="fb-leaf" id="fb_leaf"><div class="fb-f"><img alt=""><i></i></div><div class="fb-bk"><img alt=""><i></i></div></div><div class="fb-spine"></div></div>
@@ -2953,7 +2957,7 @@ function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFix
  bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
  bk.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>40){fbTurn(d<0?1:-1);e.preventDefault()}});
  bk.addEventListener('click',e=>{const r=bk.getBoundingClientRect();fbTurn(e.clientX-r.left>r.width/2?1:-1)});
- fbMode();fbHist()}
+ fbMode();fbHist();fbBarOn()}
 addEventListener('resize',()=>{if(document.getElementById('fb_book'))fbMode()});
 addEventListener('keydown',e=>{if(!document.getElementById('fb_book'))return;if(e.key==='ArrowRight')fbTurn(1);else if(e.key==='ArrowLeft')fbTurn(-1)});
 /* --- vidéo du livre (MP4) --- */
@@ -3224,7 +3228,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.34.5-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.34.6-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3966,9 +3970,9 @@ function doReset(t){const keep=D.prefs;D=t==='demo'?demo():{entreprise:Object.as
 
 /* ================= UTILITAIRES ================= */
 function val(id){const e=document.getElementById(id);return e?e.value:''}
-let _ret=null;function modal(h){document.getElementById('modal').style.maxWidth='';setTimeout(mobEnhance,0);_ret=_ret||document.activeElement;document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on');const f=document.querySelector('#modal input,#modal select');if(f&&innerWidth>900)f.focus()}
+let _ret=null;function modal(h){fbBarOff();document.getElementById('modal').style.maxWidth='';setTimeout(mobEnhance,0);_ret=_ret||document.activeElement;document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on');const f=document.querySelector('#modal input,#modal select');if(f&&innerWidth>900)f.focus()}
 let _mustLink=false;
-function closeM(){if(_mustLink&&CUR&&!CUR.cloud&&document.getElementById('cl_go'))return;_mustLink=false;document.getElementById('ov').classList.remove('on');if(_ret&&_ret.focus&&document.body.contains(_ret))_ret.focus();_ret=null}
+function closeM(){if(_mustLink&&CUR&&!CUR.cloud&&document.getElementById('cl_go'))return;_mustLink=false;fbBarOff();document.getElementById('ov').classList.remove('on');if(_ret&&_ret.focus&&document.body.contains(_ret))_ret.focus();_ret=null}
 document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 function del(col,id){
