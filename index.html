@@ -1266,6 +1266,8 @@ body.mnOn{overflow:hidden}
 .mnIc svg{width:19px;height:19px}
 .mnOut{all:unset;cursor:pointer;margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;border:1.5px solid #0E4D3C;color:#0E4D3C;font-weight:700}
 .mnOut svg{width:18px;height:18px}
+.mnI.mnSC{background:#E6EFEB;margin-bottom:4px}.mnI.mnSC .mnIc{background:#0E4D3C;color:#fff}
+.scCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.scCard>div{flex:1;min-width:160px}.scCard b{display:block;font-size:15px}.scCard small{display:block;color:#6C716D;font-size:12.5px;margin-top:2px}.scIc{width:42px;height:42px;border-radius:50%;background:#E6EFEB;color:#0E4D3C;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.scIc svg{width:20px;height:20px}.set-grid .scCard,.acc-ban+.scCard{margin-top:0}
 </style>
 <style id="v-notif">
 /* 1.26 : notifications */
@@ -1946,6 +1948,7 @@ function vDash(){
   <div class="card"><div class="sec-h"><h3>Ventes récentes</h3><button class="lnk" onclick="go('ventes')">Tout voir ${si('arrow').replace('<svg','<svg width="14" height="14"')}</button></div>${txList(recent,false)}</div>
   ${modesCard(k)}
   ${topCard(k)}
+  ${scCarte()}
  </div></div>`+stockFoot(k.alertes);
 }
 function welcome(){return`<div class="card welcome" style="margin-bottom:14px"><h3>Bienvenue sur VIGIE : 3 étapes pour démarrer</h3><ol><li>Ajoutez vos produits avec leur prix et leur stock actuel.</li><li>Enregistrez chaque vente au moment où elle se fait.</li><li>Notez vos dépenses : loyer, transport, électricité…</li></ol><button class="btn" onclick="fProd()">+ Ajouter mon premier produit</button></div>`}
@@ -3081,7 +3084,7 @@ function vAccueil(){const k=kpis(),e=D.entreprise;
  <div class="dgrid"><div><div>${heroCA(k)}
  <div class="qas">${qa('cart','Vendre','fVente()','main')}${qa('book','Mon catalogue',"go('catalogue')")}${qa('box','Ajouter un produit','fProd()')}${qa('out','Noter une dépense','fDep()')}
  ${qa('img','Mon statut WhatsApp',"go('catalogue');setTimeout(studioGo,60)")}${qa('msg','Commande reçue','fPaste()')}${qa('tag','Mes produits',"go('stocks')")}${qa('chart','Mes chiffres',"go('rapports')")}</div></div>
- <div class="acc-ban">${ezSteps()}${typeof cloudBanner==='function'?cloudBanner():''}${pinBanner()}${statutBanner()}</div>
+ <div class="acc-ban">${ezSteps()}${typeof cloudBanner==='function'?cloudBanner():''}${pinBanner()}${statutBanner()}</div>${scCarte()}
  <div class="card"><div class="sec-h"><h3>Ventes récentes</h3><button class="lnk" onclick="go('ventes')">Tout voir ${si('arrow').replace('<svg','<svg width="14" height="14"')}</button></div>${txList(recent,false)}</div>
  </div><div>
  <div class="card acc-watch"><h3>À surveiller</h3>
@@ -3116,7 +3119,7 @@ const AIDE=[
  ['💾','Ne pas perdre mes données','VIGIE garde vos données sur ce téléphone. Faites une sauvegarde de temps en temps : <b>Menu ☰ → Paramètres → Sauvegarde</b>, et gardez le fichier sur WhatsApp ou par e-mail.',"go('params')",'Ouvrir les paramètres'],
  ['📴','Sans internet ?','Pas de problème : VIGIE marche sans connexion. Internet sert seulement pour envoyer vos images et votre catalogue sur WhatsApp.','',''],
 ];
-function vAide(){return head('Aide','Touchez une question pour voir la réponse.')+`<div class="card aide">${AIDE.map(([e,t,txt,fn,b],i)=>`<details ${i===0?'open':''}><summary>${ico(({'🛒':'cart','📥':'dl','📦':'box','💸':'wallet','📲':'send','📖':'book','💬':'msg','🤝':'users','💾':'lock','📴':'wifioff'})[e]||'help')}${t}</summary><p>${txt}</p>${fn?`<button class="btn s" onclick="${fn}">${b}</button>`:''}</details>`).join('')}</div>`}
+function vAide(){return head('Aide','Touchez une question pour voir la réponse.')+scCarte().replace('margin-top:16px','')+`<div style="height:14px"></div>`+`<div class="card aide">${AIDE.map(([e,t,txt,fn,b],i)=>`<details ${i===0?'open':''}><summary>${ico(({'🛒':'cart','📥':'dl','📦':'box','💸':'wallet','📲':'send','📖':'book','💬':'msg','🤝':'users','💾':'lock','📴':'wifioff'})[e]||'help')}${t}</summary><p>${txt}</p>${fn?`<button class="btn s" onclick="${fn}">${b}</button>`:''}</details>`).join('')}</div>`}
 function simpleVente(edit){if(edit)return;const g=id=>{const e=document.getElementById(id);return e?e.closest('.f'):null};const f=[g('v_date'),g('v_prix'),g('v_cli')].filter(Boolean);if(!f.length)return;
  const d=document.createElement('details');d.id='v_more';d.className='more';d.innerHTML='<summary>Plus d\'options : date, prix négocié, client</summary>';const tot=document.querySelector('#modal .total-box');
  f.forEach(x=>d.appendChild(x));tot.parentNode.insertBefore(d,tot);const md=g('v_mode');if(md)tot.parentNode.insertBefore(md,d);document.querySelectorAll('#modal .row2').forEach(r=>{if(r.children.length===1)r.classList.add('one')})}
@@ -3208,7 +3211,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.34.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.34.2',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3440,7 +3443,7 @@ const scWa=()=>{try{const w=localStorage.getItem('vg_sc_wa');if(/^\d{8,15}$/.tes
 let scCo=()=>!!(CUR&&CUR.cloud);
 const scLab=r=>(SC_RUB.find(x=>x[0]===r)||SC_RUB[5])[1];
 function scOuvrir(){const co=scCo();
- modal(`<h2>${ico('msg')}Service client</h2>
+ modal(`<h2>${ico('msg')}Parler au service client</h2>
  <p class="hint" style="margin-bottom:10px">${co?'Choisissez l\'objet et écrivez votre message. Il est enregistré avec un numéro de suivi, puis WhatsApp s\'ouvre avec le message déjà écrit : il vous reste à appuyer sur Envoyer. <b>Un message écrit directement dans WhatsApp, sans passer par ici, n\'est pas suivi.</b>':'Vous n\'êtes pas connecté à une boutique en ligne : votre message partira sur WhatsApp sans numéro de suivi. Connectez-vous d\'abord pour que VIGIE suive votre demande.'}</p>
  <label for="scR">Objet</label><select id="scR">${SC_RUB.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select>
  <label for="scM" style="display:block;margin-top:8px">Votre message</label><textarea id="scM" rows="4" maxlength="600" oninput="scCpt()" placeholder="Expliquez en quelques mots"></textarea>
@@ -3463,6 +3466,7 @@ function scWaModal(w,txt,ref){const u='https://wa.me/'+w+'?text='+encodeURICompo
  modal(`<h2>${ref?'✓ Demande enregistrée':'Message prêt'}</h2>
  <p class="hint" style="margin-bottom:10px">${ref?`Votre numéro de suivi : <b>${esc(ref)}</b>. VIGIE voit déjà votre demande. Ouvrez WhatsApp et appuyez sur Envoyer : vous pourrez y ajouter une photo ou une capture d'écran. La réponse de VIGIE apparaîtra aussi ici, dans « Mes demandes ».`:'Ce message n\'a pas de numéro de suivi : VIGIE le lira sur WhatsApp seulement.'}</p>
  <div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><a class="btn" id="scWa" href="${esc(u)}" target="_blank" rel="noopener noreferrer" onclick="setTimeout(closeM,400)">${ico('send')}Ouvrir WhatsApp</a></div>`)}
+function scCarte(){return`<div class="card scCard"><span class="scIc">${si('msg')}</span><div><b>Parler au service client</b><small>Une question ou un souci ? Écrivez à VIGIE sur WhatsApp.</small></div><button class="btn s" onclick="scOuvrir()">${ico('send')}Écrire</button></div>`}
 async function scListe(){const L=document.getElementById('scL');if(!L)return;
  try{const a=await sbFn('catalogue',{action:'aides'},await sbTok(true)),l=Array.isArray(a)?a:[];if(!document.getElementById('scL'))return;
   L.innerHTML=l.length?'<h3 style="margin:0 0 6px;font-size:14px">Mes demandes</h3>'+l.slice(0,10).map(x=>`<div class="scD"><span class="scS ${x.statut==='fait'?'fait':x.statut==='en_cours'?'en_cours':''}">${esc(SC_ST[x.statut]||'')}</span><b>${esc(x.ref)}</b> · ${esc(scLab(x.rubrique))}<small class="hint">${x.le?esc(new Date(x.le).toLocaleDateString('fr-FR')):''}</small>${x.reponse?`<div class="scR"><b>Réponse de VIGIE :</b> ${esc(x.reponse)}</div>`:''}</div>`).join(''):''}
@@ -3867,7 +3871,7 @@ function vParams(){
  `<div class="set-grid" style="margin-bottom:16px"><div class="card pf">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<div class="pf-t"><b>${esc(e.nom||'Ma boutique')}</b><span>${esc(CUR?CUR.name:'')}${CUR&&CUR.cloud&&CUR.cloud.tel?' · '+esc(CUR.cloud.tel):''}</span><span>${esc([e.activite||secLbl(e.secteur),e.ville].filter(Boolean).join(' · '))}</span>${pfVerif()}</div><button class="btn l s" onclick="logoutAsk()">Déconnexion</button></div>
  <div class="card hl"><div class="hl-t"><small>Taux de marge du mois</small><b>${tx>=30?'Très bon':tx>=15?'Correct':kk.caM?'À surveiller':'Pas encore de vente'}</b><span>${kk.caM?'Marge '+num(kk.margeM)+' F sur '+num(kk.caM)+' F de ventes':'Il apparaîtra après la première vente du mois.'}</span></div><div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="7"/><circle cx="37" cy="37" r="30" fill="none" stroke="#86EFAC" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC*Math.max(0,Math.min(tx,100))/100} ${RC}"/></svg><b>${tx} %</b></div></div></div>
  <div class="set-grid"><div style="display:grid;gap:16px">
- ${cloudCard()}${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
+ ${scCarte()}${cloudCard()}${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
   ${isStandalone()?'<div class="snap"><span><b>Installée</b> sur cet appareil</span><span class="tag ok">Active</span></div>':`<button class="btn" style="width:100%;justify-content:center;min-height:46px" onclick="installApp()">Installer l'application</button>`}
  </div>
 ${matchMedia("(pointer:fine)").matches?`<div class="card set-sec"><h3>Installer sur un téléphone</h3><span class="hint">Scannez ce code avec l'appareil photo du téléphone, puis touchez « Installer ». Fonctionne sur Android et iPhone.</span><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAIAAACxN37FAAAF7ElEQVR4Xu3dYarkuhWF0eqQYQQykIw/AwlkHhVCfj6bnIOuq+t9rPXbyJK9Ec1uue6v9/v9goq/VBYC/yXQpAg0KQJNikCTItCkCDQpAk2KQJMi0KQINCkCTYpAkyLQpPx1tZq//+0fq+s/41///udnbvQ/5w/hcsKXw66W9tAIv93qIdihSRFoUgSaFIEmRaBJEWhSdrXdpVWrcmhVmc1rrLthL5c2X+/dsPNVzK+8M38Id+brPXe+Xjs0KQJNikCTItCkCDQpAk3KD9R2l877l/O26HyE81XMzWe7KhkfWsL5sPP1rtihSRFoUgSaFIEmRaBJEWhSnqrt/lzuKqTzcurSQ43Vb7/XN7BDkyLQpAg0KQJNikCTItCkCDQp5R563iKviuH5xedffa+cf+AdYIcmRaBJEWhSBJoUgSZFoEl5qrabd1vPmc9h9R31pVVlNu8TL60Ou64mNjd/th9mhyZFoEkRaFIEmhSBJkWgSfmB2u6whHrOQ43VfNhVG/jJYVe+9v1eskOTItCkCDQpAk2KQJMi0KT8er/fqQX9P/N27PX60sZqddJttd4AOzQpAk2KQJMi0KQINCkCTYpAk7I7PjovNedX3tW9l23rathL82FXVsOuLv5O5y/ifIRLdmhSBJoUgSZFoEkRaFIEmpRdbXdp3r98w1fQK6uDmh+zeozzV7ayah4vL56PsHoLdmhSBJoUgSZFoEkRaFIEmpQfqO3m/cud+c8Bzq88v9c3HAP8sHlBNu9qP/zxvB2aFIEmRaBJEWhSBJoUgSZFoEn5gR760rzRXPWU5533amJzq2HnJe6qd5/PYX7lj5i/tfOJ2aFJEWhSBJoUgSZFoEkRaFJ+4I8Gzaulu1LmoRrrvE98yPyJrZZwOOydeZW2+hx9Ptv5BF4vOzQt/slBikCTItCkCDQpAk3K7rTdvF87N7/XQ23Rubu+aX76bGVeb80rs+c89BDs0KQINCkCTYpAkyLQpAg0KbvTdvO6Z14hrcwncOehiV1a9YmrES6dL+388c4nNr/Xal12aFIEmhSBJkWgSRFoUgSaFIEmZXd8dG7eMr5ei5OEqzOH84tXTedqaXPzYVcfz19anWudmy/hzupFXLJDkyLQpAg0KQJNikCTItCk7Gq7w1blrtaZ1z3zT8FXf6n73LwiPPfhU6mXDpNwZ/V+L9mhSRFoUgSaFIEmRaBJEWhSdrXdoYe6njvzKm11fu2Tqzi/17wSXT3GlXkZdz5bOzQpAk2KQJMi0KQINCkCTcqutpv3L+fmDc6q21pdPHf+ZM5LxkvzYVdfK8/vdWf+flfs0KQINCkCTYpAkyLQpAg0KQJNyq6HXpWaT1hNYH7x6scLzyvn8xHmHqp758/2rt6+dP6/BHZoUgSaFIEmRaBJEWhSBJqUH/hb3/OqZfUrg9/QN83NH8Ldr0jOrb5R/6TVQ3iIHZoUgSZFoEkRaFIEmhSBJmVX2/25PHSobd4nrmqs89k+NLFLq9nOJ3Zp9Rjt0KQINCkCTYpAkyLQpAg0KQJNyu6r78NC8SHn32yfe+gr6EvPvYVVu/xH33A82A5NikCTItCkCDQpAk2KQJOyq+0urU73HTpvrFaznd9ufuXKathVdfjbX+VDE7BDkyLQpAg0KQJNikCTItCk/EBtd2nVNz3U4MzPjj0029Ww89Jt1Tw+9HZ++yu7Y4cmRaBJEWhSBJoUgSZFoEl5qrb7BvMi7M58hFVDd2leMt6Zz2FV/M2HPZ/YOTs0KQJNikCTItCkCDQpAk2KQJNS7qHnze6qal2VuHPzzvsbfpzy0urHGlcjzNmhSRFoUgSaFIEmRaBJEWhSnqrtHuq2Vs7nMK/z5qXb67W7+I/ms7pz3q899GzPh7VDkyLQpAg0KQJNikCTItCk/Hq/3/MFnRdGT7jres5nuyrjqs4fwuEIqy7PDk2KQJMi0KQINCkCTYpAk7Kr7eDL2aFJEWhSBJoUgSZFoEkRaFIEmhSBJkWgSRFoUgSaFIEmRaBJEWhS/gPPoT+/wQ1LWAAAAABJRU5ErkJggg==" width="140" height="140" alt="QR code du lien VIGIE" style="border-radius:12px;background:#fff;padding:6px"><div><b>paul-alabou.github.io/vigie</b><br><span class="hint">Ou ouvrez ce lien dans Chrome (Android) ou Safari (iPhone).</span></div></div></div>`:""}
@@ -4334,6 +4338,7 @@ function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementB
  <div class="mnSt ${st?st.className.replace('dbst',''):''}"><i></i>${st?esc(st.title||''):''}</div></div>
  <nav class="mnL" aria-label="Menu">
  ${notifItem()}
+ ${mnIt('msg','Parler au service client','Sur WhatsApp, avec un numéro de suivi','scOuvrir()').replace('class="mnI"','class="mnI mnSC"')}
  <p class="mnG">Ma boutique</p>
  ${rdvMode()?mnIt('cal','Rendez-vous',RDV.n?pl(RDV.n,'demande')+' à confirmer':'Les demandes de vos clients',"go('rdv')"):''}
  ${mnIt('clip','Commandes','Commandes des clients',"go('commandes')")}
@@ -4349,7 +4354,6 @@ function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementB
  ${mnIt('gear','Paramètres','Boutique, sauvegarde, compte',"go('params')")}
  ${mnIt('key','Mon compte','Gérer les comptes de cet appareil','accMenu()')}
  ${mnIt('dl','Récupérer mes données','Depuis l\'ancienne VIGIE','recupGo()')}
- ${mnIt('msg','Service client','Nous écrire sur WhatsApp','scOuvrir()')}
  ${mnIt('help','Aide','Comment faire ?',"go('aide')")}
  ${mnIt('grid',sm?'Mode complet':'Mode simple',sm?'Tous les menus':'Moins de menus',`setSimple(${sm?'false':'true'})`)}
  </nav>
