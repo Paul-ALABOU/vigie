@@ -1400,6 +1400,51 @@ body.dark .pay{background:#121a17;color:#F7F6F2}body.dark .pay-h small{color:#AE
 .cs-px b{color:var(--ink)}
 .cat-st-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .tag.pend{background:#FEF3C7;color:#92400E}.tag.no{background:#FEE2E2;color:#991B1B}
+/* 1.33 : zoom sur la photo d'un article */
+.vz{position:fixed;inset:0;z-index:99999;background:rgba(9,11,10,.95);color:#fff;font-family:inherit;animation:vzIn .18s ease-out}
+@keyframes vzIn{from{opacity:0}to{opacity:1}}
+.vz-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none}
+.vz.z .vz-st{cursor:grab}.vz.z.g .vz-st{cursor:grabbing}
+.vz-img{display:block;max-width:min(92vw,980px);max-height:76vh;width:auto;height:auto;transform-origin:center center;transition:transform .16s ease-out;border-radius:16px;background:#F3F2EE;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);will-change:transform;pointer-events:none;-webkit-user-drag:none}
+.vz.g .vz-img{transition:none}
+.vz-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
+.vz-top>*{pointer-events:auto}
+.vz-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vz-t b{font:600 17px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-t small{font-size:13px;color:#D9C9A0}
+.vz-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.vz-bar{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+.vz-bar button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.vz-bar button:hover,.vz-x:hover{background:rgba(255,255,255,.24)}
+.vz-o{min-width:62px;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.vz-h{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:0 14px;text-align:center;font-size:12px;color:rgba(255,255,255,.66)}
+.vz button:focus-visible{outline:3px solid #C2A46B;outline-offset:2px}
+
+/* 1.33 : cartes d'articles sur le modèle choisi par Paul (vitrine : grande photo sur fond doux, nom, prix, petit bouton), aux couleurs Maison émeraude */
+body .cat-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+@media(max-width:600px){body .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+body .cat-grid .cat-card{background:#fff;border:1px solid #ECE9E1;border-radius:22px;padding:7px;overflow:hidden;box-shadow:0 14px 28px -18px rgba(18,22,20,.35),0 2px 6px rgba(18,22,20,.05);transition:transform .18s,box-shadow .18s,border-color .18s}
+body .cat-grid .cat-card:hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px rgba(18,22,20,.42),0 2px 6px rgba(18,22,20,.06)}
+body .cat-grid .cat-card .cat-ph{aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#F3F2EE;box-shadow:none}
+body .cat-grid .cat-card .cat-ph.cut{background:#F3F2EE!important}
+body .cat-grid .cat-card .cat-ph img{transform:none}
+body .cat-grid .cat-card .cat-ph.cut img{object-fit:contain;padding:10%;mix-blend-mode:multiply}
+body .cat-grid .cat-card.noph .cat-ph,body .cat-grid .cat-card.phld .cat-ph{background:repeating-linear-gradient(135deg,#ECEAE4 0 12px,#F3F2EE 12px 24px)}
+body .cat-grid .cat-card .cat-b{background:transparent;padding:10px 6px 3px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:center;position:relative;flex:1;align-content:start}
+body .cat-grid .cat-card .cat-nm{grid-column:1/-1;font-family:var(--serif);font-weight:600;font-size:15px!important;line-height:1.25;text-transform:none;letter-spacing:-.1px;color:#121614!important;-webkit-line-clamp:2}
+body .cat-grid .cat-card .cat-pr{grid-column:1;margin:0;font-size:14px;font-weight:700;color:#121614;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .cat-grid .cat-card .cat-pr s{font-size:12px}
+body .cat-grid .cat-card .cat-go{all:unset;box-sizing:border-box;grid-column:2;grid-row:2;width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid #E5E2D9;box-shadow:0 4px 10px -3px rgba(18,22,20,.22);display:grid;place-items:center;color:#121614;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+body .cat-grid .cat-card .cat-go:hover{background:#121614;color:#fff;transform:translateX(1px)}
+body .cat-grid .cat-card .cat-go:focus-visible{outline:3px solid #C2A46B;outline-offset:2px}
+body .cat-grid .cat-card .cat-plus,body .cat-grid .cat-card .cat-cap{display:none}
+body .cat-grid .cat-card.on{border-color:#0E4D3C;box-shadow:0 0 0 3px rgba(14,77,60,.2),0 14px 28px -18px rgba(18,22,20,.35)}
+body .cat-grid .cat-card.on .cat-ph{box-shadow:none}
+.cat-ok{position:absolute;left:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:#0E4D3C;color:#fff;display:none;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.cat-card.on .cat-ok{display:grid}
+body .cat-chips>button{background:transparent;color:#6E736F;border:0;padding:9px 16px;font-weight:600;font-size:13.5px;transition:background .15s,color .15s}
+body .cat-chips>button:hover{color:#121614}
+body .cat-chips>button.on{background:#121614;color:#fff;box-shadow:0 6px 14px -6px rgba(18,22,20,.5)}
 </style>
 </head>
 <body class="t-blue">
@@ -2248,12 +2293,43 @@ function catBadges(p){const s=stock(p),b=[];
 /* ===== 1.11.0 : écran Catalogue repensé (modèle « aplats de couleur » fourni par Paul) =====
    La plus-value est le catalogue : il passe en tête, chaque article est présenté comme dans
    le catalogue envoyé (aplat de la couleur du produit, carte blanche, nom en capitales, « + »). */
+/* 1.33 : zoom sur la photo d'un article. Téléphone : pincer, double-toucher, glisser. Ordinateur : molette, double-clic, boutons + et −. */
+const VZ=(()=>{let ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX=0,tapY=0,dX=0,dY=0,moved=false,lastT='';
+ const stg=()=>ov.querySelector('.vz-st');
+ function lim(){const r=stg().getBoundingClientRect(),w=el.offsetWidth*s,h=el.offsetHeight*s,mx=Math.max(0,(w-r.width)/2+24),my=Math.max(0,(h-r.height)/2+24);if(s<=1){tx=0;ty=0;return}tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))}
+ function ap(){if(s<1.01)s=1;lim();el.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;ov.classList.toggle('z',s>1);const o=ov.querySelector('.vz-o');if(o)o.textContent=Math.round(s*100)+' %'}
+ function mid(){const r=stg().getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+ function at(ns,cx,cy){ns=Math.max(1,Math.min(6,ns));const[mx,my]=mid(),px=cx-mx,py=cy-my;tx=px-(px-tx)*ns/s;ty=py-(py-ty)*ns/s;s=ns;ap()}
+ function key(e){if(!ov)return;if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='+'||e.key==='=')at(s*1.5,...mid());else if(e.key==='-')at(s/1.5,...mid())}
+ function close(){if(!ov)return;ov.remove();ov=null;document.removeEventListener('keydown',key,true);document.body.style.overflow=''}
+ function open(media,title,sub){close();el=media;s=1;tx=0;ty=0;P.clear();pin=null;
+  ov=document.createElement('div');ov.className='vz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Photo agrandie');
+  ov.innerHTML='<div class="vz-st"></div><div class="vz-top"><span class="vz-t"><b></b><small></small></span><button class="vz-x" type="button" aria-label="Fermer">×</button></div><div class="vz-bar"><button class="vz-mo" type="button" aria-label="Dézoomer">−</button><span class="vz-o">100 %</span><button class="vz-pl" type="button" aria-label="Zoomer">+</button></div><p class="vz-h">Pincez ou touchez deux fois pour zoomer · sur ordinateur : molette ou double-clic</p>';
+  ov.querySelector('.vz-t b').textContent=title||'';ov.querySelector('.vz-t small').textContent=sub||'';
+  el.classList.add('vz-img');el.draggable=false;const st=stg();st.appendChild(el);document.body.appendChild(ov);document.body.style.overflow='hidden';
+  ov.querySelector('.vz-x').onclick=close;ov.querySelector('.vz-pl').onclick=()=>at(s*1.5,...mid());ov.querySelector('.vz-mo').onclick=()=>at(s/1.5,...mid());
+  document.addEventListener('keydown',key,true);
+  st.addEventListener('wheel',e=>{e.preventDefault();ov.classList.add('g');at(s*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.004),e.clientX,e.clientY);clearTimeout(st._w);st._w=setTimeout(()=>ov&&ov.classList.remove('g'),160)},{passive:false});
+  st.addEventListener('dblclick',e=>{if(lastT==='touch')return;e.preventDefault();at(s>1?1:2.5,e.clientX,e.clientY)});
+  st.addEventListener('pointerdown',e=>{lastT=e.pointerType;try{st.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=false;dX=e.clientX;dY=e.clientY}
+   if(P.size===2){const[a,b]=[...P.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}ov.classList.add('g')});
+  st.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n={x:e.clientX,y:e.clientY};P.set(e.pointerId,n);
+   if(P.size>=2&&pin){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;at(pin.s*d/pin.d,mx,my);tx+=mx-pin.mx;ty+=my-pin.my;pin.mx=mx;pin.my=my;ap();moved=true}
+   else if(P.size===1){const dx=n.x-o.x,dy=n.y-o.y;if(Math.hypot(n.x-dX,n.y-dY)>8)moved=true;if(s>1){tx+=dx;ty+=dy;ap()}}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pin=null;if(P.size)return;ov&&ov.classList.remove('g');
+   if(e.type==='pointerup'&&e.pointerType==='touch'&&!moved){const now=Date.now();if(now-tap<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<40){tap=0;at(s>1?1:2.5,e.clientX,e.clientY)}else{tap=now;tapX=e.clientX;tapY=e.clientY}}
+   else if(e.type==='pointerup'&&!moved&&s===1&&e.target===st&&e.pointerType!=='touch')close()};
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  setTimeout(()=>{try{ov.querySelector('.vz-x').focus()}catch(_){}},30);return ov}
+ return{open,close,_st:()=>({s,tx,ty})}})();
 function catCard(p){const sel=CS.has(p.id),b=catBadges(p);
- return`<div class="cat-card${sel?' on':''}${p.photo?'':p.phr?' phld':' noph'}" role="checkbox" aria-checked="${sel}" aria-label="${esc(p.nom)}" tabindex="0" data-id="${p.id}" onclick="catTog('${p.id}',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();catTog('${p.id}',this)}">
+ return`<div class="cat-card${sel?' on':''}${p.photo?'':p.phr?' phld':' noph'}" role="checkbox" aria-checked="${sel}" aria-label="${esc(p.nom)}" tabindex="0" data-id="${p.id}" onclick="catTog('${p.id}',this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();catTog('${p.id}',this)}">
  <div class="cat-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy" onload="catTile(this)" onerror="catPhErr(this)">`:p.phr?`<span class="cat-ld">${si('cloud')}<small>Photo pas encore arrivée</small></span>`:`<span class="cat-ini">${esc(p.nom.trim().charAt(0).toUpperCase())}</span><button class="cat-addph" onclick="event.stopPropagation();fProd('${p.id}')">+ Photo</button>`}
  ${b.length?`<div class="cat-bdg">${b.map(([c,t])=>`<span class="cat-tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}
- <button class="cat-ed" aria-label="Modifier ${esc(p.nom)}" title="Modifier" onclick="event.stopPropagation();fProd('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button></div>
- <div class="cat-b"><span class="cat-cap">${esc(p.ref)} · ${esc(p.cat)}</span><b class="cat-nm">${esc(p.nom)}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><i class="cat-plus" aria-hidden="true"></i></div></div>`}
+ <button class="cat-ed" aria-label="Modifier ${esc(p.nom)}" title="Modifier" onclick="event.stopPropagation();fProd('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><span class="cat-ok"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+ <div class="cat-b"><b class="cat-nm">${esc(p.nom)}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><button type="button" class="cat-go" aria-label="${p.photo?'Agrandir la photo de ':'Ajouter une photo à '}${esc(p.nom)}" title="${p.photo?'Agrandir la photo':'Ajouter une photo'}" onclick="event.stopPropagation();catZoom('${p.id}')"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`}
+/* 1.33 : la flèche d'un article ouvre sa photo en grand, avec le zoom */
+function catZoom(id){const p=P_(id);if(!p)return;if(!p.photo)return fProd(id);const im=new Image();im.alt=p.nom;im.src=p.photo;VZ.open(im,p.nom,num(pPrix(p))+' F'+(p.ref?'  ·  '+p.ref:''))}
 /* aplat de la couleur du produit, comme dans le catalogue envoyé */
 function catTile(img){try{const f=imgInfo(img);if(!f)return;const ph=img.parentElement;ph.style.background=f.tile;ph.classList.toggle('cut',!!f.cut)}catch(e){}}
 /* 1.28.1 : boutons du haut de « Votre catalogue » */
@@ -2665,6 +2741,8 @@ function imgInfo(img){if(!img)return null;if(IMGINFO.has(img))return IMGINFO.get
  /* aplat : teinte du produit, éclaircie et un peu désaturée */
  const avg=(base[0]+base[1]+base[2])/3,tile=base.map(v=>Math.round(.55*(v*.75+avg*.25)+.45*235));
  const info={cut,tile:`rgb(${tile.join(',')})`,deep:`rgb(${base.map(v=>Math.round(v*.85)).join(',')})`};IMGINFO.set(img,info);return info}
+/* 1.33 : produit détouré posé sur un fond doux et neutre, comme sur le modèle */
+function softTile(img,i){const f=img?imgInfo(img):null;return f&&f.cut?'#F3F2EE':tileCol(img,i)}
 function tileCol(img,i){const f=imgInfo(img);return f?f.tile:TILES[i%TILES.length]}
 function pdfPhoto(x,img,p,X,Y,W,H,r,bgc){x.save();rRect(x,X,Y,W,H,r);x.clip();
  if(img){const f=imgInfo(img);x.fillStyle=bgc||f.tile;x.fillRect(X,Y,W,H);
@@ -2682,24 +2760,24 @@ function pdfBadges(x,p,X,Y,size){let bx=X;catBadges(p).filter(b=>b[1]!=='Rupture
 function waIco(x,cx,cy,r,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=Math.max(2,r*.2);x.beginPath();x.arc(cx,cy,r*.86,Math.PI*.72,Math.PI*2.62);x.lineTo(cx-r*1.02,cy+r*1.02);x.closePath();x.stroke();x.beginPath();x.arc(cx,cy,r*.3,0,7);x.fill();x.restore()}
 function orderBtn(x,X,Y,W,H,u,links,label,T){if(!u)return;const bf=T&&T.dark?'#fff':PK.wa,tf=T&&T.dark?PK.ink:'#fff';x.fillStyle=bf;rRect(x,X,Y,W,H,H/2);x.fill();const fs=Math.max(26,Math.round(H*.4));x.font=`700 ${fs}px ${FONT}`;try{x.letterSpacing='.5px'}catch(e){}const t=label||'Commander',tw=x.measureText(t).width,ir=H*.22,gw=ir*2+14+tw,sx=X+(W-gw)/2;
  waIco(x,sx+ir,Y+H/2,ir,T&&T.dark?PK.wa:'#fff');x.fillStyle=tf;x.textBaseline='middle';x.fillText(t,sx+ir*2+14,Y+H/2+1);x.textBaseline='alphabetic';try{x.letterSpacing='0px'}catch(e){}links.push({r:[X-6,Y-6,W+12,H+12],uri:u})}
-function plusBtn(x,cx,cy,d,u,links,p){if(!u)return;const r=d/2;x.fillStyle=PK.wa;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=Math.max(4,d*.09);x.lineCap='round';const a=r*.42;x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.moveTo(cx,cy-a);x.lineTo(cx,cy+a);x.stroke();x.lineCap='butt';const m=Math.max(16,Math.round(d*.28));links.push({r:[cx-r-m,cy-r-m,d+2*m,d+2*m],uri:u,f:p&&p.ref||''})}
+function plusBtn(x,cx,cy,d,u,links,p){if(!u)return;const r=d/2;x.save();x.shadowColor='rgba(0,0,0,.20)';x.shadowBlur=d*.3;x.shadowOffsetY=d*.1;x.fillStyle=PK.wa;rRect(x,cx-r,cy-r,d,d,d*.3);x.fill();x.restore();x.strokeStyle='#fff';x.lineWidth=Math.max(4,d*.09);x.lineCap='round';const a=r*.42;x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.moveTo(cx,cy-a);x.lineTo(cx,cy+a);x.stroke();x.lineCap='butt';const m=Math.max(16,Math.round(d*.28));links.push({r:[cx-r-m,cy-r-m,d+2*m,d+2*m],uri:u,f:p&&p.ref||''})}
 function priceRow(x,p,X,Y,size,maxW){const promo=pdfPromo(p);x.font=`800 ${size}px ${FONT}`;x.fillStyle=promo?PK.red:PK.ink;const pt=num(pdfPx(p))+' F';x.fillText(pt,X,Y);
  if(promo){const w=x.measureText(pt).width,fs=Math.max(28,Math.round(size*.55));x.font=`500 ${fs}px ${FONT}`;x.fillStyle=PK.mut;const ot=num(p.vente)+' F';if(w+16+x.measureText(ot).width<=maxW){x.fillText(ot,X+w+14,Y);x.fillRect(X+w+12,Y-fs*.34,x.measureText(ot).width+4,2.5)}}}
 /* carte verticale : aplat + photo en haut, bloc blanc épuré en bas (1.12 : textes de 28 px au moins, catégorie retirée) */
-async function cardB(x,p,X,Y,W,H,ph,links,i){const u=waLink(p),img=await photoImg(p),wide=W>700,pad=wide?40:28;
- shadowCard(x,X,Y,W,H,RCAT);x.save();rRect(x,X,Y,W,H,RCAT);x.clip();pdfPhoto(x,img,p,X,Y,W,ph,0,tileCol(img,i));x.fillStyle=PK.card;x.fillRect(X,Y+ph,W,H-ph);x.restore();
- pdfBadges(x,p,X+18,Y+18,wide?26:23);if(u)links.push({r:[X,Y,W,ph],uri:u,ph:1});pdfItem(p,[X,Y,W,ph]);
+async function cardB(x,p,X,Y,W,H,ph,links,i){const u=waLink(p),img=await photoImg(p),wide=W>700,pad=wide?40:28,m=wide?22:16,PX=X+m,PY=Y+m,PW=W-2*m,PH=ph-m;
+ shadowCard(x,X,Y,W,H,RCAT);pdfPhoto(x,img,p,PX,PY,PW,PH,Math.max(14,RCAT-m/2),softTile(img,i));
+ pdfBadges(x,p,PX+16,PY+16,wide?26:23);if(u)links.push({r:[PX,PY,PW,PH],uri:u,ph:1});pdfItem(p,[PX,PY,PW,PH]);
  const ns=wide?44:32,bh=wide?80:66,pz=wide?60:44;let y=Y+ph+pad+ns*.85;
- const nl=bk(x,UP(p.nom),X+pad,y,ns,800,PK.ink,W-pad*2,'left',2,ns*1.16,.5);y+=(nl-1)*ns*1.16+(wide?48:40);
+ const nl=bk(x,p.nom,X+pad,y,ns,700,PK.ink,W-pad*2,'left',2,ns*1.16,0);y+=(nl-1)*ns*1.16+(wide?48:40);
  const sub=wide?[p.desc,p.ref].filter(Boolean).join('  ·  '):(p.desc||p.ref),lim=Y+H-pad-Math.max(bh,pz)-(wide?10:18);if(sub&&y<lim)bk(x,sub,X+pad,y,wide?30:28,500,PK.mut,W-pad*2,'left',wide?Math.max(1,Math.min(2,Math.floor((lim-y)/38)+1)):1,38);
  const pd=wide?bh:72;
  if(wide){priceRow(x,p,X+pad,Y+H-pad-18,62,W-pad*2-pd-24);plusBtn(x,X+W-pad-pd/2,Y+H-pad-pd/2,pd,u,links,p)}
  else{priceRow(x,p,X+pad,Y+H-pad-16,pz,W-pad*2-pd-12);plusBtn(x,X+W-pad-pd/2,Y+H-pad-pd/2,pd,u,links,p)}}
 /* carte horizontale (pages de 2 articles) : grande photo à gauche, texte à droite */
-async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p),pw=Math.round(W*.52),pad=40;
- shadowCard(x,X,Y,W,H,RCAT);x.save();rRect(x,X,Y,W,H,RCAT);x.clip();pdfPhoto(x,img,p,X,Y,pw,H,0,tileCol(img,i));x.fillStyle=PK.card;x.fillRect(X+pw,Y,W-pw,H);x.restore();pdfBadges(x,p,X+18,Y+18,25);if(u)links.push({r:[X,Y,pw,H],uri:u,ph:1});pdfItem(p,[X,Y,pw,H]);
+async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p),pw=Math.round(W*.52),pad=40,m=20,PX=X+m,PY=Y+m,PW=pw-m,PH=H-2*m;
+ shadowCard(x,X,Y,W,H,RCAT);pdfPhoto(x,img,p,PX,PY,PW,PH,Math.max(14,RCAT-m/2),softTile(img,i));pdfBadges(x,p,PX+16,PY+16,25);if(u)links.push({r:[PX,PY,PW,PH],uri:u,ph:1});pdfItem(p,[PX,PY,PW,PH]);
  const tx=X+pw+pad,tw=W-pw-pad*2;let y=Y+pad+40;bk(x,p.ref||'',tx,y,28,700,PK.mut,tw,'left',1,0,2);y+=62;
- const nl=bk(x,UP(p.nom),tx,y,42,800,PK.ink,tw,'left',3,48,.5);y+=nl*48+18;
+ const nl=bk(x,p.nom,tx,y,42,700,PK.ink,tw,'left',3,48,0);y+=nl*48+18;
  if(p.desc)bk(x,p.desc,tx,y,30,500,PK.mut,tw,'left',3,40);
  priceRow(x,p,tx,Y+H-pad-22,56,tw-100);plusBtn(x,tx+tw-40,Y+H-pad-40,80,u,links,p)}
 /* bandeau haut et pied de page, très épurés */
@@ -3118,7 +3196,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.32.1-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.33.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
