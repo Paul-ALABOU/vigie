@@ -3229,7 +3229,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.34.6-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.34.7-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4158,7 +4158,9 @@ function accSection(){if(!CUR)return'';return`<div class="card set-sec" id="seca
  <button class="btn l" style="justify-content:center" onclick="logoutAsk()">${ico('logout')}Déconnexion</button>
  <button class="btn ${CUR.pin?'l':''}" style="justify-content:center" onclick="changePin()">${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</button>
  <button class="btn l" style="justify-content:center" onclick="renameAcc()">Renommer mon compte</button>
- <button class="btn d" style="justify-content:center" onclick="deleteAccAsk()">Supprimer mon compte et ses données</button></div></div>`}
+ <button class="btn d" style="justify-content:center" onclick="deleteAccAsk()">Supprimer mon compte et ses données</button>
+ <a class="btn l" style="justify-content:center;text-decoration:none" href="https://paul-alabou.github.io/vigie/suppression-compte/" target="_blank" rel="noopener">Supprimer aussi mon compte en ligne</a>
+ <span class="hint" style="text-align:center">Numéro, sauvegarde et catalogues gardés en ligne : la demande se fait sur cette page.</span></div></div>`}
 function changePin(){modal(`<h2>${CUR.pin?'Changer mon code PIN':'Ajouter un code PIN'}</h2>
  ${CUR.pin?'<div class="f"><label for="cp_o">Code actuel</label><input id="cp_o" type="password" inputmode="numeric" maxlength="6"></div>':''}
  <div class="row2"><div class="f"><label for="cp_n">Nouveau code (6 chiffres)</label><input id="cp_n" type="password" inputmode="numeric" maxlength="6"></div><div class="f"><label for="cp_n2">Confirmer</label><input id="cp_n2" type="password" inputmode="numeric" maxlength="6"></div></div>
@@ -4179,7 +4181,7 @@ async function doChangePin(){const e=m=>{const x=document.getElementById('cp_e')
   if(btn)btn.disabled=false;return e('Le code n\'a pas pu être enregistré ('+String(err&&err.message||err).slice(0,80)+'). Vos données restent protégées comme avant. Réessayez.')}
  CUR=a;closeM();render(false);toast('Code PIN enregistré : les données du compte sont chiffrées');setTimeout(()=>{if(typeof cloudRequire==='function')cloudRequire()},900)}
 function renameAcc(){modal(`<h2>Renommer mon compte</h2><div class="f"><label for="rn">Nom affiché</label><input id="rn" value="${esc(CUR.name)}"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="(()=>{const v=val('rn').trim();if(!v)return;const a=ACC.list.find(x=>x.id===CUR.id);a.name=v;CUR=a;regSave();closeM();drawNav();render(false);toast('Compte renommé')})()">Enregistrer</button></div>`)}
-function deleteAccAsk(){modal(`<h2>Supprimer le compte « ${esc(CUR.name)} »</h2><p style="margin-bottom:12px">Toutes ses ventes, produits, dépenses et clients seront effacés de cet appareil. Cette action est définitive : téléchargez d'abord une sauvegarde si besoin.</p>
+function deleteAccAsk(){modal(`<h2>Supprimer le compte « ${esc(CUR.name)} »</h2><p style="margin-bottom:12px">Toutes ses ventes, produits, dépenses et clients seront effacés de cet appareil. Cette action est définitive : téléchargez d'abord une sauvegarde si besoin.</p><p class="hint" style="margin-bottom:12px">Pour effacer aussi le compte en ligne (numéro, sauvegarde, catalogues) : <a href="https://paul-alabou.github.io/vigie/suppression-compte/" target="_blank" rel="noopener">page de suppression du compte</a>.</p>
  ${CUR.pin?'<div class="f"><label for="da_p">Code PIN pour confirmer</label><input id="da_p" type="password" inputmode="numeric" maxlength="6"></div>':''}<div class="err" id="da_e"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn d" onclick="deleteAcc()">Supprimer définitivement</button></div>`)}
 async function deleteAcc(){const de=m=>document.getElementById('da_e').textContent=m;if(CUR.pin){let left=lockLeft(CUR);if(left)return de(waitMsg(left));if(!await verifyPin(CUR,val('da_p'))){noteFail(CUR);left=lockLeft(CUR);return de(left?waitMsg(left):'Code incorrect.')}}dropKeys();
