@@ -2279,7 +2279,7 @@ var XLSX=(()=>{
    {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships">${wb.SheetNames.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`},
    ...wb.SheetNames.map((n,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(wb.Sheets[n])}))];
   if(!wb.SheetNames.length)return;
-  const blob=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name||'export.xlsx');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return blob}
+  const blob=zip(files);fileOut(blob,String(name||'export.xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return blob}
  return{utils,writeFile,version:'vigie-1'}})();
 /* ================= CATALOGUE ================= */
 const PH_MAX=350000;
@@ -3211,7 +3211,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.34.2',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.34.3',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3930,7 +3930,10 @@ function backup(){if(!cryptoOK())return dlBackup(JSON.stringify(D,null,1));
  <div class="row2"><div class="f"><label for="bk_p">Mot de passe (8 caractères min.)</label><input id="bk_p" type="password" autocomplete="new-password"></div><div class="f"><label for="bk_p2">Confirmer</label><input id="bk_p2" type="password" autocomplete="new-password"></div></div>
  <label class="trow"><span>Sans mot de passe<small>Déconseillé : le fichier sera lisible par tous</small></span><input type="checkbox" class="tg" id="bk_np" onchange="bk_p.disabled=bk_p2.disabled=this.checked"></label>
  <div class="err" id="bk_e"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="doBackup()">Télécharger</button></div>`)}
-function dlBackup(txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='VIGIE_sauvegarde_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function dlBackup(txt){fileOut(new Blob([txt],{type:'application/json'}),'VIGIE_sauvegarde_'+today()+'.json','application/json')}
+/* 1.34.3 : sur iPhone, un fichier (Excel, sauvegarde) passe par la feuille de partage : « Enregistrer dans Fichiers », WhatsApp, e-mail. Le téléchargement direct d'une appli installée sur iPhone peut ouvrir un aperçu sans retour. */
+function fileOut(blob,name,type){const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};
+ try{if(/iphone|ipad|ipod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const fi=new File([blob],name,{type:type||blob.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[fi]})){navigator.share({files:[fi],title:name}).catch(e=>{if(!e||e.name!=='AbortError')dl()});return}}}catch(e){}dl()}
 async function doBackup(){const e=m=>document.getElementById('bk_e').textContent=m;
  if(document.getElementById('bk_np').checked){dlBackup(JSON.stringify(D,null,1));closeM();return toast('Sauvegarde téléchargée (non protégée)')}
  const p=val('bk_p');if(p.length<8)return e('Le mot de passe doit contenir au moins 8 caractères.');if(p!==val('bk_p2'))return e('Les deux mots de passe sont différents.');
