@@ -2884,9 +2884,9 @@ async function pageFormules(n,N){const T=brandTh(),{c,x}=pdfCanvas(T.bg),links=[
  bk(x,'VIGIE Business le crée avec vos produits, vous l\'envoyez sur WhatsApp et vos clients commandent en un geste.',BW/2,480,32,500,T.mu,BW-160,'center',2,44);
  const X=56,W=BW-112,gap=22,k=Math.max(1,PR.length),rh=Math.min(160,Math.floor((720-gap*(k-1))/k));let y=600;
  PR.forEach((r,i)=>{const top=i===PR.length-1&&PR.length>1;x.fillStyle='#fff';rRect(x,X,y,W,rh,28);x.fill();if(top){x.strokeStyle=c1;x.lineWidth=6;rRect(x,X+3,y+3,W-6,rh-6,26);x.stroke()}
-  const m=y+rh/2;bk(x,'Formule '+r.k,X+40,m-14,28,700,PK.mut,W*.55,'left',1);bk(x,lab(r)+' d\'articles',X+40,m+30,36,800,PK.ink,W*.6,'left',1);
+  const m=y+rh/2;bk(x,'Formule '+r.k,X+40,m-14,28,700,PK.mut,W*.55,'left',1);bk(x,top?lab(r)+' d\'articles':lab(r),X+40,m+30,36,800,PK.ink,W*.6,'left',1);
   bk(x,num(r.px)+' F',X+W-40,top?m+4:m+18,52,800,c1,W*.36,'right',1);if(top)bk(x,'+ onglet Boutique',X+W-40,m+44,24,700,PK.mut,W*.36,'right',1);
-  links.push({r:[X,y,W,rh],uri:frmWa(`Formule ${r.k} (${lab(r)} d'articles, ${num(r.px)} F)`)});y+=rh+gap});
+  links.push({r:[X,y,W,rh],uri:frmWa(`Formule ${r.k} (${lab(r)}${top?' d\'articles':''}, ${num(r.px)} F)`)});y+=rh+gap});
  y+=24;if(F0)bk(x,`Premier catalogue de ${lab(F0)} d'articles offert, une fois par boutique. Chaque catalogue est valable ${CAT_VAL} jours.`,BW/2,y+30,28,500,T.mu,BW-160,'center',2,40);
  y+=130;orderBtn(x,96,y,BW-192,124,frmWa(''),links,'Commander votre catalogue',T);
  bk(x,'Le service client VIGIE vous répond sur WhatsApp : réglez par Wave, puis VIGIE active votre formule après vérification du paiement.',BW/2,y+200,28,500,T.mu,BW-160,'center',3,40);
@@ -3257,7 +3257,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.35.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.35.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
