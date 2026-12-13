@@ -38,6 +38,37 @@ export async function signer(params: Record<string, string>, secret: string) {
   return sha1hex(s + secret);
 }
 
+// 1.32 : effacement des pages Cloudinary d'un catalogue ; vrai seulement si les deux types ont répondu
+async function effacerPages(id: string) {
+  const key = Deno.env.get('CLOUDINARY_API_KEY'), sec = Deno.env.get('CLOUDINARY_API_SECRET');
+  if (!key || !sec) return false;
+  const auth = 'Basic ' + btoa(`${key}:${sec}`);
+  let ok = true;
+  for (const t of ['image', 'raw']) {
+    try {
+      const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/resources/${t}/upload?prefix=${encodeURIComponent(`vigie/${id}/`)}`,
+        { method: 'DELETE', headers: { Authorization: auth } });
+      if (!r.ok) ok = false;
+    } catch (e) { ok = false; console.warn('cloudinary', id, t, e); }
+  }
+  return ok;
+}
+// 1.32 : purge automatique, quelle que soit la boutique : quelques catalogues expirés à chaque passage,
+// même si leur boutique n'ouvre plus jamais l'appli. Un échec remet le catalogue dans la file.
+async function purgeAuto() {
+  try {
+    const { data: ids } = await admin.rpc('vg_purge_lot', { p_n: 3 });
+    for (const id of (ids as string[] | null) || []) {
+      if (!idOk(id)) continue;
+      if (!(await effacerPages(id))) await admin.rpc('vg_purge_rate', { p_id: id });
+    }
+  } catch (e) { console.warn('purge', e); }
+}
+function enFond(p: Promise<unknown>) {
+  const er = (globalThis as any).EdgeRuntime;
+  if (er?.waitUntil) er.waitUntil(p); else p.catch(() => {});
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return rep({ err: 'methode' }, 405);
@@ -54,6 +85,7 @@ Deno.serve(async (req) => {
   }
   try {
     if (b.action === 'devis') {
+      enFond(purgeAuto());
       // b.pages : pages d'articles (couverture, sommaire, coups de cœur et dernière page sont offerts)
       const n = Math.floor(Number(b.pages));
       // 1.28 : plus de plafond à 20 pages ; plafond technique 120 pages d'articles (un catalogue garde 120 articles au plus)
@@ -80,6 +112,7 @@ Deno.serve(async (req) => {
       return rep(e, (e as any)?.err ? 409 : 200);
     }
     if (b.action === 'etat') {
+      enFond(purgeAuto());
       const ids: unknown[] = Array.isArray(b.ids) ? b.ids.slice(0, 30) : [b.id];
       if (!ids.length || !ids.every(idOk)) return rep({ err: 'donnees' }, 400);
       const out: Record<string, unknown> = {};
@@ -166,15 +199,7 @@ Deno.serve(async (req) => {
         if (error) throw error;
         if (!ok) continue;
         faits.push(id);
-        if (key && sec) {
-          const auth = 'Basic ' + btoa(`${key}:${sec}`);
-          for (const t of ['image', 'raw']) {
-            try {
-              await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/resources/${t}/upload?prefix=${encodeURIComponent(`vigie/${id}/`)}`,
-                { method: 'DELETE', headers: { Authorization: auth } });
-            } catch (e) { console.warn('cloudinary', id, t, e); }
-          }
-        }
+        if (await effacerPages(id)) await admin.rpc('vg_pages_effacees', { p_id: id });
       }
       return rep({ supprimes: faits, pages_effacees: !!(key && sec) });
     }

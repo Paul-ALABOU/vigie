@@ -1843,7 +1843,7 @@ function payPanel(){const e=PDFD.lock.etat,w=e.wave,st=e.statut,free=catFree();
 function payRedraw(){const b=document.getElementById('pay_box');if(b&&PDFD&&PDFD.lock)b.outerHTML=payPanel()}
 async function payDeclare(){const bt=document.getElementById('pay_go');if(bt)bt.disabled=true;
  try{const e=await sbFn('catalogue',{action:'declarer',id:PDFD.id,ref:val('pay_ref').trim()},await sbTok(true));PDFD.lock.etat=e;catEtat(e);payRedraw();toast('Merci ! VIGIE vérifie votre paiement.')}
- catch(err){if(bt)bt.disabled=false;toast(err&&err.code==='limite'?'Trop de paiements en attente : patientez qu\'ils soient vérifiés.':'Envoi impossible : vérifiez internet et réessayez.')}}
+ catch(err){if(bt)bt.disabled=false;toast(err&&err.code==='limite'?'Trop de paiements en attente : patientez qu\'ils soient vérifiés.':err&&err.code==='ref_utilisee'?'Cette référence Wave a déjà servi pour un autre catalogue : vérifiez-la dans votre reçu Wave.':'Envoi impossible : vérifiez internet et réessayez.')}}
 async function payCheck(){try{const r=await sbFn('catalogue',{action:'etat',ids:[PDFD.id]},await sbTok(true)),e=r.etats&&r.etats[PDFD.id];if(!e||e.err)throw new Error('etat');PDFD.lock.etat=e;catEtat(e);
   if(e.pages_ok>=PDFD.lock.pp)return payUnlock();payRedraw();toast(e.statut==='declare'?'Pas encore confirmé : VIGIE vérifie la réception.':ST_LBL[e.statut]||'')}
  catch(err){toast('Vérification impossible : vérifiez internet et réessayez.')}}
@@ -3118,7 +3118,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.31.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.32.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
