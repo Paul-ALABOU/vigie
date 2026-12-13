@@ -1882,7 +1882,7 @@ async function catDevis(re,pp,title,dsp){const local=()=>({id:'',serie:(re&&/^CA
  if(PLAY&&catGrPris()&&!(re&&re.id)){modal(`<h2>Catalogue gratuit déjà créé</h2><p class="hint" style="margin-bottom:14px">Dans cette version de l'application, chaque boutique a un catalogue gratuit. Vous pouvez feuilleter, partager et mettre en ligne vos catalogues déjà créés (Mon catalogue).</p><div class="actions"><button class="btn" onclick="closeM()">Compris</button></div>`);return null}
  if(!catOnline()){
   modal(`<h2>Connexion nécessaire</h2><p style="margin-bottom:10px">Pour créer un catalogue, VIGIE vérifie votre formule en ligne : le catalogue gratuit est offert <b>une seule fois</b> par boutique.</p><p class="hint" style="margin-bottom:14px">Allumez internet${CUR&&CUR.cloud?'':' et reliez votre boutique à votre numéro (Paramètres)'}, puis réessayez.</p><div class="actions"><button class="btn" onclick="closeM()">Compris</button></div>`);return null}
- const id=(re&&re.id)||livreId();modal('<h2>Préparation du catalogue…</h2><p class="hint">Numéro de série et prix</p>');
+ const id=(re&&re.id)||livreId();modal(`<h2>Préparation du catalogue…</h2><p class="hint">Numéro de série${PLAY?'':' et prix'}</p>`);
  try{const e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true));catTarSet(e.tarifs);return{id,serie:e.serie,etat:e}}
  catch(err){const e=err&&err.info&&err.info.etat;if(err&&err.code==='en_attente'&&e)return{id,serie:e.serie,etat:e};
   if(err&&err.code==='limite'){closeM();toast('Beaucoup de catalogues créés aujourd\'hui : réessayez demain.');return null}
@@ -2752,7 +2752,7 @@ function fPdf(ed){CED=ed&&ed.px?new Set(ed.px.map(a=>a[0])):null;setTimeout(catT
  <li class="${wa?'ok':'todo'}"><span class="cs-n">3</span><span class="cs-t"><b>Votre numéro WhatsApp</b><small>${wa?'Les commandes arriveront au '+esc(wa):'Vos clients commanderont à ce numéro'}</small>${accTel()?`<span class="cs-m cs-lock">${si('lock')}<span>Numéro de votre compte : lui seul reçoit les commandes.</span></span>`:''}
  ${accTel()?'':`<div class="f ${wa?'ez-hide':''}" id="pd_waf"><input id="pd_wa" type="tel" inputmode="tel" maxlength="20" aria-label="Votre numéro WhatsApp" placeholder="Ex. 07 07 07 07 07" value="${esc(wa||'')}"></div>`}</span>${wa?si('check'):''}</li>
  </ol>
- <div class="f dsp-f"><span class="lbl" id="pd_dl">Mise en page choisie par VIGIE</span><input type="hidden" id="pd_d" value="${dspCard(sel?b.filter(p=>pdSel().has(p.id)):b).d}"><div class="dsp-g" aria-labelledby="pd_dl" id="pd_dg">${dspCard(sel?b.filter(p=>pdSel().has(p.id)):b).html}</div><span class="hint">${si('lock')} VIGIE choisit la mise en page selon la taille de vos photos ; elle ne changera plus pour ce catalogue. Le prix dépend du nombre de pages d'articles ; ${catGrPris()?`votre catalogue gratuit${catGr().s?' ('+esc(catGr().s)+')':''} est déjà créé, chaque nouveau catalogue est donc payant, à partir de ${num(catPrix1())} F.`:`de 1 à ${catFreeT()} pages, c'est gratuit, une seule fois par boutique.`}</span></div>
+ <div class="f dsp-f"><span class="lbl" id="pd_dl">Mise en page choisie par VIGIE</span><input type="hidden" id="pd_d" value="${dspCard(sel?b.filter(p=>pdSel().has(p.id)):b).d}"><div class="dsp-g" aria-labelledby="pd_dl" id="pd_dg">${dspCard(sel?b.filter(p=>pdSel().has(p.id)):b).html}</div><span class="hint">${si('lock')} VIGIE choisit la mise en page selon la taille de vos photos ; elle ne changera plus pour ce catalogue. ${PLAY?(catGrPris()?'Dans cette version de l\'application, votre catalogue gratuit est déjà créé.':`Dans cette version de l'application, un catalogue peut avoir jusqu'à ${catFreeT()} pages d'articles, une seule fois par boutique.`):`Le prix dépend du nombre de pages d'articles ; ${catGrPris()?`votre catalogue gratuit${catGr().s?' ('+esc(catGr().s)+')':''} est déjà créé, chaque nouveau catalogue est donc payant, à partir de ${num(catPrix1())} F.`:`de 1 à ${catFreeT()} pages, c'est gratuit, une seule fois par boutique.`}`}</span></div>
  <button class="btn ez-big ez-go" onclick="pdfGo()">${ico('book')}${CED?'Créer la nouvelle version':'Créer mon catalogue'}</button>
  <details class="more ez-more"><summary>${ico('gear')}Changer les options</summary>
  <div class="f"><label for="pd_s">Articles</label><select id="pd_s" onchange="dspMaj()">${sel?`<option value="sel" selected>${CED?'Les articles de mon catalogue':'Ma sélection'} (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous mes articles (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>
@@ -2875,6 +2875,26 @@ async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entr
  const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp',T);
  bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,30,500,T.mu,BW-112,'center');if(PDFD_C)bk(x,'Catalogue n° '+PDFD_C,BW/2,1752,28,600,T.mu,BW-112,'center');catMark(x,T,1);
  return{c,links}}
+/* 1.35 (Paul) : dernière page du catalogue GRATUIT : les formules payantes et « Commander votre catalogue »,
+   qui ouvre WhatsApp vers le service client pour régler ; la formule est ensuite envoyée depuis le back office.
+   Jamais sur un catalogue payant, jamais dans la version Play Store (aucun renvoi vers un paiement hors Google). */
+const frmOn=e=>!PLAY&&!!e&&e.statut==='gratuit';
+function frmWa(lab){const nm=D.entreprise.nom,t=`Bonjour VIGIE 👋\nJe souhaite commander mon catalogue VIGIE Business.${lab?'\nFormule choisie : '+lab:''}${PDFD_C?`\n(Vu dans le catalogue ${PDFD_C}${nm?' de '+nm:''})`:''}`;return'https://wa.me/'+scWa()+'?text='+encodeURIComponent(t)}
+async function pageFormules(n,N){const T=brandTh(),{c,x}=pdfCanvas(T.bg),links=[],c1=cssVar('--primary','#5046E5'),t=catTar(),mx=catMax();
+ let pv=0;const R=t.map((a,i)=>{const r={k:i+1,de:pv+1,a:a[0],px:a[1]};pv=a[0];return r}),PR=R.filter(r=>r.px>0),F0=R.find(r=>!r.px);
+ const lab=r=>r.a>=mx&&r.a>=100?`${r.de} pages et plus`:r.de===r.a?`${r.a} page${r.a>1?'s':''}`:`${r.de} à ${r.a} pages`;
+ bk(x,'VOUS VENDEZ AUSSI ?',BW/2,200,32,800,T.mu,BW-112,'center',1,0,6);
+ bk(x,'Votre catalogue comme celui-ci',BW/2,300,70,800,T.fg,BW-160,'center',2,82);
+ bk(x,'VIGIE Business le crée avec vos produits, vous l\'envoyez sur WhatsApp et vos clients commandent en un geste.',BW/2,480,32,500,T.mu,BW-160,'center',2,44);
+ const X=56,W=BW-112,gap=22,k=Math.max(1,PR.length),rh=Math.min(160,Math.floor((720-gap*(k-1))/k));let y=600;
+ PR.forEach((r,i)=>{const top=i===PR.length-1&&PR.length>1;x.fillStyle='#fff';rRect(x,X,y,W,rh,28);x.fill();if(top){x.strokeStyle=c1;x.lineWidth=6;rRect(x,X+3,y+3,W-6,rh-6,26);x.stroke()}
+  const m=y+rh/2;bk(x,'Formule '+r.k,X+40,m-14,28,700,PK.mut,W*.55,'left',1);bk(x,lab(r)+' d\'articles',X+40,m+30,36,800,PK.ink,W*.6,'left',1);
+  bk(x,num(r.px)+' F',X+W-40,top?m+4:m+18,52,800,c1,W*.36,'right',1);if(top)bk(x,'+ onglet Boutique',X+W-40,m+44,24,700,PK.mut,W*.36,'right',1);
+  links.push({r:[X,y,W,rh],uri:frmWa(`Formule ${r.k} (${lab(r)} d'articles, ${num(r.px)} F)`)});y+=rh+gap});
+ y+=24;if(F0)bk(x,`Premier catalogue de ${lab(F0)} d'articles offert, une fois par boutique. Chaque catalogue est valable ${CAT_VAL} jours.`,BW/2,y+30,28,500,T.mu,BW-160,'center',2,40);
+ y+=130;orderBtn(x,96,y,BW-192,124,frmWa(''),links,'Commander votre catalogue',T);
+ bk(x,'Le service client VIGIE vous répond sur WhatsApp : réglez par Wave, puis VIGIE active votre formule après vérification du paiement.',BW/2,y+200,28,500,T.mu,BW-160,'center',3,40);
+ catMark(x,T,1);return{c,links}}
 /* --- écriture du fichier PDF (images JPEG + liens) --- */
 function pdfHexUtf16(s){let h='FEFF';for(const ch of String(s)){const cp=ch.codePointAt(0);if(cp>0xFFFF){const v=cp-0x10000;h+=(0xD800+(v>>10)).toString(16).padStart(4,'0')+(0xDC00+(v&0x3FF)).toString(16).padStart(4,'0')}else h+=cp.toString(16).padStart(4,'0')}return'<'+h.toUpperCase()+'>'}
 const pdfStr=s=>'('+String(s).replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,m=>'\\'+m)+')';
@@ -2906,10 +2926,12 @@ async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp;
  const star=PDF_PX&&Array.isArray(re.sr)?re.sr.map(id=>L.find(p=>p.id===id)).filter(Boolean):withStar&&L.length>4?pdfStar(L).slice(0,dsp):[];
  const{plan,toc,pp}=pdfPlan(L,star,dsp);if(pp>catMax())return toast(`${catMax()} pages d'articles au plus : avec ${DSP_LBL[dsp].replace(' par page','')} par page, ce choix en fait ${pp}. Choisissez moins d'articles${dsp<4?' ou plus de photos par page':''}.`);
  const q=await catDevis(re,pp,title,dsp);if(!q)return;
+ /* 1.35 (Paul) : la page des formules seulement dans un catalogue gratuit, jamais dans un payant, jamais dans la version Play Store */
+ if(frmOn(q.etat))plan.push({t:'frm'});
  const N=plan.length,ex=L[0].ref;PDFD_T=title;PDFD_K=kick;PDFD_C=q.serie;PDFD_EXP=PDF_PX&&DT_(re.v)?re.v:addDays(today(),vd);
  modal(`<h2>Création du catalogue…</h2><p class="hint" id="pd_prog">Page 1 sur ${N}</p>`);
  const pages=[];PDF_IT=[];PDF_L=L;try{for(let i=0;i<N;i++){PDF_PG=i;const pl=plan[i],pe=document.getElementById('pd_prog');if(pe)pe.textContent=`Page ${i+1} sur ${N}`;
-   const r=pl.t==='cover'?await pageCover(title,L,star):pl.t==='sum'?await pageSummary(toc,i+1,N,ex):pl.t==='back'?await pageBack(i+1,N,ex):await pageProducts(pl.kicker,pl.title,pl.sub,pl.items,i+1,N);
+   const r=pl.t==='cover'?await pageCover(title,L,star):pl.t==='sum'?await pageSummary(toc,i+1,N,ex):pl.t==='back'?await pageBack(i+1,N,ex):pl.t==='frm'?await pageFormules(i+1,N):await pageProducts(pl.kicker,pl.title,pl.sub,pl.items,i+1,N);
    const blob=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.8));pages.push({blob,jpg:new Uint8Array(await blob.arrayBuffer()),links:r.links})}}
  catch(e){console.error(e);closeM();return toast('Impossible de créer le catalogue sur cet appareil')}
  if(PDFD){URL.revokeObjectURL(PDFD.url);PDFD.pages.forEach(p=>URL.revokeObjectURL(p.url))}
