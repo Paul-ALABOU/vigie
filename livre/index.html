@@ -99,6 +99,10 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Times New Roman",serif}
 /* ---- panier (1.22) ---- */
 .top{position:relative;min-height:64px}
+/* 1.34.1 : retour à l'appli, montré seulement au vendeur (ses catalogues sont connus de ce téléphone) */
+.top a.backapp{order:-1;flex:none;color:#fff;background:transparent;border:1px solid rgba(194,164,107,.7);border-radius:99px;padding:7px 12px;font-size:13px;text-decoration:none;white-space:nowrap}
+.top a.backapp[hidden]{display:none}
+@media (max-width:420px){.top a.backapp span{display:none}.top a.backapp{padding:7px 11px;font-size:16px}}
 .cartb{flex:none;position:relative;width:46px;height:46px;border-radius:50%;border:1px solid rgba(194,164,107,.6);background:rgba(255,255,255,.06);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .cartb[hidden]{display:none}
 .cartb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -202,7 +206,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 </style>
 </head>
 <body>
-<div class="top"><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="cartl">Panier</span><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div><div class="cartrow" id="cartrow" hidden><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button><span class="hint" id="carth">Votre panier est vide : touchez + sous un article.</span></div>
+<div class="top"><a class="backapp" id="backapp" href="../" hidden aria-label="Revenir à l'application VIGIE">‹ <span>Revenir à l'application</span></a><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="cartl">Panier</span><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div><div class="cartrow" id="cartrow" hidden><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button><span class="hint" id="carth">Votre panier est vide : touchez + sous un article.</span></div>
 <div class="vrf" id="vrf" hidden role="alert"></div><div class="exp" id="exp" hidden></div>
 <div class="tabs" id="tabs" hidden role="tablist"><button id="t_book" class="on" role="tab" aria-selected="true">📖 Feuilleter</button><button id="t_shop" role="tab" aria-selected="false">🛍️ Boutique</button></div>
 <div class="stage" id="stage"><div class="load" id="load" aria-label="Chargement"></div><div id="book" hidden></div>
@@ -247,6 +251,7 @@ function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c
  return{json:'demo/catalogue.json',base:'demo/'}}
 async function start(){const src=source();let d;if(!src)return fail('Lien non reconnu','Ce lien ne vient pas de VIGIE. Demandez au vendeur de vous renvoyer son catalogue.');
  /* registre VIGIE d'abord : un catalogue verrouillé ou supprimé ne s'ouvre plus, même si ses fichiers sont encore en ligne */
+ if(src.id)try{const m=JSON.parse(localStorage.getItem('vigie_mes_cats')||'[]');if(Array.isArray(m)&&m.includes(src.id))$('backapp').hidden=false}catch(e){}
  let vf=null;if(src.id){vf=await registre(src.id);
   /* 1.32 : sans réponse du registre, on n'ouvre pas le catalogue (il pourrait être retiré ou expiré) */
   if(vf===null){await new Promise(r=>setTimeout(r,1500));vf=await registre(src.id)}
