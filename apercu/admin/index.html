@@ -294,7 +294,7 @@ async function mfa(m){if(aalDe(TOK)==='aal2')return true;
  else{for(const x of fs){try{await req('/auth/v1/factors/'+x.id,{m:'DELETE'})}catch(_){}}
   const n=await req('/auth/v1/factors',{json:{factor_type:'totp',friendly_name:'VIGIE back office '+Date.now()}});f=n;
   $('mft').textContent='Première fois : installez une appli d\'authentification (Google Authenticator, Microsoft Authenticator…), scannez ce code, puis entrez les 6 chiffres affichés. Ensuite, ce code sera demandé à chaque connexion.';
-  const q=n.totp&&n.totp.qr_code||'',k=n.totp&&n.totp.secret||'';
+  const q0=n.totp&&n.totp.qr_code||'',k=n.totp&&n.totp.secret||'';const q=q0.startsWith('data:image/')?q0:(q0.trim().startsWith('<')?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q0.trim()):'');
   $('mfq').innerHTML=(q.startsWith('data:image/')?'<img alt="Code QR à scanner" style="display:block;width:190px;height:190px;margin:8px auto;background:#fff;border-radius:10px" src="'+esc(q)+'">':'')+'<p class="note">Sans appareil photo, entrez cette clé dans l\'appli : <b style="word-break:break-all">'+esc(k)+'</b></p>'}
  MFS={id:f.id,m};$('login').hidden=true;$('mfa').hidden=false;$('mfc').focus();return false}
 async function mfaOk(){const c=$('mfc').value.replace(/\D/g,'');$('mfe').textContent='';if(c.length!==6)return $('mfe').textContent='Entrez les 6 chiffres.';$('mfg').disabled=true;
