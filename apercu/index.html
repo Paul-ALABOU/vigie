@@ -4633,5 +4633,11 @@ window.APRDV=(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='v
   PDFD={code:'VC-000003',id:'',exp:'2026-12-19',blob:new Blob(['x'],{type:'application/pdf'}),url:'blob:x',name:'Catalogue.pdf',title:'Décembre 2026',items:[],pages:bl.map(b=>({blob:b,url:URL.createObjectURL(b),links:[]}))};
   pdfShow();if(q.get('scroll'))setTimeout(()=>{document.getElementById('modal').scrollTop=+q.get('scroll')},600)}catch(e){document.title='erreur essai : '+e.message}},1800)})();
 </script>
+<script>
+/* aperçu seulement : ?police=1 écrit dans le titre de l'onglet si la police Manrope est bien chargée (contrôle de l'aperçu), &big=1 active « texte plus grand » */
+(function(){const q=new URLSearchParams(location.search);if(!q.get('police'))return;if(q.get('big'))document.body.classList.add('big');
+ setTimeout(async()=>{try{await document.fonts.ready;const ok=document.fonts.check('700 20px "Manrope Vigie"','Aé'),L=[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/"/g,'')+' '+f.weight);
+  const t=document.querySelector('h1,h2'),ff=t?getComputedStyle(t).fontFamily.split(',')[0]:'';document.title='POLICE ok='+ok+' | chargées: '+[...new Set(L)].join(' / ')+' | titre: '+ff}catch(e){document.title='POLICE erreur '+e.message}},2500)})();
+</script>
 </body>
 </html>
