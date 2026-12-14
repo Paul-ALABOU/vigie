@@ -151,8 +151,7 @@
     "Rien."
    ],
    "attention": [
-    "**L'ancienne clé de secours marche encore** après un code de déblocage : le client doit créer une nouvelle clé, sinon le papier perdu reste utilisable.",
-    "Le message WhatsApp envoyé par le back office parle de « Code personnel oublié » : dites au client d'écrire le code à la place de la clé de secours."
+    "**L'ancienne clé de secours marche encore** après un code de déblocage : le client doit créer une nouvelle clé, sinon le papier perdu reste utilisable."
    ],
    "page": "clients",
    "ajoute": "2026-12-14"
@@ -317,7 +316,7 @@
     "Il faut suspendre une boutique, la réactiver, ou en faire un testeur.",
     "Un client voit « Cette boutique est suspendue par VIGIE. Rien n'est effacé. »"
    ],
-   "qui": "Chef d'agence seulement (les autres voient les boutons grisés).",
+   "qui": "Chef d'agence seulement (les autres voient le statut sans pouvoir le changer).",
    "verifier": [
     "Avant de réactiver un client suspendu, vérifiez le motif dans « Historique du statut »."
    ],
@@ -330,7 +329,7 @@
     "Inactif : rien n'est effacé. La boutique revient intacte quand elle repasse en Actif."
    ],
    "perd": [
-    "Inactif : le client ne peut plus se connecter ni utiliser son compte tant qu'il est suspendu."
+    "Inactif : plus de connexion, plus d'envoi de données ni de nouveau catalogue, et ses catalogues en ligne sont bloqués tant qu'il est suspendu."
    ],
    "attention": [
     "Testeur : le bouton « Formule (test) » de son appli demande un mot de passe que le testeur choisit lui-même. Ne le demandez pas et ne l'écrivez jamais dans un message."
