@@ -11,11 +11,20 @@
 <meta property="og:type" content="website">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
+<link rel="preload" href="../../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 1.37 (Paul) : police Manrope, sans empattement, hébergée sur le site (marche hors ligne) */
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../../fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../../fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+</style>
 <style>
 /* Livre numérique VIGIE : le client feuillette le catalogue comme un magazine,
    en glissant de droite à gauche. Les boutons COMMANDER ouvrent WhatsApp. */
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#121614;color:#fff;font:15px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#121614;color:#fff;font:15px/1.4 "Manrope Vigie",Manrope,"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:700;letter-spacing:.3px}
 .top b{font-family:var(--serif);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,7 +76,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .it{background:#fff;color:#1b1a22;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .it canvas{width:100%;aspect-ratio:1;display:block;background:#eee}
-.btq-h{grid-column:1/-1;margin:14px 2px 2px;color:#fff;font:700 15px/1.2 Georgia,"Iowan Old Style",serif;letter-spacing:.3px;opacity:.92}
+.btq-h{grid-column:1/-1;margin:14px 2px 2px;color:#fff;font:700 15px/1.2 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.3px;opacity:.92}
 .it .b{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .it .n{font-weight:800;font-size:14px;line-height:1.25;text-transform:uppercase}
 .it .d{font-size:12px;color:#77757f;line-height:1.3}
@@ -96,13 +105,13 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .foot a{color:inherit}
 @media (prefers-reduced-motion:reduce){.tip i,.load,.demo .t,.demo .h,.bar button.pulse{animation:none}}
 
-:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Times New Roman",serif}
+:root{--serif:"Manrope Vigie",Manrope,"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 /* ---- panier (1.22) ---- */
 .top{position:relative;min-height:64px}
 .cartb{flex:none;position:relative;width:46px;height:46px;border-radius:50%;border:1px solid rgba(194,164,107,.6);background:rgba(255,255,255,.06);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .cartb[hidden]{display:none}
 .cartb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cartb i{position:absolute;top:-5px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#C2A46B;color:#121614;font:800 12px/21px "Segoe UI",Roboto,Arial,sans-serif;font-style:normal;text-align:center}
+.cartb i{position:absolute;top:-5px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#C2A46B;color:#121614;font:800 12px/21px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-style:normal;text-align:center}
 .cartb i[hidden]{display:none}
 .cartb.pop{animation:pop .45s ease-out}
 @keyframes pop{35%{transform:scale(1.2)}}
@@ -110,11 +119,11 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .cartrow[hidden]{display:none}
 .cartrow .hint{font-size:13px;color:rgba(255,255,255,.62)}
 .cartrow .hint[hidden]{display:none}
-.cartgo{display:flex;align-items:center;gap:8px;border:1px solid #C2A46B;border-radius:99px;background:#0E4D3C;color:#fff;font:700 14px/1 "Segoe UI",Roboto,Arial,sans-serif;padding:11px 16px;box-shadow:0 12px 26px -10px rgba(0,0,0,.75);cursor:pointer}
+.cartgo{display:flex;align-items:center;gap:8px;border:1px solid #C2A46B;border-radius:99px;background:#0E4D3C;color:#fff;font:700 14px/1 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;padding:11px 16px;box-shadow:0 12px 26px -10px rgba(0,0,0,.75);cursor:pointer}
 .cartgo[hidden]{display:none}
 .cartgo small{font-weight:600;color:#E9DCC0}
 .page a.hs.add{border-radius:50%}
-.page a.hs .hq{position:absolute;top:8%;right:8%;min-width:44%;height:44%;max-width:30px;max-height:30px;min-height:20px;border-radius:99px;background:#C2A46B;color:#121614;font:800 12px/1 "Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.page a.hs .hq{position:absolute;top:8%;right:8%;min-width:44%;height:44%;max-width:30px;max-height:30px;min-height:20px;border-radius:99px;background:#C2A46B;color:#121614;font:800 12px/1 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;max-width:88vw;padding:11px 16px;border-radius:12px;background:#F7F6F2;color:#121614;font-weight:600;font-size:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,11,.6)}
@@ -134,7 +143,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .qt b{min-width:22px;text-align:center;font-size:15px}
 .tot{display:flex;align-items:baseline;justify-content:space-between;padding:14px 0 4px;font-size:15px}
 .tot b{font-family:var(--serif);font-size:26px;font-weight:600}
-.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:99px;background:#0E4D3C;color:#fff;font:700 16px/1 "Segoe UI",Roboto,Arial,sans-serif;padding:17px;margin-top:12px;text-decoration:none;cursor:pointer}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:99px;background:#0E4D3C;color:#fff;font:700 16px/1 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;padding:17px;margin-top:12px;text-decoration:none;cursor:pointer}
 .go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .go[disabled]{opacity:.4}
 .lk{display:block;width:100%;margin-top:8px;border:0;background:none;color:#0E4D3C;font:600 14px/1.3 inherit;padding:10px;text-decoration:underline;cursor:pointer}
@@ -150,13 +159,13 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .stage{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.cartb.pop{animation:none}.toast{transition:none}}
 .cartb{order:3;width:auto;height:46px;gap:8px;padding:0 16px 0 13px;border-radius:99px;border:1.5px solid #C2A46B;background:#0E4D3C;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
-.cartl{font:700 15px/1 "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.2px}
+.cartl{font:700 15px/1 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.2px}
 .cartb i{top:-7px;right:-6px}
-.rv-l{display:block;font:700 13px/1.2 "Segoe UI",Roboto,Arial,sans-serif;margin:14px 0 6px;color:#121614}
-.rv-i{width:100%;box-sizing:border-box;border:1.5px solid #D9D4C7;border-radius:12px;padding:11px 12px;font:16px "Segoe UI",Roboto,Arial,sans-serif;background:#fff}
-.rv-g{display:flex;flex-wrap:wrap;gap:8px}.rv-b{border:1.5px solid #D9D4C7;background:#fff;border-radius:99px;padding:9px 13px;font:600 14px "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;color:#121614}
+.rv-l{display:block;font:700 13px/1.2 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;margin:14px 0 6px;color:#121614}
+.rv-i{width:100%;box-sizing:border-box;border:1.5px solid #D9D4C7;border-radius:12px;padding:11px 12px;font:16px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;background:#fff}
+.rv-g{display:flex;flex-wrap:wrap;gap:8px}.rv-b{border:1.5px solid #D9D4C7;background:#fff;border-radius:99px;padding:9px 13px;font:600 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;color:#121614}
 .rv-b.on{background:#0E4D3C;border-color:#0E4D3C;color:#fff}.rv-w{color:#6B6A63;font-size:13.5px}.rv-e{color:#B42318;font-size:13.5px;min-height:1em;margin:10px 0 0}
-.rv-x{border:0;background:none;color:#B42318;font:600 13px "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;padding:6px}
+.rv-x{border:0;background:none;color:#B42318;font:600 13px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;padding:6px}
 .rv-code{display:block;margin:8px 0;font-size:15px}.rv-code b{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:3px;color:var(--em,#0E4D3C)}.rv-ok{display:flex;flex-direction:column;gap:6px;background:rgba(14,77,60,.08);border:1px solid rgba(14,77,60,.25);border-radius:14px;padding:14px;margin-bottom:14px;color:#121614}.rv-ok b{color:#0E4D3C;font-size:16px}
 .it .add.on{background:#0E4D3C;color:#fff;border-color:#0E4D3C}
 /* 1.33 : zoom sur la photo d'un article */
@@ -169,7 +178,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .vz-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
 .vz-top>*{pointer-events:auto}
 .vz-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.vz-t b{font:600 17px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-t b{font:600 17px/1.25 "Manrope Vigie",Manrope,"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vz-t small{font-size:13px;color:#D9C9A0}
 .vz-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}
 .vz-bar{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
@@ -186,7 +195,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .it canvas{width:100%;aspect-ratio:1;display:block;background:#F3F2EE;cursor:zoom-in}
 .it .zm{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:11px;border:0;background:rgba(255,255,255,.94);color:#121614;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.16);cursor:pointer;padding:0}
 .it .b{padding:10px 6px 4px;gap:3px}
-.it .n{font:600 15px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;text-transform:none;letter-spacing:-.1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .n{font:600 15px/1.25 "Manrope Vigie",Manrope,"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;text-transform:none;letter-spacing:-.1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .it .d{font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .it .pl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px}
 .it .p{font-size:15px;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -357,7 +366,7 @@ function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
  const cats=[...new Set(items.map(q=>String(q.c||'')).filter(Boolean))];let cat='',built=false;
  const imgs={};const pg=g=>imgs[g]||(imgs[g]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(src.imgs[d.pages[g].img]||''):src.base+d.pages[g].img}));
  const pim={};const ph=nm=>pim[nm]||(pim[nm]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(/^data:image\/jpeg;base64,/.test(src.imgs[nm]||'')?src.imgs[nm]:''):src.base+nm}));
- function draw(cv,q){if(q.x){cv.width=cv.height=360;const x=cv.getContext('2d');x.fillStyle='#EFEDE6';x.fillRect(0,0,360,360);x.fillStyle='#9A968A';x.font='700 120px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase()||'?',180,190);
+ function draw(cv,q){if(q.x){cv.width=cv.height=360;const x=cv.getContext('2d');x.fillStyle='#EFEDE6';x.fillRect(0,0,360,360);x.fillStyle='#9A968A';x.font='700 120px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase()||'?',180,190);
   if(q.img)ph(q.img).then(im=>{if(!im)return;const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,360,360)});return}
   pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r,s=Math.min(w,h);cv.width=cv.height=360;cv.getContext('2d').drawImage(im,(x+(w-s)/2)*k,(y+(h-s)/2)*k,s*k,s*k,0,0,360,360)})}
  function card(q,i){const n=CART.qty(q.f);return`<div class="it" data-i="${i}"><div class="ph"><canvas aria-hidden="true"></canvas><button class="zm" data-z="1" aria-label="Agrandir la photo de ${esc(q.n)}" title="Agrandir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="b"><span class="n">${esc(q.n)}</span>${q.d?`<span class="d">${esc(q.d)}</span>`:''}<div class="pl"><span class="p ${q.o>0?'pr':''}">${CART.num(q.p)} F${q.o>0?`<s>${CART.num(q.o)} F</s>`:''}</span>
