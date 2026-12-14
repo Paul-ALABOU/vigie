@@ -270,12 +270,8 @@
     "Nouveau client : « Créer un compte » (numéro, nom et type de boutique, code de 6 chiffres deux fois), puis noter la clé de secours affichée et cocher « J'ai noté ma clé ».",
     "Client qui a déjà une boutique : « Se reconnecter »."
    ],
-   "garde": [
-    "—"
-   ],
-   "perd": [
-    "—"
-   ],
+   "garde": [],
+   "perd": [],
    "attention": [
     "La création du compte demande internet, une seule fois.",
     "Le lien à donner : paul-alabou.github.io/vigie/installer (aussi en QR code sur cette page)."
@@ -297,18 +293,14 @@
     "Le paiement doit être visible sur le compte Wave de VIGIE, du bon montant, avec le numéro VC- du catalogue dans le motif."
    ],
    "etapes": [
-    "Catalogues et paiements › « Confirmer le paiement » sur la ligne du catalogue.",
+    "Catalogues et paiements › « Confirmer le paiement » sur la ligne du catalogue (ou Tâches › « Vérifier et confirmer »).",
     "Ouvrir Wave et retrouver le paiement : montant attendu et numéro VC- dans le motif (et la référence donnée par le vendeur, s'il l'a donnée).",
     "Écrire le montant reçu (exactement le montant attendu) et cocher « J'ai vu cet argent arriver sur le compte Wave ».",
     "Toucher « Débloquer le catalogue ». Le vendeur voit son catalogue débloqué dans l'appli.",
     "Argent absent, incomplet ou venu d'un autre numéro : « Refuser… », choisir le motif. Le vendeur voit le motif et peut payer ou déclarer à nouveau."
    ],
-   "garde": [
-    "—"
-   ],
-   "perd": [
-    "—"
-   ],
+   "garde": [],
+   "perd": [],
    "attention": [
     "Ne débloquez jamais sur une capture d'écran envoyée par le vendeur : seul le compte Wave fait foi.",
     "Un vendeur qui a payé sans toucher « J'ai payé » : « Enregistrer un paiement » sur la ligne, mêmes vérifications."
