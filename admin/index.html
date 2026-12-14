@@ -302,13 +302,13 @@ async function mfa(m){if(aalDe(TOK)==='aal2')return true;
  if(f){$('mft').textContent='Ouvrez votre appli d\'authentification et entrez le code à 6 chiffres affiché pour VIGIE.'}
  else{for(const x of fs){try{await req('/auth/v1/factors/'+x.id,{m:'DELETE'})}catch(_){}}
   const n=await req('/auth/v1/factors',{json:{factor_type:'totp',friendly_name:'VIGIE back office '+Date.now()}});f=n;
-  $('mft').textContent='Première fois : installez une appli d\'authentification (Google Authenticator, Microsoft Authenticator…), scannez ce code, puis entrez les 6 chiffres affichés. Ensuite, ce code sera demandé à chaque connexion.';
-  const q=n.totp&&n.totp.qr_code||'',k=n.totp&&n.totp.secret||'';
+  $('mft').textContent='Première fois : installez une appli d\'authentification (Google Authenticator, Microsoft Authenticator…), scannez ce code, puis entrez les 6 chiffres affichés. Ensuite, ce code sera demandé à chaque connexion. Attention : cette clé est nouvelle. Si VIGIE est déjà dans votre appli d\'authentification, supprimez l\'ancienne entrée et ajoutez celle ci.';
+  const q0=n.totp&&n.totp.qr_code||'',k=n.totp&&n.totp.secret||'';const q=q0.startsWith('data:image/')?q0:(q0.trim().startsWith('<')?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q0.trim()):'');
   $('mfq').innerHTML=(q.startsWith('data:image/')?'<img alt="Code QR à scanner" style="display:block;width:190px;height:190px;margin:8px auto;background:#fff;border-radius:10px" src="'+esc(q)+'">':'')+'<p class="note">Sans appareil photo, entrez cette clé dans l\'appli : <b style="word-break:break-all">'+esc(k)+'</b></p>'}
- MFS={id:f.id,m};$('login').hidden=true;$('mfa').hidden=false;$('mfc').focus();return false}
+ MFS={id:f.id,m,neuf:!fs.some(x=>x.status==='verified')};$('login').hidden=true;$('mfa').hidden=false;$('mfc').focus();return false}
 async function mfaOk(){const c=$('mfc').value.replace(/\D/g,'');$('mfe').textContent='';if(c.length!==6)return $('mfe').textContent='Entrez les 6 chiffres.';$('mfg').disabled=true;
  try{const ch=await req('/auth/v1/factors/'+MFS.id+'/challenge',{json:{}});const j=await req('/auth/v1/factors/'+MFS.id+'/verify',{json:{challenge_id:ch.id,code:c}});$('mfc').value='';$('mfa').hidden=true;await enter(j,MFS.m)}
- catch(e){$('mfe').textContent=e.status===422||e.status===400?'Code incorrect ou expiré : prenez le code affiché maintenant.':e.message}finally{$('mfg').disabled=false}}
+ catch(e){$('mfe').textContent=e.status===422||e.status===400?(MFS&&MFS.neuf?'Code refusé : utilisez l\'entrée VIGIE ajoutée avec la clé affichée sur cette page (une ancienne entrée ne marche plus), avec l\'option « Basée sur l\'heure ».':'Code incorrect ou expiré : prenez le code affiché maintenant.'):e.message}finally{$('mfg').disabled=false}}
 async function enter(j,m){keep(j,m);if(!(await mfa(m)))return;const ad=await req('/rest/v1/admins?select=id');if(!ad||!ad.length){out();throw new Error('Ce compte n\'est pas administrateur.')}show(m)}
 async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));
  if(h.get('error')||h.get('error_description')){const c=h.get('error_code')||'';history.replaceState(null,'',location.pathname);
