@@ -6,6 +6,7 @@
 // ajout d'un membre de l'équipe du back office par le chef d'agence ;
 // 1.27 : changement du numéro de la boutique (code actuel + clé de secours, empreinte ou code de déblocage).
 // 1.31 : état du compte (numéro vérifié), horaires d'ouverture et rendez-vous des salons.
+// 1.38 : code personnel oublié (clé de secours ou code de déblocage envoyé par WhatsApp), anciennes données mises de côté 90 jours.
 //
 // Secret facultatif (Edge Functions > Secrets) :
 //   GRACE_JUSQU (ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
@@ -230,6 +231,34 @@ Deno.serve(async (req) => {
         }
         await rpc('vg_succes', { p_compte: u.id });
         return rep({ ...(await session(u.id, b.nouveau)), tel: b.nouveau, ancien: actuel, ...cle });
+      }
+      // 1.38 : code personnel oublié. Demande d'un code de déblocage à VIGIE (sans être connecté) :
+      // la demande arrive dans Tâches ; la réponse est toujours la même, que le numéro ait une boutique ou non.
+      case 'oubli_demande': {
+        if (!telOk(b.tel)) return err('donnees');
+        const r = await rpc<string>('vg_oubli_demande', { p_tel: b.tel, p_ip: ip });
+        if (r === 'trop') return err('trop_oubli', 429);
+        if (r !== 'ok') return err(r);
+        return rep({ ok: true });
+      }
+      // 1.38 : nouveau code avec une preuve (clé de secours, ou code de déblocage envoyé par VIGIE sur WhatsApp).
+      // b.pw : sha256('vigie|numéro|nouveau code'), calculé par l'appli. Tout est vérifié par vg_code_oublie
+      // (blocage après 5 erreurs, preuve à usage unique, appareils et sessions retirés, ancienne donnée mise de côté).
+      case 'code_oublie': {
+        if (!telOk(b.tel) || !pwOk(b.pw)) return err('donnees');
+        const etape = b.etape === 'secours' || b.etape === 'deblocage' ? b.etape : '';
+        const preuve = etape === 'secours' ? b.cle : b.code;
+        if (!etape || typeof preuve !== 'string' || preuve.length > 20) return err('donnees');
+        const r = await rpc<{ ok?: boolean; err?: string; compte?: string; donnees?: boolean; reste?: number; echecs?: number }>(
+          'vg_code_oublie', { p_tel: b.tel, p_etape: etape, p_preuve: preuve, p_pw: b.pw, p_ip: ip });
+        // numéro sans boutique : même réponse qu'une mauvaise preuve (on ne révèle pas quels numéros ont un compte)
+        if (r.err === 'inconnu') return err(etape === 'secours' ? 'secours_faux' : 'deblocage_faux', 401);
+        if (r.err) return err(r.err, r.err === 'bloque' ? 429 : r.err === 'inactif' ? 403 : 401, r);
+        const uid = r.compte!;
+        const jeton = await rpc<string>('vg_appareil_nouveau', { p_compte: uid, p_nom: nomApp });
+        const secours = await rpc<string>('vg_secours_nouvelle', { p_compte: uid });
+        const verifie = (await rpc<{ verifie?: boolean }>('vg_etat', { p_compte: uid }).catch(() => ({} as { verifie?: boolean }))).verifie;
+        return rep({ ...(await session(uid, b.tel)), jeton, secours, donnees: !!r.donnees, ...(typeof verifie === 'boolean' ? { verifie } : {}) });
       }
       // Vérification du numéro par WhatsApp (gratuite) : code à envoyer depuis le numéro de la boutique
       case 'verif_demande': {

@@ -3273,7 +3273,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.37.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.38.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3435,7 +3435,7 @@ async function sbReq(path,o={},tok){if(!SB_ON())throw new Error('off');if(naviga
 /* 1.25 : la connexion passe par la fonction serveur « compte » : le code est vérifié par le serveur (blocage après 5 erreurs),
    un nouvel appareil doit confirmer avec l'empreinte, la clé de secours ou un code de déblocage donné par VIGIE,
    puis reçoit un jeton d'appareil de confiance (gardé chiffré avec la clé du compte local). Sans aucun frais d'envoi. */
-const FN_ERR={inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',secours_faux:'Clé de secours incorrecte.',deblocage_faux:'Code de déblocage incorrect ou expiré.',trop:'Trop de boutiques créées depuis cette connexion. Réessayez dans une heure.',plafond:'Création de boutiques momentanément limitée. Réessayez demain.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.',limite:'Le numéro de cette boutique a déjà changé il y a moins de 7 jours.',meme:'C\'est déjà le numéro de la boutique.',numero_change:'Le numéro de cette boutique a changé.',inactif:'Cette boutique est suspendue par VIGIE. Rien n\'est effacé. Pour en savoir plus, écrivez au service client VIGIE sur WhatsApp au 07 11 47 75 31.'};
+const FN_ERR={trop_oubli:'Trop de demandes depuis cette connexion. Réessayez dans une heure.',inconnu:'Numéro ou code incorrect.',faux:'Numéro ou code incorrect.',existe:'Ce numéro a déjà un compte VIGIE.',secours_faux:'Clé de secours incorrecte.',deblocage_faux:'Code de déblocage incorrect ou expiré.',trop:'Trop de boutiques créées depuis cette connexion. Réessayez dans une heure.',plafond:'Création de boutiques momentanément limitée. Réessayez demain.',empreinte:'Empreinte non reconnue.',max_empreintes:'Vous avez déjà 3 empreintes. Retirez-en une pour en ajouter une autre.',session:'Session expirée : rouvrez la boutique.',identifiant:'Ce catalogue appartient à une autre boutique.',limite:'Le numéro de cette boutique a déjà changé il y a moins de 7 jours.',meme:'C\'est déjà le numéro de la boutique.',numero_change:'Le numéro de cette boutique a changé.',inactif:'Cette boutique est suspendue par VIGIE. Rien n\'est effacé. Pour en savoir plus, écrivez au service client VIGIE sur WhatsApp au 07 11 47 75 31.'};
 async function sbFn(fn,body,tok){if(!SB_ON())throw new Error('off');if(navigator.onLine===false)throw new Error('horsligne');
  const r=await fetch(SB.url+'/functions/v1/'+fn,{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body),cache:'no-store'});
  let j=null;try{j=await r.json()}catch(e){}
@@ -3787,7 +3787,7 @@ async function cloudFindGo(){const e=m=>{const x=document.getElementById('cf_e')
  if(!t)return e('Numéro de téléphone non reconnu.');if(!/^\d{6}$/.test(p))return e('Le code doit contenir 6 chiffres.');if(!cryptoOK())return e('Ce navigateur ne permet pas le chiffrement. Utilisez Chrome, Edge ou Safari à jour.');
  const ex=ACC.list.find(a=>a.cloud&&a.cloud.tel===t);if(ex)return loginGo();
  const b=document.getElementById('cf_go');if(b)b.disabled=true;e('Connexion…');
- try{const pw=await cloudPw(t,p),s=await sbLogin(t,pw,VF);e('Récupération de vos données…');
+ try{const pw=await cloudPw(t,p),s=(OUBLI_S&&OUBLI_S.tel===t)?oubliPrendre():await sbLogin(t,pw,VF);e('Récupération de vos données…');
   {ACC=cleanReg(await regLoad0());const mm=ACC.list.find(a=>a.cloud&&a.cloud.uid===s.uid&&a.cloud.tel!==t);
    if(mm){const k=mm.enc===2?await verifyPin(mm,p):null;if(k&&k!=='legacy'){CK=k;try{const o=JSON.parse(await decStr(mm.cloud.w));o.pw=pw;if(s.jeton)o.j=s.jeton;mm.cloud.w=await encStr(JSON.stringify(o));mm.cloud.tel=t;noteOk(mm);await regSave();await keepKey(mm,k);toast('Numéro de la boutique mis à jour : '+telAff(t));return enterAcc(mm)}catch(_){}}
     if(b)b.disabled=false;return e('La boutique « '+(mm.biz||mm.name)+' » est déjà sur cet appareil avec son ancien numéro. Entrez le code de cet appareil, ou ouvrez-la avec l\'ancien numéro.')}}
@@ -4100,11 +4100,51 @@ function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-l
 function hereBlock(){const L=(ACC&&ACC.list)||[];if(!L.length)return'';
  return `<div class="ld-here"><b>${L.length>1?'Vos boutiques sont':'Votre boutique est'} déjà sur cet appareil</b><p>Vos données sont gardées. Touchez votre boutique et entrez votre code.</p><div class="accs">${L.map(a=>`<button class="acc" onclick="openHere('${esc(a.id)}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.biz||a.name))}</span><b>${esc(a.biz||a.name)}</b><small>${a.cloud?'Ouvrir':'Ouvrir et relier'}</small></button>`).join('')}</div></div>`}
 function openHere(id){const a=ACC.list.find(x=>x.id===id);if(!a)return;if(!a.cloud)return pickAcc(id);showPicker();try{const i=document.getElementById('cf_t'),p=document.getElementById('cf_p');if(i&&a.cloud.tel)i.value=telAff(a.cloud.tel);p&&p.focus()}catch(e){}}
+/* 1.38 (Paul) : code personnel oublié. Preuve : la clé de secours, ou un code de déblocage que VIGIE envoie par WhatsApp
+   au numéro de la boutique (la demande faite ici arrive dans les tâches du back office). Tout est vérifié par le serveur
+   (blocage après 5 erreurs, preuve à usage unique, autres appareils et sessions retirés). Les ventes, clients et articles
+   sont chiffrés avec l'ancien code : sans lui personne ne peut les lire ; VIGIE les garde de côté 90 jours. */
+let OUBLI_S=null;
+function oubliPrendre(){const s=OUBLI_S;OUBLI_S=null;return s.s}
+function oubliOuvrir(){const t0=val('cf_t');
+ lockHTML(`<style>.ob-av{background:#FBF6EA;border:1px solid #E9DCBB;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.5;text-align:left}.ob-av b{font-weight:700}.ob-lien{all:unset;cursor:pointer;color:var(--primary);font-weight:700;text-decoration:underline}.ob-ok{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:14px;margin:4px 0 6px;text-align:left;line-height:1.4}.ob-ok input{width:20px;height:20px;flex:none;margin-top:1px}</style>
+ <h1>Code oublié</h1><p class="s">Choisissez un nouveau code personnel. Prouvez d'abord que la boutique est à vous.</p><div class="card lg-card">
+ <div class="ob-av"><b>Ce qui reste :</b> votre boutique, son numéro VG-, vos catalogues en ligne et votre formule.<br><b>Ce qui ne revient pas :</b> les ventes, clients et articles enregistrés dans l'appli. Ils sont protégés par l'ancien code : sans lui, personne ne peut les lire, même pas VIGIE. Ils sont gardés de côté 90 jours, au cas où vous retrouveriez l'ancien code.</div>
+ <div class="f"><label for="ob_t">${ico('phone')}Numéro de la boutique</label><input id="ob_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07" value="${esc(t0)}"></div>
+ <div class="f"><label for="ob_c">${ico('lock')}Clé de secours ou code envoyé par VIGIE</label><input id="ob_c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKMN ou 8 chiffres"></div>
+ <p class="hint" id="ob_h" style="margin:-4px 0 12px;text-align:left">Pas de clé de secours ? <button type="button" class="ob-lien" id="ob_dm" onclick="oubliDemande()">Demander un code à VIGIE</button>. Il arrive par WhatsApp, sur le numéro de la boutique seulement.</p>
+ <div class="f"><label for="ob_p">${ico('lock')}Nouveau code (6 chiffres)</label><input id="ob_p" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+ <div class="f"><label for="ob_p2">${ico('lock')}Nouveau code, encore une fois</label><input id="ob_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" onkeydown="if(event.key==='Enter')oubliGo()"></div>
+ <label class="ob-ok"><input type="checkbox" id="ob_ok">J'ai compris : mes anciennes ventes, clients et articles ne seront plus dans l'appli.</label>
+ <div class="err" id="ob_e"></div><button class="btn" id="ob_go" onclick="oubliGo()">Changer mon code</button></div>
+ <button class="back" onclick="showPicker()">← Retour</button>`)}
+async function oubliDemande(){const e=m=>{const x=document.getElementById('ob_e');if(x)x.textContent=m},t=telNorm(val('ob_t')),b=document.getElementById('ob_dm');
+ if(!t)return e('Entrez d\'abord le numéro de la boutique.');if(b)b.disabled=true;e('Envoi de la demande…');
+ try{await sbFn('compte',{action:'oubli_demande',tel:t});e('');const h=document.getElementById('ob_h');
+  if(h)h.innerHTML='<b style="color:var(--primary)">✓ Demande envoyée.</b> Si ce numéro a une boutique VIGIE, un membre de VIGIE vous envoie un code à 8 chiffres par WhatsApp au '+esc(telAff(t))+'. Entrez-le ci-dessus : il marche 30 minutes après son envoi.'}
+ catch(err){if(b)b.disabled=false;e(/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':err.message)}}
+async function oubliGo(){const e=m=>{const x=document.getElementById('ob_e');if(x)x.textContent=m},t=telNorm(val('ob_t')),c=(val('ob_c')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),p=val('ob_p'),p2=val('ob_p2');
+ if(!t)return e('Numéro de téléphone non reconnu (10 chiffres, ex. 07 07 07 07 07).');
+ let x;if(/^\d{8}$/.test(c))x={etape:'deblocage',code:c};else if(/^[A-Z0-9]{12}$/.test(c))x={etape:'secours',cle:c};else return e('La clé de secours a 12 lettres et chiffres ; le code envoyé par VIGIE a 8 chiffres.');
+ if(!/^\d{6}$/.test(p))return e('Le nouveau code doit contenir 6 chiffres.');if(p!==p2)return e('Les deux codes ne sont pas pareils.');
+ if(!document.getElementById('ob_ok').checked)return e('Cochez la case pour confirmer que vous avez compris.');
+ if(!cryptoOK())return e('Ce navigateur ne permet pas le chiffrement. Utilisez Chrome, Edge ou Safari à jour.');
+ const b=document.getElementById('ob_go');if(b)b.disabled=true;e('Vérification…');
+ try{const pw=await cloudPw(t,p),j=await sbFn('compte',Object.assign({action:'code_oublie',tel:t,pw,appareil:devLbl()},x));
+  if(j.jeton)SYN.jeton=j.jeton;if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;
+  /* la boutique déjà sur cet appareil garde ses données sous l'ancien code : elle est mise à part (« ancien code ») */
+  ACC=cleanReg(await regLoad0());ACC.list.filter(a=>a.cloud&&(a.cloud.tel===t||a.cloud.uid===j.uid)).forEach(a=>{delete a.cloud;a.biz=S_((a.biz||a.name)+' (ancien code)',80);a.name=S_(a.name+' (ancien code)',60)});await regSave();
+  OUBLI_S={tel:t,s:sesn(j)};if(j.secours)secMontrer(j.secours,false,false);
+  if(typeof window.OUBLI_DEMO==='function')return window.OUBLI_DEMO(t,j);
+  showPicker();const ft=document.getElementById('cf_t'),fp=document.getElementById('cf_p');if(ft)ft.value=telAff(t);if(fp)fp.value=p;
+  toast('Nouveau code enregistré');await cloudFindGo()}
+ catch(err){if(b)b.disabled=false;e(err.code==='bloque'||FN_ERR[err.code]?err.message:/horsligne|fetch|network/i.test(err.message)?'Pas d\'internet : connectez-vous puis réessayez.':'Impossible pour le moment : '+err.message)}}
 function showPicker(){const old=ACC.list.filter(a=>!a.cloud);
  lockHTML(`<h1>Se connecter</h1><p class="s">Entrez le numéro de téléphone et le code personnel de votre boutique.</p><div class="card lg-card">
  <div class="f"><label for="cf_t">${ico('phone')}Numéro de téléphone</label><input id="cf_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
  <div class="f"><label for="cf_p">${ico('lock')}Code personnel (6 chiffres)</label><input id="cf_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginGo()"></div>
  <div class="err" id="cf_e"></div><button class="btn" id="cf_go" onclick="loginGo()">Se connecter</button>
+ <div class="lg-new">Code personnel oublié ? <button onclick="oubliOuvrir()">Choisir un nouveau code</button></div>
  <div class="lg-new">Pas encore de compte ? <button onclick="showCreate()">Créer un compte</button></div></div>
  <button class="back" onclick="showLanding()">← Retour</button>
  ${old.length?`<details class="lg-old"><summary>Ancienne boutique sur cet appareil, à réunir à votre compte (${old.length})</summary><div class="accs" style="margin-top:12px">${old.map(a=>`<button class="acc" onclick="pickAcc('${a.id}')"><span class="av" style="background:${COL_(a.color)}">${esc(initials(a.name))}</span><b>${esc(a.biz||a.name)}</b><small>à relier</small></button>`).join('')}</div></details>`:''}`);
