@@ -10,8 +10,8 @@
 <link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* 1.37 (Paul) : police Manrope, sans empattement, hébergée sur le site (marche hors ligne) */
-@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../../fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../../fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
@@ -652,7 +652,7 @@ function aller(p,ecrire){p=pgDe(p)||'tdb';let x=document.querySelector('#app .pg
  PGC=p;document.querySelectorAll('#app .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===p));document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.pg===p);if(a.dataset.pg===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('ht').textContent=PG[p];document.title='VIGIE — '+PG[p];menu(false);if(ecrire!==false&&location.hash!=='#'+p)history.replaceState(null,'','#'+p);window.scrollTo(0,0);if(p==='acces')oublis()}
 $('mnb').onclick=()=>menu(!document.body.classList.contains('mnu'));$('ovl').onclick=()=>menu(false);
-addEventListener('hashchange',()=>{const p=pgDe(location.hash);if(p)aller(p,false)});
+addEventListener('hashchange',()=>{const p=pgDe(location.hash);if(p){if(!$('mdl').hidden)fermer();aller(p,false)}});
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{const p=a.dataset.pg;if(p===PGC){e.preventDefault();menu(false);window.scrollTo(0,0)}});
 {const s0=show;show=function(m){s0(m);aller(location.hash,false)}}
 {const a0=applyRole;applyRole=function(r){a0(r);const x=document.querySelector('#app .pg.on');if(x&&x.dataset.min&&NIV<+x.dataset.min)aller('tdb')}}
@@ -701,7 +701,7 @@ function fiche(id){const x=C.find(c=>c.id===id);if(!x)return;const s=stDe(x),dj=
  if(NIV>=2){debForm($('fdb'),x.tel);rpc('admin_statuts_hist',{p_compte:x.id}).then(H=>{if(k!==DLGN)return;H=H||[];const fh=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
   $('fhi').innerHTML=H.length?H.map(h=>`<div class="cli"><span class="mut">${esc(fh(h.le))}</span><span class="stb ${esc(h.ancien)}">${esc(STL[h.ancien]||h.ancien)}</span> › <span class="stb ${esc(h.nouveau)}">${esc(STL[h.nouveau]||h.nouveau)}</span><span>${esc(h.motif||'')}</span><span class="sp"></span><span class="mut">par ${esc(h.par||'')}</span></div>`).join(''):'<p class="mut">Aucun changement de statut.</p>'}).catch(()=>{if(k===DLGN)$('fhi').innerHTML='<p class="mut">Historique indisponible.</p>'})}}
 /* code de déblocage : case à cocher, puis code affiché en grand avec envoi WhatsApp au numéro de la boutique seulement */
-function debForm(el,tel){if(!el)return;el.innerHTML=`<label class="chk"><input type="checkbox" id="dbk"> <span>J'ai reçu un message WhatsApp de ce client, envoyé depuis le <b>${esc(telA(tel))}</b>.</span></label><button type="button" id="dbc" disabled>Créer un code de déblocage</button>`;
+function debForm(el,tel,app){if(!el)return;el.innerHTML=`<label class="chk"><input type="checkbox" id="dbk"> <span>${app?`J'enverrai ce code sur WhatsApp au <b>${esc(telA(tel))}</b>, le numéro de la boutique, et à personne d'autre.`:`J'ai reçu un message WhatsApp de ce client, envoyé depuis le <b>${esc(telA(tel))}</b>.`}</span></label><button type="button" id="dbc" disabled>Créer un code de déblocage</button>`;
  $('dbk').onchange=()=>$('dbc').disabled=!$('dbk').checked;
  $('dbc').onclick=async()=>{$('dbc').disabled=true;try{const c=await rpc('admin_deblocage',{p_tel:tel});if(!c){el.innerHTML='<p class="warn">Aucune boutique avec ce numéro.</p>';return}
   const w=waL(tel,'Bonjour, ici VIGIE. Votre code de déblocage est '+c+'. Il est valable 30 minutes, une seule fois. Dans l\'appli : Se connecter › Code personnel oublié ? Ne le donnez à personne.');
@@ -734,7 +734,7 @@ function refuser(x,apres){dlg('Refuser le paiement de '+x.serie,`<p class="note"
 {const t0=tkPaint;tkPaint=function(){t0();
  $('tkl').querySelectorAll('.tkp').forEach(b=>b.onclick=()=>{const x=tkCP().find(c=>c.serie===b.dataset.s);if(x)payer(x)});
  $('tkl').querySelectorAll('.tko').forEach(b=>b.onclick=()=>{const x=TKD[+b.dataset.d];if(!x)return;
-  dlg('Code oublié · '+x.ref,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')} ${x.verifie?'<span class="ok">✓ numéro vérifié</span>':'<span class="warn">numéro non vérifié</span>'}</dd><dt>Numéro</dt><dd>${esc(telA(x.tel))}</dd><dt>N° client</dt><dd>${esc(x.client||'—')}</dd></dl>${x.verifie?'':'<p class="note">Numéro non vérifié : avant d\'envoyer le code, assurez-vous que c\'est bien le commerçant (nom de la boutique, articles, dernières ventes, appel).</p>'}<p class="note">Le code part seulement vers ce numéro. La demande se ferme toute seule quand le client a choisi son nouveau code.</p><div id="fdb"></div>`,()=>debForm($('fdb'),x.tel))});
+  dlg('Code oublié · '+x.ref,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')} ${x.verifie?'<span class="ok">✓ numéro vérifié</span>':'<span class="warn">numéro non vérifié</span>'}</dd><dt>Numéro</dt><dd>${esc(telA(x.tel))}</dd><dt>N° client</dt><dd>${esc(x.client||'—')}</dd></dl>${x.verifie?'':'<p class="note">Numéro non vérifié : avant d\'envoyer le code, assurez-vous que c\'est bien le commerçant (nom de la boutique, articles, dernières ventes, appel).</p>'}<p class="note">Le code part seulement vers ce numéro. La demande se ferme toute seule quand le client a choisi son nouveau code.</p><div id="fdb"></div>`,()=>debForm($('fdb'),x.tel,1))});
  rac()}}
 /* codes oubliés (manager et chef d'agence) */
 const OBM={secours:'Clé de secours',deblocage:'Code VIGIE'};
