@@ -24,6 +24,17 @@
 body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
 </style>
+<script>
+/* aperçu seulement : ?font=jakarta ou ?font=poppins remplace Manrope pour comparer les polices (Paul, 14 déc.) */
+(function(){var f=new URLSearchParams(location.search).get('font');if(f!=='jakarta'&&f!=='poppins')return;
+var E='U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF',L='U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',r='';
+function ff(file,w,u){return '@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:'+w+';font-display:swap;src:url(../fonts/'+file+') format("woff2");unicode-range:'+u+'}'}
+if(f==='jakarta'){r=ff('jakarta-latin-ext.woff2','200 800',E)+ff('jakarta-latin.woff2','200 800',L)}
+else{[400,500,600,700,800].forEach(function(w){r+=ff('poppins-latin-ext-'+w+'.woff2',w,E)+ff('poppins-latin-'+w+'.woff2',w,L)})}
+var st=[].slice.call(document.querySelectorAll('style')).filter(function(x){return x.textContent.indexOf('manrope-latin')>-1})[0];
+if(st)st.textContent=st.textContent.replace(/@font-face\{[^}]*manrope-latin[^}]*\}/g,'').replace('/* 1.37','\n'+r+'\n/* 1.37');
+document.documentElement.setAttribute('data-font',f)})();
+</script>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
 --bg:#F4F2FF;--glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.9);--line:rgba(var(--prgb),.12);--line2:#ECEAF7;--text:#1E1B3A;--muted:#5F6178;--r:16px;
@@ -4637,7 +4648,7 @@ window.APRDV=(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='v
 /* aperçu seulement : ?police=1 écrit dans le titre de l'onglet si la police Manrope est bien chargée (contrôle de l'aperçu), &big=1 active « texte plus grand » */
 (function(){const q=new URLSearchParams(location.search);if(!q.get('police'))return;if(q.get('big'))document.body.classList.add('big');
  setTimeout(async()=>{try{await document.fonts.ready;const ok=document.fonts.check('700 20px "Manrope Vigie"','Aé'),L=[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/"/g,'')+' '+f.weight);
-  const t=document.querySelector('h1,h2'),ff=t?getComputedStyle(t).fontFamily.split(',')[0]:'';document.title='POLICE ok='+ok+' | chargées: '+[...new Set(L)].join(' / ')+' | titre: '+ff}catch(e){document.title='POLICE erreur '+e.message}},2500)})();
+  const t=document.querySelector('h1,h2'),ff=t?getComputedStyle(t).fontFamily.split(',')[0]:'';document.title='POLICE '+(new URLSearchParams(location.search).get('font')||'manrope')+' ok='+ok+' | chargées: '+[...new Set(L)].join(' / ')+' | titre: '+ff}catch(e){document.title='POLICE erreur '+e.message}},2500)})();
 </script>
 </body>
 </html>
