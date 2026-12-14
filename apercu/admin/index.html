@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>VIGIE — back office (aperçu)</title>
 <link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -175,6 +175,26 @@ a.waf{display:inline-flex;align-items:center;text-decoration:none;background:#1A
  .mdl{padding:0;align-items:flex-end}.mdb{border-radius:20px 20px 0 0;max-height:94vh;overflow-y:auto;padding:20px 16px 24px}
 }
 body.anon .mnb{display:none}
+/* 1.39 manuel d'assistance */
+.mf{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;background:#fff}
+.mf>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.mf>summary::-webkit-details-marker{display:none}
+.mf>summary::before{content:"›";font:700 20px/1 var(--serif);color:var(--p);transition:transform .15s;margin-top:1px}
+.mf[open]>summary::before{transform:rotate(90deg)}
+.mf>summary b{display:block;font-size:15px}
+.mf>summary small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.mf .mtg{display:inline-block;font:700 11px/1 inherit;letter-spacing:.02em;background:#EEF3F0;color:var(--p);border-radius:99px;padding:4px 8px;margin-top:6px}
+.mf .mb{padding:0 14px 14px 36px}
+.mf .mb h4{font:700 13px inherit;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}
+.mf .mb ul,.mf .mb ol{margin:0;padding-left:20px}.mf .mb li{margin:4px 0;line-height:1.45}
+.mf .mqui{background:#F7F6F2;border-radius:10px;padding:8px 10px;font-weight:600;margin-top:2px}
+.mf .mok li::marker{color:var(--ok)}.mf .mko li::marker{color:#B23B2E}
+.mf .mat{background:#FBF6EA;border:1px solid #E9DCBB;border-radius:10px;padding:8px 10px 8px 28px;margin-top:6px}
+.mf .mft{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.mf .mft a,.mf .mft button{font-size:13px}
+.mreg{border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:6px}.mreg summary{cursor:pointer;font-weight:700}
+.mreg ul{margin:8px 0 0;padding-left:20px}.mreg li{margin:4px 0;line-height:1.45}
+.mf.hl{box-shadow:0 0 0 3px rgba(194,164,107,.55)}
+@media(max-width:600px){.mf .mb{padding-left:14px}}
 @media(max-width:860px){header{top:27px}}
 </style>
 </head>
@@ -186,6 +206,7 @@ body.anon .mnb{display:none}
   <p class="ng">Suivi</p>
   <a href="#tdb" data-pg="tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
   <a href="#taches" data-pg="taches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span>Tâches</span><em id="tbadge" hidden></em></a>
+  <a href="#manuel" data-pg="manuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/></svg><span>Manuel d'assistance</span></a>
   <p class="ng">Clients</p>
   <a href="#clients" data-pg="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Clients</span></a>
   <a href="#catalogues" data-pg="catalogues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Catalogues et paiements</span><em id="cbadge" hidden></em></a>
@@ -245,6 +266,17 @@ body.anon .mnb{display:none}
    <div id="tkl"></div>
   </div>
   </section>
+  <section class="pg" data-pg="manuel">
+  <div class="card sec" id="manuel">
+   <h2>Manuel d'assistance <span class="mut" id="mmaj" style="font:500 14px var(--serif)"></span></h2>
+   <p class="note" style="margin:0 0 10px">Les procédures pour aider un client, cas par cas : ce qu'il dit ou voit, comment vérifier que c'est bien lui, les étapes, ce qu'il garde et ce qu'il perd. Touchez un cas pour l'ouvrir.</p>
+   <div class="tkt" id="mth"></div>
+   <div class="tools"><input id="mq" type="search" placeholder="Chercher : code oublié, clé perdue, paiement, bloqué…"></div>
+   <div id="mfl"><p class="mut">Chargement du manuel…</p></div>
+   <details class="mreg" id="mreg"><summary>Règles d'or de l'assistance</summary><ul id="mrl"></ul></details>
+   <p class="note" style="margin-top:14px">Un cas qui n'est pas dans ce manuel ? Notez ce que le client a dit et vu, ce que vous avez fait, et transmettez-le au chef d'agence : il sera ajouté ici.</p>
+  </div>
+  </section>
   <section class="pg" data-pg="clients">
   <div class="card sec" id="comptes">
    <h2>Clients <span class="mut" id="cln" style="font:500 14px var(--serif)"></span></h2>
@@ -293,7 +325,7 @@ body.anon .mnb{display:none}
      <p class="note">Dans l'appli, il touche « Code personnel oublié ? » sur l'écran Se connecter. <b>Avec sa clé de secours</b>, il choisit seul un nouveau code. <b>Sans clé</b>, il demande un code à VIGIE : la demande arrive dans Tâches (Accès au compte) avec un bouton « Créer et envoyer le code ».</p>
      <p class="note">Envoyez le code <b>par WhatsApp au numéro de la boutique, et seulement à lui</b>. Valable 30 minutes, une seule fois. Sa boutique, son numéro VG-, ses catalogues et sa formule restent ; ses ventes, clients et articles enregistrés avec l'ancien code ne reviennent pas (gardés de côté 90 jours, chiffrés).</p></div>
     <div class="mi"><h3>Créer un code de déblocage</h3>
-     <p class="note">Aussi pour un commerçant qui change le numéro de sa boutique : entrez l'<b>ancien</b> numéro. S'il écrit depuis un autre numéro parce qu'il a perdu l'ancien, vérifiez d'abord que c'est bien lui (nom de la boutique, articles, dernières ventes, appel).</p>
+     <p class="note">Aussi pour un commerçant qui change le numéro de sa boutique : entrez l'<b>ancien</b> numéro. S'il écrit depuis un autre numéro parce qu'il a perdu l'ancien, vérifiez d'abord que c'est bien lui (appelez la boutique : nom exact, prénom, ville, un numéro de catalogue VC-).</p>
      <div class="tools"><input id="dbt" inputmode="tel" placeholder="Numéro de la boutique (ex. 0707070707)"><button id="dbg">Créer un code</button></div><div id="dbr" class="ok"></div></div>
    </div>
    <h3>Nouveaux codes choisis après un oubli</h3>
@@ -644,7 +676,7 @@ $('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';
  try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
 /* 1.38 (Paul) : une page par rubrique, fiche client (statut en un geste, catalogues, code de déblocage), paiement dans une fenêtre, code oublié */
-const PG={tdb:'Tableau de bord',taches:'Tâches à faire',clients:'Clients',catalogues:'Catalogues et paiements',ouvertures:'Ouverture des boutiques',acces:"Codes d'accès",missions:'Missions',versions:'Versions des appareils',appareils:'Appareils connectés',equipe:'Équipe'};
+const PG={tdb:'Tableau de bord',taches:'Tâches à faire',manuel:"Manuel d'assistance",clients:'Clients',catalogues:'Catalogues et paiements',ouvertures:'Ouverture des boutiques',acces:"Codes d'accès",missions:'Missions',versions:'Versions des appareils',appareils:'Appareils connectés',equipe:'Équipe'};
 const PGA={comptes:'clients',vcard:'ouvertures'};let PGC='tdb';
 function pgDe(h){h=String(h||'').replace(/^#\/?/,'');if(!h||h.includes('='))return null;h=PGA[h]||h;return PG[h]?h:null}
 function menu(o){document.body.classList.toggle('mnu',!!o);$('mnb').setAttribute('aria-expanded',o?'true':'false')}
@@ -656,6 +688,33 @@ addEventListener('hashchange',()=>{const p=pgDe(location.hash);if(p){if(!$('mdl'
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{const p=a.dataset.pg;if(p===PGC){e.preventDefault();menu(false);window.scrollTo(0,0)}});
 {const s0=show;show=function(m){s0(m);aller(location.hash,false)}}
 {const a0=applyRole;applyRole=function(r){a0(r);const x=document.querySelector('#app .pg.on');if(x&&x.dataset.min&&NIV<+x.dataset.min)aller('tdb')}}
+/* 1.39 (Paul) : manuel d'assistance, une page du back office. Les fiches sont dans manuel.json, à côté de cette page :
+   pour ajouter un cas, on ajoute une fiche dans ce fichier, sans toucher au back office. Tout est affiché comme du texte. */
+let MAN=null,MANT='tous',MANP=null;
+function manTxt(t){return esc(String(t==null?'':t)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function manCharger(){if(!MANP)MANP=fetch('manuel.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{if(!j||!Array.isArray(j.fiches))throw new Error('format');MAN=j;return j}).catch(e=>{MANP=null;throw e});return MANP}
+function manNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function manAff(ouvrir){const el=$('mfl');if(!MAN){el.innerHTML='<p class="mut">Chargement du manuel…</p>';return}
+ const th=MAN.themes||{},F=MAN.fiches,n={tous:F.length};F.forEach(f=>n[f.theme]=(n[f.theme]||0)+1);
+ $('mth').innerHTML=[['tous','Tous'],...Object.entries(th).filter(([k])=>n[k])].map(([k,l])=>`<button type="button" data-k="${esc(k)}" class="${MANT===k?'on':''}">${esc(l)}<b>${n[k]}</b></button>`).join('');
+ $('mth').querySelectorAll('button').forEach(b=>b.onclick=()=>{MANT=b.dataset.k;manAff()});
+ $('mmaj').textContent='· '+F.length+' cas · mis à jour le '+new Date(MAN.maj+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ $('mrl').innerHTML=(MAN.regles||[]).map(r=>`<li>${manTxt(r)}</li>`).join('');
+ const q=manNorm($('mq').value).split(/\s+/).filter(Boolean);
+ const L=F.filter(f=>(ouvrir||MANT==='tous'||f.theme===MANT)&&(!q.length||q.every(w=>manNorm([f.titre,f.mots,(f.symptome||[]).join(' ')].join(' ')).includes(w))));
+ const li=(a,o)=>a&&a.length?`<${o?'ol':'ul'}>${a.map(x=>`<li>${manTxt(x)}</li>`).join('')}</${o?'ol':'ul'}>`:'';
+ const bl=(t,a,o,c)=>a&&a.length?`<h4>${t}</h4><div class="${c||''}">${li(a,o)}</div>`:'';
+ el.innerHTML=L.map(f=>`<details class="mf" id="mf-${esc(f.id)}"${ouvrir===f.id?' open':''}><summary><span><b>${manTxt(f.titre)}</b><small>${manTxt((f.symptome||[])[0]||'')}</small><span class="mtg">${esc(th[f.theme]||'')}</span></span></summary><div class="mb">
+  <h4>Qui fait quoi</h4><div class="mqui">${manTxt(f.qui||'')}</div>
+  ${bl('Ce que dit ou voit le client',f.symptome)}${bl('Vérifier que c\'est bien le client',f.verifier)}${bl('Étapes',f.etapes,1)}${bl('Ce que le client garde',f.garde,0,'mok')}${bl('Ce que le client perd',f.perd,0,'mko')}
+  ${f.attention&&f.attention.length?`<h4>Attention</h4><div class="mat">${li(f.attention)}</div>`:''}
+  <div class="mft">${f.page&&PG[f.page]?`<a href="#${esc(f.page)}" class="waf">Ouvrir ${esc(PG[f.page])}</a>`:''}${(f.voir||[]).map(v=>{const g=F.find(z=>z.id===v);return g?`<a href="#manuel" class="mlk l" data-f="${esc(v)}">Voir : ${manTxt(g.titre)}</a>`:''}).join('')}</div>
+  <p class="mut" style="font-size:12px;margin:10px 0 0">Ajouté le ${esc(new Date((f.ajoute||MAN.maj)+'T12:00:00Z').toLocaleDateString('fr-FR'))}${f.maj?' · modifié le '+esc(new Date(f.maj+'T12:00:00Z').toLocaleDateString('fr-FR')):''}</p></div></details>`).join('')||'<p class="mut">Aucun cas ne correspond. Essayez un autre mot, ou touchez « Tous ».</p>'}
+function manuel(ouvrir){manCharger().then(()=>{if(ouvrir){MANT='tous';$('mq').value=''}manAff(ouvrir);if(ouvrir){const d=document.getElementById('mf-'+ouvrir);if(d){d.classList.add('hl');setTimeout(()=>d.classList.remove('hl'),2200);d.scrollIntoView({block:'start',behavior:'smooth'})}}}).catch(e=>{$('mfl').innerHTML='<p class="warn">Le manuel ne s\'affiche pas ('+esc(e.message)+'). Actualisez la page.</p>'})}
+function manuelOuvrir(id){if(!$('mdl').hidden)fermer();aller('manuel');manuel(id)}
+{let mt;$('mq').oninput=()=>{clearTimeout(mt);mt=setTimeout(()=>manAff(),200)}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.mlk');if(!a)return;e.preventDefault();manuelOuvrir(a.dataset.f)});
+{const a1=aller;aller=function(p,ecrire){a1(p,ecrire);if(PGC==='manuel'&&!MAN)manuel()}}
 /* messages et fenêtres (remplacent les boîtes du navigateur) */
 let TT;function toast(m,bad){const t=$('toast');t.textContent=String(m==null?'':m);t.classList.toggle('bad',!!bad);t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),Math.min(10000,2800+t.textContent.length*45))}
 window.alert=m=>{const x=String(m==null?'':m);toast(x,!/✓/.test(x)&&/invalide|erreur|ne permet|introuvable|indiquez|entrez|différent|seul|impossible|aucun/i.test(x))};
@@ -685,7 +744,7 @@ function fiche(id){const x=C.find(c=>c.id===id);if(!x)return;const s=stDe(x),dj=
  const w=waL(x.tel,'Bonjour, ici VIGIE, au sujet de votre boutique '+(x.boutique||'')+'.');
  const k=dlg(x.boutique||'Boutique',`<dl class="kv"><dt>Prénom</dt><dd>${esc(x.nom||'—')}</dd><dt>Numéro</dt><dd>${esc(telA(x.tel))} ${VOK[x.tel]?'<span class="ok">✓ vérifié</span>':'<span class="mut">non vérifié</span>'}</dd><dt>Ville</dt><dd>${esc(x.ville||'—')}</dd><dt>Type</dt><dd>${esc(ACT[x.activite]||'—')}</dd><dt>Créé le</dt><dd>${dj(x.cree_le)}</dd><dt>Dernière activité</dt><dd>${x.vu_le?rel(x.vu_le):'—'}</dd><dt>Produits · catalogues</dt><dd>${nf(x.nb_produits||0)} · ${nf(x.nb_catalogues||0)}</dd></dl>
  ${w?`<div class="row2"><a class="waf" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a></div>`:''}
- <div class="fs"><h3>Statut</h3><div class="stc" id="fst">${Object.keys(STX).map(z=>`<button type="button" data-s="${z}" class="${z}${z===s?' on':''}"${NIV<3?' disabled':''}${z===s?' aria-current="true"':''}>${STX[z][0]}${z===s?' · actuel':''}<small>${STX[z][1]}</small></button>`).join('')}</div>${NIV<3?'<p class="note">Seul le chef d\'agence change un statut.</p>':'<p class="note">Touchez le nouveau statut, puis confirmez.</p>'}<div id="fsc"></div></div>
+ <div class="fs"><h3>Statut</h3><div class="stc" id="fst">${Object.keys(STX).map(z=>`<button type="button" data-s="${z}" class="${z}${z===s?' on':''}"${NIV<3?' disabled':''}${z===s?' aria-current="true"':''}>${STX[z][0]}${z===s?' · actuel':''}<small>${STX[z][1]}</small></button>`).join('')}</div>${NIV<3?'<p class="note">Seul le chef d\'agence change un statut.</p>':'<p class="note">Touchez le nouveau statut, puis confirmez.</p>'}<p class="note"><a href="#manuel" class="mlk" data-f="statut-client">Voir la procédure dans le manuel</a></p><div id="fsc"></div></div>
  <div class="fs"><h3>Catalogues</h3><div id="fca"><p class="mut">Chargement…</p></div></div>
  ${NIV>=2?`<div class="fs"><h3>Code personnel oublié</h3><p class="note" style="margin:0 0 4px">Créez un code de déblocage seulement si ce client vous a écrit sur WhatsApp <b>depuis le ${esc(telA(x.tel))}</b>. Il l'entre dans l'appli (Se connecter › « Code personnel oublié ? ») et choisit un nouveau code.</p><div id="fdb"></div></div><div class="fs"><h3>Historique du statut</h3><div id="fhi"><p class="mut">Chargement…</p></div></div>`:''}`);
  $('mdc').querySelectorAll('#fst button').forEach(b=>b.onclick=()=>{const n=b.dataset.s;$('mdc').querySelectorAll('#fst button').forEach(z=>z.classList.toggle('sel',z===b&&n!==s));if(n===s){$('fsc').innerHTML='';return}
@@ -704,7 +763,7 @@ function fiche(id){const x=C.find(c=>c.id===id);if(!x)return;const s=stDe(x),dj=
 function debForm(el,tel,app){if(!el)return;el.innerHTML=`<label class="chk"><input type="checkbox" id="dbk"> <span>${app?`J'enverrai ce code sur WhatsApp au <b>${esc(telA(tel))}</b>, le numéro de la boutique, et à personne d'autre.`:`J'ai reçu un message WhatsApp de ce client, envoyé depuis le <b>${esc(telA(tel))}</b>.`}</span></label><button type="button" id="dbc" disabled>Créer un code de déblocage</button>`;
  $('dbk').onchange=()=>$('dbc').disabled=!$('dbk').checked;
  $('dbc').onclick=async()=>{$('dbc').disabled=true;try{const c=await rpc('admin_deblocage',{p_tel:tel});if(!c){el.innerHTML='<p class="warn">Aucune boutique avec ce numéro.</p>';return}
-  const w=waL(tel,'Bonjour, ici VIGIE. Votre code de déblocage est '+c+'. Il est valable 30 minutes, une seule fois. Dans l\'appli : Se connecter › Code personnel oublié ? Ne le donnez à personne.');
+  const w=waL(tel,'Bonjour, ici VIGIE. Votre code de déblocage est '+c+'. Il est valable 30 minutes, une seule fois. Dans l\'appli, écrivez-le à la place de la clé de secours. Ne le donnez à personne.');
   el.innerHTML=`<div class="cfz"><small class="mut">Code pour le ${esc(telA(tel))} · valable 30 minutes, une seule fois</small><div class="big">${esc(c)}</div>${w?`<div class="row2"><a class="waf" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Envoyer par WhatsApp à ce numéro</a></div>`:''}<p class="note">Envoyez-le seulement à ce numéro. VIGIE ne le demande jamais au téléphone.</p></div>`;taches()}
   catch(e){$('dbc').disabled=false;toast(/niveau/.test(e.message)?'Un manager ou le chef d\'agence crée ce code.':e.message,true)}}}
 $('dbg').onclick=()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t)return toast('Numéro invalide.',true);const b=C.find(c=>c.tel===t);
@@ -712,7 +771,7 @@ $('dbg').onclick=()=>{const t=telN($('dbt').value);$('dbr').textContent='';if(!t
 /* paiement d'un catalogue : tout est vérifié dans une seule fenêtre */
 function payer(x,apres){const w=$('cww').value||'',dec=x.statut==='declare';
  dlg((dec?'Confirmer le paiement de ':'Enregistrer un paiement pour ')+x.serie,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')}</dd><dt>Vendeur</dt><dd>${esc(telA(x.tel))}${x.client?' · '+esc(x.client):''}</dd><dt>Catalogue</dt><dd>${esc(x.titre||'—')} · ${nf(x.pages)} page(s) d'articles</dd><dt>Montant attendu</dt><dd style="font-size:20px">${fmF(x.prix)}</dd>${dec?`<dt>Réf. Wave donnée</dt><dd>${esc(x.wave_ref||'aucune')}</dd><dt>Déclaré</dt><dd>${x.declare_le?rel(x.declare_le):'—'}</dd>`:'<dt>État</dt><dd>Le vendeur n\'a pas encore déclaré son paiement dans l\'appli.</dd>'}</dl>
- <div class="fs"><h3>Avant de débloquer</h3><p class="note" style="margin:0">Ouvrez Wave${w?' sur le '+esc(telA(w)):''} et retrouvez un paiement de <b>${fmF(x.prix)}</b> avec <b>${esc(x.serie)}</b> dans le motif${x.wave_ref?' (réf. '+esc(x.wave_ref)+')':''}.</p>
+ <div class="fs"><h3>Avant de débloquer <a href="#manuel" class="mlk" data-f="paiement-catalogue" style="font:600 13px var(--sans,inherit);margin-left:6px">procédure</a></h3><p class="note" style="margin:0">Ouvrez Wave${w?' sur le '+esc(telA(w)):''} et retrouvez un paiement de <b>${fmF(x.prix)}</b> avec <b>${esc(x.serie)}</b> dans le motif${x.wave_ref?' (réf. '+esc(x.wave_ref)+')':''}.</p>
  <label class="lbl" for="pym">Montant reçu sur Wave, en F CFA</label><input id="pym" inputmode="numeric" autocomplete="off" placeholder="${esc(String(x.prix))}" autofocus>
  <label class="chk"><input type="checkbox" id="pyk"> <span>J'ai vu cet argent arriver sur le compte Wave, avec le numéro ${esc(x.serie)}.</span></label>
  <p class="warn" id="pye"></p>
@@ -734,7 +793,7 @@ function refuser(x,apres){dlg('Refuser le paiement de '+x.serie,`<p class="note"
 {const t0=tkPaint;tkPaint=function(){t0();
  $('tkl').querySelectorAll('.tkp').forEach(b=>b.onclick=()=>{const x=tkCP().find(c=>c.serie===b.dataset.s);if(x)payer(x)});
  $('tkl').querySelectorAll('.tko').forEach(b=>b.onclick=()=>{const x=TKD[+b.dataset.d];if(!x)return;
-  dlg('Code oublié · '+x.ref,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')} ${x.verifie?'<span class="ok">✓ numéro vérifié</span>':'<span class="warn">numéro non vérifié</span>'}</dd><dt>Numéro</dt><dd>${esc(telA(x.tel))}</dd><dt>N° client</dt><dd>${esc(x.client||'—')}</dd></dl>${x.verifie?'':'<p class="note">Numéro non vérifié : avant d\'envoyer le code, assurez-vous que c\'est bien le commerçant (nom de la boutique, articles, dernières ventes, appel).</p>'}<p class="note">Le code part seulement vers ce numéro. La demande se ferme toute seule quand le client a choisi son nouveau code.</p><div id="fdb"></div>`,()=>debForm($('fdb'),x.tel,1))});
+  dlg('Code oublié · '+x.ref,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')} ${x.verifie?'<span class="ok">✓ numéro vérifié</span>':'<span class="warn">numéro non vérifié</span>'}</dd><dt>Numéro</dt><dd>${esc(telA(x.tel))}</dd><dt>N° client</dt><dd>${esc(x.client||'—')}</dd></dl>${x.verifie?'':'<p class="note">Numéro non vérifié : avant d\'envoyer le code, assurez-vous que c\'est bien le commerçant (appelez la boutique : nom exact, prénom, ville, un numéro de catalogue VC-).</p>'}<p class="note">Le code part seulement vers ce numéro. La demande se ferme toute seule quand le client a choisi son nouveau code.</p><div id="fdb"></div><p class="note"><a href="#manuel" class="mlk" data-f="code-oublie-sans-cle">Voir la procédure dans le manuel</a></p>`,()=>debForm($('fdb'),x.tel,1))});
  rac()}}
 /* codes oubliés (manager et chef d'agence) */
 const OBM={secours:'Clé de secours',deblocage:'Code VIGIE'};

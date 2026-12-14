@@ -1,0 +1,350 @@
+{
+ "version": 1,
+ "maj": "2026-12-14",
+ "vigie": "1.38.0",
+ "regles": [
+  "Un code de déblocage part seulement vers le numéro de la boutique, sur WhatsApp. Jamais vers un autre numéro, même si la personne dit avoir changé de téléphone.",
+  "Ne demandez jamais au client son code personnel ni sa clé de secours. VIGIE n'en a pas besoin et ne les voit pas.",
+  "Une demande d'aide pour l'accès doit venir du numéro de la boutique : message WhatsApp envoyé depuis ce numéro, ou demande faite dans l'appli.",
+  "Si le numéro n'est pas « vérifié », posez les questions d'identité de la fiche avant d'agir.",
+  "Les ventes, clients et articles du commerçant sont chiffrés sur son téléphone : personne chez VIGIE ne peut les lire ni les récupérer."
+ ],
+ "themes": {
+  "acces": "Connexion et codes",
+  "catalogues": "Catalogues et paiements",
+  "comptes": "Comptes clients",
+  "installation": "Installation"
+ },
+ "fiches": [
+  {
+   "id": "code-oublie-avec-cle",
+   "theme": "acces",
+   "titre": "Code personnel oublié, le client a sa clé de secours",
+   "mots": "mot de passe oublié code oublié pin 6 chiffres clé de secours",
+   "symptome": [
+    "Le client ne se souvient plus de son code personnel (6 chiffres).",
+    "Il a encore le papier avec sa clé de secours (12 lettres et chiffres, ex. ABCD-EFGH-JKMN)."
+   ],
+   "qui": "Le client le fait seul. L'équipe guide seulement.",
+   "verifier": [
+    "Aucune vérification : le client fait tout dans l'appli, la clé de secours est la preuve."
+   ],
+   "etapes": [
+    "Dans l'appli, page Se connecter : toucher « Choisir un nouveau code ».",
+    "Lire la boîte jaune : ce qui reste et ce qui ne revient pas.",
+    "Écrire le numéro de la boutique, puis la clé de secours du papier.",
+    "Choisir un nouveau code de 6 chiffres, deux fois pareil.",
+    "Cocher « J'ai compris », puis toucher « Changer mon code ».",
+    "L'appli montre une **nouvelle clé de secours** : la noter tout de suite sur un papier. L'ancienne ne marche plus.",
+    "L'appli reconnecte le client avec son numéro et son nouveau code."
+   ],
+   "garde": [
+    "La boutique, son numéro VG-, son nom",
+    "Les catalogues en ligne et la formule",
+    "Le statut (Actif, Testeur)"
+   ],
+   "perd": [
+    "Les ventes, clients et articles enregistrés dans l'appli (chiffrés avec l'ancien code). VIGIE les garde de côté 90 jours, illisibles.",
+    "Les autres téléphones de la boutique sont déconnectés : chacun devra se reconnecter avec la nouvelle clé."
+   ],
+   "attention": [
+    "5 erreurs de suite (code, clé ou code VIGIE) bloquent la boutique : voir la fiche « Trop d'essais »."
+   ],
+   "page": "acces",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "code-oublie-sans-cle",
+   "theme": "acces",
+   "titre": "Code personnel oublié, sans clé de secours",
+   "mots": "mot de passe oublié code oublié clé perdue demander un code à vigie code de déblocage 8 chiffres tâches",
+   "symptome": [
+    "Le client a oublié son code personnel et n'a pas (ou plus) sa clé de secours.",
+    "Dans Tâches arrive une demande « Code oublié : demande faite depuis l'écran Se connecter »."
+   ],
+   "qui": "Manager ou chef d'agence (un agent ne peut pas créer de code : il passe la demande).",
+   "verifier": [
+    "La demande vient de l'appli avec le numéro de la boutique : le code part seulement vers ce numéro.",
+    "Si la fenêtre indique « numéro non vérifié » : appelez ou écrivez au numéro de la boutique et demandez le nom exact de la boutique, le prénom, la ville et, s'il en a, un numéro de catalogue VC-. Comparez avec la fiche client.",
+    "En cas de doute, ne créez pas de code et passez la demande au chef d'agence."
+   ],
+   "etapes": [
+    "Client : page Se connecter › « Choisir un nouveau code » › écrire le numéro de la boutique › « Demander un code à VIGIE ».",
+    "Équipe : Tâches › ouvrir la demande « Code oublié ».",
+    "Cocher « J'enverrai ce code sur WhatsApp au … » puis « Créer un code de déblocage ».",
+    "Toucher « Envoyer par WhatsApp à ce numéro » : le message part du WhatsApp de VIGIE vers la boutique seulement.",
+    "Client : écrire les 8 chiffres à la place de la clé, choisir le nouveau code deux fois, cocher « J'ai compris », toucher « Changer mon code ».",
+    "Client : noter la nouvelle clé de secours affichée.",
+    "La demande se ferme toute seule quand le client a choisi son nouveau code. Le changement apparaît dans Codes d'accès."
+   ],
+   "garde": [
+    "La boutique, son numéro VG-, son nom",
+    "Les catalogues en ligne et la formule"
+   ],
+   "perd": [
+    "Les ventes, clients et articles enregistrés dans l'appli (gardés de côté 90 jours, illisibles).",
+    "Les autres téléphones sont déconnectés."
+   ],
+   "attention": [
+    "Le code marche une seule fois, pendant 30 minutes. Passé ce délai, créez-en un nouveau.",
+    "Créer un nouveau code annule le précédent.",
+    "Ne dictez jamais le code au téléphone : envoyez-le par WhatsApp au numéro de la boutique."
+   ],
+   "page": "taches",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "cle-perdue-boutique-ouverte",
+   "theme": "acces",
+   "titre": "Clé de secours perdue, la boutique est encore ouverte sur le téléphone",
+   "mots": "clé de secours perdue papier perdu nouvelle clé paramètres",
+   "symptome": [
+    "Le client a perdu le papier de sa clé de secours, mais sa boutique s'ouvre encore normalement sur son téléphone."
+   ],
+   "qui": "Le client le fait seul.",
+   "verifier": [
+    "Aucune : le client est déjà connecté à sa boutique."
+   ],
+   "etapes": [
+    "Ouvrir le menu ☰ › Paramètres.",
+    "À la ligne Clé de secours, toucher « Nouvelle clé », puis confirmer.",
+    "Noter la nouvelle clé sur un papier, dans un endroit sûr."
+   ],
+   "garde": [
+    "Tout : rien n'est perdu."
+   ],
+   "perd": [
+    "L'ancienne clé ne marche plus (même si quelqu'un trouve le papier)."
+   ],
+   "attention": [
+    "À faire tout de suite : sans clé, un nouveau téléphone ou un code oublié demandera l'aide de VIGIE."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "cle-perdue-nouveau-telephone",
+   "theme": "acces",
+   "titre": "Nouveau téléphone, clé de secours perdue (le client connaît son code)",
+   "mots": "nouveau téléphone changer de téléphone premier appareil clé perdue code de déblocage cette boutique s'ouvre pour la première fois sur cet appareil",
+   "symptome": [
+    "Le client entre son numéro et son code sur un nouveau téléphone.",
+    "L'appli dit « Cette boutique s'ouvre pour la première fois sur cet appareil » et demande la clé de secours, qu'il n'a plus.",
+    "Il écrit à VIGIE sur WhatsApp."
+   ],
+   "qui": "Manager ou chef d'agence.",
+   "verifier": [
+    "Le message WhatsApp doit venir du numéro de la boutique lui-même. Un autre numéro : refusez poliment et demandez d'écrire depuis le numéro de la boutique.",
+    "Si le numéro n'est pas vérifié : nom exact de la boutique, prénom, ville, un numéro de catalogue VC-."
+   ],
+   "etapes": [
+    "Équipe : Clients › ouvrir la fiche de la boutique › section « Code personnel oublié » (ou Codes d'accès › code de déblocage).",
+    "Cocher « J'ai reçu un message WhatsApp de ce client, envoyé depuis le … », puis « Créer un code de déblocage ».",
+    "Envoyer le code par WhatsApp à ce numéro.",
+    "Client : sur l'écran « Clé de secours », écrire les 8 chiffres à la place de la clé, puis « Valider ». La boutique s'ouvre.",
+    "Client, tout de suite après : menu ☰ › Paramètres › « Nouvelle clé », et la noter."
+   ],
+   "garde": [
+    "Tout : ventes, clients, articles, catalogues (le code personnel n'a pas changé)."
+   ],
+   "perd": [
+    "Rien."
+   ],
+   "attention": [
+    "**L'ancienne clé de secours marche encore** après un code de déblocage : le client doit créer une nouvelle clé, sinon le papier perdu reste utilisable.",
+    "Le message WhatsApp envoyé par le back office parle de « Code personnel oublié » : dites au client d'écrire le code à la place de la clé de secours."
+   ],
+   "page": "clients",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "cle-et-code-perdus",
+   "theme": "acces",
+   "titre": "Clé de secours perdue et code personnel oublié",
+   "mots": "tout perdu clé perdue code oublié",
+   "symptome": [
+    "Le client n'a plus sa clé et ne se souvient plus de son code."
+   ],
+   "qui": "Manager ou chef d'agence.",
+   "verifier": [
+    "Comme la fiche « Code personnel oublié, sans clé de secours »."
+   ],
+   "etapes": [
+    "Suivre la fiche « Code personnel oublié, sans clé de secours » : la demande se fait dans l'appli, le code part sur le WhatsApp de la boutique.",
+    "À la fin, l'appli donne une nouvelle clé de secours : le client la note."
+   ],
+   "garde": [
+    "La boutique, son numéro VG-, ses catalogues et sa formule."
+   ],
+   "perd": [
+    "Les ventes, clients et articles enregistrés dans l'appli (gardés de côté 90 jours, illisibles)."
+   ],
+   "attention": [],
+   "page": "taches",
+   "voir": [
+    "code-oublie-sans-cle"
+   ],
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "trop-essais",
+   "theme": "acces",
+   "titre": "« Trop d'essais. Réessayez dans … » (boutique bloquée)",
+   "mots": "bloqué blocage trop d'essais 5 erreurs réessayez dans 15 minutes verrouillé",
+   "symptome": [
+    "L'appli affiche « Trop d'essais. Réessayez dans … min ».",
+    "Le client s'est trompé 5 fois de suite (code personnel, clé de secours ou code de déblocage)."
+   ],
+   "qui": "Personne ne peut débloquer plus tôt, ni le client ni l'équipe.",
+   "verifier": [
+    "Aucune : on explique seulement."
+   ],
+   "etapes": [
+    "Dire au client d'attendre la durée affichée et de ne pas réessayer entre-temps.",
+    "Durée : 15 minutes après la 5e erreur, puis le double à chaque nouvelle erreur (30 min, 1 h, 2 h…), jusqu'à 24 heures. L'appli affiche le temps qui reste.",
+    "S'il n'est pas sûr de son code, après l'attente : « Choisir un nouveau code » (fiches Code oublié) plutôt que de deviner.",
+    "Une connexion réussie remet le compteur d'erreurs à zéro."
+   ],
+   "garde": [
+    "Tout : le blocage n'efface rien."
+   ],
+   "perd": [
+    "Rien."
+   ],
+   "attention": [
+    "Un code de déblocage ne passe pas le blocage : il faut attendre la fin du délai.",
+    "Le choix d'un nouveau code est aussi refusé pendant le blocage.",
+    "Sur le téléphone habituel de la boutique, l'appli laisse encore essayer le code (jusqu'à 20 erreurs) : le blocage touche surtout un nouveau téléphone."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "numero-ou-code-incorrect",
+   "theme": "acces",
+   "titre": "« Numéro ou code incorrect »",
+   "mots": "incorrect mauvais numéro mauvais code connexion impossible",
+   "symptome": [
+    "L'appli affiche « Numéro ou code incorrect » à la connexion."
+   ],
+   "qui": "Le client, guidé par l'équipe.",
+   "verifier": [
+    "Ne demandez pas le code. Demandez seulement le numéro saisi."
+   ],
+   "etapes": [
+    "Vérifier que le numéro saisi est bien celui de la boutique (10 chiffres, sans le 225).",
+    "Le code personnel fait 6 chiffres : vérifier qu'aucun chiffre ne manque.",
+    "Si le numéro de la boutique a changé, l'appli le dit (« Le numéro de cette boutique a changé ») : utiliser le nouveau numéro.",
+    "Toujours refusé : ne pas insister (5 erreurs bloquent), passer à « Choisir un nouveau code »."
+   ],
+   "garde": [
+    "Tout."
+   ],
+   "perd": [
+    "Rien."
+   ],
+   "attention": [
+    "Le même message s'affiche pour un numéro sans boutique : c'est voulu, l'appli ne révèle pas quels numéros ont un compte."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "premiere-ouverture-lien",
+   "theme": "installation",
+   "titre": "Première ouverture depuis le lien WhatsApp (installer VIGIE)",
+   "mots": "installer installation lien whatsapp tiktok télécharger icône chrome safari iphone android",
+   "symptome": [
+    "Le client a reçu le lien d'installation (WhatsApp, TikTok) et ne trouve pas comment installer.",
+    "La page dit « Ouvrez d'abord ce lien dans votre navigateur »."
+   ],
+   "qui": "Le client, guidé par l'équipe.",
+   "verifier": [
+    "Aucune."
+   ],
+   "etapes": [
+    "Android : toucher le lien › « Ouvrir dans le navigateur » (ou ⋮ › Ouvrir dans Chrome) › « Installer VIGIE » › Installer.",
+    "Si le bouton ne marche pas, dans Chrome : ⋮ › « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+    "iPhone : ouvrir le lien dans Safari (icône 🧭 ou ••• › Ouvrir dans Safari) › Partager › « Sur l'écran d'accueil » › Ajouter.",
+    "Toucher l'icône VIGIE sur l'écran d'accueil.",
+    "Nouveau client : « Créer un compte » (numéro, nom et type de boutique, code de 6 chiffres deux fois), puis noter la clé de secours affichée et cocher « J'ai noté ma clé ».",
+    "Client qui a déjà une boutique : « Se reconnecter »."
+   ],
+   "garde": [
+    "—"
+   ],
+   "perd": [
+    "—"
+   ],
+   "attention": [
+    "La création du compte demande internet, une seule fois.",
+    "Le lien à donner : paul-alabou.github.io/vigie/installer (aussi en QR code sur cette page)."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "paiement-catalogue",
+   "theme": "catalogues",
+   "titre": "Confirmer le paiement Wave d'un catalogue",
+   "mots": "paiement wave catalogue payant débloquer j'ai payé vc- formule 2000 3000 5000",
+   "symptome": [
+    "Le vendeur a payé par Wave et touché « J'ai payé ». Le catalogue reste flouté en attendant VIGIE.",
+    "Le badge de « Catalogues et paiements » montre des paiements à vérifier."
+   ],
+   "qui": "Chef d'agence seulement.",
+   "verifier": [
+    "Le paiement doit être visible sur le compte Wave de VIGIE, du bon montant, avec le numéro VC- du catalogue dans le motif."
+   ],
+   "etapes": [
+    "Catalogues et paiements › « Confirmer le paiement » sur la ligne du catalogue.",
+    "Ouvrir Wave et retrouver le paiement : montant attendu et numéro VC- dans le motif (et la référence donnée par le vendeur, s'il l'a donnée).",
+    "Écrire le montant reçu (exactement le montant attendu) et cocher « J'ai vu cet argent arriver sur le compte Wave ».",
+    "Toucher « Débloquer le catalogue ». Le vendeur voit son catalogue débloqué dans l'appli.",
+    "Argent absent, incomplet ou venu d'un autre numéro : « Refuser… », choisir le motif. Le vendeur voit le motif et peut payer ou déclarer à nouveau."
+   ],
+   "garde": [
+    "—"
+   ],
+   "perd": [
+    "—"
+   ],
+   "attention": [
+    "Ne débloquez jamais sur une capture d'écran envoyée par le vendeur : seul le compte Wave fait foi.",
+    "Un vendeur qui a payé sans toucher « J'ai payé » : « Enregistrer un paiement » sur la ligne, mêmes vérifications."
+   ],
+   "page": "catalogues",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "statut-client",
+   "theme": "comptes",
+   "titre": "Changer le statut d'un client (Actif, Testeur, Inactif)",
+   "mots": "statut actif inactif testeur suspendre suspension réactiver boutique suspendue",
+   "symptome": [
+    "Il faut suspendre une boutique, la réactiver, ou en faire un testeur.",
+    "Un client voit « Cette boutique est suspendue par VIGIE. Rien n'est effacé. »"
+   ],
+   "qui": "Chef d'agence seulement (les autres voient les boutons grisés).",
+   "verifier": [
+    "Avant de réactiver un client suspendu, vérifiez le motif dans « Historique du statut »."
+   ],
+   "etapes": [
+    "Clients › toucher la boutique › section Statut.",
+    "Toucher le nouveau statut : Actif (client normal), Testeur (toutes les formules sans payer, avec le mot de passe de test) ou Inactif (boutique suspendue).",
+    "Écrire un motif (gardé dans l'historique), puis confirmer « Passer en … »."
+   ],
+   "garde": [
+    "Inactif : rien n'est effacé. La boutique revient intacte quand elle repasse en Actif."
+   ],
+   "perd": [
+    "Inactif : le client ne peut plus se connecter ni utiliser son compte tant qu'il est suspendu."
+   ],
+   "attention": [
+    "Testeur : le bouton « Formule (test) » de son appli demande un mot de passe que le testeur choisit lui-même. Ne le demandez pas et ne l'écrivez jamais dans un message."
+   ],
+   "page": "clients",
+   "ajoute": "2026-12-14"
+  }
+ ]
+}
