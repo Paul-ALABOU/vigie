@@ -1,6 +1,6 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.36.0';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
+const VERSION='vigie-v1.37.0';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./fonts/manrope-latin.woff2','./fonts/manrope-latin-ext.woff2'];
 const APP=new URL('./',location).pathname;
 // 1.13.0 : la nouvelle version prend la main tout de suite (mise à jour automatique)
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});

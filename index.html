@@ -15,12 +15,21 @@
 <meta name="apple-mobile-web-app-title" content="VIGIE">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>VIGIE – Gestion commerciale et financière</title>
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 1.37 (Paul) : police Manrope, sans empattement, hébergée sur le site (marche hors ligne) */
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+</style>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
 --bg:#F4F2FF;--glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.9);--line:rgba(var(--prgb),.12);--line2:#ECEAF7;--text:#1E1B3A;--muted:#5F6178;--r:16px;
 --sh:0 1px 2px rgba(30,27,58,.04),0 12px 32px -12px rgba(var(--prgb),.22)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);font-size:14px;min-height:100vh;
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);font-size:14px;min-height:100vh;
  background:linear-gradient(160deg,#FBFAFF 0%,var(--bg1) 45%,var(--bg2) 100%);background-attachment:fixed}
 button,input,select{font:inherit}
 .orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -683,7 +692,7 @@ body.dark .stp,body.dark .mchips button,body.dark .pk-i,body.dark .pk-q{backgrou
 :root{--prgb:11,93,59;--primary:#0B5D3B;--primary-h:#08472D;--primary-2:#1E8A5A;--primary-soft:#E6F2EB;--bg1:#F3F7F4;--bg2:#EAF2ED;--focus:#0B5D3B;
  --bg:#F4F7F5;--glass:#fff;--glass-b:#fff;--line:#E6ECE8;--line2:#EDF1EE;--ink:#0F1F17;--navy:#0F1F17;--text:#1B2A22;--muted:#66756C;--r:22px;
  --card:#fff;--sh:0 1px 2px rgba(16,32,24,.04),0 10px 30px -14px rgba(16,32,24,.16);--up:#16A34A;--down:#DC2626}
-body{font-family:Inter,-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,Arial,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
 .orbs{display:none}
 /* barre du haut */
 .topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -1148,7 +1157,7 @@ body.t-blue:not(.dark) .cat-card.noph .cat-ini{color:#9FB3C8}
 /* ===== Pistes « confiance et luxe » (aperçu du 12 déc.) =====
    A « Banque privée » : body.th-a  — ivoire, marine #001F3F, filets champagne, aucun dégradé ni reflet.
    B « Maison émeraude » : body.th-b — blanc chaud, émeraude profond, onyx, filets laiton, titres en capitales espacées. */
-body.th-a,body.th-b{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Times New Roman",serif}
+body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 body.t-blue.th-a:not(.dark){--bg1:#FAF8F4;--bg2:#FAF8F4;--bg:#FAF8F4;background:#FAF8F4;
  --prgb:0,31,63;--primary:#001F3F;--primary-h:#0A2D57;--primary-2:#B8975A;--primary-soft:#F1EDE4;--focus:#B8975A;
  --line:#E8E1D3;--line2:#F1ECE2;--ink:#0B1A2E;--navy:#001F3F;--text:#1C2836;--muted:#6E7682;
@@ -1251,7 +1260,7 @@ body.mnOn{overflow:hidden}
 .mnH{background:#0E4D3C;color:#F7F6F2;padding:calc(18px + env(safe-area-inset-top)) 18px 14px;border-radius:22px 0 0 0}
 .mnHt{display:flex;align-items:center;gap:12px}
 .mnHt .av{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;border:2px solid #C2A46B;flex-shrink:0}
-.mnHt b{display:block;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:19px;line-height:1.2}
+.mnHt b{display:block;font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:19px;line-height:1.2}
 .mnHt small{display:block;font-size:13px;opacity:.8}
 .mnX{all:unset;cursor:pointer;margin-left:auto;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1)}
 .mnSt{margin-top:12px;font-size:12.5px;opacity:.9;display:flex;align-items:center;gap:8px}
@@ -1300,7 +1309,7 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .cc-p input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .cc-pv{display:flex;gap:8px;margin-top:12px}
 .cc-pv span{flex:1;height:74px;border-radius:12px;border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:8px}
-.cc-pv b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:14px}
+.cc-pv b{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}
 .cc-pv span>i{position:absolute;left:8px;top:10px;width:26px;height:3px;border-radius:2px}
 .cc-pv em{position:absolute;left:6px;right:6px;top:6px;height:40px;border-radius:9px}
 .cc-pv i.pl{position:absolute;right:7px;bottom:6px;width:18px;height:18px;border-radius:50%;color:#fff;font:800 13px/18px sans-serif;text-align:center;font-style:normal}
@@ -1314,12 +1323,12 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .vit-v img{width:100%;height:100%;object-fit:cover;display:block}
 .vit-logo img{object-fit:contain;padding:10px;box-sizing:border-box}
 .vit-mono{background:linear-gradient(160deg,#166B55,#083328)}
-.vit-mono span{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:42px;font-weight:700;color:#E3CFA0;letter-spacing:1px}
+.vit-mono span{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:42px;font-weight:700;color:#E3CFA0;letter-spacing:1px}
 .vit-mos{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#C2A46B}
 .vit-mos img{width:100%;height:100%;object-fit:cover}
 .vit-t{min-width:0;position:relative;z-index:1}
 .vit-k{display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#E3CFA0}
-.vit-t h2{margin:4px 0 2px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:24px;line-height:1.15;color:#fff;overflow-wrap:anywhere}
+.vit-t h2{margin:4px 0 2px;font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:24px;line-height:1.15;color:#fff;overflow-wrap:anywhere}
 .vit-s{margin:0;font-style:italic;font-size:13.5px;color:rgba(247,246,242,.82)}
 .vit-l{margin:8px 0 0;font-size:13.5px;color:#F7F6F2}
 .vit-tag{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#121614;background:#E3CFA0;border-radius:999px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
@@ -1370,7 +1379,7 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 /* paiement du catalogue par Wave */
 .pay{border:1.5px solid #C2A46B;border-radius:20px;padding:16px;margin-top:12px;background:#FFFDF7;color:#121614}
 .pay-h{display:flex;gap:12px;align-items:center}
-.pay-h b{display:block;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:19px;line-height:1.2}
+.pay-h b{display:block;font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:19px;line-height:1.2}
 .pay-h small{display:block;color:#5B635E;font-size:13px;margin-top:2px}
 .pay-i{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:#0E4D3C;color:#E3CFA0;display:inline-flex;align-items:center;justify-content:center}
 .pay-i svg{width:22px;height:22px}
@@ -1412,7 +1421,7 @@ body.dark .pay{background:#121a17;color:#F7F6F2}body.dark .pay-h small{color:#AE
 .vz-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
 .vz-top>*{pointer-events:auto}
 .vz-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.vz-t b{font:600 17px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-t b{font:600 17px/1.25 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vz-t small{font-size:13px;color:#D9C9A0}
 .vz-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}
 .vz-bar{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
@@ -1746,7 +1755,7 @@ const LAND_ART=`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradi
 <rect x="30" y="86" width="14" height="18" rx="3" fill="#F59E0B"/><rect x="50" y="90" width="12" height="14" rx="3" fill="#EF4444"/><rect style="fill:var(--primary-2)" x="68" y="84" width="16" height="20" rx="3"/><rect x="90" y="88" width="12" height="16" rx="3" fill="#38BDF8"/>
 <rect style="fill:var(--primary-2)" x="30" y="116" width="18" height="16" rx="3"/><rect x="54" y="112" width="12" height="20" rx="3" fill="#F59E0B"/><rect style="fill:var(--primary)" x="72" y="118" width="22" height="14" rx="3"/>
 <rect style="fill:var(--primary-soft)" x="128" y="86" width="46" height="122" rx="5"/><circle style="fill:var(--primary)" cx="165" cy="150" r="3"/>
-<rect style="fill:var(--primary-soft)" x="18" y="172" width="96" height="8" rx="4"/><text x="95" y="26" text-anchor="middle" font-family="Inter,Segoe UI,Arial" font-size="15" font-weight="800" fill="#fff" letter-spacing="2">MA BOUTIQUE</text></g>
+<rect style="fill:var(--primary-soft)" x="18" y="172" width="96" height="8" rx="4"/><text x="95" y="26" text-anchor="middle" font-family="Manrope Vigie,Manrope,Segoe UI,Arial" font-size="15" font-weight="800" fill="#fff" letter-spacing="2">MA BOUTIQUE</text></g>
 <g transform="translate(232 150) rotate(6)"><rect x="0" y="0" width="118" height="208" rx="20" fill="#0F1F17"/><rect x="7" y="9" width="104" height="190" rx="14" fill="#fff"/>
 <rect x="15" y="20" width="88" height="54" rx="10" fill="url(#ldP)"/><rect x="23" y="30" width="38" height="5" rx="2.5" fill="#fff" opacity=".7"/><rect x="23" y="42" width="58" height="10" rx="4" fill="#fff"/><path d="M23 64l10-5 8 3 12-8 10 4" stroke="#86EFAC" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 <g style="fill:var(--primary-soft)"><circle cx="27" cy="92" r="9"/><circle cx="51" cy="92" r="9"/><circle cx="75" cy="92" r="9"/><circle cx="99" cy="92" r="9"/></g>
@@ -2366,7 +2375,7 @@ function catCard(p){const sel=CS.has(p.id),b=catBadges(p);
  <div class="cat-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy" onload="catTile(this)" onerror="catPhErr(this)">`:p.phr?`<span class="cat-ld">${si('cloud')}<small>Photo pas encore arrivée</small></span>`:`<span class="cat-ini">${esc(p.nom.trim().charAt(0).toUpperCase())}</span><button class="cat-addph" onclick="event.stopPropagation();fProd('${p.id}')">+ Photo</button>`}
  ${b.length?`<div class="cat-bdg">${b.map(([c,t])=>`<span class="cat-tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}
  <button class="cat-ed" aria-label="Modifier ${esc(p.nom)}" title="Modifier" onclick="event.stopPropagation();fProd('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><span class="cat-ok"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
- <div class="cat-b"><b class="cat-nm">${esc(p.nom)}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><button type="button" class="cat-go" aria-label="${p.photo?'Agrandir la photo de ':'Ajouter une photo à '}${esc(p.nom)}" title="${p.photo?'Agrandir la photo':'Ajouter une photo'}" onclick="event.stopPropagation();catZoom('${p.id}')"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`}
+ <div class="cat-b"><b class="cat-nm">${nbU(esc(p.nom))}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><button type="button" class="cat-go" aria-label="${p.photo?'Agrandir la photo de ':'Ajouter une photo à '}${esc(p.nom)}" title="${p.photo?'Agrandir la photo':'Ajouter une photo'}" onclick="event.stopPropagation();catZoom('${p.id}')"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`}
 /* 1.33 : la flèche d'un article ouvre sa photo en grand, avec le zoom */
 function catZoom(id){const p=P_(id);if(!p)return;if(!p.photo)return fProd(id);const im=new Image();im.alt=p.nom;im.src=p.photo;VZ.open(im,p.nom,num(pPrix(p))+' F'+(p.ref?'  ·  '+p.ref:''))}
 /* aplat de la couleur du produit, comme dans le catalogue envoyé */
@@ -2426,14 +2435,18 @@ function sVitrine(){if(document.getElementById('v_ph')){const v=ID_(val('v_ph'))
 function cssVar(n,d){const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||d}
 const RCAT=30;
 function rRect(x,X,Y,W,H,r){r=Math.max(0,Math.min(r||0,W/2,H/2));x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
-function wrap(x,t,maxW,maxL){const w=String(t||'').split(/\s+/).filter(Boolean),L=[];let cur='';
+function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm|mm|m|F|FCFA|%|pcs?|pièces?)(?![\p{L}\d]))/gu,'$1\u00A0')}/* 1.37 : « 400 g » ne se coupe plus */
+/* 1.37 : un nombre reste collé à son unité (« 400 g » ne se coupe plus) */
+function wrap(x,t,maxW,maxL){const w=String(t||'').replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm|mm|m|F|FCFA|%|pcs?|pièces?)(?![\p{L}\d]))/gu,'$1\u00A0').split(/[ \t\r\n]+/).filter(Boolean),L=[];let cur='';
  for(const m of w){const tst=cur?cur+' '+m:m;if(x.measureText(tst).width<=maxW)cur=tst;else{if(cur)L.push(cur);cur=m}}if(cur)L.push(cur);
  if(L.length>maxL){L.length=maxL;let s=L[maxL-1];while(s&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);L[maxL-1]=s.trim()+'…'}
  return L.map(l=>{let s=l;if(x.measureText(s).width>maxW){while(s&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);s+='…'}return s})}
 function pill(x,t,X,Y,bg,fg,size){x.font=`700 ${size}px ${FONT}`;const w=x.measureText(t).width+size*1.1,h=size*1.75;x.fillStyle=bg;rRect(x,X,Y,w,h,h/2);x.fill();x.fillStyle=fg;x.textBaseline='middle';x.fillText(t,X+size*.55,Y+h/2+1);x.textBaseline='alphabetic';return w}
 function fitLines(x,t,cx,y,maxW,size,min,w){let s=size;x.font=`${w} ${s}px ${FONT}`;while(s>min&&x.measureText(t).width>maxW){s-=2;x.font=`${w} ${s}px ${FONT}`}wrap(x,t,maxW,2).forEach((l,i)=>x.fillText(l,cx,y+i*(s+10)))}
-let FONT='"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-async function photoImg(p){await wmPrep();if(!p.photo)return null;const i=new Image();i.src=p.photo;try{await i.decode();return i}catch(e){return null}}
+let FONT='"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif';
+/* 1.37 : les pages du catalogue sont dessinées avec Manrope : on attend que la police soit chargée avant de dessiner */
+let VFONT=null;function vFont(){if(!VFONT){VFONT=(async()=>{try{if(!document.fonts||!document.fonts.load)return;await Promise.race([Promise.all(['400','500','600','700','800'].map(w=>document.fonts.load(w+' 40px "Manrope Vigie"','Aéçà'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}})()}return VFONT}
+async function photoImg(p){await vFont();await wmPrep();if(!p.photo)return null;const i=new Image();i.src=p.photo;try{await i.decode();return i}catch(e){return null}}
 function drawPhoto(x,img,p,X,Y,W,H,r,c1,c2){x.save();rRect(x,X,Y,W,H,r);x.clip();
  if(img){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;x.fillStyle='#fff';x.fillRect(X,Y,W,H);x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);wmDraw(x,X,Y,W,H)}
  else{const g=x.createLinearGradient(X,Y,X+W,Y+H);g.addColorStop(0,'#EEF5FD');g.addColorStop(1,'#D6E8FA');x.fillStyle=g;x.fillRect(X,Y,W,H);x.fillStyle=c1;x.font=`700 ${Math.round(H*.38)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(p.nom.trim().charAt(0).toUpperCase(),X+W/2,Y+H/2);x.textAlign='left';x.textBaseline='alphabetic'}
@@ -2612,7 +2625,7 @@ function hdr(x,e,W,y,logo){x.textAlign='left';x.font=`700 56px ${FONT}`;const nm
  x.fillStyle='#fff';x.fillText(nm,sx+(logo?110:0),y);x.textAlign='center';
  if(e.slogan||e.ville){x.font=`500 34px ${FONT}`;x.fillStyle='rgba(255,255,255,.88)';x.fillText(wrap(x,e.slogan||e.ville,960,1)[0],W/2,y+68)}}
 function bg(x,W,H,c1,c2){const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c2);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(W-60,140,260,0,7);x.fill();x.beginPath();x.arc(80,H-120,200,0,7);x.fill()}
-async function logoImg(){const l=D.entreprise.logo;if(!l)return null;const i=new Image();i.src=l;try{await i.decode();return i}catch(e){return null}}
+async function logoImg(){await vFont();const l=D.entreprise.logo;if(!l)return null;const i=new Image();i.src=l;try{await i.decode();return i}catch(e){return null}}
 async function drawCover(t,L,opt){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),e=D.entreprise,th=THEMES[t]||THEMES.sel;
  const c1=cssVar('--primary','#5046E5'),c2=cssVar('--primary-2','#7C6CF6');bg(x,W,H,c1,c2);hdr(x,e,W,150,await logoImg());
  x.textAlign='center';x.fillStyle='#fff';x.font=`800 136px ${FONT}`;x.fillText(wrap(x,th[1],1000,1)[0],W/2,450);x.font=`800 92px ${FONT}`;x.fillStyle='rgba(255,255,255,.92)';x.fillText(th[2],W/2,560);
@@ -3260,7 +3273,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.36.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.37.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4245,7 +4258,7 @@ async function bootAccount(){
 /* 1.22.0 : thème « Maison émeraude » (écrans et pages du catalogue) */
 const EMERAUDE={pk:{paper:'#F7F6F2',ink:'#121614',mut:'#6C716D',line:'#E4E1D8',wa:'#0E4D3C'},tiles:['#0E4D3C','#3D6B5C','#8C7444','#1F3B33','#C2A46B','#2F5D50','#5E6B5F','#14614D'],cover:'#0E4D3C'};
 (function(){const t=EMERAUDE;try{document.body.classList.add('th-b');Object.assign(PK,t.pk);TILES.splice(0,TILES.length,...t.tiles);
- FONT='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif';
+ FONT='"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif';
  const cv=cssVar;cssVar=function(n,d){return n==='--primary'?(typeof catPal==='function'?catPal().cover:t.cover):cv(n,d)};
  brandTh=function(){return{bg:(typeof catPal==='function'?catPal().cover:t.cover),dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}catch(e){console.warn('thème',e)}})();
 

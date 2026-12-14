@@ -2386,7 +2386,7 @@ function catCard(p){const sel=CS.has(p.id),b=catBadges(p);
  <div class="cat-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy" onload="catTile(this)" onerror="catPhErr(this)">`:p.phr?`<span class="cat-ld">${si('cloud')}<small>Photo pas encore arrivée</small></span>`:`<span class="cat-ini">${esc(p.nom.trim().charAt(0).toUpperCase())}</span><button class="cat-addph" onclick="event.stopPropagation();fProd('${p.id}')">+ Photo</button>`}
  ${b.length?`<div class="cat-bdg">${b.map(([c,t])=>`<span class="cat-tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}
  <button class="cat-ed" aria-label="Modifier ${esc(p.nom)}" title="Modifier" onclick="event.stopPropagation();fProd('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><span class="cat-ok"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
- <div class="cat-b"><b class="cat-nm">${esc(p.nom)}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><button type="button" class="cat-go" aria-label="${p.photo?'Agrandir la photo de ':'Ajouter une photo à '}${esc(p.nom)}" title="${p.photo?'Agrandir la photo':'Ajouter une photo'}" onclick="event.stopPropagation();catZoom('${p.id}')"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`}
+ <div class="cat-b"><b class="cat-nm">${nbU(esc(p.nom))}</b><span class="cat-pr">${num(pPrix(p))} F${pPromo(p)?`<s>${num(p.vente)} F</s>`:''}</span><button type="button" class="cat-go" aria-label="${p.photo?'Agrandir la photo de ':'Ajouter une photo à '}${esc(p.nom)}" title="${p.photo?'Agrandir la photo':'Ajouter une photo'}" onclick="event.stopPropagation();catZoom('${p.id}')"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`}
 /* 1.33 : la flèche d'un article ouvre sa photo en grand, avec le zoom */
 function catZoom(id){const p=P_(id);if(!p)return;if(!p.photo)return fProd(id);const im=new Image();im.alt=p.nom;im.src=p.photo;VZ.open(im,p.nom,num(pPrix(p))+' F'+(p.ref?'  ·  '+p.ref:''))}
 /* aplat de la couleur du produit, comme dans le catalogue envoyé */
@@ -2450,7 +2450,9 @@ function sVitrine(){if(document.getElementById('v_ph')){const v=ID_(val('v_ph'))
 function cssVar(n,d){const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||d}
 const RCAT=30;
 function rRect(x,X,Y,W,H,r){r=Math.max(0,Math.min(r||0,W/2,H/2));x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
-function wrap(x,t,maxW,maxL){const w=String(t||'').split(/\s+/).filter(Boolean),L=[];let cur='';
+function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm|mm|m|F|FCFA|%|pcs?|pièces?)(?![\p{L}\d]))/gu,'$1\u00A0')}/* 1.37 : « 400 g » ne se coupe plus */
+/* 1.37 : un nombre reste collé à son unité (« 400 g » ne se coupe plus) */
+function wrap(x,t,maxW,maxL){const w=String(t||'').replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm|mm|m|F|FCFA|%|pcs?|pièces?)(?![\p{L}\d]))/gu,'$1\u00A0').split(/[ \t\r\n]+/).filter(Boolean),L=[];let cur='';
  for(const m of w){const tst=cur?cur+' '+m:m;if(x.measureText(tst).width<=maxW)cur=tst;else{if(cur)L.push(cur);cur=m}}if(cur)L.push(cur);
  if(L.length>maxL){L.length=maxL;let s=L[maxL-1];while(s&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);L[maxL-1]=s.trim()+'…'}
  return L.map(l=>{let s=l;if(x.measureText(s).width>maxW){while(s&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);s+='…'}return s})}
@@ -3286,7 +3288,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.36.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.37.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';

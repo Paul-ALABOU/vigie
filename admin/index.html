@@ -5,12 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>VIGIE — Administration</title>
+<link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
+/* 1.37 (Paul) : police Manrope, sans empattement, hébergée sur le site (marche hors ligne) */
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+</style>
+<style>
+:root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0}
-body{font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 /* barre latérale */
 .side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--onyx);color:#E9E6DD;display:flex;flex-direction:column;padding:22px 16px;z-index:6}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}.brand i{width:38px;height:38px;border-radius:11px;background:var(--p);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 19px var(--serif);font-style:normal}
@@ -58,7 +67,7 @@ th{text-align:left;color:var(--mut);font-weight:700;font-size:11.5px;text-transf
 td{padding:10px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#FBFAF6}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.tw table tr:last-child td{border-bottom:0}
 .vsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.vsel .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}
-.vsel .seg button{background:none;color:var(--onyx);border:0;border-radius:99px;padding:7px 14px;font:600 13.5px Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}.vsel .seg button.on{background:var(--p);color:#fff}
+.vsel .seg button{background:none;color:var(--onyx);border:0;border-radius:99px;padding:7px 14px;font:600 13.5px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:none;cursor:pointer}.vsel .seg button.on{background:var(--p);color:#fff}
 .vsel #vinfo{font-size:13px}
 .vsum{font-size:14.5px;margin:2px 0 6px;line-height:1.5}.vsum b{font-weight:700}
 .vg{margin-top:14px}.vgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}.vgh h3{margin:0;font:700 16px var(--serif)}.vgh .mut{font-size:13px}
@@ -107,8 +116,8 @@ body.n2 [data-max="1"],body.n3 [data-max="1"]{display:none!important}
 @media(max-width:860px){.niv{grid-template-columns:1fr}.eqf{grid-template-columns:1fr}}
 body.anon .side,body.anon header{display:none}body.anon .wrap{margin-left:0}
 [hidden]{display:none!important}
-.tkt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tkt button{background:#fff;color:var(--onyx);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}.tkt button.on{background:var(--p);color:#fff;border-color:var(--p)}.tkt b{margin-left:6px;background:var(--gold);color:var(--onyx);border-radius:99px;padding:0 6px;font-size:11px}
-.tks{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}.tks button{background:none;color:var(--onyx);border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}.tks button.on{background:var(--onyx);color:#fff}
+.tkt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tkt button{background:#fff;color:var(--onyx);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 13px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:none;cursor:pointer}.tkt button.on{background:var(--p);color:#fff;border-color:var(--p)}.tkt b{margin-left:6px;background:var(--gold);color:var(--onyx);border-radius:99px;padding:0 6px;font-size:11px}
+.tks{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}.tks button{background:none;color:var(--onyx);border:0;border-radius:99px;padding:6px 12px;font:600 13px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:none;cursor:pointer}.tks button.on{background:var(--onyx);color:#fff}
 .tki{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.tki .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tki .h small{margin-left:auto}.tki .ty{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#7A5F2B;background:#F3EEDF;border-radius:99px;padding:2px 8px}.tki .m{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.tki .a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tki .rp{background:rgba(14,77,60,.07);border-radius:9px;padding:6px 8px;margin:6px 0;font-size:13px}.tki a.btn{text-decoration:none;display:inline-block}
 .stb{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.stb.actif{background:#E3F1EA;color:#0E4D3C}.stb.inactif{background:#F6E3E1;color:#8A2A1F}.stb.testeur{background:#F3EEDF;color:#7A5F2B}
 select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-size:12px}select.stsel.actif{background:#E3F1EA;color:#0E4D3C}select.stsel.inactif{background:#F6E3E1;color:#8A2A1F}select.stsel.testeur{background:#F3EEDF;color:#7A5F2B}
@@ -155,7 +164,7 @@ select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-
   <div class="vsel"><span id="tdb" style="position:absolute;margin-top:-90px"></span><div class="seg" role="group" aria-label="Chiffres affichés"><button data-v="new" class="on" id="vnew">Dernière version</button><button data-v="all" id="vall">Toutes les versions</button></div><span class="mut" id="vinfo"></span></div>
   <div class="kpis" id="kpis"></div>
   <div class="card sec" id="taches">
-   <h2>Tâches à faire <span class="mut" id="tkn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <h2>Tâches à faire <span class="mut" id="tkn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <p class="note" style="margin:0 0 10px">Tout ce qui attend l'équipe : ouvertures de boutiques à valider, paiements Wave à confirmer et demandes envoyées depuis l'appli (menu ☰ › Service client). <b>Un message écrit directement sur WhatsApp, sans passer par l'appli, n'arrive pas ici.</b> Une demande prise par quelqu'un ne peut être reprise que par lui ou par un niveau au-dessus.</p>
    <div class="tkt" id="tkt"></div>
    <div class="tools"><div class="tks" id="tks"><button data-s="a_faire" class="on">À faire</button><button data-s="en_cours">En cours</button><button data-s="fait">Faites (7 jours)</button></div><input id="tkq" placeholder="Rechercher : boutique, numéro, SC-…, VG-…"></div>
@@ -173,16 +182,16 @@ select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-
   </div>
   <div class="row">
    <div class="card"><div class="ch"><h2>Croissance des comptes</h2><span class="tag">total cumulé</span></div><div id="curve"></div></div>
-   <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées <span class="mut" style="font:500 13px Inter,system-ui,sans-serif">toutes</span></h2><div id="vers"></div></div>
+   <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées <span class="mut" style="font:500 13px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif">toutes</span></h2><div id="vers"></div></div>
   </div>
   <div class="card sec" id="appareils">
-   <h2>Appareils connectés <span class="mut" id="dn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <h2>Appareils connectés <span class="mut" id="dn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select><select id="dv"><option value="all">Toutes les versions</option><option value="new" selected>Dernière version</option><option value="old">Anciennes versions</option></select></div>
    <div class="tw"><table><thead><tr><th>État</th><th>Appareil</th><th>Système · navigateur</th><th>Boutique</th><th>Utilisé comme</th><th>Version</th><th>Dernière activité</th><th>Jours d'utilisation</th></tr></thead><tbody id="db"></tbody></table></div>
    <p class="note">« En ligne » = VIGIE ouvert à l'écran dans les 15 dernières minutes (signal toutes les 10 minutes). Le nom exact du téléphone est donné par Android (Samsung, Tecno, Infinix…) ; un iPhone ne donne que « iPhone ». Le commerçant peut aussi nommer son appareil dans Paramètres. Les appareils sans nom n'ont pas encore ouvert la version 1.15.1. « Synchronisation non activée » : la boutique existe sur l'appareil mais ses données ne sont pas partagées avec les autres appareils ; dans VIGIE, touchez « ☁️ Activer avec mon numéro » (accueil ou Paramètres).</p>
   </div>
   <div class="card sec" id="vcard">
-   <h2>Ouverture des boutiques <span class="mut" id="vn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <h2>Ouverture des boutiques <span class="mut" id="vn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <p class="note" style="margin:0 0 10px">Valider l'ouverture d'une boutique, c'est vérifier son numéro : le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
    <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro.</p>
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
@@ -196,7 +205,7 @@ select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Ancien numéro</th><th>Nouveau numéro</th><th>Preuve</th><th>Date</th><th>Nouveau vérifié</th></tr></thead><tbody id="tcb"></tbody></table></div></div>
   </div>
   <div class="card sec" id="catalogues">
-   <h2>Catalogues et paiements <span class="mut" id="ctn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <h2>Catalogues et paiements <span class="mut" id="ctn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <div class="kpis" id="ckp" data-min="2"></div>
    <h3>Paiements Wave à confirmer</h3>
    <p class="note" style="margin:0 0 10px">Le vendeur paie par Wave au numéro ci-dessous et écrit le numéro du catalogue (VC-…) dans le motif. <b>Confirmez seulement après avoir vu l'argent arriver sur ce compte Wave, du montant exact, avec ce numéro de catalogue.</b> Le catalogue se débloque alors chez le vendeur. Si rien n'est arrivé, refusez avec un motif : le vendeur le voit.</p>
@@ -231,7 +240,7 @@ select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-
      <button id="maa">Enregistrer la fiche</button>
     </div>
    </div>
-   <h3>Fiches d'assistance <span class="mut" id="mfn" style="font:500 13px Inter,system-ui,sans-serif"></span></h3>
+   <h3>Fiches d'assistance <span class="mut" id="mfn" style="font:500 13px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h3>
    <div class="tw"><table><thead><tr><th>Quand</th><th>Par</th><th>Boutique</th><th>Client</th><th>Objet</th><th>Note</th></tr></thead><tbody id="mfb"></tbody></table></div>
    <h3>Vérifier une référence de commande</h3>
    <p class="note" style="margin:0 0 8px">Une boutique demande si une commande vient bien de VIGIE : entrez la référence écrite dans son message.</p>
@@ -248,7 +257,7 @@ select.stsel{width:auto;padding:4px 8px;border-radius:99px;font-weight:700;font-
    <div data-min="2"><h3>Changements de statut</h3><div class="tw"><table><thead><tr><th>Date</th><th>N° client</th><th>Boutique</th><th>Avant</th><th>Après</th><th>Motif</th><th>Par</th></tr></thead><tbody id="sthb"></tbody></table></div></div>
   </div>
   <div class="card sec" id="equipe" data-min="2">
-   <h2>Équipe du back office <span class="mut" id="eqn" style="font:500 14px Inter,system-ui,sans-serif"></span></h2>
+   <h2>Équipe du back office <span class="mut" id="eqn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <div class="niv">
     <div data-r="agent"><b>Agent</b><small>Le travail avec les boutiques</small><ul><li>Valider l'ouverture d'une boutique</li><li>Passer une commande pour un client</li><li>Assister un client (fiches)</li><li>Voir ses propres actions</li><li class="non">Pas d'équipe, de code de déblocage ni d'export</li></ul></div>
     <div data-r="manager"><b>Manager</b><small>Responsable des agents</small><ul><li>Ajouter ou retirer un agent</li><li>Voir les actions et les heures des agents</li><li>Code de déblocage, retrait d'une vérification, export</li><li class="non">Aucun droit sur un manager ou un chef d'agence</li></ul></div>

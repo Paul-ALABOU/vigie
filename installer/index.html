@@ -7,6 +7,15 @@
 <meta name="theme-color" content="#0E4D3C">
 <meta name="referrer" content="no-referrer">
 <title>Installer VIGIE Business sur votre téléphone</title>
+<link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 1.37 (Paul) : police Manrope, sans empattement, hébergée sur le site (marche hors ligne) */
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope Vigie";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+</style>
 <meta name="description" content="Ventes, stock, dépenses et catalogue WhatsApp. Gratuit, sur Android et iPhone, sans passer par un store.">
 <link rel="canonical" href="https://paul-alabou.github.io/vigie/installer/">
 <meta property="og:type" content="website">
@@ -32,11 +41,11 @@
 <meta name="apple-mobile-web-app-title" content="VIGIE">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#121614;background:#F7F6F2;min-height:100vh;line-height:1.45;-webkit-text-size-adjust:100%}
+body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;color:#121614;background:#F7F6F2;min-height:100vh;line-height:1.45;-webkit-text-size-adjust:100%}
 .hero{background:linear-gradient(160deg,#0E4D3C,#0A3A2D);color:#F7F6F2;padding:26px 18px 34px;border-bottom:4px solid #C2A46B}
 .hin{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:16px}
 .hin img{width:72px;height:72px;border-radius:18px;background:#F7F6F2;padding:6px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-h1{font-family:Georgia,"Times New Roman",serif;font-size:28px;line-height:1.15}
+h1{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:28px;line-height:1.15}
 h1 span{color:#C2A46B}
 .hsub{font-size:15px;opacity:.9;margin-top:4px}
 .wrap{max-width:520px;margin:-16px auto 0;padding:0 16px 110px}
@@ -51,7 +60,7 @@ h1 span{color:#C2A46B}
 .big:active{transform:scale(.98)}
 .big+.big{margin-top:10px}
 .link{display:block;text-align:center;margin-top:14px;color:#0E4D3C;font-size:15px;font-weight:700;background:none;border:0;font:inherit;width:100%;cursor:pointer;text-decoration:underline}
-.h2{font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;margin-bottom:12px;color:#0E4D3C}
+.h2{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:21px;font-weight:700;margin-bottom:12px;color:#0E4D3C}
 .steps{counter-reset:s;list-style:none}
 .steps>li{counter-increment:s;position:relative;padding:4px 0 18px 50px;font-size:17px}
 .steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#0E4D3C;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:17px}
