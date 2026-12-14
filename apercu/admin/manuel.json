@@ -293,7 +293,7 @@
     "Le paiement doit être visible sur le compte Wave de VIGIE, du bon montant, avec le numéro VC- du catalogue dans le motif."
    ],
    "etapes": [
-    "Catalogues et paiements › « Confirmer le paiement » sur la ligne du catalogue (ou Tâches › « Vérifier et confirmer »).",
+    "Catalogues et paiements › « Confirmer » sur la ligne du catalogue (ou Tâches › « Vérifier et confirmer »).",
     "Ouvrir Wave et retrouver le paiement : montant attendu et numéro VC- dans le motif (et la référence donnée par le vendeur, s'il l'a donnée).",
     "Écrire le montant reçu (exactement le montant attendu) et cocher « J'ai vu cet argent arriver sur le compte Wave ».",
     "Toucher « Débloquer le catalogue ». Le vendeur voit son catalogue débloqué dans l'appli.",
