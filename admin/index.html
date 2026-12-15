@@ -2,10 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121614">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VIGIE Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://efuflqmlyeyfuwxzpcpq.supabase.co 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>VIGIE — Administration</title>
 <link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -195,6 +202,55 @@ body.anon .mnb{display:none}
 .mreg ul{margin:8px 0 0;padding-left:20px}.mreg li{margin:4px 0;line-height:1.45}
 .mf.hl{box-shadow:0 0 0 3px rgba(194,164,107,.55)}
 @media(max-width:600px){.mf .mb{padding-left:14px}}
+/* 1.40 (Paul) : back office en application + pages sur le modèle de tableau de bord (classements paginés, heures chaudes, anneaux) */
+th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;background:#fff}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media(max-width:1080px){.r3{grid-template-columns:1fr 1fr}}@media(max-width:720px){.r3{grid-template-columns:1fr}}
+.ch h2 .inf{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid #B8B3A6;color:#8C877B;font:700 10.5px/1 var(--serif);font-style:normal;vertical-align:2px;margin-left:4px;cursor:help}
+.card.rk{padding:16px 0 4px;display:flex;flex-direction:column}.rk .ch{padding:0 18px 4px}
+.rkt th{background:none;cursor:default;padding:9px 18px;font-size:12.5px}.rkt td{padding:12px 18px;font-weight:700;vertical-align:middle}.rkt th.n{text-align:right}
+.rkt td.n{white-space:nowrap}.rkt small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin:2px 0 0 31px}.rkt tbody tr:last-child td{border-bottom:0}
+.rkn{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#F3EEDF;color:#7A5F2B;font-size:11.5px;font-weight:800;margin-right:8px}
+.rkt tr.p1 .rkn{background:var(--p);color:#fff}
+button.go{background:none;border:0;padding:2px 0 2px 7px;color:var(--p);vertical-align:-3px;line-height:0}button.go:hover{background:none;color:#9A7B3E}
+button.go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rk .pgr{margin-top:auto}
+.pgr{display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:10px 12px 8px;flex-wrap:wrap}
+.pgr button{background:none;color:var(--p);padding:6px 8px;border-radius:8px;font:700 13px/1 var(--serif);min-width:30px;border:0}
+.pgr button:hover{background:#EEF4F1}.pgr button.on{background:var(--p);color:#fff}.pgr .el{padding:0 4px;color:var(--mut)}.pgr .pc{margin-left:10px;color:var(--mut);font-size:12.5px}
+.ch .seg.sm{margin-left:auto}.seg.sm{display:inline-flex;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.seg.sm button{background:none;color:var(--onyx);border:0;border-radius:99px;box-shadow:none;cursor:pointer;padding:6px 11px;font:600 12.5px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}.seg.sm button.on{background:var(--p);color:#fff}
+.row>*,.r3>*{min-width:0}
+.ch.hc{flex-wrap:wrap;align-items:center;row-gap:8px}.ch.hc .hz{color:var(--mut);font-size:12.5px}
+.hot1{text-align:center;font-weight:700;font-size:14px;margin:8px 0 2px}
+.hotw{overflow-x:auto;-webkit-overflow-scrolling:touch}.hotw svg{display:block;width:100%;min-width:600px;height:auto}
+svg text.hx{font-size:10.5px;fill:#6A706C}svg text.hy{font-size:11.5px;fill:#6A706C}
+.hl0{fill:#ECE9E1}.hl1{fill:#D3E5DD}.hl2{fill:#93BFAE}.hl3{fill:#3E7F69}.hl4{fill:#0E4D3C}.hmx{stroke:#C2A46B;stroke-width:3}
+.hotl{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}.hotl i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.hotl .t{margin-left:10px}
+.dnw{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:4px}.dnw svg{width:150px;height:150px;flex:none;margin:0 auto}
+svg text.dnt{font:800 26px var(--serif);fill:#121614}svg text.dns{font-size:11px;fill:#6A706C}
+.dnl{list-style:none;padding:0;margin:0;flex:1;min-width:170px;display:grid;gap:8px;font-size:13.5px}
+.dnl li{display:flex;align-items:center;gap:8px}.dnl li i{width:10px;height:10px;border-radius:50%;flex:none}.dnl li b{margin-left:auto;font-variant-numeric:tabular-nums}.dnl li span{color:var(--mut);font-size:12px;min-width:34px;text-align:right}
+.instb{width:100%;margin-bottom:8px;background:transparent;color:#E9C98E;border:1px solid rgba(194,164,107,.6);display:flex;align-items:center;justify-content:center;gap:8px}
+.instb:hover{background:rgba(194,164,107,.12)}.instb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login .instb{color:var(--p);border-color:var(--line);background:#fff;margin:14px 0 0}.login .instb:hover{border-color:var(--gold);background:#fff}
+ol.ist{padding-left:20px;margin:8px 0;display:grid;gap:6px}
+.pwaonly{display:none}body.pwa .pwaonly{display:block}
+.horsl{position:sticky;top:0;z-index:8;background:#B4532A;color:#fff;text-align:center;font-weight:700;font-size:13px;padding:7px 10px}
+.tabbar{display:none}
+@media(max-width:860px){
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -12px 30px -24px rgba(18,22,20,.5)}
+ .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#6A706C;font:700 11px/1.1 var(--serif);padding:5px 2px 4px;border-radius:12px;text-decoration:none;position:relative}
+ .tabbar a:hover,.tabbar button:hover{background:none}
+ .tabbar .ti{display:grid;place-items:center;width:46px;height:28px;border-radius:99px}
+ .tabbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .tabbar .on{color:var(--p)}.tabbar .on .ti{background:#E3EFE9}
+ .tabbar em{position:absolute;top:0;left:calc(50% + 8px);background:var(--gold);color:var(--onyx);font:800 10px/1 var(--serif);font-style:normal;border-radius:99px;padding:3px 5px}
+ main{padding-bottom:100px}
+ body.anon .tabbar,body.mnu .tabbar{display:none}
+}
+body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
+.ch.hc{flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body class="anon">
@@ -220,10 +276,19 @@ body.anon .mnb{display:none}
   <a href="#equipe" data-pg="equipe" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.4-3 4-3s3 1 4 3"/></svg><span>Équipe</span></a>
  </nav>
  <div class="sp"></div>
+ <button class="instb" id="inst" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/></svg>Installer l'application</button>
  <button class="outb" id="out" hidden>Se déconnecter</button>
 </aside>
 <div class="ovl" id="ovl"></div>
+<nav class="tabbar" id="tabbar" aria-label="Rubriques principales">
+ <a href="#tdb" data-pg="tdb"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>Accueil</a>
+ <a href="#taches" data-pg="taches"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span>Tâches<em data-b="tbadge" hidden></em></a>
+ <a href="#clients" data-pg="clients"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg></span>Clients</a>
+ <a href="#catalogues" data-pg="catalogues"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span>Catalogues<em data-b="cbadge" hidden></em></a>
+ <button type="button" id="tbm" aria-label="Toutes les rubriques"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>Menu</button>
+</nav>
 <div class="wrap">
+<div class="horsl" id="horsl" hidden>Hors connexion : le back office a besoin d'internet pour afficher et changer les données.</div>
 <header><button class="mnb" id="mnb" type="button" aria-label="Ouvrir le menu" aria-controls="side" aria-expanded="false">☰</button><h1 id="ht">Tableau de bord</h1><div class="sp"></div><span class="mut" id="upd"></span><button class="l" id="rf">Actualiser</button></header>
 <main>
  <div class="card login" id="login">
@@ -234,6 +299,8 @@ body.anon .mnb{display:none}
   <details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Avec un mot de passe</summary>
   <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
   <button id="go" class="l" style="width:100%;margin-top:8px">Se connecter</button></details>
+  <p class="note pwaonly" style="margin-top:12px">Dans l'application installée, le lien reçu par e-mail s'ouvre dans le navigateur et vous connecte là-bas, pas ici. Pour entrer dans l'application, utilisez « Avec un mot de passe ».</p>
+  <button class="l instb" id="inst2" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/></svg>Installer le back office comme une application</button>
  </div>
  <div class="card login" id="mfa" hidden>
   <h1>Deuxième étape</h1><p id="mft">Ouvrez votre appli d'authentification et entrez le code à 6 chiffres affiché pour VIGIE.</p>
@@ -254,6 +321,11 @@ body.anon .mnb{display:none}
   <div class="row">
    <div class="card"><div class="ch"><h2>Croissance des comptes</h2><span class="tag">total cumulé</span></div><div id="curve"></div></div>
    <div class="card"><h2>Appareils</h2><div id="plat"></div><h2 style="margin-top:16px">Versions utilisées <span class="mut" style="font:500 13px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif">toutes</span></h2><div id="vers"></div></div>
+  </div>
+  <div class="r3"><div class="card rk" id="rkType"></div><div class="card rk" id="rkVille"></div><div class="card rk" id="rkBtq"></div></div>
+  <div class="row">
+   <div class="card"><div class="ch hc"><h2>Heures chaudes <span class="inf" tabindex="0" role="note" title="Chaque rond est une heure d'un jour de la semaine. Plus il est foncé, plus il y a eu d'actions à ce moment-là. Heure d'Abidjan (GMT)." aria-label="Chaque rond est une heure d'un jour de la semaine. Plus il est foncé, plus il y a eu d'actions à ce moment-là. Heure d'Abidjan (GMT).">i</span></h2><div class="seg sm" id="hotSeg" role="group" aria-label="Données affichées"><button type="button" data-h="cpt" class="on">Comptes créés</button><button type="button" data-h="cat">Catalogues</button><button type="button" data-h="vis">Dernières visites</button></div></div><div id="hot"></div></div>
+   <div class="card" id="dnFor"></div>
   </div>
   </section>
   <section class="pg" data-pg="taches">
@@ -277,11 +349,12 @@ body.anon .mnb{display:none}
   </div>
   </section>
   <section class="pg" data-pg="clients">
+  <div class="r3"><div class="card" id="dnSt"></div><div class="card" id="dnPl"></div><div class="card rk" id="rkNew"></div></div>
   <div class="card sec" id="comptes">
    <h2>Clients <span class="mut" id="cln" style="font:500 14px var(--serif)"></span></h2>
    <p class="note" style="margin:0 0 10px">Touchez un client pour ouvrir sa fiche : statut, catalogues et paiements, code de déblocage, historique.</p>
    <div class="tkt" id="clf"></div>
-   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville"><button class="l" id="csv" data-min="2">Exporter (CSV)</button></div>
+   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville, type"><button class="l" id="csv" data-min="2">Exporter (CSV)</button></div>
    <div class="tw"><table><thead><tr><th>Statut</th><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="activite">Type</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
    <p class="note"><b>Statut :</b> <span class="stb actif">Actif</span> client normal. <span class="stb testeur">Testeur</span> toutes les formules de catalogue sans payer : le bouton « Formule (test) » apparaît dans son appli, protégé par un mot de passe qu'il choisit lui-même. <span class="stb inactif">Inactif</span> boutique suspendue : plus de connexion, plus d'envoi de données ni de nouveau catalogue, ses catalogues en ligne sont bloqués. Rien n'est effacé : remettre Actif rend tout. Seul le chef d'agence change un statut.</p>
@@ -289,6 +362,7 @@ body.anon .mnb{display:none}
   </div>
   </section>
   <section class="pg" data-pg="catalogues">
+  <div class="r3"><div class="card" id="dnFor2"></div><div class="card" id="dnCst"></div><div class="card rk" id="rkVend"></div></div>
   <div class="card sec" id="catalogues">
    <h2>Catalogues et paiements <span class="mut" id="ctn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <div class="kpis" id="ckp" data-min="2"></div>
@@ -374,6 +448,7 @@ body.anon .mnb{display:none}
   </div>
   </section>
   <section class="pg" data-pg="appareils">
+  <div class="row"><div class="card"><div class="ch"><h2>Heures chaudes des appareils <span class="inf" tabindex="0" role="note" title="Moment de la dernière activité de chaque appareil (un rond par heure et par jour). Heure d'Abidjan (GMT)." aria-label="Moment de la dernière activité de chaque appareil. Heure d'Abidjan (GMT).">i</span></h2></div><div id="hotDev"></div></div><div class="card" id="dnSys"></div></div>
   <div class="card sec" id="appareils">
    <h2>Appareils connectés <span class="mut" id="dn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
    <div class="tools"><input id="dq" placeholder="Rechercher : appareil, boutique, système"><select id="df"><option value="on">En ligne maintenant</option><option value="day">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="all">Tous</option></select><select id="dv"><option value="all">Toutes les versions</option><option value="new" selected>Dernière version</option><option value="old">Anciennes versions</option></select></div>
@@ -564,7 +639,7 @@ function devs(){const q=$('dq').value.trim().toLowerCase(),f=$('df').value,cm={}
  $('dn').textContent='· '+L.length+' appareil(s)';
  $('db').innerHTML=L.map(x=>{const t=new Date(x.dernier),on=t>Date.now()-15*60e3,td=day(t)===day(Date.now());
   return`<tr><td><span class="dot ${on?'don':td?'dday':'doff'}"></span>${on?'<b class="ok">En ligne</b>':td?"Aujourd'hui":'Hors ligne'}</td><td><b>${esc(x.appareil||PLAT[x.plateforme]||x.plateforme||'?')}</b>${x.appareil?'':' <small class="mut">(nom inconnu)</small>'}</td><td>${esc(x.systeme||'')}</td><td>${btqCell(x)}</td><td>${esc(MODE[x.mode]||x.mode||'')}</td><td>${esc(x.version||'')}${LAST?`<br><span class="vb ${isNew(x)?'nv':'ov'}">${isNew(x)?'dernière':'ancienne'}</span>`:''}</td><td class="${on?'ok':''}">${rel(x.dernier)}</td><td class="n">${nf(x.jours||1)}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${f==='on'?'Aucun appareil en ligne en ce moment.':'Aucun appareil sur cette période.'}</td></tr>`}
-function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q||[x.boutique,x.nom,x.tel,x.ville].join(' ').toLowerCase().includes(q));
+function table(){const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>!q||[x.boutique,x.nom,x.tel,x.ville,ACT[x.activite]||''].join(' ').toLowerCase().includes(q));
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
  const tel=t=>t&&t.startsWith('225')&&t.length===13?t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+(t||'');
@@ -734,7 +809,7 @@ const STX={actif:['Actif','Client normal'],testeur:['Testeur','Toutes les formul
 function clChips(){const n={tous:C.length,actif:0,testeur:0,inactif:0};C.forEach(x=>n[stDe(x)]++);
  $('clf').innerHTML=[['tous','Tous'],['actif','Actifs'],['testeur','Testeurs'],['inactif','Inactifs']].map(([k,l])=>`<button type="button" data-k="${k}" class="${CLF===k?'on':''}">${l}<b>${nf(n[k])}</b></button>`).join('');
  $('clf').querySelectorAll('button').forEach(b=>b.onclick=()=>{CLF=b.dataset.k;table()});$('cln').textContent='· '+nf(C.length)+' compte(s)'}
-table=function(){if(!$('tb'))return;const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>(CLF==='tous'||stDe(x)===CLF)&&(!q||[x.boutique,x.nom,x.tel,x.ville].join(' ').toLowerCase().includes(q)));
+table=function(){if(!$('tb'))return;const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>(CLF==='tous'||stDe(x)===CLF)&&(!q||[x.boutique,x.nom,x.tel,x.ville,ACT[x.activite]||''].join(' ').toLowerCase().includes(q)));
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
  $('tb').innerHTML=L.map(x=>{const s=stDe(x);return`<tr class="cl" data-id="${esc(x.id)}" tabindex="0"><td><span class="stb ${s}">${STL[s]}</span></td><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(telA(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(ACT[x.activite]||'')}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td><td><button type="button" class="ouv" tabindex="-1">Ouvrir</button></td></tr>`}).join('')||`<tr><td colspan="12" class="mut">${C.length?'Aucun client ne correspond.':'Aucun compte pour le moment.'}</td></tr>`;
@@ -801,6 +876,101 @@ async function oublis(){if(NIV<2||!$('cob'))return;try{const L=await rpc('admin_
  catch(e){$('cob').innerHTML=`<tr><td colspan="6" class="mut">${esc(/does not exist|introuvable|function|schema cache|404/i.test(e.message)?'Disponible après la mise en ligne de la 1.38.':e.message)}</td></tr>`}}
 {let to;$('coq').oninput=()=>{clearTimeout(to);to=setTimeout(oublis,350)}}
 {const c0=telch;telch=function(){oublis();return c0()}}
+/* 1.40 (Paul) : le back office devient une application (installable, barre d'onglets sur téléphone),
+   et ses pages suivent le modèle de tableau de bord : classements paginés, heures chaudes, anneaux.
+   Tout est calculé ici, à partir des données déjà chargées : rien de plus n'est demandé au serveur. */
+const ANC=['#0E4D3C','#C2A46B','#6FA58F','#121614','#D9CFB4','#3E7F69','#8A6D35','#B9C9C1','#E3D7B8','#5B615D'];
+const GOI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const JRC=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],JRL=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+function anHd(t,info,extra,cls){return`<div class="ch${cls?' '+cls:''}"><h2>${esc(t)}${info?` <span class="inf" tabindex="0" role="note" title="${esc(info)}" aria-label="${esc(info)}">i</span>`:''}</h2>${extra||''}</div>`}
+function pgBtns(p,N){const s=new Set([1,N,p-1,p,p+1]);if(p<=3)[2,3,4,5].forEach(k=>s.add(k));if(p>=N-2)[N-4,N-3,N-2,N-1].forEach(k=>s.add(k));
+ const L=[...s].filter(k=>k>=1&&k<=N).sort((a,b)=>a-b);let h=p>1?`<button type="button" data-p="${p-1}" aria-label="Page précédente">‹</button>`:'',pr=0;
+ L.forEach(k=>{if(k-pr>1)h+='<span class="el">…</span>';h+=`<button type="button" data-p="${k}" class="${k===p?'on':''}"${k===p?' aria-current="page"':''}>${k}</button>`;pr=k});
+ if(p<N)h+=`<button type="button" data-p="${p+1}" aria-label="Page suivante">›</button>`;return h}
+/* classement paginé (comme « Sites les plus actifs » du modèle) */
+const RKS={};
+function rk(id,o){const el=$(id);if(!el)return;const st=RKS[id]||(RKS[id]={p:1,n:-1});if(st.n!==o.rows.length){st.p=1;st.n=o.rows.length}
+ const per=o.per||5,N=Math.max(1,Math.ceil(o.rows.length/per));if(st.p>N)st.p=N;const d=(st.p-1)*per,R=o.rows.slice(d,d+per);
+ el.innerHTML=anHd(o.t,o.info)+`<table class="rkt"><thead><tr><th>${esc(o.h1)}</th><th class="n">${esc(o.h2)}</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="${d+i===0?'p1':''}"><td><span class="rkn">${d+i+1}</span>${esc(r.l)}${r.s?`<small>${esc(r.s)}</small>`:''}</td><td class="n">${esc(r.v)}${r.go?`<button type="button" class="go" data-i="${d+i}" title="${esc(o.goT||'Ouvrir')}" aria-label="${esc((o.goT||'Ouvrir')+' : '+r.l)}">${GOI}</button>`:''}</td></tr>`).join('')||`<tr><td colspan="2" class="mut" style="font-weight:500">${esc(o.vide||'Aucune donnée pour le moment.')}</td></tr>`}</tbody></table>${N>1?`<div class="pgr">${pgBtns(st.p,N)}</div>`:''}`;
+ el.querySelectorAll('.pgr button').forEach(b=>b.onclick=()=>{st.p=+b.dataset.p;rk(id,o)});
+ el.querySelectorAll('button.go').forEach(b=>b.onclick=()=>{const r=o.rows[+b.dataset.i];if(r&&r.go)r.go()})}
+/* anneau de répartition (comme « Les émotions se partagent » du modèle) */
+function dn(id,o){const el=$(id);if(!el)return;const P=o.parts.filter(x=>x.v>0),T=P.reduce((s,x)=>s+x.v,0),r=56,Ci=2*Math.PI*r;let off=0;
+ const seg=P.map((x,i)=>{const L=x.v/T*Ci,c=x.c||ANC[i%ANC.length];const h=`<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="${(P.length>1?Math.max(0,L-1.5):L).toFixed(2)} ${Ci.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 80 80)"><title>${esc(x.l)} : ${nf(x.v)}</title></circle>`;off+=L;return h}).join('');
+ const pc=v=>{const p=v/T*100;return(p>0&&p<1?'<1':Math.round(p))+' %'};
+ el.innerHTML=anHd(o.t,o.info)+(T?`<div class="dnw"><svg viewBox="0 0 160 160" role="img" aria-label="${esc(o.t)} : ${esc(P.map(x=>x.l+' '+pc(x.v)).join(', '))}"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#EEEAE0" stroke-width="22"/>${seg}<text x="80" y="82" text-anchor="middle" class="dnt">${nf(T)}</text><text x="80" y="100" text-anchor="middle" class="dns">${esc(o.u||'')}</text></svg><ul class="dnl">${P.map((x,i)=>`<li><i style="background:${x.c||ANC[i%ANC.length]}"></i>${esc(x.l)}<b>${pc(x.v)}</b><span>${nf(x.v)}</span></li>`).join('')}</ul></div>`:`<p class="mut">${esc(o.vide||'Aucune donnée pour le moment.')}</p>`)}
+const anCompte=(L,f)=>{const m={};L.forEach(x=>{const k=f(x);if(!k)return;const n=String(k).trim();const q=n.toLowerCase();if(!m[q])m[q]={l:n,v:0};m[q].v++});return Object.values(m).sort((a,b)=>b.v-a.v||a.l.localeCompare(b.l,'fr'))};
+/* heures chaudes : jour × heure, à l'heure d'Abidjan (GMT, la même que l'heure du serveur) */
+function hot(id,dates,o){const el=$(id);if(!el)return;const M=Array.from({length:7},()=>Array(24).fill(0));let n=0;
+ dates.forEach(d=>{if(!d)return;const t=new Date(d);if(isNaN(t))return;M[(t.getUTCDay()+6)%7][t.getUTCHours()]++;n++});
+ let mx=0,mj=0,mh=0;M.forEach((r,j)=>r.forEach((v,h)=>{if(v>mx){mx=v;mj=j;mh=h}}));
+ const lv=v=>!v?0:Math.max(1,Math.min(4,Math.ceil(v/mx*4))),X0=44,Y0=40,S=24;
+ let g='';for(let h=0;h<24;h++)g+=`<text class="hx" transform="translate(${X0+h*S+S/2-2} ${Y0-8}) rotate(-45)">${h} h</text>`;
+ M.forEach((r,j)=>{g+=`<text class="hy" x="0" y="${Y0+j*S+S/2+4}">${JRC[j]}</text>`;r.forEach((v,h)=>{g+=`<circle cx="${X0+h*S+S/2}" cy="${Y0+j*S+S/2}" r="9.5" class="hl${lv(v)}${v&&v===mx?' hmx':''}"><title>${JRL[j]} ${h} h : ${nf(v)} ${esc(o.u)}</title></circle>`})});
+ el.innerHTML=`<p class="hot1">${n?esc(o.phr)+' le <b>'+JRL[mj]+'</b> vers <b>'+mh+' h</b>'+(mx>1?' ('+nf(mx)+')':''):'Pas encore de données.'}</p><div class="hotw"><svg viewBox="0 0 ${X0+24*S+4} ${Y0+7*S+4}" role="img" aria-label="${esc(o.phr)} : ${n?JRL[mj]+' vers '+mh+' h':'aucune donnée'}">${g}</svg></div><div class="hotl">Moins <i class="hl0" style="background:#ECE9E1"></i><i style="background:#D3E5DD"></i><i style="background:#93BFAE"></i><i style="background:#3E7F69"></i><i style="background:#0E4D3C"></i> Plus<span class="t">${nf(n)} ${esc(o.u)} · heure d'Abidjan</span></div>`}
+let HOTK='cpt';
+function hotTdb(){if(!$('hot'))return;const f={cpt:[C.map(x=>x.cree_le),'comptes créés','Les comptes sont surtout créés'],cat:[(typeof CA!=='undefined'?CA:[]).map(x=>x.cree_le),'catalogues créés','Les catalogues sont surtout créés'],vis:[I.map(x=>x.dernier),'appareils','Les appareils sont surtout vus pour la dernière fois']}[HOTK];
+ hot('hot',f[0],{u:f[1],phr:f[2]});document.querySelectorAll('#hotSeg button').forEach(b=>b.classList.toggle('on',b.dataset.h===HOTK))}
+function anForParts(){const L=typeof CA!=='undefined'?CA:[];const m={};L.forEach(x=>{const g=x.statut==='gratuit'||!+x.prix,k=g?'0':String(+x.prix);if(!m[k])m[k]={l:g?'Gratuit':fmF(x.prix),v:0,k:g?0:+x.prix};m[k].v++});
+ return Object.values(m).sort((a,b)=>a.k-b.k).map((x,i)=>Object.assign(x,{c:['#D9CFB4','#6FA58F','#3E7F69','#0E4D3C','#C2A46B','#121614'][i%6]}))}
+function anCliAller(q){$('q').value=q;aller('clients',true);table()}
+function anTdb(){if(!$('rkType'))return;
+ rk('rkType',{t:'Types de boutique',info:"Nombre de comptes par type d'activité choisi à la création du compte.",h1:'Type',h2:'Boutiques',goT:'Voir ces clients',
+  rows:anCompte(C,x=>ACT[x.activite]||'Non précisé').map(x=>({l:x.l,v:nf(x.v),go:x.l==='Non précisé'?null:()=>anCliAller(x.l)}))});
+ rk('rkVille',{t:'Villes les plus actives',info:'Nombre de comptes par ville déclarée.',h1:'Ville',h2:'Boutiques',goT:'Voir ces clients',
+  rows:anCompte(C,x=>x.ville||'Non précisée').map(x=>({l:x.l,v:nf(x.v),go:x.l==='Non précisée'?null:()=>anCliAller(x.l)}))});
+ rk('rkBtq',{t:'Boutiques les plus actives',info:'Classées par nombre de catalogues, puis de produits.',h1:'Boutique',h2:'Catalogues',goT:'Ouvrir la fiche',vide:'Aucune boutique avec des produits pour le moment.',
+  rows:[...C].filter(x=>(x.nb_catalogues||0)+(x.nb_produits||0)>0).sort((a,b)=>(b.nb_catalogues||0)-(a.nb_catalogues||0)||(b.nb_produits||0)-(a.nb_produits||0)).map(x=>({l:x.boutique||'Sans nom',s:nf(x.nb_produits||0)+' produit(s)'+(x.ville?' · '+x.ville:''),v:nf(x.nb_catalogues||0),go:()=>{aller('clients',true);fiche(x.id)}}))});
+ hotTdb();dn('dnFor',{t:'Formules des catalogues',info:'Catalogues de la liste « Catalogues et paiements », par formule, selon le filtre choisi sur cette page.',u:'catalogues',parts:anForParts(),vide:'Aucun catalogue pour le moment.'})}
+function anCli(){if(!$('dnSt'))return;const SC={actif:'#0E4D3C',testeur:'#C2A46B',inactif:'#B4532A'};
+ dn('dnSt',{t:'Statut des clients',info:'Actif : client normal. Testeur : formules sans payer. Inactif : boutique suspendue, rien n\'est effacé.',u:'clients',parts:Object.keys(STL).map(k=>({l:STL[k],v:C.filter(x=>stDe(x)===k).length,c:SC[k]}))});
+ const PC={android:'#0E4D3C',iphone:'#C2A46B',ordinateur:'#6FA58F','pc-fichier':'#121614'};
+ dn('dnPl',{t:'Appareils des clients',info:'Appareil utilisé pour créer le compte.',u:'clients',parts:anCompte(C,x=>PLAT[x.plateforme]||x.plateforme||'Inconnu').map(x=>{const k=Object.keys(PLAT).find(p=>PLAT[p]===x.l);return{l:x.l,v:x.v,c:PC[k]}})});
+ rk('rkNew',{t:'Derniers clients inscrits',info:'Les comptes les plus récents en premier.',h1:'Boutique',h2:'Créé le',goT:'Ouvrir la fiche',
+  rows:[...C].sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le))).map(x=>({l:x.boutique||'Sans nom',s:[x.nom,x.ville].filter(Boolean).join(' · '),v:x.cree_le?new Date(x.cree_le).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—',go:()=>fiche(x.id)}))})}
+function anCat(){if(!$('dnFor2'))return;const L=typeof CA!=='undefined'?CA:[];
+ dn('dnFor2',{t:'Formules des catalogues',info:'Suit les filtres « Tous les catalogues » plus bas.',u:'catalogues',parts:anForParts(),vide:'Aucun catalogue pour ce filtre.'});
+ const CC={gratuit:'#D9CFB4',a_payer:'#C2A46B',declare:'#8A6D35',paye:'#0E4D3C',refuse:'#B4532A'};
+ dn('dnCst',{t:'Statut des catalogues',info:'Suit les filtres « Tous les catalogues » plus bas.',u:'catalogues',parts:Object.keys(CST).map(k=>({l:CST[k],v:L.filter(x=>x.statut===k).length,c:CC[k]})),vide:'Aucun catalogue pour ce filtre.'});
+ const V=typeof CV!=='undefined'?CV:[];
+ rk('rkVend',{t:'Vendeurs les plus actifs',info:'Classés par nombre de catalogues créés.',h1:'Vendeur',h2:'Catalogues',goT:'Ouvrir la fiche',vide:'Aucun vendeur pour le moment.',
+  rows:[...V].sort((a,b)=>(+b.catalogues||0)-(+a.catalogues||0)||(+b.payes||0)-(+a.payes||0)).map(x=>{const c=C.find(z=>z.tel===x.tel);return{l:x.boutique||x.client||'Sans nom',s:nf(x.payes||0)+' payé(s)'+(+x.en_attente?' · '+nf(x.en_attente)+' en attente':''),v:nf(x.catalogues||0),go:c?()=>{aller('clients',true);fiche(c.id)}:null}})})}
+function anDev(){if(!$('hotDev'))return;
+ hot('hotDev',I.map(x=>x.dernier),{u:'appareils',phr:'Les appareils sont surtout vus pour la dernière fois'});
+ const PC={android:'#0E4D3C',iphone:'#C2A46B',ordinateur:'#6FA58F','pc-fichier':'#121614'};
+ dn('dnSys',{t:'Types d\'appareils',info:'Tous les appareils qui ont ouvert VIGIE au moins une fois.',u:'appareils',parts:anCompte(I,x=>PLAT[x.plateforme]||x.plateforme||'Inconnu').map(x=>{const k=Object.keys(PLAT).find(p=>PLAT[p]===x.l);return{l:x.l,v:x.v,c:PC[k]}})})}
+function anTout(){for(const f of[anTdb,anCli,anCat,anDev])try{f()}catch(e){console.error(e)}}
+document.querySelectorAll('#hotSeg button').forEach(b=>b.onclick=()=>{HOTK=b.dataset.h;hotTdb()});
+{const p0=paint;paint=function(){const r=p0.apply(this,arguments);anTout();return r}}
+{const c0=paintCat;paintCat=function(){const r=c0.apply(this,arguments);try{anCat();hotTdb();anTdb()}catch(e){console.error(e)}return r}}
+{const t0=table;table=function(){const r=t0.apply(this,arguments);try{anCli()}catch(e){console.error(e)}return r}}
+/* pagination de tous les tableaux des pages : 12 lignes par page */
+const PGN=12;
+function pager(tb){if(!tb||tb._pg)return;const w=tb.closest('.tw')||tb.closest('table');if(!w)return;tb._pg=1;const nav=document.createElement('div');nav.className='pgr';w.after(nav);let p=1,n0=-1;
+ const run=()=>{const R=[...tb.rows],n=R.length,N=Math.ceil(n/PGN);if(n!==n0){p=1;n0=n}if(N<=1){R.forEach(r=>{if(r.hidden)r.hidden=false});nav.innerHTML='';return}if(p>N)p=N;
+  R.forEach((r,i)=>{const h=Math.floor(i/PGN)!==p-1;if(r.hidden!==h)r.hidden=h});nav.innerHTML=pgBtns(p,N)+`<span class="pc">${(p-1)*PGN+1} à ${Math.min(n,p*PGN)} sur ${nf(n)}</span>`;
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{p=+b.dataset.p;run();const t=w.getBoundingClientRect().top;if(t<0)window.scrollBy(0,t-80)})};
+ new MutationObserver(run).observe(tb,{childList:true});run()}
+document.querySelectorAll('#app .pg tbody').forEach(pager);
+/* barre d'onglets du téléphone */
+function tabSync(){const T=$('tabbar');if(!T)return;let any=false;T.querySelectorAll('a').forEach(a=>{const on=a.dataset.pg===PGC;a.classList.toggle('on',on);if(on){any=true;a.setAttribute('aria-current','page')}else a.removeAttribute('aria-current')});
+ $('tbm').classList.toggle('on',!any);T.querySelectorAll('em[data-b]').forEach(e=>{const s=$(e.dataset.b);const v=s&&!s.hidden?s.textContent.trim():'';e.textContent=v;e.hidden=!v})}
+{const a0=aller;aller=function(){const r=a0.apply(this,arguments);tabSync();return r}}
+$('tbm').onclick=()=>menu(true);
+new MutationObserver(tabSync).observe($('nav'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+/* installer le back office comme une application */
+const PWA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOSD=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let BIP=null;
+function instMaj(){const p=PWA(),ok=!p&&(!!BIP||IOSD);document.body.classList.toggle('pwa',p);document.querySelectorAll('.instb').forEach(b=>b.hidden=!ok)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;instMaj()});
+addEventListener('appinstalled',()=>{BIP=null;instMaj()});
+async function installer(){if(BIP){const e=BIP;BIP=null;try{e.prompt();await e.userChoice}catch(_){}instMaj();return}
+ dlg('Installer le back office',`<p>Sur iPhone et iPad, l'installation se fait depuis <b>Safari</b> :</p><ol class="ist"><li>Touchez <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisissez <b>Sur l'écran d'accueil</b>.</li><li>Touchez <b>Ajouter</b>.</li></ol><p class="note">L'icône « VIGIE Admin » (fond vert émeraude) apparaît à côté de vos applis. Le back office s'ouvre alors en plein écran, comme une application.</p>`)}
+document.querySelectorAll('.instb').forEach(b=>b.onclick=installer);
+const horsl=()=>{const b=$('horsl');if(b)b.hidden=navigator.onLine!==false};addEventListener('online',horsl);addEventListener('offline',horsl);horsl();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+instMaj();matchMedia('(display-mode: standalone)').addEventListener?.('change',instMaj);
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
