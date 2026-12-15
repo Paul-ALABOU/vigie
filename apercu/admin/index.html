@@ -218,7 +218,8 @@ button.go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .pgr{display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:10px 12px 8px;flex-wrap:wrap}
 .pgr button{background:none;color:var(--p);padding:6px 8px;border-radius:8px;font:700 13px/1 var(--serif);min-width:30px;border:0}
 .pgr button:hover{background:#EEF4F1}.pgr button.on{background:var(--p);color:#fff}.pgr .el{padding:0 4px;color:var(--mut)}.pgr .pc{margin-left:10px;color:var(--mut);font-size:12.5px}
-.ch .seg.sm{margin-left:auto}.seg.sm button{padding:7px 11px;font-size:12.5px}
+.ch .seg.sm{margin-left:auto}.seg.sm{display:inline-flex;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.seg.sm button{background:none;color:var(--onyx);border:0;border-radius:99px;box-shadow:none;cursor:pointer;padding:6px 11px;font:600 12.5px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}.seg.sm button.on{background:var(--p);color:#fff}
+.row>*,.r3>*{min-width:0}
 .ch.hc{flex-wrap:wrap;align-items:center;row-gap:8px}.ch.hc .hz{color:var(--mut);font-size:12.5px}
 .hot1{text-align:center;font-weight:700;font-size:14px;margin:8px 0 2px}
 .hotw{overflow-x:auto;-webkit-overflow-scrolling:touch}.hotw svg{display:block;width:100%;min-width:600px;height:auto}
@@ -249,6 +250,7 @@ ol.ist{padding-left:20px;margin:8px 0;display:grid;gap:6px}
  body.anon .tabbar,body.mnu .tabbar{display:none}
 }
 body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
+.ch.hc{flex-wrap:wrap;align-items:center}
 @media(max-width:860px){header{top:27px}}
 </style>
 </head>
@@ -920,7 +922,7 @@ function anTdb(){if(!$('rkType'))return;
   rows:anCompte(C,x=>x.ville||'Non précisée').map(x=>({l:x.l,v:nf(x.v),go:x.l==='Non précisée'?null:()=>anCliAller(x.l)}))});
  rk('rkBtq',{t:'Boutiques les plus actives',info:'Classées par nombre de catalogues, puis de produits.',h1:'Boutique',h2:'Catalogues',goT:'Ouvrir la fiche',vide:'Aucune boutique avec des produits pour le moment.',
   rows:[...C].filter(x=>(x.nb_catalogues||0)+(x.nb_produits||0)>0).sort((a,b)=>(b.nb_catalogues||0)-(a.nb_catalogues||0)||(b.nb_produits||0)-(a.nb_produits||0)).map(x=>({l:x.boutique||'Sans nom',s:nf(x.nb_produits||0)+' produit(s)'+(x.ville?' · '+x.ville:''),v:nf(x.nb_catalogues||0),go:()=>{aller('clients',true);fiche(x.id)}}))});
- hotTdb();dn('dnFor',{t:'Formules des catalogues',info:'Tous les catalogues, par formule. Les chiffres suivent le filtre de la page Catalogues et paiements.',u:'catalogues',parts:anForParts(),vide:'Aucun catalogue pour le moment.'})}
+ hotTdb();dn('dnFor',{t:'Formules des catalogues',info:'Catalogues de la liste « Catalogues et paiements », par formule, selon le filtre choisi sur cette page.',u:'catalogues',parts:anForParts(),vide:'Aucun catalogue pour le moment.'})}
 function anCli(){if(!$('dnSt'))return;const SC={actif:'#0E4D3C',testeur:'#C2A46B',inactif:'#B4532A'};
  dn('dnSt',{t:'Statut des clients',info:'Actif : client normal. Testeur : formules sans payer. Inactif : boutique suspendue, rien n\'est effacé.',u:'clients',parts:Object.keys(STL).map(k=>({l:STL[k],v:C.filter(x=>stDe(x)===k).length,c:SC[k]}))});
  const PC={android:'#0E4D3C',iphone:'#C2A46B',ordinateur:'#6FA58F','pc-fichier':'#121614'};
