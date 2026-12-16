@@ -1,0 +1,181 @@
+{
+ "version": 1,
+ "maj": "2026-12-16",
+ "rubriques": [
+  {
+   "n": 1,
+   "id": "installer-android",
+   "titre": "Installer sur Android",
+   "pour": "Le client a reçu le lien sur WhatsApp et a un téléphone Android.",
+   "videos": [
+    {
+     "fichier": "rubrique-1-installer-sur-android.mp4",
+     "titre": "Installer VIGIE sur Android",
+     "duree": 33,
+     "poids": 1186797
+    }
+   ],
+   "fiches": [
+    "premiere-ouverture-lien"
+   ]
+  },
+  {
+   "n": 2,
+   "id": "installer-iphone",
+   "titre": "Installer sur iPhone",
+   "pour": "Le client a reçu le lien sur WhatsApp et a un iPhone.",
+   "videos": [
+    {
+     "fichier": "rubrique-2-installer-sur-iphone.mp4",
+     "titre": "Installer VIGIE sur iPhone",
+     "duree": 36,
+     "poids": 1229965
+    }
+   ],
+   "fiches": [
+    "premiere-ouverture-lien"
+   ]
+  },
+  {
+   "n": 3,
+   "id": "creer-boutique",
+   "titre": "Créer sa boutique",
+   "pour": "VIGIE est installé, le client doit créer son compte.",
+   "videos": [
+    {
+     "fichier": "rubrique-3-creer-sa-boutique.mp4",
+     "titre": "Créer sa boutique",
+     "duree": 34,
+     "poids": 1199528
+    },
+    {
+     "fichier": "tutoriel-1-premier-acces-vigie.mp4",
+     "titre": "Version longue : du lien WhatsApp à la boutique ouverte",
+     "duree": 96,
+     "poids": 3218239
+    }
+   ],
+   "fiches": [
+    "premiere-ouverture-lien"
+   ]
+  },
+  {
+   "n": 4,
+   "id": "regler-compte",
+   "titre": "Régler son compte",
+   "pour": "Logo, phrase d'accueil, nom de l'entreprise, ville, couleur des catalogues.",
+   "videos": [
+    {
+     "fichier": "rubrique-4-regler-son-compte.mp4",
+     "titre": "Régler son compte",
+     "duree": 44,
+     "poids": 1577545
+    }
+   ],
+   "fiches": []
+  },
+  {
+   "n": 5,
+   "id": "produits",
+   "titre": "Enregistrer ses produits",
+   "pour": "Ajouter les photos des articles, avec le nom et le prix, dans le stock.",
+   "videos": [
+    {
+     "fichier": "rubrique-5-enregistrer-ses-produits.mp4",
+     "titre": "Enregistrer ses produits",
+     "duree": 27,
+     "poids": 879133
+    }
+   ],
+   "fiches": []
+  },
+  {
+   "n": 6,
+   "id": "catalogue",
+   "titre": "Créer son catalogue",
+   "pour": "Choisir les articles du stock et créer le catalogue.",
+   "videos": [
+    {
+     "fichier": "rubrique-6-creer-son-catalogue.mp4",
+     "titre": "Créer son catalogue",
+     "duree": 36,
+     "poids": 1150452
+    }
+   ],
+   "fiches": [],
+   "note": "Cette vidéo montre la création d'avant la version 1.40 : aujourd'hui, l'appli fait d'abord choisir la formule (le gratuit en premier), puis les articles."
+  },
+  {
+   "n": 7,
+   "id": "partager",
+   "titre": "Partager son catalogue",
+   "pour": "Envoyer le catalogue aux clients ou sur le statut WhatsApp.",
+   "videos": [
+    {
+     "fichier": "rubrique-7-partager-son-catalogue.mp4",
+     "titre": "Partager son catalogue",
+     "duree": 22,
+     "poids": 712929
+    }
+   ],
+   "fiches": []
+  },
+  {
+   "n": 8,
+   "id": "commandes",
+   "titre": "Recevoir ses commandes",
+   "pour": "La cliente commande depuis le catalogue, le vendeur enregistre la commande puis l'encaisse.",
+   "videos": [
+    {
+     "fichier": "rubrique-8-recevoir-ses-commandes.mp4",
+     "titre": "Recevoir ses commandes",
+     "duree": 79,
+     "poids": 2665994
+    }
+   ],
+   "fiches": []
+  },
+  {
+   "n": 9,
+   "id": "cle-code",
+   "titre": "Clé de secours et code oublié",
+   "pour": "Le client a perdu sa clé de secours, change de téléphone ou a oublié son code.",
+   "videos": [
+    {
+     "fichier": "tutoriel-2-cle-de-secours-vigie.mp4",
+     "titre": "La clé de secours (et les 3 cas de clé perdue)",
+     "duree": 147,
+     "poids": 4980814
+    },
+    {
+     "fichier": "tutoriel-3-code-oublie-vigie.mp4",
+     "titre": "Code personnel oublié",
+     "duree": 82,
+     "poids": 2758079
+    }
+   ],
+   "fiches": [
+    "code-oublie-avec-cle",
+    "code-oublie-sans-cle",
+    "cle-perdue-boutique-ouverte",
+    "cle-perdue-nouveau-telephone",
+    "cle-et-code-perdus"
+   ]
+  }
+ ],
+ "complet": {
+  "id": "complet",
+  "titre": "Tout en une vidéo",
+  "pour": "Les rubriques 1 à 8 à la suite, de l'installation aux commandes.",
+  "videos": [
+   {
+    "fichier": "tutoriel-complet-vigie-business.mp4",
+    "titre": "VIGIE Business, pas à pas",
+    "duree": 293,
+    "poids": 9893802
+   }
+  ],
+  "fiches": [],
+  "note": "Comme la rubrique 6, la partie catalogue montre la création d'avant la version 1.40."
+ }
+}
