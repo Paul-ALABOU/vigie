@@ -32,7 +32,7 @@ a.rbt{display:inline-block;text-decoration:none;background:var(--p);color:#fff;b
 button.sm{padding:9px 12px;font-size:13.5px}
 .rlr{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:#fff}.rlr.fait{opacity:.6}
 .rla{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-#parc{margin-bottom:16px}.parc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.pe .pl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}.pe .pl b{font:700 20px var(--serif)}.pe .pb{height:10px;background:#F0EDE4;border-radius:99px;overflow:hidden;margin:6px 0 4px}.pe .pb i{display:block;height:100%;background:var(--p);border-radius:99px}.pe small{font-size:12.5px}
+#parc{margin-bottom:16px}.parc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.pe .pl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}.pe .pl b{font:700 20px var(--serif)}.pe .pb{height:10px;background:#F0EDE4;border-radius:99px;overflow:hidden;margin:6px 0 4px}.pe .pb i{display:block;height:100%;background:var(--p);border-radius:99px}.pe small{font-size:12.5px}
 @media(max-width:1080px){.parc{grid-template-columns:1fr}}
 @media(max-width:860px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.agws{grid-template-columns:1fr}.rlr{flex-direction:column;align-items:stretch}.rla{justify-content:flex-start}}
 </style>
@@ -1116,9 +1116,9 @@ function agListe(p){const[a,b]=agBornes(p);return agPaie().filter(x=>{const t=+n
 const agSom=L=>L.reduce((s,x)=>s+(+x.montant_paye||0),0);
 function paintArgent(){if(!$('agk')||NIV<2)return;const P=agPaie(),n=new Date(),j0=+new Date(n.getFullYear(),n.getMonth(),n.getDate());
  const auj=P.filter(x=>+new Date(x.paye_le)>=j0),s7=P.filter(x=>+new Date(x.paye_le)>=ago(7)),mo=agListe('mois'),mp=agListe('prec');
- const vm=agSom(mo),vp=agSom(mp),ev=vp?Math.round((vm-vp)*100/vp):null;
+ const vm=agSom(mo),vp=agSom(mp);
  const att=(CALL||[]).filter(x=>!cSup(x)&&x.statut==='declare'),ap=(CALL||[]).filter(x=>!cSup(x)&&x.statut==='a_payer');
- $('agk').innerHTML=[["Aujourd'hui",fmF(agSom(auj)),nf(auj.length)+' paiement(s)',0],['7 derniers jours',fmF(agSom(s7)),nf(s7.length)+' paiement(s)',0],['Ce mois-ci',fmF(vm),ev==null?nf(mo.length)+' paiement(s)':(ev>=0?'+':'')+ev+' % par rapport au mois dernier',1],['Depuis le début',fmF(agSom(P)),nf(P.length)+' paiement(s)',0]].map(([a,b,c,h])=>`<div class="card kpi${h?' hi':''}"><small>${a}</small><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
+ $('agk').innerHTML=[["Aujourd'hui",fmF(agSom(auj)),nf(auj.length)+' paiement(s)',0],['7 derniers jours',fmF(agSom(s7)),nf(s7.length)+' paiement(s)',0],['Ce mois-ci',fmF(vm),nf(mo.length)+' paiement(s) · mois dernier : '+fmF(vp),1],['Depuis le début',fmF(agSom(P)),nf(P.length)+' paiement(s)',0]].map(([a,b,c,h])=>`<div class="card kpi${h?' hi':''}"><small>${a}</small><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
  $('agw').innerHTML=`<a href="#catalogues" class="agw"><b>${fmF(agSom(att.map(x=>({montant_paye:x.prix}))))}</b><span>${nf(att.length)} paiement(s) déclaré(s), à confirmer dans Wave</span></a><a href="#relances" class="agw" data-r="apayer"><b>${fmF(agSom(ap.map(x=>({montant_paye:x.prix}))))}</b><span>${nf(ap.length)} catalogue(s) pas encore payé(s), à relancer</span></a>`;
  $('agw').querySelectorAll('[data-r]').forEach(a=>a.onclick=()=>{RLF=a.dataset.r});
  /* 30 derniers jours, une barre par jour */
@@ -1167,7 +1167,7 @@ function paintRel(){if(!$('rll'))return;const R=rlListe(),M=rlMarques(),n={};Obj
   if(b.dataset.v){const x=R.find(r=>r.k===b.dataset.v);if(x)dlg('Message pour '+(x.b||'la boutique'),`<pre class="recu">${esc(x.m)}</pre><p class="note">Il part depuis votre WhatsApp vers ${esc(telA(x.tel))}. Vous pouvez le changer avant d'envoyer.</p>`)}}}
 /* ---------- Parcours des vendeuses (tableau de bord) ---------- */
 function paintParc(){if(!$('parc'))return;const T=C.filter(k=>stDe(k)!=='inactif'),cat=new Set((CALL||[]).map(x=>x.tel)),pay=new Set((CALL||[]).filter(x=>+x.montant_paye>0).map(x=>x.tel));
- const E=[['Boutiques ouvertes',T.length,null],['Numéro vérifié',T.filter(k=>VOK[k.tel]).length,null],['Ont ajouté des articles',T.filter(k=>+k.nb_produits>0).length,'sansart'],['Ont créé un catalogue',T.filter(k=>+k.nb_catalogues>0||cat.has(k.tel)).length,'sanscat'],['Ont payé un catalogue',T.filter(k=>pay.has(k.tel)).length,'apayer']],n0=Math.max(1,E[0][1]);
+ const E=[['Boutiques ouvertes',T.length,null],['Ont ajouté des articles',T.filter(k=>+k.nb_produits>0).length,'sansart'],['Ont créé un catalogue',T.filter(k=>+k.nb_catalogues>0||cat.has(k.tel)).length,'sanscat'],['Ont payé un catalogue',T.filter(k=>pay.has(k.tel)).length,'apayer']],n0=Math.max(1,E[0][1]);
  $('parc').innerHTML=`<div class="ch"><h2>Parcours des vendeuses</h2><span class="tag">hors boutiques inactives</span></div><div class="parc">${E.map(([l,v,r],i)=>{const pc=Math.round(v*100/n0),pr=i&&E[i-1][1]?Math.round(v*100/E[i-1][1]):null,perte=i?E[i-1][1]-v:0;return`<div class="pe"><div class="pl"><span>${esc(l)}</span><b>${nf(v)}</b></div><div class="pb"><i style="width:${Math.max(v?3:0,pc)}%"></i></div><small class="mut">${i?pc+' % du total'+(pr!=null?' · '+pr+' % de l\'étape d\'avant':''):'Point de départ'}${r&&perte>0?` · <a href="#relances" data-r="${r}">${nf(perte)} à aider ›</a>`:''}</small></div>`}).join('')}</div>`;
  $('parc').querySelectorAll('[data-r]').forEach(a=>a.onclick=()=>{RLF=a.dataset.r})}
 /* branchements */
