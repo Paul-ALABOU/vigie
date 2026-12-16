@@ -48,7 +48,7 @@ button.sm{padding:9px 12px;font-size:13.5px}
 .vv .tools{justify-content:center}
 .vnt{background:#FFF6E0;border:1px solid #EBD9A6;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:14px}
 .vh{font-size:15px;margin:18px 0 8px}
-#vth{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#vth button{white-space:nowrap}
+#vth{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#vth::-webkit-scrollbar{display:none}#vth button{white-space:nowrap}
 .mft a.vlk{font-weight:700;color:var(--p)}
 .mf.hl{box-shadow:0 0 0 3px #C2A46B}
 </style>
@@ -1265,7 +1265,7 @@ function vidAff(ouvrir){const el=$('vdl');if(!VID){el.innerHTML='<p class="mut">
  el.querySelectorAll('.vcp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.u);b.textContent='Lien copié ✓'}catch(_){b.textContent='Copie impossible'}setTimeout(()=>b.textContent='Copier le lien',2500)});
  if(ouvrir)vidOuvre(ouvrir)}
 function vidOuvre(id){const d=document.getElementById('vr-'+id);if(!d)return;d.open=true;d.classList.add('hl');setTimeout(()=>d.classList.remove('hl'),2200);d.scrollIntoView({block:'start',behavior:'smooth'})}
-function videos(ouvrir){Promise.all([vidCharger(),manCharger().catch(()=>null)]).then(()=>vidAff(ouvrir)).catch(e=>{$('vdl').innerHTML='<p class="warn">Les vidéos ne s\'affichent pas ('+esc(e.message)+'). Actualisez la page.</p>'})}
+function videos(ouvrir){Promise.all([vidCharger(),manCharger().catch(()=>null)]).then(()=>{if(MAN)manAff();vidAff(ouvrir)}).catch(e=>{$('vdl').innerHTML='<p class="warn">Les vidéos ne s\'affichent pas ('+esc(e.message)+'). Actualisez la page.</p>'})}
 function vidAller(id){if(!$('mdl').hidden)fermer();aller('videos');videos(id)}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.vlk');if(!a)return;e.preventDefault();vidAller(a.dataset.v)});
 /* dans le manuel : chaque cas montre la vidéo de sa rubrique */
