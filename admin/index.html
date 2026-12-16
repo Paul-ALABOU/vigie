@@ -265,6 +265,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <p class="ng">Clients</p>
   <a href="#clients" data-pg="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Clients</span></a>
   <a href="#catalogues" data-pg="catalogues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Catalogues et paiements</span><em id="cbadge" hidden></em></a>
+  <a href="#liste" data-pg="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Tous les catalogues</span></a>
   <a href="#ouvertures" data-pg="ouvertures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Ouverture des boutiques</span><em id="vbadge" hidden></em></a>
   <a href="#acces" data-pg="acces" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><span>Codes d'accès</span><em id="abadge" hidden></em></a>
   <p class="ng">Terrain</p>
@@ -380,6 +381,15 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
    <p class="note" style="margin:0 0 8px">Seules les pages d'articles comptent (la couverture, le sommaire, les coups de cœur et la dernière page sont offerts). Limite : 20 pages d'articles. Un prix à 0 = gratuit.</p>
    <div id="ctr"></div><div class="tools"><button class="l" id="cta">Ajouter une tranche</button><button id="cts">Enregistrer les tarifs</button></div></div>
    <p class="note">Le numéro de série du catalogue (VC-…) est écrit en bas de chaque page et dans le catalogue en ligne : le client et le vendeur le voient. Le numéro client (VG-…) n'apparaît qu'ici.</p>
+  </div>
+  </section>
+  <section class="pg" data-pg="liste">
+  <div class="card sec" id="liste">
+   <h2>Tous les catalogues <span class="mut" id="lsn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
+   <p class="note" style="margin:0 0 10px">Chaque catalogue créé par un vendeur, le plus récent en haut, avec la boutique qui l'a créé. Les catalogues supprimés restent dans la liste pour les comptes.</p>
+   <div class="tools"><input id="lsq" placeholder="Rechercher : n° de catalogue, boutique, n° client, numéro"><select id="lsb"><option value="">Toutes les boutiques</option></select><select id="lsv"><option value="">Tous</option><option value="en_ligne">Encore valables</option><option value="fini">Verrouillés ou supprimés</option></select></div>
+   <div class="tw"><table><thead><tr><th>Catalogue</th><th>Boutique qui l'a créé</th><th>Formule</th><th>État</th></tr></thead><tbody id="lsbd"></tbody></table></div>
+   <p class="mut" id="lsx" style="margin-top:8px"></p>
   </div>
   </section>
   <section class="pg" data-pg="ouvertures">
@@ -713,7 +723,7 @@ const fmF=n=>nf(n||0)+' F',telA=t=>t&&t.length===13?t.slice(3).replace(/(\d{2})(
 async function cats(){try{const[w,p,a,v,k,t]=await Promise.all([rpc('admin_wave',{p_tel:null}),rpc('admin_catalogues',{p_statut:'declare',p_q:''}),rpc('admin_catalogues',{p_statut:$('cs').value||null,p_q:$('cq').value.trim()}),rpc('admin_vendeurs',{p_q:$('cvq').value.trim()}),NIV>=2?rpc('admin_catalogues_chiffres'):Promise.resolve(null),rpc('admin_tarifs',{p_tarifs:null})]);
   if(document.activeElement!==$('cww'))$('cww').value=w||'';CP=p||[];CA=a||[];CV=v||[];if(!$('ctr').contains(document.activeElement))CT=Array.isArray(t)?t:[];paintCat(k)}
  catch(e){$('ctn').textContent='· indisponible (base pas encore en 1.26)';$('cbadge').hidden=true}}
-function paintCat(k){if(typeof tkPaint==='function')setTimeout(tkPaint,0);$('ctn').textContent='· '+CP.length+' paiement(s) à confirmer';$('cbadge').textContent=CP.length;$('cbadge').hidden=!CP.length;
+function paintCat(k){if(PGC==='liste')setTimeout(liste,0);if(typeof tkPaint==='function')setTimeout(tkPaint,0);$('ctn').textContent='· '+CP.length+' paiement(s) à confirmer';$('cbadge').textContent=CP.length;$('cbadge').hidden=!CP.length;
  if(k)$('ckp').innerHTML=[['Catalogues créés',nf(k.total),'',0],['Payants',nf(k.payants),'',0],['À confirmer',nf(k.attente),nf(k.a_payer)+' pas encore réglé(s)',0],['Encaissé',fmF(k.encaisse),fmF(k.encaisse_mois)+' ce mois-ci',1]].map(([a,b,c,h])=>`<div class="card kpi${h?' hi':''}"><small>${a}</small><b>${esc(b)}</b>${c?`<i>${esc(c)}</i>`:''}</div>`).join('');
  const pg=x=>x.pages_ok>=x.pages?nf(x.pages):nf(x.pages_ok)+' / '+nf(x.pages);
  /* 1.28 : valable 30 jours, verrouillé 3 jours, puis supprimé (la ligne reste ici pour les comptes) */
@@ -740,6 +750,21 @@ $('cws').onclick=async()=>{const t=telN($('cww').value);if(!t)return alert('Num�
 {let ct;const deb=()=>{clearTimeout(ct);ct=setTimeout(cats,350)};$('cq').oninput=deb;$('cvq').oninput=deb;$('cs').onchange=cats}
 $('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numéro invalide.');try{await rpc('admin_whatsapp',{p_tel:t});alert('Numéro de vérification enregistré ✓');verifs()}catch(e){alert(e.message)}};
 
+/* 1.42 (Paul, 16 déc.) : la liste de tous les catalogues créés, avec la boutique qui a créé chacun */
+let CL=[];
+async function liste(){try{CL=(await rpc('admin_catalogues',{p_statut:null,p_q:''})||[]).slice().sort((a,b)=>String(b.cree_le||'').localeCompare(String(a.cree_le||'')));paintListe()}catch(e){$('lsbd').innerHTML='<tr><td colspan="4" class="mut">'+esc(e.message||String(e))+'</td></tr>'}}
+function paintListe(){const sb=$('lsb'),cur=sb.value,bt={};CL.forEach(x=>{const k=x.client||x.tel||'';if(!bt[k])bt[k]={k,n:x.boutique||'',c:x.client||'',t:x.tel||'',nb:0};bt[k].nb++});
+ const BL=Object.values(bt).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+ sb.innerHTML='<option value="">Toutes les boutiques ('+BL.length+')</option>'+BL.map(b=>`<option value="${esc(b.k)}">${esc(b.n||telA(b.t))}${b.c?' · '+esc(b.c):''} (${b.nb})</option>`).join('');if(BL.some(b=>b.k===cur))sb.value=cur;
+ const q=$('lsq').value.trim().toLowerCase(),fb=sb.value,fv=$('lsv').value,dh=d=>d?new Date(d).toLocaleDateString('fr-FR')+' à '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'',dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'';
+ const L=CL.filter(x=>(!fb||(x.client||x.tel||'')===fb)&&(!fv||(fv==='en_ligne'?x.validite==='valable':x.validite!=='valable'))&&(!q||[x.serie,x.boutique,x.client,x.tel,x.titre].some(v=>String(v||'').toLowerCase().includes(q))));
+ $('lsn').textContent='· '+CL.length+' catalogue(s), '+BL.length+' boutique(s)';
+ const vl=x=>x.supprime_le?`<span class="cst refuse">Supprimé</span><br><span class="mut">par l'équipe le ${esc(dj(x.supprime_le))}</span>`:x.validite==='valable'?`<span class="cst paye">Valable</span><br><span class="mut">jusqu'au ${esc(dj(x.fin))}</span>`:x.validite==='verrouille'?`<span class="cst declare">Verrouillé</span><br><span class="mut">supprimé le ${esc(dj(x.suppr))}</span>`:`<span class="cst refuse">Supprimé</span>${x.suppr?'<br><span class="mut">le '+esc(dj(x.suppr))+'</span>':''}`;
+ const fo=x=>(x.statut==='gratuit'?'<b>Gratuit</b>':'<b>'+fmF(x.prix||x.montant_paye)+'</b>')+'<br><span class="mut">'+nf(x.pages)+' page(s) d\'articles</span>';
+ $('lsbd').innerHTML=L.map((x,i)=>{const cl=typeof C!=='undefined'&&C.find(c=>c.tel&&c.tel===x.tel);return`<tr><td><b>${esc(x.serie||'')}</b><br><span class="mut">créé le ${esc(dh(x.cree_le))}</span>${x.titre?'<br><span class="mut">'+esc(x.titre)+'</span>':''}</td><td><b>${esc(x.boutique||'—')}</b><br><span class="mut">${esc(x.client||'')}${x.client&&x.tel?' · ':''}${esc(telA(x.tel))}</span>${cl?`<br><a href="#" class="lsf" data-id="${esc(cl.id)}">Ouvrir la fiche</a>`:''}</td><td>${fo(x)}</td><td><span class="cst ${esc(x.statut)}">${esc(CST[x.statut]||x.statut)}</span><br>${vl(x)}</td></tr>`}).join('')||'<tr><td colspan="4" class="mut">'+(CL.length?'Aucun catalogue ne correspond.':'Aucun catalogue pour le moment.')+'</td></tr>';
+ $('lsx').textContent=CL.length>=300?'Seuls les 300 catalogues les plus récents sont affichés.':'';
+ document.querySelectorAll('.lsf').forEach(a=>a.onclick=e=>{e.preventDefault();fiche(a.dataset.id)})}
+{let lt;$('lsq').oninput=()=>{clearTimeout(lt);lt=setTimeout(paintListe,200)};$('lsb').onchange=paintListe;$('lsv').onchange=paintListe}
 /* 1.27 : changements de numéro (manager et chef d'agence) */
 const TCM={secours:'Clé de secours',empreinte:'Empreinte',deblocage:'Code de déblocage VIGIE'};
 async function telch(){try{const L=await rpc('admin_tel_changements',{p_q:($('tcq').value||'').trim()})||[];const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
@@ -750,13 +775,13 @@ $('dbg').onclick=async()=>{const t=telN($('dbt').value);$('dbr').textContent='';
  try{const k=await rpc('admin_deblocage',{p_tel:t});$('dbr').textContent=k?'Code à envoyer par WhatsApp à ce numéro : '+k+' (30 minutes)':'Aucune boutique avec ce numéro.'}catch(e){alert(e.message)}};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:-1;sortK=k;table()});
 /* 1.38 (Paul) : une page par rubrique, fiche client (statut en un geste, catalogues, code de déblocage), paiement dans une fenêtre, code oublié */
-const PG={tdb:'Tableau de bord',taches:'Tâches à faire',manuel:"Manuel d'assistance",clients:'Clients',catalogues:'Catalogues et paiements',ouvertures:'Ouverture des boutiques',acces:"Codes d'accès",missions:'Missions',versions:'Versions des appareils',appareils:'Appareils connectés',equipe:'Équipe'};
+const PG={tdb:'Tableau de bord',taches:'Tâches à faire',manuel:"Manuel d'assistance",clients:'Clients',catalogues:'Catalogues et paiements',liste:'Tous les catalogues',ouvertures:'Ouverture des boutiques',acces:"Codes d'accès",missions:'Missions',versions:'Versions des appareils',appareils:'Appareils connectés',equipe:'Équipe'};
 const PGA={comptes:'clients',vcard:'ouvertures'};let PGC='tdb';
 function pgDe(h){h=String(h||'').replace(/^#\/?/,'');if(!h||h.includes('='))return null;h=PGA[h]||h;return PG[h]?h:null}
 function menu(o){document.body.classList.toggle('mnu',!!o);$('mnb').setAttribute('aria-expanded',o?'true':'false')}
 function aller(p,ecrire){p=pgDe(p)||'tdb';let x=document.querySelector('#app .pg[data-pg="'+p+'"]');if(!x||(x.dataset.min&&NIV<+x.dataset.min))p='tdb';
  PGC=p;document.querySelectorAll('#app .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===p));document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.pg===p);if(a.dataset.pg===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- $('ht').textContent=PG[p];document.title='VIGIE — '+PG[p];menu(false);if(ecrire!==false&&location.hash!=='#'+p)history.replaceState(null,'','#'+p);window.scrollTo(0,0);if(p==='acces')oublis()}
+ $('ht').textContent=PG[p];document.title='VIGIE — '+PG[p];menu(false);if(ecrire!==false&&location.hash!=='#'+p)history.replaceState(null,'','#'+p);window.scrollTo(0,0);if(p==='acces')oublis();if(p==='liste')liste()}
 $('mnb').onclick=()=>menu(!document.body.classList.contains('mnu'));$('ovl').onclick=()=>menu(false);
 addEventListener('hashchange',()=>{const p=pgDe(location.hash);if(p){if(!$('mdl').hidden)fermer();aller(p,false)}});
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{const p=a.dataset.pg;if(p===PGC){e.preventDefault();menu(false);window.scrollTo(0,0)}});

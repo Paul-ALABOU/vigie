@@ -1530,6 +1530,25 @@ body.fbon .ov{padding-top:calc(74px + env(safe-area-inset-top))}
 .cat-fige svg{flex:none;width:16px;height:16px;margin-top:2px}
 .frm-d{margin:4px 0 0}.frm-d>summary{cursor:pointer;font-weight:600;font-size:.92rem;padding:10px 4px;color:var(--em,#0E4D3C);list-style:none}.frm-d>summary::-webkit-details-marker{display:none}.frm-d>summary::before{content:"▸ "}.frm-d[open]>summary::before{content:"▾ "}
 @media(max-width:380px){.stk-top{grid-template-columns:1fr}.cp-g,.stk-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 1.40 : choix de la formule à l'étape 2 */
+.frc-g{display:grid;gap:8px}
+.frc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line,#E4E1D8);border-radius:14px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
+.frc-r{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line,#C9C5BA);display:grid;place-items:center}
+.frc.on{border-color:var(--primary,#0E4D3C);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary,#0E4D3C) 16%,transparent)}
+.frc.on .frc-r{border-color:var(--primary,#0E4D3C);background:radial-gradient(circle,var(--primary,#0E4D3C) 0 5px,transparent 6px)}
+.frc-t{flex:1;display:grid;gap:2px;min-width:0}.frc-t b{font-size:15.5px}.frc-t small{font-size:12.5px;color:var(--muted)}
+.frc-d{color:var(--text,#121614)!important;font-weight:600}.frc.off .frc-d{color:var(--muted)!important;font-weight:500}
+.frc-w{color:#9a6a00!important}
+.frc-p{flex:none;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frc.off{opacity:.55;cursor:not-allowed}.frc.off .frc-r{border-style:dashed}
+.ez-go.frc-wait{background:#9aa39f!important;border-color:#9aa39f!important}
+.lot-2b{display:grid;gap:10px}
+body.dark .frc{background:#121a17;border-color:#2a3530}body.dark .frc-d{color:#F2EFE7!important}
+/* 1.40 : la formule d'abord */
+.frm-ban{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--soft,#EEF3F0);font-size:14px;line-height:1.35}
+.frm-ban svg{flex:none;width:18px;height:18px}.frm-ban span{flex:1;min-width:0}.frm-ban a{flex:none;font-weight:700;color:var(--brand,#0E4D3C)}
+.frm-h{margin:10px 0 4px}.frm-h svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}.frc-1{cursor:default}.frc-1 .frc-t a{margin-top:6px}
+.cp-n small.cp-ko{color:#B42318;font-weight:600}
 </style>
 </head>
 
@@ -2034,7 +2053,7 @@ function catAct(k){const st=k.st,pend=st==='a_payer'||st==='declare'||st==='refu
 function vDash(){
  const k=kpis(),now=new Date(),mob=matchMedia('(max-width:900px)').matches;
  const recent=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,6);
- return hiHead('',`<button class="btn o hide-m" onclick="fDep()">+ Dépense</button>`).replace('<div class="hi">','<div class="hi hi-v">')+vitrineCard()+
+ return hiHead('').replace('<div class="hi">','<div class="hi hi-v">')+vitrineCard()+
  volatileBanner()+pinBanner()+installBanner()+statutBanner()+(!D.produits.length?welcome():'')+cmdAlert()+
  `<div class="dgrid"><div>
   <div>${heroCA(k)}
@@ -2048,7 +2067,7 @@ function vDash(){
   ${scCarte()}
  </div></div>`+stockFoot(k.alertes);
 }
-function welcome(){return`<div class="card welcome" style="margin-bottom:14px"><h3>Bienvenue sur VIGIE : 3 étapes pour démarrer</h3><ol><li>Ajoutez vos produits avec leur prix et leur stock actuel.</li><li>Enregistrez chaque vente au moment où elle se fait.</li><li>Notez vos dépenses : loyer, transport, électricité…</li></ol><button class="btn" onclick="fProd()">+ Ajouter mon premier produit</button></div>`}
+function welcome(){return`<div class="card welcome" style="margin-bottom:14px"><h3>Bienvenue sur VIGIE : 3 étapes pour démarrer</h3><ol><li>Ajoutez vos produits avec leur prix et leur stock actuel.</li><li>Enregistrez chaque vente au moment où elle se fait.</li><li>Notez vos dépenses : loyer, transport, électricité…</li></ol><button class="btn" onclick="fLot()">${ico('img')}Ajouter mes articles</button></div>`}
 function countUp(){cuRun();if(matchMedia('(prefers-reduced-motion: reduce)').matches||!P().anim)return;document.querySelectorAll('#main .kpi .v').forEach((el,i)=>{const m=el.textContent.match(/^(-?)([\d ]+) FCFA$/);if(!m)return;const tgt=(m[1]?-1:1)*+m[2].replace(/ /g,'');if(!tgt)return;el.textContent=fmt(0);const t0=performance.now()+150+i*75;const st=n=>{const p=Math.max(0,Math.min(1,(n-t0)/1100)),e=1-Math.pow(1-p,4);el.textContent=fmt(tgt*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 function barChart(days){
  const W=700,H=230,pl=44,pb=26,pt=30,max=Math.max(1,...days.map(d=>d.v));
@@ -2109,7 +2128,7 @@ function sVente(id){
  if(!(r.qte>0)||!Number.isInteger(r.qte))return e('La quantité doit être un nombre entier positif.');
  if(r.prix!=null&&r.prix<0)return e('Prix invalide.');
  const p=P_(r.produit),old=id?D.ventes.find(x=>x.id===id):null,dispo=stock(p)+(old&&old.produit===r.produit?old.qte:0);
- if(r.qte>dispo)return e(`Stock insuffisant : ${num(dispo)} ${esc(unP(dispo,p.unite))} disponible${dispo>1?'s':''}. Enregistrez d'abord une entrée de stock.`);
+ if(r.qte>dispo)return e(`Stock insuffisant : ${num(dispo)} ${esc(unP(dispo,p.unite))} disponible${dispo>1?'s':''}. Dans Mon stock, touchez l'article puis « Marchandise reçue ».`);
  if(r.mode==='Crédit'){if(!r.client)return e('Une vente à crédit doit être liée à un client.');r.avance=+val('v_av')||0;const t=r.qte*(r.prix??p.vente);if(r.avance>t)return e("L'avance dépasse le total.")}
  if(id)Object.assign(old,r);else D.ventes.push({id:uid('V'),...r});
  save();closeM();render();toast('Vente enregistrée');
@@ -2195,7 +2214,7 @@ function fPayCmd(id){
  modal(`<h2>Encaisser la commande ${esc(c.num)}</h2>
  <p class="hint" style="margin-bottom:10px">${esc(cmdCli(c))} · ${cmdArt(c)}<br>Une fois validée, la commande devient ${pl(c.lignes.length,'vente')} et les articles sortent du stock.</p>
  <div class="total-box"><span>Total à régler</span><span>${fmt(t)}</span></div>
- ${pb.length?`<div class="alert" style="margin-bottom:12px"><b>Stock insuffisant :</b> ${pb.map(x=>esc(x.nom)+' (il manque '+num(x.manque)+')').join(', ')}. Enregistrez d'abord une entrée de stock.</div>`:''}
+ ${pb.length?`<div class="alert" style="margin-bottom:12px"><b>Stock insuffisant :</b> ${pb.map(x=>esc(x.nom)+' (il manque '+num(x.manque)+')').join(', ')}. Dans Mon stock, touchez l'article puis « Marchandise reçue ».</div>`:''}
  <div class="row2"><div class="f"><label for="pc_date">Date du règlement</label><input type="date" id="pc_date" value="${today()}"></div><div class="f"><label for="pc_mode">Mode de paiement</label><select id="pc_mode">${modesCash().map(p=>`<option>${esc(p)}</option>`).join('')}</select></div></div>
  <div class="f"><label for="pc_mt">Montant reçu (FCFA)</label><input type="number" min="0" inputmode="numeric" id="pc_mt" value="${t}" oninput="pcCalc(${t})"></div>
  <p class="hint" id="pc_info" style="margin-bottom:8px"></p><div class="err" id="pc_err"></div>
@@ -2222,10 +2241,10 @@ function vStocks(){
  const L=D.produits.filter(p=>(!q||p.nom.toLowerCase().includes(q))&&(filt.sa!=='1'||(p.actif&&stock(p)<=p.seuil))).sort((a,b)=>a.nom.localeCompare(b.nom));
  const val=L.reduce((s,p)=>s+Math.max(stock(p),0)*p.achat,0);
  if(simple())return stkSimple(L);
- return head('Mon stock','Stock actuel = stock initial + entrées − ventes. Un article va dans un catalogue seulement si vous le choisissez.',`<button class="btn l" onclick="fEntree()">+ Entrée de stock</button><button class="btn l" onclick="fLot()">${ico('img')}Ajouter des photos</button><button class="btn" onclick="fProd()">+ Article</button>`)+
+ return head('Mon stock','Stock actuel = stock initial + entrées − ventes. Un article va dans un catalogue seulement si vous le choisissez.',`<button class="btn" onclick="fLot()">${ico('img')}Ajouter des articles</button>`)+
  `<div class="card"><div class="bar"><input placeholder="Rechercher un produit" value="${esc(filt.sq||'')}" oninput="filt.sq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><select onchange="filt.sa=this.value;render()"><option value="">Tous les produits</option><option value="1" ${filt.sa==='1'?'selected':''}>Stock faible seulement</option></select><span class="hint" style="margin-left:auto">${pl(L.length,'produit')} · valeur <b>${fmt(val)}</b></span></div>
- ${L.length?`<div class="scroll"><table><tr><th>Produit</th><th class="hide-m">Catégorie</th><th class="n hide-m">Prix achat</th><th class="n hide-m">Prix vente</th><th class="n">Stock</th><th class="n hide-m">Valeur</th><th>État</th><th class="act"></th></tr>${L.map(p=>{const s=stock(p);return`<tr ${rc(`fProd('${p.id}')`)}><td><b>${esc(p.nom)}</b>${p.actif?'':' <span class="tag">inactif</span>'}<div class="ref-h">${esc(p.ref||'')}${p.photo?' · photo':''}${p.cata===false?' · hors catalogue':''}</div></td><td class="hide-m">${esc(p.cat)}</td><td class="n hide-m">${num(p.achat)}</td><td class="n hide-m">${num(p.vente)}</td><td class="n">${num(s)} ${esc(unP(s,p.unite))}</td><td class="n hide-m">${num(Math.max(s,0)*p.achat)}</td><td>${s<=0?'<span class="tag r">Rupture</span>':s<=p.seuil?'<span class="tag w">Stock faible</span>':'<span class="tag ok">OK</span>'}</td><td class="n act" style="white-space:nowrap"><button class="btn l s" onclick="event.stopPropagation();fEntree('${p.id}')">+ Entrée</button> <button class="btn l s" tabindex="-1">Modifier</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Aucun produit</div>'}</div>
- <div class="card" style="margin-top:14px"><h3>Dernières entrées de stock</h3>${D.entrees.length?`<div class="scroll"><table><tr><th>Date</th><th>Produit</th><th class="n">Quantité</th><th class="n">Coût unitaire</th><th class="hide-m">Fournisseur</th><th></th></tr>${[...D.entrees].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(x=>`<tr><td>${fd(x.date)}</td><td>${esc((P_(x.produit)||{}).nom)}</td><td class="n">${num(x.qte)}</td><td class="n">${num(x.cout)}</td><td class="hide-m">${esc(x.fournisseur)}</td><td class="n"><button class="btn d s" onclick="del('entrees','${x.id}')">Supprimer</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Aucune entrée</div>'}</div>`;
+ ${L.length?`<div class="scroll"><table><tr><th>Produit</th><th class="hide-m">Catégorie</th><th class="n hide-m">Prix achat</th><th class="n hide-m">Prix vente</th><th class="n">Stock</th><th class="n hide-m">Valeur</th><th>État</th><th class="act"></th></tr>${L.map(p=>{const s=stock(p);return`<tr ${rc(`fProd('${p.id}')`)}><td><b>${esc(p.nom)}</b>${p.actif?'':' <span class="tag">inactif</span>'}<div class="ref-h">${esc(p.ref||'')}${p.photo?' · photo':''}${p.cata===false?' · hors catalogue':''}</div></td><td class="hide-m">${esc(p.cat)}</td><td class="n hide-m">${num(p.achat)}</td><td class="n hide-m">${num(p.vente)}</td><td class="n">${num(s)} ${esc(unP(s,p.unite))}</td><td class="n hide-m">${num(Math.max(s,0)*p.achat)}</td><td>${s<=0?'<span class="tag r">Rupture</span>':s<=p.seuil?'<span class="tag w">Stock faible</span>':'<span class="tag ok">OK</span>'}</td><td class="n act" style="white-space:nowrap"><button class="btn l s" tabindex="-1">Modifier</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Aucun produit</div>'}</div>
+ <div class="card" style="margin-top:14px"><h3>Dernières marchandises reçues</h3><p class="hint" style="margin:-4px 0 8px">Pour noter une marchandise reçue : touchez l'article, puis « Marchandise reçue ».</p>${D.entrees.length?`<div class="scroll"><table><tr><th>Date</th><th>Produit</th><th class="n">Quantité</th><th class="n">Coût unitaire</th><th class="hide-m">Fournisseur</th><th></th></tr>${[...D.entrees].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(x=>`<tr><td>${fd(x.date)}</td><td>${esc((P_(x.produit)||{}).nom)}</td><td class="n">${num(x.qte)}</td><td class="n">${num(x.cout)}</td><td class="hide-m">${esc(x.fournisseur)}</td><td class="n"><button class="btn d s" onclick="del('entrees','${x.id}')">Supprimer</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Aucune entrée</div>'}</div>`;
 }
 /* étape 2 : photo illisible sur cet appareil → message clair au lieu d'une image cassée */
 function catPhErr(i){try{const c=i.closest('.cat-card');if(c)c.classList.add('phld');const sp=document.createElement('span');sp.className='cat-ld';sp.innerHTML=si('alert')+'<small>Photo illisible ici : touchez le crayon pour la reprendre</small>';i.replaceWith(sp)}catch(e){}}
@@ -2247,7 +2266,7 @@ function fProd(id){
  <div class="row2"><div class="f"><label for="p_seu">Alerte quand il reste</label><input type="number" min="0" id="p_seu" value="${p.seuil}"></div><div class="f"><label for="p_act">Statut</label><select id="p_act"><option value="1" ${p.actif?'selected':''}>En vente</option><option value="0" ${p.actif?'':'selected'}>Plus vendu</option></select></div></div>
  </details>
  <div class="err" id="p_err"></div>
- <div class="actions">${id?`<button class="btn d" onclick="del('produits','${id}')">Supprimer</button><button class="btn l" onclick="fEntree('${id}')">+ Entrée de stock</button>`:''}<button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="sProd('${id||''}')">Enregistrer</button></div>`);
+ <div class="actions">${id?`<button class="btn d" onclick="del('produits','${id}')">Supprimer</button><button class="btn l" onclick="fEntree('${id}')">${ico('box')}Marchandise reçue</button>`:''}<button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="sProd('${id||''}')">Enregistrer</button></div>`);
  phShow();
 }
 function sProd(id){
@@ -2262,7 +2281,7 @@ function sProd(id){
  save();closeM();render();toast(id?'Article enregistré':'Article ajouté à votre stock');
 }
 function fEntree(pid){
- modal(`<h2>Entrée de stock</h2>
+ modal(`<h2>Marchandise reçue</h2><p class="hint" style="margin-bottom:10px">Pour un article déjà dans votre stock : la quantité reçue s'ajoute à son stock. Pour un nouvel article, utilisez « Ajouter des articles ».</p>
  <div class="f"><label>Produit</label><select id="e_prod" onchange="document.getElementById('e_cout').value=(P_(this.value)||{}).achat||''"><option value="">— Choisir —</option>${D.produits.filter(p=>p.actif).map(p=>`<option value="${p.id}" ${pid===p.id?'selected':''}>${esc(p.nom)} (stock ${num(stock(p))})</option>`).join('')}</select></div>
  <div class="row2"><div class="f"><label>Date</label><input type="date" id="e_date" value="${today()}"></div><div class="f"><label>Quantité reçue</label><input type="number" min="1" id="e_qte" value="1"></div></div>
  <div class="row2"><div class="f"><label>Coût unitaire (FCFA)</label><input type="number" min="0" id="e_cout" value="${pid?P_(pid).achat:''}"></div><div class="f"><label>Fournisseur</label><input id="e_four"></div></div>
@@ -2275,7 +2294,7 @@ function sEntree(){
  const e=m=>{document.getElementById('e_err').textContent=m};
  if(!r.produit)return e('Choisissez un produit.');if(!(r.qte>0))return e('Quantité invalide.');if(!r.date)return e('Indiquez la date.');
  D.entrees.push({id:uid('E'),...r});if(document.getElementById('e_maj').checked&&r.cout>0)P_(r.produit).achat=r.cout;
- save();closeM();render();toast('Entrée de stock enregistrée');
+ save();closeM();render();toast('Marchandise reçue enregistrée');
 }
 
 /* ===== 1.39 (Paul, 16 déc.) : le stock ne va plus tout seul dans le catalogue =====
@@ -2284,45 +2303,50 @@ function sEntree(){
    « Ajouter des photos » : plusieurs photos choisies d'un coup dans la galerie, puis nom et prix sous chaque photo. */
 const cpF={q:'',cat:''};
 function cpBase(){return pdfBase().slice().sort((a,b)=>a.cat.localeCompare(b.cat)||a.nom.localeCompare(b.nom))}
-function fCatPick(ed,keep){CPE=ed&&ed.px?ed:null;const b=cpBase(),ids=new Set(b.map(p=>p.id));
+function cpArticles(ed,keep){CPE=ed&&ed.px?ed:null;const b=cpBase(),ids=new Set(b.map(p=>p.id));
  if(!keep||!CPK)CPK=new Set(CPE?CPE.px.map(a=>a[0]).filter(id=>ids.has(id)):[]);else CPK=new Set([...CPK].filter(id=>ids.has(id)));cpF.q='';cpF.cat='';
  const out=D.produits.filter(p=>p.actif&&p.cata!==false&&!ids.has(p.id)).length;
- if(!b.length)return modal(`<h2>Créer un catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>${out?'Tous vos articles sont épuisés. Notez une entrée de stock ou ajoutez de nouveaux articles.':'Votre stock est vide. Ajoutez d\'abord vos articles, avec leur photo et leur prix.'}</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des photos</button></div>`);
+ if(!b.length)return modal(`<h2>Créer un catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>${out?'Tous vos articles sont épuisés. Dans Mon stock, touchez un article puis « Marchandise reçue », ou ajoutez de nouveaux articles.':'Votre stock est vide. Ajoutez d\'abord vos articles, avec leur photo et leur prix.'}</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`);
  const cats=[...new Set(b.map(p=>p.cat))].sort();
- modal(`<div class="cp"><h2>${CPE?'Modifier mon catalogue':'Créer un catalogue'} ${vx('Touchez les articles à mettre dans votre catalogue. Une coche verte apparaît sur chaque article choisi. Puis touchez Suivant.')}</h2>
- <p class="cp-h"><b>Étape 1 sur 2.</b> Touchez les articles à montrer à vos clients.</p>
+ modal(`<div class="cp"><h2>${CPE?'Modifier mon catalogue':'Créer un catalogue'} ${vx('Touchez les articles à mettre dans votre catalogue. Une coche verte apparaît sur chaque article choisi. Votre formule fixe le nombre d\'articles. Puis touchez Suivant.')}</h2>
+ <p class="cp-h"><b>Étape 2 sur 3.</b> Touchez les articles à montrer à vos clients${frmLim()?` : <b>${frmLim().amax} au plus</b>`:''}.</p>${frmBan()}
  ${CPE?`<p class="hint ced-h">${si('pen')}<span>Les articles de « ${esc(CPE.t)} » sont déjà cochés. Ajoutez vos nouveaux articles ou retirez-en : VIGIE créera une nouvelle version.</span></p>`:''}
  <div class="cp-tools">${b.length>8?`<input class="cp-q" type="text" inputmode="search" enterkeyhint="search" placeholder="Rechercher un article" aria-label="Rechercher un article" oninput="cpF.q=this.value;cpPaint()">`:''}<button type="button" class="btn l s" id="cp_all" onclick="cpAll()">Tout choisir</button></div>
  ${cats.length>1?`<div class="cat-chips cp-chips" role="tablist" aria-label="Catégories"><button type="button" role="tab" class="on" aria-selected="true" onclick="cpCat(this,'')">Tout</button>${cats.map(c=>`<button type="button" role="tab" aria-selected="false" data-c="${esc(c)}" onclick="cpCat(this,this.dataset.c)">${esc(c)}</button>`).join('')}</div>`:''}
  <div class="cp-g" id="cp_g" role="group" aria-label="Vos articles"></div>
- ${out?`<p class="hint" style="margin-top:10px">${pl(out,'article')} épuisé${out>1?'s ne sont':' n\'est'} pas proposé${out>1?'s':''} : notez d'abord une entrée de stock.</p>`:''}
- <div class="cp-bar"><span class="cp-n" id="cp_n" aria-live="polite"></span><button type="button" class="btn l" onclick="closeM()">Annuler</button><button type="button" class="btn" id="cp_go" onclick="cpNext()">Suivant</button></div></div>`);cpPaint()}
+ ${out?`<p class="hint" style="margin-top:10px">${pl(out,'article')} épuisé${out>1?'s ne sont':' n\'est'} pas proposé${out>1?'s':''} : dans Mon stock, touchez l'article puis « Marchandise reçue ».</p>`:''}
+ <div class="cp-bar"><span class="cp-n" id="cp_n" aria-live="polite"></span><button type="button" class="btn l" onclick="closeM();fCatPick(CPE,1)">Retour</button><button type="button" class="btn" id="cp_go" onclick="cpNext()">Suivant</button></div></div>`);cpPaint()}
 function cpCat(el,c){cpF.cat=c;el.parentNode.querySelectorAll('button').forEach(x=>{const on=x===el;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});cpPaint()}
 function cpPaint(){const g=document.getElementById('cp_g');if(!g)return;const q=(cpF.q||'').toLowerCase(),L=cpBase().filter(p=>(!cpF.cat||p.cat===cpF.cat)&&(!q||p.nom.toLowerCase().includes(q)||String(p.ref||'').toLowerCase().includes(q)));
  g.innerHTML=L.length?L.map(p=>{const on=CPK.has(p.id);return`<button type="button" class="cp-c${on?' on':''}" role="checkbox" aria-checked="${on}" aria-label="${esc(p.nom)}, ${num(pPrix(p))} F" onclick="cpTog('${p.id}',this)"><span class="cp-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy">`:`<i>${esc(p.nom.trim().charAt(0).toUpperCase())}</i>`}<span class="cp-ok" aria-hidden="true">${si('check')}</span></span><b>${esc(p.nom)}</b><span class="cp-pr">${num(pPrix(p))} F</span></button>`}).join(''):'<div class="empty">Aucun article ne correspond.</div>';cpCount()}
-function cpTog(id,el){CPK.has(id)?CPK.delete(id):CPK.add(id);const on=CPK.has(id);el.classList.toggle('on',on);el.setAttribute('aria-checked',on);cpCount()}
-function cpAll(){const b=cpBase(),all=b.length&&b.every(p=>CPK.has(p.id));CPK=new Set(all?[]:b.map(p=>p.id));cpPaint()}
+function cpTrop(L){const e=frmEtat(L);return !e.ok&&/trop de pages|au plus/.test(e.msg)}
+let CP_FULL=0;
+function cpTog(id,el){const lm=frmLim();if(!CPK.has(id)&&lm&&CPK.size>=lm.amax)return toast(`Votre formule permet ${lm.amax} articles au plus. Retirez-en un, ou changez de formule.`);if(!CPK.has(id)&&lm){const L=cpBase().filter(p=>CPK.has(p.id)||p.id===id);if(cpTrop(L))return toast(`Votre ${frmNom(lm).replace('Catalogue gratuit','catalogue gratuit').replace('Formule','formule')} est plein : avec vos rayons, cet article ne tient plus. Retirez-en un, ou changez de formule.`)}CP_FULL=0;CPK.has(id)?CPK.delete(id):CPK.add(id);const on=CPK.has(id);el.classList.toggle('on',on);el.setAttribute('aria-checked',on);cpCount()}
+function cpAll(){const b=cpBase(),lm=frmLim(),mx=lm?lm.amax:b.length,all=b.length&&CPK.size&&(b.every(p=>CPK.has(p.id))||CPK.size>=mx||CP_FULL);if(all||!lm){CP_FULL=0;CPK=new Set(all?[]:b.slice(0,mx).map(p=>p.id));return cpPaint()}const L=[];for(const p of b){if(L.length>=mx)break;L.push(p);if(cpTrop(L))L.pop()}CPK=new Set(L.map(p=>p.id));CP_FULL=L.length<b.length?1:0;cpPaint()}
 function cpPlan(L){if(!L.length)return{pp:0,px:0,trop:false};const d=dspAuto(L,true),star=L.length>4?pdfStar(L).slice(0,d):[],pp=pdfPlan(L,star,d).pp;return{pp,px:catPrix(pp),trop:pp>catMax()}}
-function cpCount(){const n=document.getElementById('cp_n'),go=document.getElementById('cp_go'),a=document.getElementById('cp_all');if(!n)return;const b=cpBase(),L=b.filter(p=>CPK.has(p.id)),k=L.length,r=cpPlan(L);
- if(a)a.textContent=k&&k===b.length?'Tout enlever':'Tout choisir';
- n.innerHTML=k?`<b>${pl(k,'article')} choisi${k>1?'s':''}</b><small>${r.pp} page${r.pp>1?'s':''} d'articles · ${r.trop?'trop de pages ('+catMax()+' au plus)':r.px?(PLAY?(catGrPris()?'gratuit déjà utilisé':'hors version gratuite'):num(r.px)+' F'):'gratuit'}</small>`:`<b>Aucun article choisi</b><small>Touchez les photos</small>`;
- if(go){go.disabled=!k||r.trop}}
-function cpNext(){if(!CPK||!CPK.size)return toast('Touchez au moins un article');closeM();fPdf(CPE)}
+function cpCount(){const n=document.getElementById('cp_n'),go=document.getElementById('cp_go'),a=document.getElementById('cp_all');if(!n)return;const b=cpBase(),L=b.filter(p=>CPK.has(p.id)),k=L.length,lm=frmLim();
+ if(!lm){const r=cpPlan(L);if(a)a.textContent=k&&k===b.length?'Tout enlever':'Tout choisir';n.innerHTML=k?`<b>${pl(k,'article')} choisi${k>1?'s':''}</b><small>${r.pp} page${r.pp>1?'s':''} d'articles</small>`:`<b>Aucun article choisi</b><small>Touchez les photos</small>`;if(go)go.disabled=!k||r.trop;return}
+ if(a)a.textContent=k&&(k===b.length||k>=lm.amax||CP_FULL)?'Tout enlever':b.length<=lm.amax&&!cpTrop(b)?'Tout choisir':'Remplir pour moi';
+ const e=k?frmEtat(L):null;
+ n.innerHTML=`<b>${k} sur ${lm.amax} articles</b><small${e&&!e.ok?' class="cp-ko"':''}>${!k?'Touchez les photos':e.msg}</small>`;
+ if(go)go.disabled=!k||!e.ok}
+function cpNext(){if(!CPK||!CPK.size)return toast('Touchez au moins un article');if(frmLim()){const e=frmEtat(cpBase().filter(p=>CPK.has(p.id)));if(!e.ok)return toast(e.msg)}closeM();fPdf(CPE)}
 /* Mon stock en mode simple : des photos, pas un tableau */
 function stkSimple(L){const n=D.produits.filter(p=>p.actif).length,q=filt.sq||'';
  const card=p=>{const s=stock(p),suivi=stockSuivi(p);return`<button type="button" class="stk-c${p.actif?'':' off'}" onclick="fProd('${p.id}')" aria-label="${esc(p.nom)} : modifier"><span class="stk-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy">`:p.phr?`<span class="stk-ini">${si('cloud')}</span>`:`<span class="stk-ini">${esc(p.nom.trim().charAt(0).toUpperCase())}</span>`}${!p.actif?'<span class="stk-tg">Plus vendu</span>':suivi&&s<=0?'<span class="stk-tg r">Épuisé</span>':suivi&&s<=p.seuil?`<span class="stk-tg w">Plus que ${num(s)}</span>`:''}</span><span class="stk-b"><b>${esc(p.nom)}</b><span>${num(pPrix(p))} F</span><small>${suivi?'Quantité : '+num(s)+' '+esc(unP(s,p.unite)):'Quantité pas notée'}</small></span></button>`};
  return head('Mon stock','Tous vos articles. Un article va dans un catalogue seulement si vous le choisissez.')+
- `<div class="stk-top"><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des photos</button><button class="btn l" onclick="fProd()">${ico('cam')}Un article</button></div>`+
+ `<div class="stk-top"><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`+
  (n?`<div class="card stk-cat"><span>${ico('book')}<span><b>${pl(n,'article')} dans votre stock.</b> Choisissez ceux à montrer à vos clients.</span></span><button class="btn" onclick="fCatPick()">Créer un catalogue</button></div>`:'')+
  `<div class="card">${n>6?`<div class="bar"><input placeholder="Rechercher un article" aria-label="Rechercher un article" value="${esc(q)}" oninput="filt.sq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"></div>`:''}
- ${L.length?`<div class="stk-g">${L.map(card).join('')}</div>`:n?'<div class="empty">Aucun article ne correspond.</div>':`<div class="ez-empty"><span aria-hidden="true">${si('img')}</span><p>Votre stock est vide. Touchez <b>Ajouter des photos</b>, choisissez les photos de vos articles dans la galerie, puis écrivez leur nom et leur prix.</p></div>`}</div>
- <p class="hint" style="margin:12px 4px">Marchandise reçue pour un article déjà là ? <a href="#" onclick="event.preventDefault();fEntree()">Noter une entrée de stock</a></p>`}
+ ${L.length?`<div class="stk-g">${L.map(card).join('')}</div>`:n?'<div class="empty">Aucun article ne correspond.</div>':`<div class="ez-empty"><span aria-hidden="true">${si('img')}</span><p>Votre stock est vide. Touchez <b>Ajouter des articles</b>, choisissez les photos de vos articles dans la galerie, puis écrivez leur nom et leur prix.</p></div>`}</div>
+ <p class="hint" style="margin:12px 4px">Marchandise reçue pour un article déjà là ? Touchez l'article, puis « Marchandise reçue ».</p>`}
 /* plusieurs photos d'un coup */
 const LOT_MAX=20;let LOT=[];
-function fLot(){LOT=[];modal(`<h2>Ajouter des photos ${vx('Choisissez plusieurs photos dans votre galerie. Ensuite, écrivez le nom et le prix sous chaque photo, puis touchez Enregistrer.')}</h2>
- <p class="hint" style="margin-bottom:12px;font-size:15px;line-height:1.5">Choisissez les photos de vos articles dans la galerie, jusqu'à ${LOT_MAX} d'un coup. Ensuite, écrivez le nom et le prix sous chaque photo.</p>
- <div id="lot_w"><label class="btn ez-big lot-go" for="lot_f" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_f').click()">${ico('img')}Choisir mes photos</label><input type="file" id="lot_f" accept="image/*" multiple style="display:none" onchange="lotPick(this)"></div>
- <p class="hint" style="margin-top:12px">Pour prendre une seule photo avec l'appareil photo : <a href="#" onclick="event.preventDefault();fProd()">ajouter un article</a>.</p>
+function fLot(){LOT=[];modal(`<h2>Ajouter des articles ${vx('Touchez Choisir dans la galerie pour prendre plusieurs photos d\'un coup, ou Prendre une photo pour photographier un article. Ensuite, écrivez le nom et le prix sous chaque photo, puis touchez Enregistrer.')}</h2>
+ <p class="hint" style="margin-bottom:12px;font-size:15px;line-height:1.5">Une photo par article, jusqu'à ${LOT_MAX} d'un coup. Ensuite, écrivez le nom et le prix sous chaque photo.</p>
+ <div id="lot_w" class="lot-2b"><label class="btn ez-big lot-go" for="lot_f" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_f').click()">${ico('img')}Choisir dans la galerie</label><input type="file" id="lot_f" accept="image/*" multiple style="display:none" onchange="lotPick(this)">
+ <label class="btn l ez-big lot-go" for="lot_c" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_c').click()">${ico('cam')}Prendre une photo</label><input type="file" id="lot_c" accept="image/*" capture="environment" style="display:none" onchange="lotPick(this)"></div>
+ <p class="hint" style="margin-top:12px">Besoin de la catégorie ou du prix d'achat ? <a href="#" onclick="event.preventDefault();fProd()">Remplir la fiche complète</a>.</p>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button></div>`)}
 async function lotJpeg(f){if(f.type&&!/^image\//.test(f.type))return'';try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
  const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
@@ -2336,7 +2360,7 @@ async function lotPick(inp,add){const F=[...(inp.files||[])];inp.value='';if(!F.
 function lotShow(){const n=LOT.length;modal(`<h2>${pl(n,'photo')} ${vx('Sous chaque photo, écrivez le nom de l\'article et son prix. La quantité est facultative. Puis touchez Enregistrer.')}</h2>
  <p class="hint">Écrivez le nom et le prix de chaque article. La quantité est facultative.</p>
  <div class="lot-l">${LOT.map((x,i)=>`<div class="lot-r"><img src="${x.ph}" alt="Photo ${i+1}"><div class="lot-f"><input id="lot_n${i}" maxlength="80" placeholder="Nom de l'article" aria-label="Nom de l'article ${i+1}" value="${esc(x.nom)}" oninput="LOT[${i}].nom=this.value;this.classList.remove('bad')"><div class="lot-2"><input id="lot_p${i}" type="number" min="0" inputmode="numeric" placeholder="Prix (F)" aria-label="Prix de l'article ${i+1}" value="${esc(x.prix)}" oninput="LOT[${i}].prix=this.value;this.classList.remove('bad')"><input id="lot_q${i}" type="number" min="0" inputmode="numeric" placeholder="Quantité" aria-label="Quantité de l'article ${i+1}" value="${esc(x.q)}" oninput="LOT[${i}].q=this.value"></div></div><button type="button" class="lot-x" aria-label="Retirer la photo ${i+1}" onclick="lotDel(${i})">×</button></div>`).join('')}</div>
- ${n<LOT_MAX?`<div id="lot_w"><label class="btn l s" for="lot_f2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_f2').click()">${ico('img')}Ajouter d'autres photos</label><input type="file" id="lot_f2" accept="image/*" multiple style="display:none" onchange="lotPick(this,1)"></div>`:''}
+ ${n<LOT_MAX?`<div id="lot_w" class="lot-2b"><label class="btn l s" for="lot_f2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_f2').click()">${ico('img')}Autres photos de la galerie</label><input type="file" id="lot_f2" accept="image/*" multiple style="display:none" onchange="lotPick(this,1)"><label class="btn l s" for="lot_c2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_c2').click()">${ico('cam')}Prendre une photo</label><input type="file" id="lot_c2" accept="image/*" capture="environment" style="display:none" onchange="lotPick(this,1)"></div>`:''}
  <div class="err" id="lot_err"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="lotSave()">Enregistrer ${n>1?'les '+n+' articles':'l\'article'}</button></div>`)}
 function lotDel(i){LOT.splice(i,1);if(!LOT.length)return fLot();lotShow()}
@@ -2536,9 +2560,9 @@ function vCat(){
  catMesIds();const L=catList(),all=D.produits.filter(p=>p.actif&&p.cata!==false),cats=[...new Set(all.map(p=>p.cat))].sort();
  [...CS].forEach(id=>{if(!L.some(p=>p.id===id))CS.delete(id)});
  const noPh=L.filter(p=>!p.photo&&!p.phr).length,ldPh=L.filter(p=>!p.photo&&p.phr).length,hid=D.produits.filter(p=>p.actif&&p.cata===false).length;
- if(!all.length)return head('Mes catalogues','Choisissez vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+`${ezSteps()}<div class="card ez-empty"><span aria-hidden="true">📷</span><p>Votre stock est vide. Ajoutez d'abord vos articles, avec leur photo et leur prix.</p><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des photos</button></div>`;
+ if(!all.length)return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+`${ezSteps()}<div class="card ez-empty"><span aria-hidden="true">📷</span><p>Votre stock est vide. Ajoutez d'abord vos articles, avec leur photo et leur prix.</p><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`;
  const st=studioCard();
- return head('Mes catalogues','Choisissez vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+
+ return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+
  (!waNum()?`<div class="alert">Indiquez votre numéro WhatsApp dans <a href="#" onclick="event.preventDefault();fVitrine()">Ma vitrine</a> : vos clients pourront commander directement depuis le catalogue.</div>`:'')+
  catHero(all)+catStatsCard()+
  ((P().cats||[]).length?`<p class="hint cat-fige">${si('lock')}<span>Un catalogue garde les articles et les prix du jour où vous l'avez créé. Vos nouveaux articles n'y entrent pas tout seuls : touchez « Créer un catalogue », ou « Modifier » sous un catalogue payant.</span></p>`:'')+
@@ -2886,30 +2910,79 @@ const DSP_WHY={1:'Vos photos sont grandes et nettes : chaque article a sa page.'
 function dspCard(L){const st=(document.getElementById('pd_star')||{checked:true}).checked,d=dspAuto(L,st),q=dspTaille(L),star=st&&L.length>4?pdfStar(L).slice(0,d):[],pp=pdfPlan(L,star,d).pp,px=catPrix(pp),trop=pp>catMax();
  const why=d!==q?'Beaucoup d\'articles : VIGIE met '+(d===2?'2':'4')+' photos par page pour rester sous '+catMax()+' pages.':(L.some(p=>phDim(p.photo))?DSP_WHY[d]:'Vos articles n\'ont pas encore de photo : 4 par page.');
  return{d,html:`<div class="dsp-c on dsp-auto" role="status"><span class="dsp-v dsp-v${d}" aria-hidden="true">${'<i></i>'.repeat(d)}</span><span class="dsp-t"><b>${DSP_LBL[d]}</b><small>${esc(why)}</small><small>${pp} page${pp>1?'s':''} d'articles</small></span><span class="dsp-p">${trop?'Trop d\'articles ('+catMax()+' pages au plus)':px?(PLAY?(catGrPris()?'Gratuit déjà utilisé':'Hors version gratuite'):num(px)+' F'):'Gratuit'}</span></div>${catFormules(pp)}`}}
-function dspMaj(){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d');if(!g)return;const r=dspCard(dspSel());g.innerHTML=r.html;if(i)i.value=r.d}
+/* 1.40 (Paul, 16 déc.) : à l'étape 2, le vendeur choisit lui-même sa formule : le catalogue gratuit ou une formule payante, une seule à la fois.
+   La formule fixe le nombre de pages d'articles ; VIGIE en déduit 1, 2 ou 4 photos par page (les plus grandes photos qui restent nettes).
+   Le serveur fixe toujours le prix d'après le nombre de pages : il tombe donc sur la formule choisie. */
+let FRM_I=-1;
+function frmRanges(){const t=catTar();let pv=0;return t.map((a,i)=>{const r={i,de:pv+1,a:a[0],px:a[1]};pv=a[0];return r})}
+function frmListe(){return frmTri(pdfBase().filter(p=>pdSel().has(p.id)))}
+function frmOpts(L){const gp=catGrPris(),q=dspTaille(L),R=frmRanges(),pp={};DSP.forEach(d=>{pp[d]=pdfPlan(L,[],d).pp});
+ return R.filter(r=>!PLAY||r.px===0).map(r=>{const o=Object.assign({},r);if(gp&&r.i===1&&R[0].px===0)o.de=1;
+  if(r.px===0&&gp)return Object.assign(o,{ok:false,why:'Déjà utilisé : un seul catalogue gratuit par boutique.'});
+  const fit=DSP.filter(d=>pp[d]>=o.de&&pp[d]<=o.a);
+  if(!fit.length){if(pp[4]>o.a){let n=L.length;while(n>1&&pdfPlan(L.slice(0,n),[],4).pp>o.a)n--;const k=L.length-n;return Object.assign(o,{ok:false,why:`Trop d'articles pour cette formule : retirez-en ${k}, ou choisissez une formule plus grande.`})}
+   return Object.assign(o,{ok:false,why:`Vos ${pl(L.length,'article')} tiennent dans une formule moins chère.`})}
+  const d=fit.find(x=>x>=q)||fit[fit.length-1];return Object.assign(o,{ok:true,d,pp:pp[d],flou:d<q&&L.some(p=>phDim(p.photo))})})}
+function frmHtml(L){const O=frmOpts(L),ok=O.filter(o=>o.ok),T=catTar(),mx=catMax();if(!ok.some(o=>o.i===FRM_I))FRM_I=ok.length===1&&O.length===1?ok[0].i:-1;
+ const lab=o=>o.a>=mx&&o.a>=100?`${o.de} pages et plus`:o.de===o.a?`${o.a} page${o.a>1?'s':''}`:`${o.de} à ${o.a} pages`;
+ return O.map(o=>{const on=o.i===FRM_I,top=!!o.px&&o.i===T.length-1&&T.length>1;
+  return`<button type="button" role="radio" aria-checked="${on}" class="frc${on?' on':''}${o.ok?'':' off'}" ${o.ok?`onclick="frmPick(${o.i})"`:'aria-disabled="true"'}><span class="frc-r" aria-hidden="true"></span><span class="frc-t"><b>Formule ${o.i+1}</b><small>${lab(o)} d'articles${top?' · avec la Boutique en ligne':''}</small><small class="frc-d">${o.ok?`Pour vos ${pl(L.length,'article')} : ${DSP_LBL[o.d].replace('1 grande photo','1 photo')}, ${pl(o.pp,'page')}`:esc(o.why)}</small>${o.ok&&o.flou?'<small class="frc-w">Vos photos sont petites : elles seront un peu moins nettes en grand.</small>':''}</span><span class="frc-p">${o.px?num(o.px)+' F':'Gratuit'}</span></button>`}).join('')}
+function frmPick(i){FRM_I=i;dspMaj()}
+/* 1.40 (Paul, 16 déc. 14 h 42) : la formule d'abord, le gratuit en premier ; le nombre d'articles dépend de la formule */
+let FRM_KEEP=0;
+function frmTri(L){const sold=pdfSold(),rk=p=>(pPromo(p)?2:0)+(pNew(p)?1:0);return L.slice().sort((a,b)=>a.cat.localeCompare(b.cat)||rk(b)-rk(a)||(sold[b.id]||0)-(sold[a.id]||0)||a.nom.localeCompare(b.nom)).slice(0,120)}
+function frmNom(r){return r.px?`Formule ${r.i+1}`:'Catalogue gratuit'}
+function frmCartes(){const gp=catGrPris(),R=frmRanges(),mx=catMax(),nb=cpBase().length,T=catTar();
+ return R.filter(r=>!PLAY||r.px===0).sort((x,y)=>(x.px?1:0)-(y.px?1:0)).map(r=>{const de=gp&&r.i===1&&R[0].px===0?1:r.de,amax=Math.min(r.a*4,CAT_PLAF),amin=de,top=!!r.px&&r.i===T.length-1&&T.length>1;
+  let ok=true,why='';if(r.px===0&&gp){ok=false;why='Déjà utilisé : un seul catalogue gratuit par boutique.'}else if(nb<amin){ok=false;why=`Il faut au moins ${pl(amin,'article')} : votre stock en a ${nb}.`}
+  const pg=r.a>=mx&&r.a>=100?`${de} pages et plus`:de===1?`Jusqu'à ${pl(r.a,'page')}`:`De ${de} à ${r.a} pages`,ar=amin>1?`de ${amin} à ${amax} articles`:`jusqu'à ${amax} articles`;
+  return Object.assign({},r,{de,amin,amax,ok,why,top,pg,ar})})}
+function frmLim(){if(FRM_I<0)return null;return frmCartes().find(o=>o.i===FRM_I&&o.ok)||null}
+function frmEtat(L){const lm=frmLim();if(!lm)return{ok:false,msg:'Choisissez d\'abord votre formule'};if(L.length>lm.amax)return{ok:false,msg:`Votre formule permet ${lm.amax} articles au plus : retirez-en ${L.length-lm.amax}.`};
+ const o=frmOpts(frmTri(L)).find(x=>x.i===FRM_I);if(!o)return{ok:false,msg:'Formule indisponible'};
+ if(o.ok)return{ok:true,msg:`${pl(o.pp,'page')} d'articles · ${DSP_LBL[o.d].replace('1 grande photo','1 photo')}`};
+ if(L.length<lm.amin)return{ok:false,msg:`Cette formule demande au moins ${pl(lm.amin,'article')} : ajoutez-en ${lm.amin-L.length}.`};
+ if(/moins chère/.test(o.why))return{ok:false,msg:`Ces articles tiennent dans une formule moins chère : ajoutez des articles, ou changez de formule.`};
+ return{ok:false,msg:o.why.replace('Trop d\'articles pour cette formule','Avec vos rayons, ces articles font trop de pages')}}
+function frmCarte(o,on,clic){return`<button type="button" role="radio" aria-checked="${on}" class="frc${on?' on':''}${o.ok?'':' off'}" ${o.ok&&clic?`onclick="${clic}(${o.i})"`:'aria-disabled="true"'}><span class="frc-r" aria-hidden="true"></span><span class="frc-t"><b>${frmNom(o)}</b><small>${o.pg} · ${o.ar}</small><small>Valable ${CAT_VAL} jours${o.px?'':' · offert une fois par boutique'}${o.top?' · avec la Boutique en ligne':''}</small>${o.ok?'':`<small class="frc-d">${esc(o.why)}</small>`}</span><span class="frc-p">${o.px?num(o.px)+' F':'Gratuit'}</span></button>`}
+function fCatPick(ed,keep){CPE=ed&&ed.px?ed:null;FRM_KEEP=keep?1:0;if(!keep){FRM_I=-1;CPK=null}if(!cpBase().length)return cpArticles(ed,keep);
+ const O=frmCartes();if(!O.some(o=>o.ok&&o.i===FRM_I)){const g=O.find(o=>o.ok&&!o.px);FRM_I=g?g.i:-1}
+ modal(`<div class="cp"><h2>${CPE?'Modifier mon catalogue':'Créer un catalogue'} ${vx('Choisissez d\'abord votre formule. Le catalogue gratuit est en premier. Chaque formule dit combien de pages et combien d\'articles vous pouvez mettre. Puis touchez Suivant.')}</h2>
+ <p class="cp-h"><b>Étape 1 sur 3.</b> Choisissez votre formule. Elle fixe le nombre d'articles de votre catalogue.</p>
+ <div class="frc-g" role="radiogroup" aria-label="Choisissez votre formule" id="frm_g">${O.map(o=>frmCarte(o,o.i===FRM_I,'frmTap')).join('')}</div>
+ <p class="hint frm-h">${si('lock')} Une seule formule par catalogue ; elle ne change plus une fois le catalogue créé.${PLAY?'':' Le paiement se fait par Wave, après la création.'}</p>
+ <div class="cp-bar"><span class="cp-n" id="frm_n" aria-live="polite"></span><button type="button" class="btn l" onclick="closeM()">Annuler</button><button type="button" class="btn" id="frm_go" onclick="frmSuivant()">Suivant</button></div></div>`);frmBar()}
+function frmTap(i){if(FRM_I!==i)CP_FULL=0;FRM_I=i;const g=document.getElementById('frm_g');if(g)g.innerHTML=frmCartes().map(o=>frmCarte(o,o.i===FRM_I,'frmTap')).join('');frmBar()}
+function frmBar(){const n=document.getElementById('frm_n'),go=document.getElementById('frm_go'),lm=frmLim();if(n)n.innerHTML=lm?`<b>${frmNom(lm)}</b><small>${lm.ar} · ${lm.px?num(lm.px)+' F':'gratuit'}</small>`:'<b>Aucune formule choisie</b><small>Touchez une formule</small>';if(go)go.disabled=!lm}
+function frmSuivant(){if(!frmLim())return toast('Touchez une formule');closeM();cpArticles(CPE,FRM_KEEP||!!CPK)}
+function frmBan(){const lm=frmLim();return lm?`<div class="frm-ban">${si('book')}<span><b>${frmNom(lm)}</b> · ${lm.ar} · ${lm.px?num(lm.px)+' F':'gratuit'}</span><a href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">Changer</a></div>`:''}
+function frmChoisie(L){return frmOpts(L).find(o=>o.ok&&o.i===FRM_I)||null}
+function frmResume(L){const lm=frmLim(),o=frmChoisie(L);if(!lm)return`<p class="hint">Aucune formule choisie. <a href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">Choisir ma formule</a></p>`;
+ return`<div class="frc on frc-1"><span class="frc-t"><b>${frmNom(lm)}</b><small>${lm.pg} · valable ${CAT_VAL} jours</small><small class="frc-d">${o?`Pour vos ${pl(L.length,'article')} : ${DSP_LBL[o.d].replace('1 grande photo','1 photo')}, ${pl(o.pp,'page')}`:esc(frmEtat(L).msg)}</small>${o&&o.flou?'<small class="frc-w">Vos photos sont petites : elles seront un peu moins nettes en grand.</small>':''}<a class="cs-m" href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">${si('pen')}<span>Changer de formule</span></a></span><span class="frc-p">${lm.px?num(lm.px)+' F':'Gratuit'}</span></div>`}
+function dspMaj(){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d'),bt=document.getElementById('pd_go');if(!g)return;const L=frmListe();g.innerHTML=frmResume(L);const o=frmChoisie(L);if(i)i.value=o?o.d:'';if(bt){bt.classList.toggle('frc-wait',!o);bt.innerHTML=o?ico('book')+(CED?'Créer la nouvelle version':'Créer mon catalogue'):'Cette formule ne convient pas à ces articles'}}
 function dspPick(){}
-function fPdf(ed){CED=ed&&ed.px?new Set(ed.px.map(a=>a[0])):null;setTimeout(catTarFetch,50);setTimeout(tstFetch,80);const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=b.filter(p=>pdSel().has(p.id)).length,mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w=wmCfg(),wa=waNum(),bs=CPK?b.filter(p=>CPK.has(p.id)):b,nph=bs.filter(p=>p.photo).length,nld=bs.filter(p=>!p.photo&&p.phr).length,nmq=bs.length-nph-nld;
- if(!b.length)return modal(`<h2>Mon catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>Ajoutez d'abord vos produits, avec leur photo et leur prix.</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fProd()">${ico('cam')}Ajouter un produit</button></div>`);
+function fPdf(ed){if(!CPK||!CPK.size)return fCatPick(ed);if(FRM_I<0)return fCatPick(ed,1);CED=ed&&ed.px?new Set(ed.px.map(a=>a[0])):null;setTimeout(catTarFetch,50);setTimeout(tstFetch,80);const b=pdfBase(),cats=[...new Set(b.map(p=>p.cat))].sort(),sel=b.filter(p=>pdSel().has(p.id)).length,mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w=wmCfg(),wa=waNum(),bs=CPK?b.filter(p=>CPK.has(p.id)):b,nph=bs.filter(p=>p.photo).length,nld=bs.filter(p=>!p.photo&&p.phr).length,nmq=bs.length-nph-nld;
+ if(!b.length)return modal(`<h2>Mon catalogue</h2><div class="ez-empty"><span aria-hidden="true">${si('cam')}</span><p>Ajoutez d'abord vos produits, avec leur photo et leur prix.</p></div><div class="actions"><button class="btn l" onclick="closeM()">Fermer</button><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`);
  const n=sel||b.length;
- modal(`<h2>${CED?'Modifier mon catalogue':'Créer mon catalogue'} ${vx(CED?'Changez les articles ou les options, puis touchez le gros bouton vert pour créer la nouvelle version.':'Votre catalogue va être créé avec vos produits. Touchez le gros bouton vert Créer mon catalogue.')}</h2>${CPK?'<p class="cp-h"><b>Étape 2 sur 2.</b> Vérifiez, puis touchez le gros bouton vert.</p>':''}
+ modal(`<h2>${CED?'Modifier mon catalogue':'Créer mon catalogue'} ${vx(CED?'Changez les articles ou les options, puis touchez le gros bouton vert pour créer la nouvelle version.':'Votre catalogue va être créé avec vos produits. Touchez le gros bouton vert Créer mon catalogue.')}</h2>${CPK?'<p class="cp-h"><b>Étape 3 sur 3.</b> Vérifiez, puis touchez le gros bouton vert.</p>':''}
  ${CED?`<p class="hint ced-h">${si('pen')}<span>${ed.gr||(catGr().s&&ed.c===catGr().s)?`Votre catalogue gratuit ne se modifie pas : VIGIE va créer un ${PLAY?'<b>nouveau catalogue</b>':`<b>nouveau catalogue, payant</b> (à partir de ${num(catPrix1())} F)`}, avec un nouveau numéro. Le catalogue gratuit reste tel quel dans « Mon catalogue ».`:'VIGIE va créer une nouvelle version de votre catalogue, aux prix du jour, avec un nouveau numéro et sa propre formule. La version déjà envoyée reste telle quelle dans « Mon catalogue ».'}</span></p>`:''}
  <ol class="cs-st">
- <li class="ok"><span class="cs-n">1</span><span class="cs-t"><b>Les articles</b><small>${n} article${n>1?'s':''} · valable <b id="pd_vd">${CAT_VAL}</b> jours</small>${CPK?`<a class="cs-m" href="#" onclick="event.preventDefault();fCatPick(CPE,1)">${si('pen')}<span>Changer les articles</span></a>`:''}</span>${si('check')}</li>
+ <li class="ok"><span class="cs-n">1</span><span class="cs-t"><b>Les articles</b><small>${n} article${n>1?'s':''} · valable <b id="pd_vd">${CAT_VAL}</b> jours</small>${CPK?`<a class="cs-m" href="#" onclick="event.preventDefault();closeM();cpArticles(CPE,1)">${si('pen')}<span>Changer les articles</span></a>`:''}</span>${si('check')}</li>
  <li class="${nph===bs.length?'ok':'warn'}"><span class="cs-n">2</span><span class="cs-t"><b>Les photos</b><small>${nph===bs.length?(bs.length>1?'Tous vos articles ont leur photo':'Votre article a sa photo'):nph+' article'+(nph>1?'s':'')+' sur '+bs.length+' avec photo'}</small>${nld?`<span class="cs-m">${si('cloud')}<span>${nld} photo${nld>1?'s ne sont':' n\'est'} pas encore arrivée${nld>1?'s':''} sur cet appareil. Gardez internet allumé quelques instants avant de créer le catalogue.</span></span>`:''}${nmq>0?`<a class="cs-m" href="#" onclick="event.preventDefault();closeM();go('stocks')">${si('cam')}<span>Ajouter ${nmq>1?'les '+nmq+' photos qui manquent':'la photo qui manque'}</span></a>`:''}</span>${nph===bs.length?si('check'):''}</li>
  <li class="${wa?'ok':'todo'}"><span class="cs-n">3</span><span class="cs-t"><b>Votre numéro WhatsApp</b><small>${wa?'Les commandes arriveront au '+esc(wa):'Vos clients commanderont à ce numéro'}</small>${accTel()?`<span class="cs-m cs-lock">${si('lock')}<span>Numéro de votre compte : lui seul reçoit les commandes.</span></span>`:''}
  ${accTel()?'':`<div class="f ${wa?'ez-hide':''}" id="pd_waf"><input id="pd_wa" type="tel" inputmode="tel" maxlength="20" aria-label="Votre numéro WhatsApp" placeholder="Ex. 07 07 07 07 07" value="${esc(wa||'')}"></div>`}</span>${wa?si('check'):''}</li>
  </ol>
- <div class="f dsp-f"><span class="lbl" id="pd_dl">Mise en page choisie par VIGIE</span><input type="hidden" id="pd_d" value="${dspCard(sel?b.filter(p=>pdSel().has(p.id)):b).d}"><div class="dsp-g" aria-labelledby="pd_dl" id="pd_dg">${dspCard(sel?b.filter(p=>pdSel().has(p.id)):b).html}</div><span class="hint">${si('lock')} VIGIE choisit la mise en page selon la taille de vos photos ; elle ne changera plus pour ce catalogue. ${PLAY?(catGrPris()?'Dans cette version de l\'application, votre catalogue gratuit est déjà créé.':`Dans cette version de l'application, un catalogue peut avoir jusqu'à ${catFreeT()} pages d'articles, une seule fois par boutique.`):`Le prix dépend du nombre de pages d'articles ; ${catGrPris()?`votre catalogue gratuit${catGr().s?' ('+esc(catGr().s)+')':''} est déjà créé, chaque nouveau catalogue est donc payant, à partir de ${num(catPrix1())} F.`:`de 1 à ${catFreeT()} pages, c'est gratuit, une seule fois par boutique.`}`}</span></div>
- <button class="btn ez-big ez-go" onclick="pdfGo()">${ico('book')}${CED?'Créer la nouvelle version':'Créer mon catalogue'}</button>
+ <div class="f frc-f"><span class="lbl" id="pd_dl">${PLAY?'Votre catalogue':'Votre formule'}</span><input type="hidden" id="pd_d" value=""><div class="frc-g" aria-labelledby="pd_dl" id="pd_dg">${frmResume(frmListe())}</div><span class="hint">${si('lock')} ${PLAY?(catGrPris()?'Dans cette version de l\'application, votre catalogue gratuit est déjà créé.':`Dans cette version de l'application, un catalogue peut avoir jusqu'à ${catFreeT()} pages d'articles, une seule fois par boutique.`):`Une seule formule par catalogue ; elle ne change plus une fois le catalogue créé. ${catGrPris()?`Votre catalogue gratuit${catGr().s?' ('+esc(catGr().s)+')':''} est déjà créé.`:'Le catalogue gratuit est offert une seule fois par boutique.'} Le paiement se fait par Wave, après la création.`}</span></div>
+ <button class="btn ez-big ez-go" id="pd_go" onclick="pdfGo()">${ico('book')}${CED?'Créer la nouvelle version':'Créer mon catalogue'}</button>
  <details class="more ez-more"><summary>${ico('gear')}Changer les options</summary>
- ${CPK?'<input type="hidden" id="pd_s" value="sel">':`<div class="f"><label for="pd_s">Articles</label><select id="pd_s" onchange="dspMaj()">${sel?`<option value="sel" selected>${CED?'Les articles de mon catalogue':'Ma sélection'} (${sel} article${sel>1?'s':''})</option>`:''}<option value="all">Tous mes articles (${b.length})</option>${cats.length>1?cats.map(c=>`<option value="c:${esc(c)}">Seulement « ${esc(c)} » (${b.filter(p=>p.cat===c).length})</option>`).join(''):''}</select></div>`}
+ <input type="hidden" id="pd_s" value="sel">
  <div class="f"><label for="pd_k">Accroche de la couverture</label><select id="pd_k">${["Catalogue","Nouvelle collection","Nos meilleures offres","Nouvel arrivage","Spécial fêtes","Spécial Tabaski","Rentrée","Promotions"].map(k=>`<option>${k}</option>`).join("")}</select></div><div class="f"><label for="pd_t">Titre du catalogue</label><input id="pd_t" maxlength="40" value="${esc(mois.charAt(0).toUpperCase()+mois.slice(1))}"></div>
  <div class="f"><span class="lbl" id="pd_vl">Durée du catalogue</span><input type="hidden" id="pd_v" value="${CAT_VAL}"><span class="hint">${si('clock')} Valable ${CAT_VAL} jours, prix compris (la date est écrite dans le catalogue). Ensuite il est verrouillé ${CAT_VER} jours : vos clients ne peuvent plus l'ouvrir et vous pouvez en faire une nouvelle version. Puis il est supprimé.</span></div>
  <label class="trow"><span>Page « Coups de cœur »<small>Vos promos, nouveautés et meilleures ventes juste après la couverture</small></span><input type="checkbox" class="tg" id="pd_star" checked onchange="dspMaj()"></label>
  <label class="trow"><span>Filigrane discret sur chaque photo<small>${w.on?'Votre filigrane : « '+esc(wmText(w))+' »':'Le nom de votre boutique, très léger, pour protéger vos photos'}</small></span><input type="checkbox" class="tg" id="pd_wm" checked></label>
  ${wa&&!accTel()?`<button type="button" class="btn l s" onclick="document.getElementById('pd_waf').classList.remove('ez-hide')">${ico('phone')}Changer le numéro WhatsApp (${esc(wa)})</button>`:''}
  </details>
- <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button></div>`);if(CED)catEdFill(ed)}
+ <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button></div>`);if(CED)catEdFill(ed);else dspMaj()}
 /* ---------- outils de dessin (style « aplats de couleur ») ---------- */
 function bk(x,t,X,Y,size,w,col,maxW,align,lines,lh,sp){x.font=`${w} ${size}px ${FONT}`;x.fillStyle=col;x.textAlign=align||'left';if(sp)try{x.letterSpacing=sp+'px'}catch(e){}const L=wrap(x,t,maxW,lines||1);L.forEach((l,k)=>x.fillText(l,X,Y+k*(lh||size*1.22)));try{x.letterSpacing='0px'}catch(e){}x.textAlign='left';return L.length}
 function bookTxt(x,t,X,Y,size,w,col,maxW,align){return bk(x,t,X,Y,size,w,col,maxW,align,1)}
@@ -3059,19 +3132,21 @@ function buildPdf(pages,title){const en=new TextEncoder(),parts=[],off=[];let le
  const xr=len;let t=`xref\n0 ${infoN+1}\n0000000000 65535 f \n`;for(let k=1;k<=infoN;k++)t+=String(off[k]).padStart(10,'0')+' 00000 n \n';
  put(t+`trailer\n<< /Size ${infoN+1} /Root 1 0 R /Info ${infoN} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})}
-async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp;
+async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp,fo=null;
  if(re&&re.px&&catLocked(re)){const v=catVie(re);return toast(v.e==='supprime'?'Ce catalogue a été supprimé : créez-en un nouveau avec Modifier.':`Ce catalogue est verrouillé depuis le ${fd(v.fin)} : touchez Modifier pour en faire une nouvelle version.`)}
  if(re&&re.px){title=S_(re.t,40)||'Catalogue';withStar=!!re.s;withWm=!!re.w;kick=S_(re.k,30)||'Catalogue';vd=Math.min(30,Math.max(1,+re.vd||7));dsp=dspOf(re);
   const B=pdfBase();L=re.px.map(a=>B.find(p=>p.id===a[0])).filter(Boolean);if(!L.length)return toast('Les articles de ce catalogue ne sont plus disponibles : créez-en un nouveau.');
   PDF_PX=new Map(re.px.map(a=>[a[0],+a[1]||0]));const gone=re.px.length-L.length;if(gone>0)setTimeout(()=>toast(`${gone} article${gone>1?'s':''} supprimé${gone>1?'s':''} depuis l'envoi ne figure${gone>1?'nt':''} plus dans ce catalogue.`),1500)}
- else{const wn=val('pd_wa').trim();if(document.getElementById('pd_wa')){if(String(wn).replace(/\D/g,'').length<8){toast('Indiquez votre numéro WhatsApp : sans lui, les clients ne peuvent pas commander');document.getElementById('pd_wa').focus();return}if(wn!==waNum()){D.entreprise.wa=S_(wn,40);save()}}
+ else{fo=frmChoisie(frmListe());if(!fo){toast('Choisissez d\'abord votre formule');const g=document.getElementById('pd_dg');if(g)g.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const wn=val('pd_wa').trim();if(document.getElementById('pd_wa')){if(String(wn).replace(/\D/g,'').length<8){toast('Indiquez votre numéro WhatsApp : sans lui, les clients ne peuvent pas commander');document.getElementById('pd_wa').focus();return}if(wn!==waNum()){D.entreprise.wa=S_(wn,40);save()}}
   PDF_PX=null;const s=val('pd_s');title=(val('pd_t').trim()||'Catalogue').slice(0,40);withStar=!!(document.getElementById('pd_star')||{}).checked;withWm=!!(document.getElementById('pd_wm')||{}).checked;L=pdfBase();
-  if(s==='sel')L=L.filter(p=>pdSel().has(p.id));else if(s.startsWith('c:'))L=L.filter(p=>p.cat===s.slice(2));kick=S_(val('pd_k'),30)||'Catalogue';vd=CAT_VAL;dsp=dspOf({d:val('pd_d')})}
+  if(s==='sel')L=L.filter(p=>pdSel().has(p.id));else if(s.startsWith('c:'))L=L.filter(p=>p.cat===s.slice(2));kick=S_(val('pd_k'),30)||'Catalogue';vd=CAT_VAL;dsp=fo.d}
  const sold=pdfSold(),rk=p=>(pPromo(p)?2:0)+(pNew(p)?1:0);
  if(!PDF_PX)L.sort((a,b)=>a.cat.localeCompare(b.cat)||rk(b)-rk(a)||(sold[b.id]||0)-(sold[a.id]||0)||a.nom.localeCompare(b.nom));if(!L.length)return toast('Aucun article à mettre dans le catalogue');if(L.length>120){L=L.slice(0,120);toast('Catalogue limité aux 120 premiers articles')}
  const w=wmCfg();PDFWM=withWm?(w.on?w:Object.assign({},w,{on:true,mode:'coin',op:1,logo:true})):null;
  const star=PDF_PX&&Array.isArray(re.sr)?re.sr.map(id=>L.find(p=>p.id===id)).filter(Boolean):withStar&&L.length>4?pdfStar(L).slice(0,dsp):[];
  const{plan,toc,pp}=pdfPlan(L,star,dsp);if(pp>catMax())return toast(`${catMax()} pages d'articles au plus : avec ${DSP_LBL[dsp].replace(' par page','')} par page, ce choix en fait ${pp}. Choisissez moins d'articles${dsp<4?' ou plus de photos par page':''}.`);
+ if(fo&&(pp<fo.de||pp>fo.a))return toast(`Ce catalogue fait ${pl(pp,'page')} d'articles : il ne tient plus dans la formule ${fo.i+1}. Choisissez une autre formule.`);
  const q=await catDevis(re,pp,title,dsp);if(!q)return;
  /* 1.35 (Paul) : la page des formules seulement dans un catalogue gratuit, jamais dans un payant, jamais dans la version Play Store */
  if(frmOn(q.etat))plan.push({t:'frm'});
@@ -3279,8 +3354,8 @@ function vAccueil(){const k=kpis(),e=D.entreprise;
  const recent=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,5);
  return hiHead('').replace('<div class="hi">','<div class="hi hi-v">')+vitrineCard()+`
  <div class="dgrid"><div><div>${heroCA(k)}
- <div class="qas qas4">${qa('cart','Vendre','fVente()','main')}${qa('img','Ajouter des photos','fLot()')}${qa('book','Créer un catalogue','fCatPick()')}${qa('box','Mon stock',"go('stocks')")}</div>
- <details class="acc-more"><summary>Autres actions</summary><div class="qas">${qa('book','Mes catalogues',"go('catalogue')")}${qa('msg','Commande reçue','fPaste()')}${qa('out','Noter une dépense','fDep()')}${qa('img','Mon statut WhatsApp',"go('catalogue');setTimeout(studioGo,60)")}${qa('chart','Mes chiffres',"go('rapports')")}${qa('cam','Un article','fProd()')}</div></details></div>
+ <div class="qas qas4">${qa('cart','Vendre','fVente()','main')}${qa('img','Ajouter des articles','fLot()')}${qa('book','Créer un catalogue','fCatPick()')}${qa('box','Mon stock',"go('stocks')")}</div>
+ <details class="acc-more"><summary>Autres actions</summary><div class="qas">${qa('msg','Commande reçue','fPaste()')}${qa('out','Noter une dépense','fDep()')}${qa('img','Mon statut WhatsApp',"go('catalogue');setTimeout(studioGo,60)")}${qa('chart','Mes chiffres',"go('rapports')")}</div></details></div>
  <div class="acc-ban">${ezSteps()}${typeof cloudBanner==='function'?cloudBanner():''}${pinBanner()}${statutBanner()}</div>${scCarte()}
  <div class="card"><div class="sec-h"><h3>Ventes récentes</h3><button class="lnk" onclick="go('ventes')">Tout voir ${si('arrow').replace('<svg','<svg width="14" height="14"')}</button></div>${txList(recent,false)}</div>
  </div><div>
@@ -3297,7 +3372,6 @@ function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class=
  ${tile(si('wallet'),'Dépenses et caisse','Ce qui sort de la caisse',"go('depenses')")}
  ${tile(si('users'),'Clients','Qui me doit de l\'argent',"go('clients')")}
  ${tile(si('chart'),'Mes chiffres','Rapports et export Excel',"go('rapports')")}
- ${tile(si('trend'),'Tableau de bord détaillé','Graphiques du mois',"go('dash')")}
  ${tile(si('dl'),'Récupérer mes données','Depuis l\'ancienne VIGIE',"recupGo()")}
  ${tile(si('mega'),'Faire connaître VIGIE','QR code à faire scanner','fPartageVigie()')}
  ${tile(si('gear'),'Paramètres','Boutique, sauvegarde, compte',"go('params')")}
@@ -3307,7 +3381,7 @@ function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class=
 const AIDE=[
  ['🛒','Enregistrer une vente','Touchez <b>Vendre</b>. Choisissez le produit, la quantité et le mode de paiement (espèces, Wave, Orange Money…), puis <b>Enregistrer</b>. Le stock baisse tout seul.','fVente()','Faire une vente'],
  ['📥','Récupérer les données de l\'ancienne VIGIE','Dans l\'ancienne VIGIE : <b>Paramètres → Télécharger une sauvegarde</b>, cochez <b>Sans mot de passe</b>. Puis ici : <b>Menu ☰ → Récupérer mes données</b> et choisissez le fichier. Tout revient : produits, clients, ventes, commandes.','recupGo()','Récupérer mes données'],
- ['📦','Ajouter mes articles','Touchez <b>Ajouter des photos</b> et choisissez les photos de vos articles dans la galerie, plusieurs d\'un coup. Écrivez le nom et le prix sous chaque photo, puis <b>Enregistrer</b>. Vos articles vont dans <b>Mon stock</b>.','fLot()','Ajouter des photos'],
+ ['📦','Ajouter mes articles','Touchez <b>Ajouter des articles</b>, puis <b>Choisir dans la galerie</b> (plusieurs photos d\'un coup) ou <b>Prendre une photo</b>. Écrivez le nom et le prix sous chaque photo, puis <b>Enregistrer</b>. Vos articles vont dans <b>Mon stock</b>.','fLot()','Ajouter des articles'],
  ['💸','Noter une dépense','Touchez <b>Noter une dépense</b>, choisissez le type (loyer, transport…) et le montant. VIGIE calcule votre bénéfice réel.','fDep()','Noter une dépense'],
  ['📲','Publier mon statut WhatsApp','Touchez <b>Mon statut WhatsApp</b>. Les images sont prêtes : touchez <b>Publier</b>, choisissez <b>WhatsApp</b> puis <b>Mon statut</b>.',"go('catalogue');setTimeout(studioGo,60)",'Préparer mon statut'],
  ['📖','Envoyer mon catalogue','Touchez <b>Créer un catalogue</b>, touchez les articles à montrer, puis <b>Suivant</b> et le gros bouton vert. Touchez ensuite <b>Livre numérique</b>, puis <b>Envoyer à mes clients</b>. Vos clients touchent <b>+</b> sous les articles pour remplir leur panier, puis <b>Valider mon panier</b> : WhatsApp s\'ouvre avec toute la commande écrite.','fCatPick()','Créer un catalogue'],
@@ -3408,7 +3482,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.39.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.40.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3510,9 +3584,9 @@ const vx=t=>VX_OK?`<button type="button" class="vx" onclick="event.stopPropagati
 function ezState(){const prods=D.produits.filter(p=>p.actif),ph=prods.filter(p=>p.photo).length,made=(P().cats||[]).length>0,sent=!!(P().sent||P().livre);
  return{n:prods.length,ph,s1:prods.length>0&&ph>0,s2:made,s3:sent}}
 function ezSteps(){const s=ezState();if(s.s1&&s.s2&&s.s3)return'';
- const st=[[si('img'),'Mes articles','photo et prix',s.s1],[si('book'),'Mon catalogue','je choisis les articles',s.s2],[si('send'),'Envoyer','sur WhatsApp',s.s3]],next=!s.s1?0:!s.s2?1:2;
- const act=[[ico('img')+'Ajouter des photos','fLot()','Étape 1 : touchez le bouton, choisissez les photos de vos articles, puis écrivez le nom et le prix sous chaque photo.'],
-  [ico('book')+'Créer un catalogue','fCatPick()','Étape 2 : touchez le bouton, puis touchez les articles à montrer. VIGIE fabrique votre catalogue.'],
+ const st=[[si('img'),'Mes articles','photo et prix',s.s1],[si('book'),'Mon catalogue','formule, puis articles',s.s2],[si('send'),'Envoyer','sur WhatsApp',s.s3]],next=!s.s1?0:!s.s2?1:2;
+ const act=[[ico('img')+'Ajouter des articles','fLot()','Étape 1 : touchez le bouton, choisissez les photos de vos articles, puis écrivez le nom et le prix sous chaque photo.'],
+  [ico('book')+'Créer un catalogue','fCatPick()','Étape 2 : touchez le bouton, choisissez votre formule (le gratuit est en premier), puis touchez les articles à montrer. VIGIE fabrique votre catalogue.'],
   [ico('send')+'Envoyer mon catalogue',"go('catalogue')",'Étape 3 : dans Mes catalogues, touchez Partager sous votre catalogue. Envoyez le lien à vos clients sur WhatsApp.']][next];
  return`<div class="card ez-steps"><div class="ez-h"><h3>Votre catalogue en 3 étapes</h3>${vx('Votre catalogue en trois étapes. '+act[2])}</div>
  <ol class="ez-row">${st.map(([e,t,sub,ok],i)=>`<li class="${ok?'ok':i===next?'cur':''}"><span class="ez-c" aria-hidden="true">${ok?'✓':e}</span><b>${i+1}. ${t}</b><small>${ok?'fait':sub}</small></li>`).join('')}</ol>
