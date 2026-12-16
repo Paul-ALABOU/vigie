@@ -51,6 +51,13 @@ button.sm{padding:9px 12px;font-size:13.5px}
 #vth{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#vth::-webkit-scrollbar{display:none}#vth button{white-space:nowrap}
 .mft a.vlk{font-weight:700;color:var(--p)}
 .mf.hl{box-shadow:0 0 0 3px #C2A46B}
+.vsm{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;background:#fff;resize:vertical}
+select.vse{width:100%}
+.vv .tools .vsend{margin-top:0}
+.vsl{display:grid;gap:6px;margin-top:10px}
+.vsb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.vsb:hover,.vsb:focus-visible{border-color:var(--em,#0E4D3C);background:#F3F7F5;color:inherit}.vsb small{color:var(--mut);font-size:12.5px}
+#fvd .row2{flex-wrap:wrap;gap:8px}
 </style>
 <style>
 :root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
@@ -374,7 +381,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <section class="pg" data-pg="videos">
   <div class="card sec" id="videos">
    <h2>Vidéos tutoriels <span class="mut" id="vmaj" style="font:500 14px var(--serif)"></span></h2>
-   <p class="note" style="margin:0 0 10px">Les vidéos à montrer ou à envoyer aux clients, rangées par rubrique. Touchez une rubrique pour la regarder, puis « Envoyer par WhatsApp ». Une vidéo ne se charge que si vous appuyez sur lecture.</p>
+   <p class="note" style="margin:0 0 10px">Les vidéos à montrer ou à envoyer aux clients, rangées par rubrique. Touchez une rubrique pour la regarder, puis « Envoyer à une boutique » : la fiche du client s'ouvre avec le message prêt, et l'envoi est noté dans son historique. Une vidéo ne se charge que si vous appuyez sur lecture.</p>
    <div class="tkt" id="vth"></div>
    <div id="vdl"><p class="mut">Chargement des vidéos…</p></div>
   </div>
@@ -1235,7 +1242,7 @@ function echFiche(id){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fec'))re
   b.disabled=true;try{await rpc('admin_echange_retirer',{p_id:+b.dataset.x});toast('Note retirée.');rlCharger().then(()=>{paintRel();rac()});liste()}catch(er){b.disabled=false;toast(/niveau/.test(er.message)?'Vous ne pouvez plus retirer cette note (24 heures passées).':er.message,true)}};
  $('fecok').onclick=async()=>{const t=$('fect').value.trim();if(!t){$('fect').focus();return toast('Écrivez ce qui a été dit.',true)}
   $('fecok').disabled=true;try{await rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:canal,p_texte:t.slice(0,500)});$('fect').value='';toast('✓ Échange noté.');liste()}catch(er){toast(er.message,true)}finally{if($('fecok'))$('fecok').disabled=false}};
- liste()}
+ ECHL=liste;liste()}
 {const f1=fiche;fiche=function(id){f1(id);echFiche(id)}}
 /* 1.46 (Paul, 16 déc.) : vidéos tutoriels rangées par rubrique. La liste est dans tutoriels/videos.json, à côté des vidéos :
    pour ajouter ou déplacer une vidéo, on change ce fichier, sans toucher au back office. */
@@ -1270,6 +1277,56 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 /* dans le manuel : chaque cas montre la vidéo de sa rubrique */
 {const m1=manAff;manAff=function(o){m1(o);vidCharger().then(()=>{(VID.rubriques||[]).forEach(r=>(r.fiches||[]).forEach(id=>{const f=document.querySelector('#mf-'+CSS.escape(id)+' .mft');if(f&&!f.querySelector('a.vlk[data-v="'+r.id+'"]'))f.insertAdjacentHTML('beforeend',`<a href="#videos" class="vlk" data-v="${esc(r.id)}">▶ Vidéo : ${esc(r.titre)}</a>`)}))}).catch(()=>{})}}
 {const a2=aller;aller=function(p,ecrire){a2(p,ecrire);if(PGC==='videos'&&!VID)videos()}}
+/* 1.47 (Paul, 16 déc.) : envoyer une vidéo tutoriel à une boutique, depuis sa fiche, la page des vidéos ou les relances.
+   WhatsApp s'ouvre sur le numéro de la boutique avec le message prêt, et l'envoi est noté dans son historique des échanges. */
+const vidUrl=v=>VBASE+encodeURIComponent(v.fichier);
+function vidTout(){const L=[];if(!VID)return L;VID.rubriques.forEach(r=>(r.videos||[]).forEach(v=>L.push({r,v})));if(VID.complet)(VID.complet.videos||[]).forEach(v=>L.push({r:VID.complet,v}));return L}
+function vidMsg(x,v){const p=String(x.nom||'').trim();return 'Bonjour'+(p?' '+p:'')+', ici VIGIE. Voici la vidéo « '+v.titre+' » ('+vidDur(v.duree)+') : elle montre comment faire, pas à pas.\n'+vidUrl(v)+'\nSi quelque chose vous bloque, répondez à ce message.'}
+function vidConseil(x){const r=!(+x.nb_produits>0)?'produits':!(+x.nb_catalogues>0)?'catalogue':'partager';const g=VID&&VID.rubriques.find(z=>z.id===r);return g&&g.videos&&g.videos[0]?g.videos[0].fichier:''}
+const RLV={sansart:'produits',sanscat:'catalogue',fin:'catalogue',verrou:'catalogue',apayer:'catalogue',refuse:'catalogue',inactif:'partager'};
+function vidDe(rub){const g=VID&&VID.rubriques.find(z=>z.id===rub);return g&&g.videos&&g.videos[0]?g.videos[0].fichier:''}
+function vidOpts(sel){const o=v=>`<option value="${esc(v.fichier)}"${v.fichier===sel?' selected':''}>${esc(v.titre)} · ${vidDur(v.duree)}</option>`;
+ return VID.rubriques.map(r=>`<optgroup label="${esc(r.n+'. '+r.titre)}">${(r.videos||[]).map(o).join('')}</optgroup>`).join('')+(VID.complet?`<optgroup label="${esc(VID.complet.titre)}">${(VID.complet.videos||[]).map(o).join('')}</optgroup>`:'')}
+/* le formulaire d'envoi : choix de la vidéo, message modifiable, bouton WhatsApp vers le numéro de la boutique */
+function vidForm(el,x,sel,apres){if(!el)return;const k=DLGN;
+ vidCharger().then(()=>{if(k!==DLGN||!document.contains(el))return;const T=vidTout();if(!T.length){el.innerHTML='<p class="mut">Aucune vidéo pour le moment.</p>';return}
+  if(!T.some(t=>t.v.fichier===sel))sel=vidConseil(x)||T[0].v.fichier;const okTel=!!waL(x.tel,'.');
+  el.innerHTML=`<label class="lbl" for="vse">Vidéo à envoyer</label><select id="vse" class="vse">${vidOpts(sel)}</select><p class="vnt" id="vsn" hidden></p>
+   <label class="lbl" for="vsm">Message (vous pouvez le changer)</label><textarea id="vsm" class="vsm" maxlength="700"></textarea>
+   <div class="row2">${okTel?`<a class="waf" id="vsw" href="#" target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp au ${esc(telA(x.tel))}</a>`:`<p class="warn" style="margin:0">Le numéro de cette boutique ne marche pas pour WhatsApp : copiez le lien.</p>`}<button type="button" class="l" id="vsc">Copier le lien</button></div>
+   <p class="note" id="vsi">L'envoi part de votre WhatsApp, seulement vers ce numéro, et il est noté dans l'historique des échanges de la boutique.</p>`;
+  const cur=()=>T.find(t=>t.v.fichier===$('vse').value)||T[0],maj=()=>{const t=cur();$('vsm').value=vidMsg(x,t.v);$('vsn').hidden=!t.r.note;$('vsn').textContent=t.r.note||'';lien()},
+   lien=()=>{const a=$('vsw');if(a)a.href=waL(x.tel,$('vsm').value)};
+  $('vse').onchange=maj;$('vsm').oninput=lien;maj();const fait={};
+  $('vsc').onclick=async()=>{const b=$('vsc');try{await navigator.clipboard.writeText(vidUrl(cur().v));b.textContent='Lien copié ✓'}catch(_){b.textContent='Copie impossible'}setTimeout(()=>{if(document.contains(b))b.textContent='Copier le lien'},2500)};
+  if($('vsw'))$('vsw').onclick=()=>{const t=cur();lien();if(fait[t.v.fichier])return;fait[t.v.fichier]=1;
+   rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:'whatsapp',p_texte:('Vidéo envoyée : « '+t.v.titre+' » ('+(t.r.n?'rubrique '+t.r.n+', ':'')+t.r.titre+')').slice(0,500)})
+    .then(()=>{toast('✓ Envoi noté dans l\'historique de '+(x.boutique||'la boutique')+'.');if(apres)apres()})
+    .catch(e=>{delete fait[t.v.fichier];toast('WhatsApp est ouvert, mais l\'envoi n\'a pas pu être noté : '+e.message,true)})}})
+ .catch(e=>{if(k===DLGN)el.innerHTML='<p class="warn">Les vidéos ne se chargent pas ('+esc(e.message)+').</p>'})}
+/* dans la fiche : « Envoyer une vidéo », juste avant l'historique des échanges */
+let ECHL=null;
+function vidFiche(id,sel){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fvd'))return;
+ const box=document.createElement('div');box.className='fs';box.id='fvd';
+ box.innerHTML=`<h3>Envoyer une vidéo</h3><p class="note" style="margin:0 0 4px">La vidéo qui l'aide pour son étape est déjà choisie. Vous pouvez en prendre une autre.</p><div id="fvdf"><p class="mut">Chargement…</p></div>`;
+ const ap=$('fec')||$('mdc').querySelector('.fs');if(ap)$('mdc').insertBefore(box,ap);else $('mdc').appendChild(box);
+ vidForm($('fvdf'),x,sel,()=>{if(ECHL)ECHL()})}
+{const f2=fiche;fiche=function(id,sel){f2(id);vidFiche(id,sel)}}
+function vidFicheAller(id,sel){fiche(id,sel);setTimeout(()=>{const b=$('fvd');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})},120)}
+/* depuis la page des vidéos : « Envoyer à une boutique » sur chaque vidéo */
+function vidChoisir(fichier){const t=vidTout().find(z=>z.v.fichier===fichier);if(!t)return;
+ dlg('Envoyer « '+t.v.titre+' »',`<label class="lbl" for="vsq">Boutique, prénom ou numéro</label><input id="vsq" autocomplete="off" placeholder="Ex. Ani, 0707…" autofocus><div id="vsl" class="vsl"></div>`);
+ const L=()=>{const q=$('vsq').value.trim().toLowerCase(),d=q.replace(/\D/g,'');const R=C.filter(x=>stDe(x)!=='inactif'&&(!q||[x.boutique,x.nom,x.ville].join(' ').toLowerCase().includes(q)||(d.length>=3&&String(x.tel||'').includes(d)))).slice(0,8);
+  $('vsl').innerHTML=R.map(x=>`<button type="button" class="vsb" data-id="${esc(x.id)}"><b>${esc(x.boutique||'Boutique')}</b><small>${esc([x.nom,telA(x.tel),x.ville].filter(Boolean).join(' · '))}</small></button>`).join('')||'<p class="mut">Aucune boutique ne correspond.</p>'};
+ $('vsq').oninput=L;L();$('vsl').onclick=e=>{const b=e.target.closest('[data-id]');if(b)vidFicheAller(b.dataset.id,fichier)}}
+{const v1=vidAff;vidAff=function(o){v1(o);const el=$('vdl');if(!el)return;el.querySelectorAll('.vv').forEach(d=>{const c=d.querySelector('.vcp'),v=d.querySelector('video');if(!c||!v||d.querySelector('.vsend'))return;const f=decodeURIComponent(v.getAttribute('src').split('/').pop());
+  c.insertAdjacentHTML('afterend',`<button type="button" class="l vsend" data-vf="${esc(f)}">Envoyer à une boutique</button>`)});
+  el.querySelectorAll('.vsend').forEach(b=>b.onclick=()=>vidChoisir(b.dataset.vf))}}
+/* dans les relances : bouton « Vidéo » avec la vidéo qui va avec la relance */
+{const r2=paintRel;paintRel=function(){r2();const el=$('rll');if(!el)return;const R=rlListe();
+ el.querySelectorAll('.rlr').forEach(d=>{const v=d.querySelector('[data-v]');if(!v||d.querySelector('.rvd'))return;const x=R.find(r=>r.k===v.dataset.v);if(!x||!x.id)return;
+  v.insertAdjacentHTML('afterend',`<button type="button" class="l sm rvd" data-vid="${esc(x.id)}" data-vr="${esc(RLV[x.t]||'')}">Vidéo</button>`)})}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.rvd');if(!b)return;e.stopPropagation();vidCharger().then(()=>vidFicheAller(b.dataset.vid,vidDe(b.dataset.vr))).catch(()=>vidFicheAller(b.dataset.vid,''))},true);
 
 
 
