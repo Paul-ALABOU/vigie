@@ -39,6 +39,18 @@ button.sm{padding:9px 12px;font-size:13.5px}
 #fect{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin:2px 0 8px;resize:vertical}
 .ech .ect{flex-basis:100%;white-space:pre-wrap;line-height:1.45}
 .ecb{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#F0EDE4;color:var(--onyx)}.ecb.whatsapp{background:#E3F1EA;color:#0E4D3C}.ecb.appel{background:#E6EEF7;color:#24466E}.ecb.visite{background:#F3EEDF;color:#7A5F2B}
+/* 1.46 vidéos tutoriels */
+.vr>summary{align-items:center}.vr>summary::before{display:none}
+.vr .vn{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;font:700 15px/1 inherit;font-style:normal}
+.vr .mb{padding:0 14px 14px}
+.vv{margin:6px 0 16px}.vv>b{display:block;font-size:15px}.vv>small{display:block;color:var(--mut);font-size:13px;margin:2px 0 8px}
+.vv video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#121614;border-radius:14px;margin:0 auto 10px}
+.vv .tools{justify-content:center}
+.vnt{background:#FFF6E0;border:1px solid #EBD9A6;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:14px}
+.vh{font-size:15px;margin:18px 0 8px}
+#vth{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#vth::-webkit-scrollbar{display:none}#vth button{white-space:nowrap}
+.mft a.vlk{font-weight:700;color:var(--p)}
+.mf.hl{box-shadow:0 0 0 3px #C2A46B}
 </style>
 <style>
 :root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
@@ -280,6 +292,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <a href="#taches" data-pg="taches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span>Tâches</span><em id="tbadge" hidden></em></a>
   <a href="#argent" data-pg="argent" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Argent</span></a>
   <a href="#manuel" data-pg="manuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/></svg><span>Manuel d'assistance</span></a>
+  <a href="#videos" data-pg="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Vidéos tutoriels</span></a>
   <p class="ng">Clients</p>
   <a href="#clients" data-pg="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Clients</span></a>
   <a href="#relances" data-pg="relances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Relances</span><em id="rbadge" hidden></em></a>
@@ -356,6 +369,14 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
    <div class="tkt" id="tkt"></div>
    <div class="tools"><div class="tks" id="tks"><button data-s="a_faire" class="on">À faire</button><button data-s="en_cours">En cours</button><button data-s="fait">Faites (7 jours)</button></div><input id="tkq" placeholder="Rechercher : boutique, numéro, SC-…, VG-…"></div>
    <div id="tkl"></div>
+  </div>
+  </section>
+  <section class="pg" data-pg="videos">
+  <div class="card sec" id="videos">
+   <h2>Vidéos tutoriels <span class="mut" id="vmaj" style="font:500 14px var(--serif)"></span></h2>
+   <p class="note" style="margin:0 0 10px">Les vidéos à montrer ou à envoyer aux clients, rangées par rubrique. Touchez une rubrique pour la regarder, puis « Envoyer par WhatsApp ». Une vidéo ne se charge que si vous appuyez sur lecture.</p>
+   <div class="tkt" id="vth"></div>
+   <div id="vdl"><p class="mut">Chargement des vidéos…</p></div>
   </div>
   </section>
   <section class="pg" data-pg="manuel">
@@ -1216,6 +1237,40 @@ function echFiche(id){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fec'))re
   $('fecok').disabled=true;try{await rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:canal,p_texte:t.slice(0,500)});$('fect').value='';toast('✓ Échange noté.');liste()}catch(er){toast(er.message,true)}finally{if($('fecok'))$('fecok').disabled=false}};
  liste()}
 {const f1=fiche;fiche=function(id){f1(id);echFiche(id)}}
+/* 1.46 (Paul, 16 déc.) : vidéos tutoriels rangées par rubrique. La liste est dans tutoriels/videos.json, à côté des vidéos :
+   pour ajouter ou déplacer une vidéo, on change ce fichier, sans toucher au back office. */
+PG.videos='Vidéos tutoriels';
+const VBASE=new URL(location.pathname.replace(/admin\/[^\/]*$/,'tutoriels/'),location.origin).href;
+let VID=null,VIDP=null;
+function vidCharger(){if(!VIDP)VIDP=fetch(VBASE+'videos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{if(!j||!Array.isArray(j.rubriques))throw new Error('format');VID=j;return j}).catch(e=>{VIDP=null;throw e});return VIDP}
+function vidDur(s){s=Math.round(+s||0);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')}
+function vidMo(o){return (Math.max(.1,(+o||0)/1e6)).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo'}
+function vidRub(r,num){const V=r.videos||[],tot=V.reduce((a,x)=>a+(+x.duree||0),0),F=(MAN&&MAN.fiches)||[];
+ return `<details class="mf vr" id="vr-${esc(r.id)}"><summary><i class="vn">${num?esc(String(r.n)):'▶'}</i><span><b>${esc(r.titre)}</b><small>${esc(r.pour||'')}</small><span class="mtg">${V.length} vidéo${V.length>1?'s':''} · ${vidDur(tot)}</span></span></summary><div class="mb">
+ ${r.note?`<p class="vnt">${esc(r.note)}</p>`:''}
+ ${V.map(x=>{const u=VBASE+encodeURIComponent(x.fichier),t=x.titre+' (vidéo VIGIE Business) : '+u;return `<div class="vv"><b>${esc(x.titre)}</b><small>${vidDur(x.duree)} · ${vidMo(x.poids)}</small>
+  <video controls playsinline preload="none" poster="${esc(VBASE+encodeURIComponent(x.fichier.replace(/\.mp4$/,'.jpg')))}" src="${esc(u)}"></video>
+  <div class="tools"><a class="rbt" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Envoyer par WhatsApp</a><button type="button" class="l vcp" data-u="${esc(u)}">Copier le lien</button></div></div>`}).join('')}
+ ${(r.fiches||[]).filter(id=>F.some(f=>f.id===id)).length?`<p class="note" style="margin-top:10px">Dans le manuel : ${(r.fiches||[]).map(id=>{const g=F.find(f=>f.id===id);return g?`<a href="#manuel" class="mlk" data-f="${esc(id)}">${manTxt(g.titre)}</a>`:''}).filter(Boolean).join(' · ')}</p>`:''}
+ </div></details>`}
+function vidAff(ouvrir){const el=$('vdl');if(!VID){el.innerHTML='<p class="mut">Chargement des vidéos…</p>';return}
+ const R=VID.rubriques,n=R.reduce((a,r)=>a+(r.videos||[]).length,0)+((VID.complet&&VID.complet.videos)||[]).length;
+ $('vmaj').textContent='· '+R.length+' rubriques · '+n+' vidéos';
+ $('vth').innerHTML=R.map(r=>`<button type="button" data-v="${esc(r.id)}">${esc(r.n+'. '+r.titre)}</button>`).join('')+(VID.complet?`<button type="button" data-v="complet">Tout en une vidéo</button>`:'');
+ $('vth').querySelectorAll('button').forEach(b=>b.onclick=()=>vidOuvre(b.dataset.v));
+ el.innerHTML=R.map(r=>vidRub(r,1)).join('')+(VID.complet?`<h3 class="vh">Pour tout revoir</h3>`+vidRub(VID.complet,0):'');
+ el.querySelectorAll('details.vr').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)el.querySelectorAll('details.vr').forEach(o=>{if(o!==d)o.open=false});else d.querySelectorAll('video').forEach(v=>v.pause())}));
+ el.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>el.querySelectorAll('video').forEach(o=>{if(o!==v)o.pause()})));
+ el.querySelectorAll('.vcp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.u);b.textContent='Lien copié ✓'}catch(_){b.textContent='Copie impossible'}setTimeout(()=>b.textContent='Copier le lien',2500)});
+ if(ouvrir)vidOuvre(ouvrir)}
+function vidOuvre(id){const d=document.getElementById('vr-'+id);if(!d)return;d.open=true;d.classList.add('hl');setTimeout(()=>d.classList.remove('hl'),2200);d.scrollIntoView({block:'start',behavior:'smooth'})}
+function videos(ouvrir){Promise.all([vidCharger(),manCharger().catch(()=>null)]).then(()=>{if(MAN)manAff();vidAff(ouvrir)}).catch(e=>{$('vdl').innerHTML='<p class="warn">Les vidéos ne s\'affichent pas ('+esc(e.message)+'). Actualisez la page.</p>'})}
+function vidAller(id){if(!$('mdl').hidden)fermer();aller('videos');videos(id)}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.vlk');if(!a)return;e.preventDefault();vidAller(a.dataset.v)});
+/* dans le manuel : chaque cas montre la vidéo de sa rubrique */
+{const m1=manAff;manAff=function(o){m1(o);vidCharger().then(()=>{(VID.rubriques||[]).forEach(r=>(r.fiches||[]).forEach(id=>{const f=document.querySelector('#mf-'+CSS.escape(id)+' .mft');if(f&&!f.querySelector('a.vlk[data-v="'+r.id+'"]'))f.insertAdjacentHTML('beforeend',`<a href="#videos" class="vlk" data-v="${esc(r.id)}">▶ Vidéo : ${esc(r.titre)}</a>`)}))}).catch(()=>{})}}
+{const a2=aller;aller=function(p,ecrire){a2(p,ecrire);if(PGC==='videos'&&!VID)videos()}}
+
 
 
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
