@@ -22,6 +22,23 @@
 :root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
+/* 1.44 : Argent, Relances, parcours des vendeuses */
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.agws{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.agw{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.agw b{display:block;font:700 22px var(--serif)}.agw span{color:var(--mut);font-size:13px}
+.agsv{width:100%;height:auto;display:block}
+.recu{white-space:pre-wrap;background:#F7F6F2;border:1px solid var(--line);border-radius:12px;padding:12px;font:500 14px/1.5 var(--serif);margin:0 0 10px}
+a.rbt{display:inline-block;text-decoration:none;background:var(--p);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;line-height:1}
+button.sm{padding:9px 12px;font-size:13.5px}
+.rlr{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:#fff}.rlr.fait{opacity:.6}
+.rla{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#parc{margin-bottom:16px}.parc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.pe .pl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}.pe .pl b{font:700 20px var(--serif)}.pe .pb{height:10px;background:#F0EDE4;border-radius:99px;overflow:hidden;margin:6px 0 4px}.pe .pb i{display:block;height:100%;background:var(--p);border-radius:99px}.pe small{font-size:12.5px}
+@media(max-width:1080px){.parc{grid-template-columns:1fr}}
+@media(max-width:860px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.agws{grid-template-columns:1fr}.rlr{flex-direction:column;align-items:stretch}.rla{justify-content:flex-start}}
+/* 1.45 : historique des échanges */
+#fect{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin:2px 0 8px;resize:vertical}
+.ech .ect{flex-basis:100%;white-space:pre-wrap;line-height:1.45}
+.ecb{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#F0EDE4;color:var(--onyx)}.ecb.whatsapp{background:#E3F1EA;color:#0E4D3C}.ecb.appel{background:#E6EEF7;color:#24466E}.ecb.visite{background:#F3EEDF;color:#7A5F2B}
 </style>
 <style>
 :root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
@@ -261,9 +278,11 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <p class="ng">Suivi</p>
   <a href="#tdb" data-pg="tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
   <a href="#taches" data-pg="taches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span>Tâches</span><em id="tbadge" hidden></em></a>
+  <a href="#argent" data-pg="argent" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Argent</span></a>
   <a href="#manuel" data-pg="manuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/></svg><span>Manuel d'assistance</span></a>
   <p class="ng">Clients</p>
   <a href="#clients" data-pg="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Clients</span></a>
+  <a href="#relances" data-pg="relances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Relances</span><em id="rbadge" hidden></em></a>
   <a href="#catalogues" data-pg="catalogues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Catalogues et paiements</span><em id="cbadge" hidden></em></a>
   <a href="#liste" data-pg="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Tous les catalogues</span></a>
   <a href="#ouvertures" data-pg="ouvertures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Ouverture des boutiques</span><em id="vbadge" hidden></em></a>
@@ -315,6 +334,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <div class="rac" id="rac"></div>
   <div class="vsel"><div class="seg" role="group" aria-label="Chiffres affichés"><button data-v="new" class="on" id="vnew">Dernière version</button><button data-v="all" id="vall">Toutes les versions</button></div><span class="mut" id="vinfo"></span></div>
   <div class="kpis" id="kpis"></div>
+  <div class="card" id="parc"></div>
   <div class="row">
    <div class="card"><div class="ch"><h2>Installations et comptes créés</h2><span class="tag">30 derniers jours · toutes versions</span></div><div id="chart"></div><div class="leg"><span><i style="background:#0E4D3C"></i>Installations</span><span><i style="background:#C2A46B"></i>Comptes créés</span></div></div>
    <div class="card"><div class="ch"><h2>Numéros vérifiés</h2></div><div class="donut" id="donut"></div></div>
@@ -381,7 +401,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
    <div class="tools"><input id="cvq" placeholder="Rechercher : n° client, boutique, numéro"></div>
    <div class="tw"><table><thead><tr><th>N° client</th><th>Boutique</th><th>Numéro</th><th>Catalogues</th><th>Payants</th><th>En attente</th><th data-min="2">Encaissé</th><th>Dernier</th></tr></thead><tbody id="cvb"></tbody></table></div>
    <div data-min="3"><h3>Tarifs</h3>
-   <p class="note" style="margin:0 0 8px">Seules les pages d'articles comptent (la couverture, le sommaire, les coups de cœur et la dernière page sont offerts). Limite : 20 pages d'articles. Un prix à 0 = gratuit.</p>
+   <p class="note" style="margin:0 0 8px">Seules les pages d'articles comptent (la couverture, le sommaire, les coups de cœur et la dernière page sont offerts). Limite : 120 pages d'articles. Un prix à 0 = gratuit.</p>
    <div id="ctr"></div><div class="tools"><button class="l" id="cta">Ajouter une tranche</button><button id="cts">Enregistrer les tarifs</button></div></div>
    <p class="note">Le numéro de série du catalogue (VC-…) est écrit en bas de chaque page et dans le catalogue en ligne : le client et le vendeur le voient. Le numéro client (VG-…) n'apparaît qu'ici.</p>
   </div>
@@ -393,6 +413,29 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
    <div class="tools"><input id="lsq" placeholder="Rechercher : n° de catalogue, boutique, n° client, numéro"><select id="lsb"><option value="">Toutes les boutiques</option></select><select id="lsv"><option value="">Tous</option><option value="en_ligne">Encore valables</option><option value="fini">Verrouillés</option></select></div>
    <div class="tw"><table><thead><tr><th>Catalogue</th><th>Boutique qui l'a créé</th><th>Formule</th><th>État</th></tr></thead><tbody id="lsbd"></tbody></table></div>
    <p class="mut" id="lsx" style="margin-top:8px"></p>
+  </div>
+  </section>
+  <section class="pg" data-pg="argent" data-min="2">
+  <div class="kpis k4" id="agk"></div>
+  <div class="agws" id="agw"></div>
+  <div class="row">
+   <div class="card"><div class="ch"><h2>Encaissé chaque jour</h2><span class="tag">30 derniers jours</span></div><div id="agc"></div></div>
+   <div class="card"><h2>Par formule</h2><div class="tw"><table><thead><tr><th>Formule</th><th class="n">Nombre</th><th class="n">Total</th><th class="n">Part</th></tr></thead><tbody id="agf"></tbody></table></div></div>
+  </div>
+  <div class="card sec">
+   <h2>Paiements reçus <span class="mut" id="agt" style="font:500 14px var(--serif)"></span></h2>
+   <p class="note" style="margin:0 0 10px">Seuls les paiements Wave confirmés comptent ici. Un catalogue offert ou gratuit n'y est pas. « Reçu » prépare un reçu de paiement à envoyer à la boutique par WhatsApp ; l'export donne un fichier à ouvrir dans Excel pour la comptabilité.</p>
+   <div class="tools"><div class="tkt" id="agp" style="margin:0"><button type="button" data-p="mois">Ce mois-ci</button><button type="button" data-p="prec">Mois dernier</button><button type="button" data-p="j30">30 jours</button><button type="button" data-p="tout">Tout</button></div><button class="l" id="agx" type="button">Exporter (CSV)</button></div>
+   <div class="tw"><table><thead><tr><th>Catalogue</th><th>Boutique</th><th class="n">Montant</th><th>Reçu le</th><th></th></tr></thead><tbody id="agl"></tbody></table></div>
+  </div>
+  </section>
+  <section class="pg" data-pg="relances">
+  <div class="card sec">
+   <h2>Relances <span class="mut" id="rln" style="font:500 14px var(--serif)"></span></h2>
+   <p class="note" style="margin:0 0 10px">Les boutiques à recontacter, groupe par groupe, avec un message déjà écrit. « WhatsApp » ouvre la conversation avec ce message : relisez-le, puis envoyez-le vous-même. Touchez ensuite « Relancée ✓ ». <span id="rlnote">La marque reste 60 jours.</span></p>
+   <div class="tkt" id="rlf"></div>
+   <p class="mut" id="rld" style="margin:0 0 10px"></p>
+   <div id="rll"></div>
   </div>
   </section>
   <section class="pg" data-pg="ouvertures">
@@ -1061,6 +1104,120 @@ document.querySelectorAll('.instb').forEach(b=>b.onclick=installer);
 const horsl=()=>{const b=$('horsl');if(b)b.hidden=navigator.onLine!==false};addEventListener('online',horsl);addEventListener('offline',horsl);horsl();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 instMaj();matchMedia('(display-mode: standalone)').addEventListener?.('change',instMaj);
+/* 1.44 (audit du back office, 16 déc.) : rubrique « Argent » (manager et chef), rubrique « Relances » (toute l'équipe),
+   parcours des vendeuses sur le tableau de bord. Tout est calculé ici avec les données déjà chargées : aucune nouvelle fonction serveur. */
+PG.argent='Argent';PG.relances='Relances';
+const dFr=d=>d?new Date(d).toLocaleDateString('fr-FR'):'';
+const csvQ=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+function csvDl(nom,k,L){const t='﻿'+k.map(x=>x[0]).join(';')+'\n'+L.map(r=>k.map(x=>csvQ(x[1](r))).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=nom+'_'+day(Date.now())+'.csv';a.click()}
+/* ---------- Argent ---------- */
+let AGP='mois';
+const AGPL={mois:'Ce mois-ci',prec:'Mois dernier',j30:'30 derniers jours',tout:'Depuis le début'};
+function agPaie(){return (CALL||[]).filter(x=>+x.montant_paye>0&&x.paye_le)}
+function agBornes(p){const n=new Date(),m0=new Date(n.getFullYear(),n.getMonth(),1);if(p==='mois')return[+m0,Infinity];if(p==='prec')return[+new Date(n.getFullYear(),n.getMonth()-1,1),+m0];if(p==='j30')return[ago(30),Infinity];return[0,Infinity]}
+function agListe(p){const[a,b]=agBornes(p);return agPaie().filter(x=>{const t=+new Date(x.paye_le);return t>=a&&t<b}).sort((x,y)=>String(y.paye_le).localeCompare(String(x.paye_le)))}
+const agSom=L=>L.reduce((s,x)=>s+(+x.montant_paye||0),0);
+function paintArgent(){if(!$('agk')||NIV<2)return;const P=agPaie(),n=new Date(),j0=+new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ const auj=P.filter(x=>+new Date(x.paye_le)>=j0),s7=P.filter(x=>+new Date(x.paye_le)>=ago(7)),mo=agListe('mois'),mp=agListe('prec');
+ const vm=agSom(mo),vp=agSom(mp);
+ const att=(CALL||[]).filter(x=>!cSup(x)&&x.statut==='declare'),ap=(CALL||[]).filter(x=>!cSup(x)&&x.statut==='a_payer');
+ $('agk').innerHTML=[["Aujourd'hui",fmF(agSom(auj)),nf(auj.length)+' paiement(s)',0],['7 derniers jours',fmF(agSom(s7)),nf(s7.length)+' paiement(s)',0],['Ce mois-ci',fmF(vm),nf(mo.length)+' paiement(s) · mois dernier : '+fmF(vp),1],['Depuis le début',fmF(agSom(P)),nf(P.length)+' paiement(s)',0]].map(([a,b,c,h])=>`<div class="card kpi${h?' hi':''}"><small>${a}</small><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
+ $('agw').innerHTML=`<a href="#catalogues" class="agw"><b>${fmF(agSom(att.map(x=>({montant_paye:x.prix}))))}</b><span>${nf(att.length)} paiement(s) déclaré(s), à confirmer dans Wave</span></a><a href="#relances" class="agw" data-r="apayer"><b>${fmF(agSom(ap.map(x=>({montant_paye:x.prix}))))}</b><span>${nf(ap.length)} catalogue(s) pas encore payé(s), à relancer</span></a>`;
+ $('agw').querySelectorAll('[data-r]').forEach(a=>a.onclick=()=>{RLF=a.dataset.r});
+ /* 30 derniers jours, une barre par jour */
+ const J=[];for(let i=29;i>=0;i--){const d=new Date(j0-i*864e5);J.push({d,v:0})}P.forEach(x=>{const t=new Date(x.paye_le),k=Math.floor((+new Date(t.getFullYear(),t.getMonth(),t.getDate())-+J[0].d)/864e5);if(k>=0&&k<30)J[k].v+=+x.montant_paye});
+ const mx=Math.max(1,...J.map(x=>x.v)),W=600,Hh=150,bw=W/30;
+ $('agc').innerHTML=`<svg viewBox="0 0 ${W} ${Hh+22}" class="agsv" role="img" aria-label="Argent encaissé chaque jour, 30 derniers jours">${J.map((x,i)=>{const h=x.v?Math.max(3,Math.round(x.v/mx*Hh)):0;return`<rect x="${(i*bw+2).toFixed(1)}" y="${Hh-h}" width="${(bw-4).toFixed(1)}" height="${h}" rx="3" fill="${i===29?'#C2A46B':'#0E4D3C'}"><title>${esc(dFr(x.d))} : ${esc(fmF(x.v))}</title></rect>`}).join('')}<line x1="0" x2="${W}" y1="${Hh+.5}" y2="${Hh+.5}" stroke="#E6E2D8"/><text x="0" y="${Hh+17}" font-size="12" fill="#6A706C">${esc(dFr(J[0].d))}</text><text x="${W}" y="${Hh+17}" font-size="12" fill="#6A706C" text-anchor="end">aujourd'hui</text></svg><p class="mut" style="margin:6px 0 0">Plus haut : ${esc(fmF(mx===1&&!J.some(x=>x.v)?0:mx))} en un jour.</p>`;
+ /* par formule (le montant payé dit la formule) */
+ const L=agListe(AGP),F={};L.forEach(x=>{const k=+x.montant_paye;F[k]=F[k]||{n:0,s:0};F[k].n++;F[k].s+=k});const FK=Object.keys(F).map(Number).sort((a,b)=>a-b),tot=agSom(L);
+ const nomF=m=>{let pv=0;for(const t of (CT&&CT.length?CT:[]) ){if(+t[1]===m)return'De '+(pv+1)+' à '+t[0]+' pages';pv=t[0]}return'Autre montant'};
+ $('agf').innerHTML=FK.map(k=>`<tr><td><b>${fmF(k)}</b><br><span class="mut">${esc(nomF(k))}</span></td><td class="n">${nf(F[k].n)}</td><td class="n"><b>${fmF(F[k].s)}</b></td><td class="n">${tot?Math.round(F[k].s*100/tot):0} %</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Aucun paiement sur cette période.</td></tr>';
+ $('agp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===AGP));$('agt').textContent=AGPL[AGP]+' · '+nf(L.length)+' paiement(s) · '+fmF(tot);
+ $('agl').innerHTML=L.map(x=>`<tr><td><b>${esc(x.serie||'')}</b><br><span class="mut">${esc(x.titre||'')}</span></td><td>${esc(x.boutique||'')}<br><span class="mut">${esc(x.client||'')} · ${esc(telA(x.tel))}</span></td><td class="n"><b>${fmF(x.montant_paye)}</b></td><td>${esc(dFr(x.paye_le))}<br><span class="mut">par ${esc(x.paye_par||'—')}</span></td><td><button type="button" class="l sm agr" data-s="${esc(x.serie||'')}">Reçu</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucun paiement sur cette période.</td></tr>';
+ $('agl').onclick=e=>{const b=e.target.closest('.agr');if(b)agRecu(b.dataset.s)}}
+function agRecu(s){const x=agPaie().find(c=>c.serie===s);if(!x)return;const k=C.find(c=>c.tel===x.tel),pr=k&&k.nom?k.nom:'';
+ const t=`VIGIE BUSINESS · Reçu de paiement R-${x.serie}\nBoutique : ${x.boutique||''}${x.client?' ('+x.client+')':''}\nCatalogue : ${x.serie}${x.titre?' · '+x.titre:''}\nMontant reçu par Wave : ${nf(x.montant_paye)} F CFA\nReçu le : ${dFr(x.paye_le)}\nConfirmé par : ${x.paye_par||'VIGIE'}\nMerci pour votre confiance${pr?', '+pr:''} !`;
+ const w=waL(x.tel,t);dlg('Reçu de paiement',`<pre class="recu">${esc(t)}</pre><p class="note">Le reçu part depuis votre WhatsApp, vers le numéro de la boutique (${esc(telA(x.tel))}). Relisez-le avant d'envoyer.</p><div class="tools">${w?`<a class="rbt" href="${esc(w)}" target="_blank" rel="noopener">Envoyer par WhatsApp</a>`:''}<button type="button" class="l" id="agcp">Copier le texte</button></div>`,()=>{$('agcp').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('agcp').textContent='Copié ✓'}catch(_){$('agcp').textContent='Copie impossible'}}})}
+function agInit(){if(!$('agp'))return;$('agp').querySelectorAll('button').forEach(b=>b.onclick=()=>{AGP=b.dataset.p;paintArgent()});
+ $('agx').onclick=()=>{const L=agListe(AGP);if(!L.length)return alert('Aucun paiement sur cette période.');csvDl('paiements_vigie_'+AGP,[['catalogue',x=>x.serie],['titre',x=>x.titre],['n_client',x=>x.client],['boutique',x=>x.boutique],['numero',x=>x.tel],['montant_F',x=>x.montant_paye],['recu_le',x=>dFr(x.paye_le)],['confirme_par',x=>x.paye_par]],L)}}
+/* ---------- Relances ---------- */
+let RLF='fin',RLN=15;const RLK='vigie_relances';
+const RLT={fin:['Fin bientôt','Catalogues encore en ligne qui se terminent dans 5 jours ou moins.'],verrou:['Verrouillés','Catalogues que les clientes ne voient plus, avant leur suppression.'],apayer:['Pas encore payés','Catalogues payants créés il y a plus d\'un jour et pas encore payés.'],refuse:['Paiements refusés','Le vendeur doit repayer ou corriger sa déclaration.'],sanscat:['Sans catalogue','Boutiques ouvertes depuis 2 jours ou plus, sans aucun catalogue.'],sansart:['Sans articles','Boutiques ouvertes depuis 1 jour ou plus, sans aucun article.'],inactif:['Absentes','Boutiques qui n\'ont pas ouvert l\'appli depuis 14 jours ou plus.']};
+function rlMarques(){try{return JSON.parse(localStorage.getItem(RLK)||'{}')||{}}catch(_){return{}}}
+function rlMarquer(k,on){const m=rlMarques();if(on)m[k]=Date.now();else delete m[k];for(const x in m)if(m[x]<ago(60))delete m[x];try{localStorage.setItem(RLK,JSON.stringify(m))}catch(_){}}
+function rlListe(){const R=[],wave=($('cww')&&$('cww').value)||'',pn=t=>{const k=C.find(c=>c.tel===t);return k&&k.nom?' '+k.nom:''},cid=t=>{const k=C.find(c=>c.tel===t);return k?k.id:''},act=t=>{const k=C.find(c=>c.tel===t);return !k||stDe(k)!=='inactif'};
+ const sig='\nL\'équipe Vigie Business',now=Date.now();
+ (CALL||[]).filter(x=>!cSup(x)&&act(x.tel)).forEach(x=>{const fin=x.fin?+new Date(x.fin):0;
+  if(x.validite==='valable'&&fin&&fin-now<=5*864e5&&x.statut!=='a_payer'&&x.statut!=='declare'){const j=Math.max(0,Math.ceil((fin-now)/864e5));R.push({k:'fin:'+x.serie,t:'fin',b:x.boutique,tel:x.tel,id:cid(x.tel),q:x.serie+' · se termine '+(j<=0?"aujourd'hui":j===1?'demain':'dans '+j+' jours')+' ('+dFr(x.fin)+')',o:fin,m:`Bonjour${pn(x.tel)}, votre catalogue ${x.serie} sur Vigie Business reste en ligne jusqu'au ${dFr(x.fin)}. Ensuite il sera verrouillé, puis supprimé. Pour continuer à le partager à vos clientes, créez un nouveau catalogue dans l'appli. Nous pouvons vous aider si besoin.`+sig})}
+  else if(x.validite==='verrouille'){R.push({k:'verrou:'+x.serie,t:'verrou',b:x.boutique,tel:x.tel,id:cid(x.tel),q:x.serie+' · supprimé le '+dFr(x.suppr),o:+new Date(x.suppr||0),m:`Bonjour${pn(x.tel)}, votre catalogue ${x.serie} n'est plus visible par vos clientes depuis le ${dFr(x.fin)}. Il sera supprimé le ${dFr(x.suppr)}. Pour continuer à vendre avec, créez un nouveau catalogue dans l'appli Vigie Business. Nous pouvons vous aider si besoin.`+sig})}
+  if(x.statut==='a_payer'&&+x.prix>0&&x.cree_le&&+new Date(x.cree_le)<ago(1))R.push({k:'apayer:'+x.serie,t:'apayer',b:x.boutique,tel:x.tel,id:cid(x.tel),q:x.serie+' · '+fmF(x.prix)+' · créé '+rel(x.cree_le),o:+new Date(x.cree_le),m:`Bonjour${pn(x.tel)}, votre catalogue ${x.serie} est prêt. Pour le débloquer, payez ${nf(x.prix)} F par Wave${wave?' au '+telA(wave):''} en écrivant ${x.serie} dans le motif, puis touchez « J'ai payé » dans l'appli.`+sig});
+  if(x.statut==='refuse')R.push({k:'refuse:'+x.serie+':'+(x.declare_le||''),t:'refuse',b:x.boutique,tel:x.tel,id:cid(x.tel),q:x.serie+' · '+(x.motif||'paiement refusé'),o:+new Date(x.declare_le||x.cree_le||0),m:`Bonjour${pn(x.tel)}, nous n'avons pas pu confirmer le paiement de votre catalogue ${x.serie}${x.motif?' : '+x.motif:''}. Vérifiez votre envoi Wave${wave?' au '+telA(wave):''} avec ${x.serie} dans le motif, puis déclarez-le à nouveau dans l'appli. Nous sommes là pour vous aider.`+sig})});
+ const aCat=t=>(CALL||[]).some(x=>x.tel===t);
+ C.filter(k=>stDe(k)!=='inactif').forEach(k=>{const p=k.nom?' '+k.nom:'',cr=+new Date(k.cree_le||0);
+  if(cr<ago(2)&&!(+k.nb_catalogues>0)&&!aCat(k.tel))R.push({k:'sanscat:'+k.id,t:'sanscat',b:k.boutique,tel:k.tel,id:k.id,q:nf(k.nb_produits||0)+' article(s) · ouverte '+rel(k.cree_le),o:cr,m:`Bonjour${p}, bienvenue sur Vigie Business ! Votre premier catalogue est gratuit : touchez « Créer un catalogue » dans l'appli, choisissez la formule gratuite puis vos articles, et partagez le lien à vos clientes sur WhatsApp. Nous pouvons le faire avec vous si vous voulez.`+sig});
+  if(cr<ago(1)&&!(+k.nb_produits>0))R.push({k:'sansart:'+k.id,t:'sansart',b:k.boutique,tel:k.tel,id:k.id,q:'ouverte '+rel(k.cree_le),o:cr,m:`Bonjour${p}, votre boutique Vigie Business est ouverte. Pour commencer, touchez « Ajouter des photos » : vous pouvez prendre jusqu'à 20 photos d'un coup, puis mettre le prix. Besoin d'aide ? Répondez à ce message.`+sig});
+  if(k.vu_le&&+new Date(k.vu_le)<ago(14))R.push({k:'inactif:'+k.id+':'+String(k.vu_le).slice(0,10),t:'inactif',b:k.boutique,tel:k.tel,id:k.id,q:'dernière visite '+rel(k.vu_le),o:+new Date(k.vu_le),m:`Bonjour${p}, cela fait un moment que nous ne vous avons pas vue sur Vigie Business. Tout va bien avec l'appli ? Si quelque chose vous bloque, répondez à ce message : nous vous aidons.`+sig})});
+ return R}
+function paintRel(){if(!$('rll'))return;const R=rlListe(),M=rlMarques(),n={};Object.keys(RLT).forEach(k=>n[k]=R.filter(x=>x.t===k&&!M[x.k]).length);
+ $('rlf').innerHTML=Object.keys(RLT).map(k=>`<button type="button" data-k="${k}" class="${RLF===k?'on':''}">${RLT[k][0]}<b>${nf(n[k])}</b></button>`).join('');
+ $('rlf').querySelectorAll('button').forEach(b=>b.onclick=()=>{RLF=b.dataset.k;RLN=15;paintRel()});
+ const L=R.filter(x=>x.t===RLF).sort((a,b)=>(!!M[a.k])-(!!M[b.k])||a.o-b.o);$('rld').textContent=RLT[RLF][1];
+ const tot=Object.values(n).reduce((s,v)=>s+v,0);$('rln').textContent='· '+nf(tot)+' à relancer';const bd=$('rbadge');if(bd){bd.textContent=tot;bd.hidden=!tot}
+ const it=x=>{const m=M[x.k],w=waL(x.tel,x.m);return`<div class="rlr${m?' fait':''}"><div class="rlt"><b>${esc(x.b||'Boutique')}</b> <span class="mut">${esc(telA(x.tel))}</span><br><span>${esc(x.q)}</span>${m?`<br><span class="ok">Relancée ${esc(rel(m))}${esc(rlPar(x.k))}</span>`:''}</div><div class="rla">${w?`<a class="rbt" href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button type="button" class="l sm" data-v="${esc(x.k)}">Voir le message</button>${x.id?`<button type="button" class="l sm" data-f="${esc(x.id)}">Fiche</button>`:''}${m&&!rlRet(x.k)?'':`<button type="button" class="l sm" data-m="${esc(x.k)}">${m?'Annuler':'Relancée ✓'}</button>`}</div></div>`};
+ const vis=L.slice(0,RLN);$('rll').innerHTML=(vis.map(it).join('')||'<p class="mut">Personne à relancer ici pour le moment.</p>')+(L.length>RLN?`<button type="button" class="l" data-plus="1" style="width:100%;margin-top:8px">Voir ${nf(Math.min(15,L.length-RLN))} de plus (${nf(L.length-RLN)} restantes)</button>`:'');
+ $('rll').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.plus){RLN+=15;return paintRel()}if(b.dataset.f)return fiche(b.dataset.f);if(b.dataset.m){rlMarquer(b.dataset.m,!M[b.dataset.m]);return paintRel()}
+  if(b.dataset.v){const x=R.find(r=>r.k===b.dataset.v);if(x)dlg('Message pour '+(x.b||'la boutique'),`<pre class="recu">${esc(x.m)}</pre><p class="note">Il part depuis votre WhatsApp vers ${esc(telA(x.tel))}. Vous pouvez le changer avant d'envoyer.</p>`)}}}
+/* ---------- Parcours des vendeuses (tableau de bord) ---------- */
+function paintParc(){if(!$('parc'))return;const T=C.filter(k=>stDe(k)!=='inactif'),cat=new Set((CALL||[]).map(x=>x.tel)),pay=new Set((CALL||[]).filter(x=>+x.montant_paye>0).map(x=>x.tel));
+ const E=[['Boutiques ouvertes',T.length,null],['Ont ajouté des articles',T.filter(k=>+k.nb_produits>0).length,'sansart'],['Ont créé un catalogue',T.filter(k=>+k.nb_catalogues>0||cat.has(k.tel)).length,'sanscat'],['Ont payé un catalogue',T.filter(k=>pay.has(k.tel)).length,'apayer']],n0=Math.max(1,E[0][1]);
+ $('parc').innerHTML=`<div class="ch"><h2>Parcours des vendeuses</h2><span class="tag">hors boutiques inactives</span></div><div class="parc">${E.map(([l,v,r],i)=>{const pc=Math.round(v*100/n0),pr=i&&E[i-1][1]?Math.round(v*100/E[i-1][1]):null,perte=i?E[i-1][1]-v:0;return`<div class="pe"><div class="pl"><span>${esc(l)}</span><b>${nf(v)}</b></div><div class="pb"><i style="width:${Math.max(v?3:0,pc)}%"></i></div><small class="mut">${i?pc+' % du total'+(pr!=null?' · '+pr+' % de l\'étape d\'avant':''):'Point de départ'}${r&&perte>0?` · <a href="#relances" data-r="${r}">${nf(perte)} à aider ›</a>`:''}</small></div>`}).join('')}</div>`;
+ $('parc').querySelectorAll('[data-r]').forEach(a=>a.onclick=()=>{RLF=a.dataset.r})}
+/* branchements */
+{const p0=paintCat;paintCat=function(k){p0(k);paintArgent();paintRel();paintParc()}}
+{const p1=paint;paint=function(){p1.apply(this,arguments);paintRel();paintParc()}}
+{const r0=rac;rac=function(){r0();if(!$('rac'))return;const M=rlMarques(),n=rlListe().filter(x=>!M[x.k]).length;let h=`<a href="#relances" class="${n?'chaud':''}"><small>À relancer</small><b>${nf(n)}</b><i>Relancer ›</i></a>`;
+ if(NIV>=2){const n0=new Date(),m0=+new Date(n0.getFullYear(),n0.getMonth(),1);h+=`<a href="#argent"><small>Encaissé ce mois</small><b>${esc(fmF(agSom(agPaie().filter(x=>+new Date(x.paye_le)>=m0))))}</b><i>Voir l'argent ›</i></a>`}
+ $('rac').insertAdjacentHTML('beforeend',h)}}
+{const a2=aller;aller=function(p,e){a2(p,e);if(PGC==='argent')paintArgent();if(PGC==='relances')paintRel()}}
+agInit();
+/* 1.45 (16 déc., demande de Paul « RAJOUTE LHISTORIQUE ») : historique des échanges dans la fiche de chaque boutique,
+   partagé par toute l'équipe, et « Relancée ✓ » vue par tous. Fonctions serveur : migration 1.45_historique_echanges.
+   Si le serveur n'a pas encore ces fonctions, les relances restent notées sur l'appareil, comme en 1.44. */
+const ECN={whatsapp:'WhatsApp',appel:'Appel',visite:'Visite',note:'Note'};
+let ECS=null,RLS={};
+async function rlCharger(){try{const L=await rpc('admin_relances_faites',{p_jours:60})||[];const m={};L.forEach(x=>m[x.relance]=x);RLS=m;ECS=true}catch(_){ECS=false}}
+const rlPar=k=>ECS&&RLS[k]&&RLS[k].par?' par '+RLS[k].par:'';
+const rlRet=k=>!ECS||!RLS[k]||!!RLS[k].retirable;
+function rlNote(){const n=$('rlnote');if(n)n.innerHTML=ECS?'La marque reste 60 jours et <b>toute l\'équipe la voit</b>, avec le nom de la personne qui a relancé. Elle s\'ajoute aussi à l\'historique de la fiche.':'La marque reste 60 jours, <b>sur cet appareil seulement</b> (vos collègues ne la voient pas).'}
+{const m0=rlMarques;rlMarques=function(){if(!ECS)return m0();const m={};for(const k in RLS)m[k]=+new Date(RLS[k].le);return m}}
+{const m1=rlMarquer;rlMarquer=function(k,on){if(!ECS)return m1(k,on);const fin=()=>rlCharger().then(()=>{paintRel();rac()});
+ if(on){const x=rlListe().find(r=>r.k===k);if(!x||!x.id){toast('Boutique introuvable : la relance n\'est pas notée.',true);return}
+  RLS[k]={id:0,relance:k,le:new Date().toISOString(),par:'vous',retirable:true};
+  rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:'whatsapp',p_texte:'Relance « '+RLT[x.t][0]+' » : '+x.q,p_relance:k}).then(fin).catch(e=>{delete RLS[k];paintRel();toast(e.message,true)});return}
+ const r=RLS[k];if(!r)return;if(!r.retirable){toast('Seule la personne qui a relancé (dans les 24 heures) ou le chef d\'agence peut annuler.',true);return}
+ delete RLS[k];rpc('admin_echange_retirer',{p_id:r.id}).then(fin).catch(e=>{RLS[k]=r;paintRel();toast(/niveau/.test(e.message)?'Vous ne pouvez plus annuler cette relance.':e.message,true)})}}
+{const r1=paintRel;paintRel=function(){r1();rlNote()}}
+{const p3=paint;paint=function(){p3.apply(this,arguments);rlCharger().then(()=>{paintRel();rac()})}}
+{const a3=aller;aller=function(p,e){a3(p,e);if(PGC==='relances')rlCharger().then(paintRel)}}
+/* fiche : historique des échanges */
+const ecD=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+function echFiche(id){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fec'))return;const k=DLGN;let canal='whatsapp';
+ const box=document.createElement('div');box.className='fs';box.id='fec';
+ box.innerHTML=`<h3>Historique des échanges</h3><p class="note" style="margin:0 0 8px">Notez chaque message, appel ou visite. Toute l'équipe le voit ici : on sait ce qui a été dit, et personne ne recontacte la boutique pour rien.</p><div id="fecf"><div class="tkt" id="fecc">${Object.keys(ECN).map(c=>`<button type="button" data-c="${c}" class="${c===canal?'on':''}">${ECN[c]}</button>`).join('')}</div><textarea id="fect" maxlength="500" placeholder="Ex. A appelé : veut payer son catalogue vendredi"></textarea><div class="row2"><button type="button" id="fecok">Noter l'échange</button></div></div><div id="fecl"><p class="mut">Chargement…</p></div>`;
+ const st=$('mdc').querySelector('.fs');if(st)$('mdc').insertBefore(box,st);else $('mdc').appendChild(box);
+ $('fecc').onclick=e=>{const b=e.target.closest('button');if(!b)return;canal=b.dataset.c;$('fecc').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b))};
+ const liste=()=>rpc('admin_echanges',{p_compte:x.id}).then(L=>{if(k!==DLGN)return;L=L||[];
+   $('fecl').innerHTML=L.length?L.map(e=>`<div class="cli ech"><span class="mut">${esc(ecD(e.le))}</span><span class="ecb ${esc(e.canal)}">${esc(ECN[e.canal]||e.canal)}</span><span class="sp"></span><span class="mut">par ${esc(e.par||'—')}</span><span class="ect">${esc(e.texte)}</span>${e.retirable?`<button type="button" class="l sm" data-x="${+e.id}">Retirer</button>`:''}</div>`).join(''):'<p class="mut">Aucun échange noté pour cette boutique.</p>'})
+  .catch(()=>{if(k!==DLGN)return;$('fecf').hidden=true;$('fecl').innerHTML='<p class="mut">L\'historique sera disponible après la mise à jour du serveur.</p>'});
+ $('fecl').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer le retrait';b.classList.add('dg');return}
+  b.disabled=true;try{await rpc('admin_echange_retirer',{p_id:+b.dataset.x});toast('Note retirée.');rlCharger().then(()=>{paintRel();rac()});liste()}catch(er){b.disabled=false;toast(/niveau/.test(er.message)?'Vous ne pouvez plus retirer cette note (24 heures passées).':er.message,true)}};
+ $('fecok').onclick=async()=>{const t=$('fect').value.trim();if(!t){$('fect').focus();return toast('Écrivez ce qui a été dit.',true)}
+  $('fecok').disabled=true;try{await rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:canal,p_texte:t.slice(0,500)});$('fect').value='';toast('✓ Échange noté.');liste()}catch(er){toast(er.message,true)}finally{if($('fecok'))$('fecok').disabled=false}};
+ liste()}
+{const f1=fiche;fiche=function(id){f1(id);echFiche(id)}}
+
+
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
