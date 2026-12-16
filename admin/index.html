@@ -160,7 +160,7 @@ button.dg{background:#9B2C1F}button.dg:hover{background:#7E2318}
 .lbl{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0;cursor:pointer;line-height:1.4}.chk input{width:20px;height:20px;flex:none;margin-top:0;accent-color:var(--p)}
 .big{font:700 30px/1.15 var(--serif);letter-spacing:.06em;margin:4px 0}
-.cli{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:6px}.cli .sp{flex:1}
+.cli{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:6px}.cli .sp{flex:1}.cli.gone{opacity:.6}
 .mot{display:flex;flex-direction:column;gap:8px}.mot label{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}.mot input{width:18px;height:18px;accent-color:var(--p)}
 a.waf{display:inline-flex;align-items:center;text-decoration:none;background:#1A8D4B;color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px}a.waf:hover{background:#14713C}
 .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
@@ -829,8 +829,7 @@ function fiche(id){const x=C.find(c=>c.id===id);if(!x)return;const s=stDe(x),dj=
    catch(er){$('fsok').disabled=false;toast(/niveau/.test(er.message)?'Seul le chef d\'agence peut changer un statut.':er.message,true)}}});
  const t8=String(x.tel||'').slice(-8);
  rpc('admin_catalogues',{p_statut:null,p_q:x.tel}).then(R=>{if(k!==DLGN)return;const L=(R||[]).filter(c=>!t8||String(c.tel||'').endsWith(t8));
-  $('fca').innerHTML=L.length?L.map(c=>{const att=(c.statut==='a_payer'||c.statut==='declare')&&c.prix>0;return`<div class="cli"><b>${esc(c.serie||'')}</b><span>${esc(c.titre||'')}</span><span class="cst ${esc(c.statut)}">${esc(CST[c.statut]||c.statut)}</span>${att?`<span class="mut">${fmF(c.prix)}</span>`:''}<span class="sp"></span>${NIV>=3&&att?`<button type="button" data-s="${esc(c.serie)}" class="fpy${c.statut==='declare'?'':' l'}">${c.statut==='declare'?'Confirmer le paiement':'Enregistrer un paiement'}</button>`:''}</div>`}).join(''):'<p class="mut">Aucun catalogue.</p>';
-  $('mdc').querySelectorAll('.fpy').forEach(b=>b.onclick=()=>{const c=L.find(z=>z.serie===b.dataset.s);if(c)payer(c,()=>fiche(x.id))})}).catch(e=>{if(k===DLGN)$('fca').innerHTML='<p class="mut">'+esc(e.message)+'</p>'});
+  ficheCats(x,L)}).catch(e=>{if(k===DLGN)$('fca').innerHTML='<p class="mut">'+esc(e.message)+'</p>'});
  if(NIV>=2){debForm($('fdb'),x.tel);rpc('admin_statuts_hist',{p_compte:x.id}).then(H=>{if(k!==DLGN)return;H=H||[];const fh=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
   $('fhi').innerHTML=H.length?H.map(h=>`<div class="cli"><span class="mut">${esc(fh(h.le))}</span><span class="stb ${esc(h.ancien)}">${esc(STL[h.ancien]||h.ancien)}</span> › <span class="stb ${esc(h.nouveau)}">${esc(STL[h.nouveau]||h.nouveau)}</span><span>${esc(h.motif||'')}</span><span class="sp"></span><span class="mut">par ${esc(h.par||'')}</span></div>`).join(''):'<p class="mut">Aucun changement de statut.</p>'}).catch(()=>{if(k===DLGN)$('fhi').innerHTML='<p class="mut">Historique indisponible.</p>'})}}
 /* code de déblocage : case à cocher, puis code affiché en grand avec envoi WhatsApp au numéro de la boutique seulement */
@@ -863,6 +862,68 @@ function refuser(x,apres){dlg('Refuser le paiement de '+x.serie,`<p class="note"
  document.querySelectorAll('.cok').forEach(b=>b.onclick=()=>{const x=CP[+b.dataset.i];if(x)payer(x)});document.querySelectorAll('.cno').forEach(b=>b.onclick=()=>{const x=CP[+b.dataset.i];if(x)refuser(x)});
  if(NIV>=3)$('cab').querySelectorAll('tr').forEach((r,i)=>{const x=CA[i];if(!x||!r.cells[7]||!(x.statut==='a_payer'||x.statut==='declare')||!(x.prix>0))return;const b=document.createElement('button');b.type='button';b.className='ouv';b.style.marginTop='6px';b.textContent=x.statut==='declare'?'Confirmer':'Enregistrer un paiement';b.onclick=()=>payer(x);r.cells[7].appendChild(document.createElement('br'));r.cells[7].appendChild(b)});
  rac()}}
+/* 1.39b (Paul, 16 déc.) : gérer les catalogues d'une boutique (chef d'agence) : supprimer, prolonger, mettre en pause, offrir */
+const CERR={deja_supprime:'Ce catalogue est déjà supprimé.',paiement_en_attente:'Un paiement attend votre décision pour ce catalogue : confirmez-le ou refusez-le d\'abord.',supprime:'Ce catalogue est supprimé : il ne se modifie plus.',jours:'Choisissez entre 1 et 90 jours.',montant:'Le montant doit être entre 500 F et 100 000 F.',compte:'Boutique introuvable.',catalogue:'Catalogue introuvable.',niveau:'Seul le chef d\'agence gère les catalogues.'};
+function cErr(e){const m=String(e&&e.message||e||'');const k=Object.keys(CERR).find(z=>m.includes(z));if(k)return CERR[k];return/admin_catalogue_|admin_offr|does not exist|Could not find|PGRST202/i.test(m)?'Pas encore disponible : le serveur doit d\'abord être mis à jour.':m}
+const cSup=c=>!!c.supprime_le||c.validite==='supprime';
+function cVie(c){if(cSup(c))return['refuse','Supprimé'];if(c.bloque)return['declare','En pause'];if(c.validite==='verrouille')return['declare','Verrouillé'];if(c.validite==='valable'&&c.fin)return['paye','Valable jusqu\'au '+new Date(c.fin).toLocaleDateString('fr-FR')];return['','']}
+function cRendu(apres){cats();if(apres)apres();else fermer()}
+function catGerer(c,apres){const v=cVie(c),sup=cSup(c),dec=c.statut==='declare',paye=Math.max(0,(c.montant_paye||0)-(c.offert||0)),bq=c.boutique||telA(c.tel)||'cette boutique';
+ dlg('Gérer le catalogue '+c.serie,`<dl class="kv"><dt>Boutique</dt><dd>${esc(c.boutique||'—')} · ${esc(telA(c.tel))}</dd><dt>Titre</dt><dd>${esc(c.titre||'—')}</dd><dt>Pages d'articles</dt><dd>${nf(c.pages||0)}</dd><dt>Formule</dt><dd>${esc(CST[c.statut]||c.statut)}${c.gratuit?' · son catalogue gratuit':''}${paye?' · payé '+fmF(paye):''}${c.offert?' · offert '+fmF(c.offert):''}</dd><dt>État</dt><dd>${v[1]?`<span class="cst ${v[0]}">${esc(v[1])}</span>`:'—'}</dd><dt>Créé le</dt><dd>${c.cree_le?new Date(c.cree_le).toLocaleDateString('fr-FR'):'—'}</dd></dl>
+ ${/^[a-z0-9]{12}$/.test(c.id||'')&&!sup?`<p class="note"><a href="https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/${esc(c.id)}" target="_blank" rel="noopener">Feuilleter ce catalogue</a></p>`:''}
+ ${sup?'<p class="note">Ce catalogue est supprimé. Sa ligne reste ici pour les comptes.</p>':dec?`<p class="warn">Un paiement attend votre décision. Confirmez-le ou refusez-le avant de modifier ou de supprimer ce catalogue.</p><div class="row2"><button type="button" id="gpy">Voir le paiement</button></div>`:`
+ <div class="fs"><h3>Modifier</h3>
+  <p class="note" style="margin:0">Prolonger : les clientes peuvent l'ouvrir plus longtemps.</p>
+  <div class="row2"><select id="gj" aria-label="Nombre de jours"><option value="7">7 jours</option><option value="15">15 jours</option><option value="30" selected>30 jours</option></select><button type="button" class="l" id="gjo">Prolonger</button></div>
+  <p class="note" style="margin:10px 0 0">${c.bloque?'Ce catalogue est en pause : les clientes ne peuvent pas l\'ouvrir.':'Mettre en pause : les clientes ne peuvent plus l\'ouvrir ni commander. Rien n\'est effacé.'}</p>
+  <div class="row2"><button type="button" class="l" id="gpa">${c.bloque?'Remettre en ligne':'Mettre en pause'}</button></div></div>
+ <div class="fs"><h3>Supprimer</h3>
+  <p class="note" style="margin:0">Le catalogue disparaît pour les clientes et dans l'appli du vendeur, et ses pages en ligne sont effacées. On ne peut pas revenir en arrière.</p>
+  ${c.gratuit?`<label class="chk"><input type="checkbox" id="ggr" checked> <span>Rendre le catalogue gratuit à ${esc(bq)} : elle pourra en créer un nouveau gratuit (1 à 3 pages).</span></label>`:''}
+  ${paye>=500?`<label class="chk"><input type="checkbox" id="gof" checked> <span>Lui offrir les <b>${fmF(paye)}</b> déjà payés : ils seront déduits de son prochain catalogue payant.</span></label>`:''}
+  <label class="lbl" for="gmo">Motif (facultatif)</label><input id="gmo" maxlength="120" placeholder="Ex. catalogue d'un seul article, elle en refait un">
+  <label class="chk"><input type="checkbox" id="gok"> <span>Je supprime ${esc(c.serie)} de ${esc(bq)}.</span></label>
+  <p class="warn" id="ge"></p>
+  <div class="row2"><button type="button" class="dg" id="gsu" disabled>Supprimer le catalogue</button><button type="button" class="l" id="gx">Annuler</button></div></div>`}`);
+ if(sup)return;
+ if(dec){$('gpy').onclick=()=>payer(c,apres);return}
+ const er=m=>{$('ge').textContent=m;toast(m,true)};
+ $('gx').onclick=apres?apres:fermer;$('gok').onchange=()=>$('gsu').disabled=!$('gok').checked;
+ $('gjo').onclick=async()=>{const j=+$('gj').value;$('gjo').disabled=true;try{const r=await rpc('admin_catalogue_modifier',{p_serie:c.serie,p_jours:j,p_bloque:null});toast('✓ '+c.serie+' prolongé de '+j+' jours'+(r&&r.fin?', jusqu\'au '+new Date(r.fin).toLocaleDateString('fr-FR'):'')+'.');cRendu(apres)}catch(e){$('gjo').disabled=false;er(cErr(e))}};
+ $('gpa').onclick=async()=>{const b=!c.bloque;$('gpa').disabled=true;try{await rpc('admin_catalogue_modifier',{p_serie:c.serie,p_jours:0,p_bloque:b});toast(b?'✓ '+c.serie+' est en pause.':'✓ '+c.serie+' est de nouveau en ligne.');cRendu(apres)}catch(e){$('gpa').disabled=false;er(cErr(e))}};
+ $('gsu').onclick=async()=>{if(!$('gok').checked)return;$('gsu').disabled=true;const gr=!!($('ggr')&&$('ggr').checked),of=!!($('gof')&&$('gof').checked);
+  try{const r=await rpc('admin_catalogue_supprimer',{p_serie:c.serie,p_motif:$('gmo').value.trim().slice(0,120)||null,p_rendre_gratuit:gr,p_offrir:of})||{};
+   toast('✓ '+c.serie+' est supprimé.'+(r.gratuit_rendu?' Elle peut refaire un catalogue gratuit.':'')+(r.offert?' '+fmF(r.offert)+' offerts sur son prochain catalogue.':''));cRendu(apres)}
+  catch(e){$('gsu').disabled=false;er(cErr(e))}}}
+/* « Ajouter » : le catalogue se fait dans l'appli du vendeur (ses photos) ; le back office lui offre un montant */
+function offrirDlg(compte,bq,apres){let pv=0;const T=(CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]]).map(r=>{const de=pv+1;pv=r[0];return{de,a:r[0],p:r[1]}}).filter(t=>t.p>0);
+ dlg('Offrir un catalogue à '+(bq||'cette boutique'),`<p class="note" style="margin:0 0 10px">Le catalogue se fait dans l'appli du vendeur, avec ses photos : le back office ne peut pas le créer à sa place. Vous lui offrez un montant, déduit tout seul de son prochain catalogue payant. Son catalogue gratuit n'y touche pas.</p>
+ <div class="mot">${T.map((t,i)=>`<label><input type="radio" name="ofm" value="${t.p}"${i?'':' checked'}> <b>${fmF(t.p)}</b> · un catalogue de ${t.de} à ${t.a} pages</label>`).join('')}<label><input type="radio" name="ofm" value=""> Autre montant</label></div>
+ <input id="ofa" inputmode="numeric" placeholder="Montant en F CFA" style="margin-top:8px" hidden>
+ <label class="lbl" for="ofo">Motif (facultatif)</label><input id="ofo" maxlength="120" placeholder="Ex. geste commercial, catalogue refait">
+ <p class="warn" id="ofe"></p><div class="row2"><button type="button" id="ofg">Offrir</button><button type="button" class="l" id="ofx">Annuler</button></div>`);
+ $('mdc').querySelectorAll('input[name=ofm]').forEach(r=>r.onchange=()=>{const o=$('mdc').querySelector('input[name=ofm]:checked').value==='';$('ofa').hidden=!o;if(o)$('ofa').focus()});
+ $('ofx').onclick=apres?apres:fermer;
+ $('ofg').onclick=async()=>{const v=$('mdc').querySelector('input[name=ofm]:checked').value||$('ofa').value,n=parseInt(String(v).replace(/\D/g,''),10);
+  if(!(n>=500&&n<=100000))return $('ofe').textContent=CERR.montant;$('ofg').disabled=true;
+  try{await rpc('admin_offrir',{p_compte:compte,p_montant:n,p_motif:$('ofo').value.trim().slice(0,120)||null});toast('✓ '+fmF(n)+' offerts à '+(bq||'la boutique')+' sur son prochain catalogue.');cRendu(apres)}
+  catch(e){$('ofg').disabled=false;$('ofe').textContent=cErr(e)}}}
+/* fiche client : catalogues avec « Gérer », puis « Offrir un catalogue » et les montants offerts */
+function ficheCats(x,L){const el=$('fca');if(!el)return;const k=DLGN;
+ el.innerHTML=(L.length?L.map(c=>{const att=(c.statut==='a_payer'||c.statut==='declare')&&c.prix>0,v=cVie(c),sup=cSup(c);return`<div class="cli${sup?' gone':''}"><b>${esc(c.serie||'')}</b><span>${esc(c.titre||'')}</span><span class="cst ${esc(c.statut)}">${esc(CST[c.statut]||c.statut)}</span>${att?`<span class="mut">${fmF(c.prix)}</span>`:''}${v[1]?`<span class="cst ${v[0]}">${esc(v[1])}</span>`:''}<span class="sp"></span>${NIV>=3&&att?`<button type="button" data-s="${esc(c.serie)}" class="fpy${c.statut==='declare'?'':' l'}">${c.statut==='declare'?'Confirmer le paiement':'Enregistrer un paiement'}</button>`:''}${NIV>=3&&!sup?`<button type="button" data-s="${esc(c.serie)}" class="l fgr">Gérer</button>`:''}</div>`}).join(''):'<p class="mut">Aucun catalogue.</p>')
+  +(NIV>=3?`<div class="row2" style="margin-top:8px"><button type="button" class="l" id="fof">Offrir un catalogue</button></div><div id="fofl"></div>`:'');
+ const re=()=>fiche(x.id);
+ $('mdc').querySelectorAll('.fpy').forEach(b=>b.onclick=()=>{const c=L.find(z=>z.serie===b.dataset.s);if(c)payer(c,re)});
+ $('mdc').querySelectorAll('.fgr').forEach(b=>b.onclick=()=>{const c=L.find(z=>z.serie===b.dataset.s);if(c)catGerer(c,re)});
+ if(NIV<3)return;$('fof').onclick=()=>offrirDlg(x.id,x.boutique,re);
+ rpc('admin_offres',{p_compte:x.id}).then(O=>{if(k!==DLGN||!$('fofl'))return;O=(O||[]).filter(o=>!o.annule_le);if(!O.length)return;
+  $('fofl').innerHTML=O.map(o=>`<div class="cli"><b>${fmF(o.montant)} offerts</b><span class="mut">${esc(o.motif||'')}</span><span class="sp"></span>${o.utilise_le?`<span class="cst paye">Utilisé sur ${esc(o.utilise_serie||'')}</span>`:`<span class="cst declare">En attente de son prochain catalogue</span><button type="button" class="l foa" data-i="${esc(String(o.id))}">Annuler</button>`}</div>`).join('');
+  $('fofl').querySelectorAll('.foa').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('admin_offre_annuler',{p_id:+b.dataset.i});toast('Montant offert annulé.');re()}catch(e){b.disabled=false;toast(cErr(e),true)}})}).catch(()=>{})}
+/* page Catalogues : « Gérer » sur chaque ligne (chef d'agence), « En pause » affiché */
+{const p1=paintCat;paintCat=function(k){p1(k);if(NIV<3&&!CA.some(x=>x.bloque))return;
+ $('cab').querySelectorAll('tr').forEach((r,i)=>{const x=CA[i];if(!x||!r.cells[8])return;const sup=cSup(x);
+  if(x.bloque&&!sup)r.cells[8].insertAdjacentHTML('afterbegin','<span class="cst declare">En pause</span><br>');
+  if(NIV>=3&&!sup){const b=document.createElement('button');b.type='button';b.className='ouv l';b.style.marginTop='6px';b.textContent='Gérer';b.onclick=()=>catGerer(x);r.cells[8].appendChild(document.createElement('br'));r.cells[8].appendChild(b)}})}}
 /* Tâches : confirmer un paiement et envoyer un code sans changer de page */
 {const t0=tkPaint;tkPaint=function(){t0();
  $('tkl').querySelectorAll('.tkp').forEach(b=>b.onclick=()=>{const x=tkCP().find(c=>c.serie===b.dataset.s);if(x)payer(x)});
