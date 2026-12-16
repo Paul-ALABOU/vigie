@@ -2337,7 +2337,7 @@ function cpAll(){const b=cpBase(),lm=frmLim(),mx=lm?lm.amax:b.length,all=b.lengt
 function cpPlan(L){if(!L.length)return{pp:0,px:0,trop:false};const d=dspAuto(L,true),star=L.length>4?pdfStar(L).slice(0,d):[],pp=pdfPlan(L,star,d).pp;return{pp,px:catPrix(pp),trop:pp>catMax()}}
 function cpCount(){const n=document.getElementById('cp_n'),go=document.getElementById('cp_go'),a=document.getElementById('cp_all');if(!n)return;const b=cpBase(),L=b.filter(p=>CPK.has(p.id)),k=L.length,lm=frmLim();
  if(!lm){const r=cpPlan(L);if(a)a.textContent=k&&k===b.length?'Tout enlever':'Tout choisir';n.innerHTML=k?`<b>${pl(k,'article')} choisi${k>1?'s':''}</b><small>${r.pp} page${r.pp>1?'s':''} d'articles</small>`:`<b>Aucun article choisi</b><small>Touchez les photos</small>`;if(go)go.disabled=!k||r.trop;return}
- if(a)a.textContent=k&&(k===b.length||k>=lm.amax||CP_FULL)?'Tout enlever':b.length<=lm.amax?'Tout choisir':'Remplir pour moi';
+ if(a)a.textContent=k&&(k===b.length||k>=lm.amax||CP_FULL)?'Tout enlever':b.length<=lm.amax&&!cpTrop(b)?'Tout choisir':'Remplir pour moi';
  const e=k?frmEtat(L):null;
  n.innerHTML=`<b>${k} sur ${lm.amax} articles</b><small${e&&!e.ok?' class="cp-ko"':''}>${!k?'Touchez les photos':e.msg}</small>`;
  if(go)go.disabled=!k||!e.ok}
@@ -2575,9 +2575,9 @@ function vCat(){
  catMesIds();const L=catList(),all=D.produits.filter(p=>p.actif&&p.cata!==false),cats=[...new Set(all.map(p=>p.cat))].sort();
  [...CS].forEach(id=>{if(!L.some(p=>p.id===id))CS.delete(id)});
  const noPh=L.filter(p=>!p.photo&&!p.phr).length,ldPh=L.filter(p=>!p.photo&&p.phr).length,hid=D.produits.filter(p=>p.actif&&p.cata===false).length;
- if(!all.length)return head('Mes catalogues','Choisissez vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+`${ezSteps()}<div class="card ez-empty"><span aria-hidden="true">📷</span><p>Votre stock est vide. Ajoutez d'abord vos articles, avec leur photo et leur prix.</p><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`;
+ if(!all.length)return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+`${ezSteps()}<div class="card ez-empty"><span aria-hidden="true">📷</span><p>Votre stock est vide. Ajoutez d'abord vos articles, avec leur photo et leur prix.</p><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`;
  const st=studioCard();
- return head('Mes catalogues','Choisissez vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+
+ return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+
  (!waNum()?`<div class="alert">Indiquez votre numéro WhatsApp dans <a href="#" onclick="event.preventDefault();fVitrine()">Ma vitrine</a> : vos clients pourront commander directement depuis le catalogue.</div>`:'')+
  catHero(all)+catStatsCard()+
  ((P().cats||[]).length?`<p class="hint cat-fige">${si('lock')}<span>Un catalogue garde les articles et les prix du jour où vous l'avez créé. Vos nouveaux articles n'y entrent pas tout seuls : touchez « Créer un catalogue », ou « Modifier » sous un catalogue payant.</span></p>`:'')+
