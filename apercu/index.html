@@ -2046,7 +2046,7 @@ function payFree(){const r=PDFD&&PDFD.re;if(!r)return;const free=catFree(),dsp=d
 let CAT_RF=0;
 async function catRefresh(force){catPurge();const L=(P().cats||[]).filter(k=>k.id).slice(-30);if(!L.length||!catOnline())return;if(!force&&Date.now()-CAT_RF<120000)return;CAT_RF=Date.now();
  try{const r=await sbFn('catalogue',{action:'etat',ids:L.map(k=>k.id).slice(0,30)},await sbTok());let ok=[];
-  L.forEach(k=>{const e=r.etats&&r.etats[k.id];if(e&&!e.err){const was=k.st;catEtat(e);if(was!=='paye'&&e.statut==='paye')ok.push(k.t)}});
+  L.forEach(k=>{const e=r.etats&&r.etats[k.id];if(e&&!e.err){const was=k.st;catEtat(e);if(was!=='paye'&&e.statut==='paye')ok.push(k.t)}else if(e&&e.err==='identifiant'&&k.st){k.vl='supprime';save()}});
   if(ok.length)toast(`Catalogue « ${ok[0]} » débloqué ✓ Ouvrez-le dans « Mon catalogue ».`);catPurge();notifDot();if(view==='catalogue')render()}catch(e){console.warn(e)}}
 
 function bnInd(){const bn=document.getElementById('bnav'),ind=bn&&bn.querySelector('.bn-ind');if(!ind)return;const b=bn.querySelector('button.on'),sv=b&&b.querySelector('svg');
@@ -4601,6 +4601,8 @@ async function etatMaj(){try{if(!CUR||document.hidden)return;
  if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;RDV.n=Math.max(0,Math.floor(+j.rdv||0));RDV.k=RDV.n+':'+today();RDV.h=j.horaires===true;notifDot();
  if(SYN.verifie&&was===false){if(typeof toast==='function')toast('✓ Votre numéro est vérifié par VIGIE');if(view==='params')render()}}catch(e){}}
 setTimeout(etatMaj,6000);setInterval(etatMaj,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)etatMaj()});
+/* 1.40.1 (Paul) : un catalogue supprimé (par l'équipe ou arrivé au bout) disparaît du compte du vendeur dès l'ouverture de l'appli */
+const catVoir=()=>{try{if(!CUR||!CUR.cloud||typeof P!=='function'||!P()||document.hidden)return;const n0=(P().cats||[]).length;catRefresh(true).then(()=>{try{if(P()&&(P().cats||[]).length!==n0&&view==='dash'&&!document.querySelector('#ov.on'))render()}catch(_){}}).catch(()=>{})}catch(e){}};setTimeout(catVoir,9000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(catVoir,1500)});
 async function rdvCharger(){if(!CUR){RDV.err='co';return rdvPaint()}
  try{const t=await sbTok(true),[a,b]=await Promise.all([sbFn('compte',{action:'rdv_liste'},t),sbFn('compte',{action:'horaires'},t)]);
   RDV.l=Array.isArray(a.liste)?a.liste:[];RDV.j=b&&b.jours&&typeof b.jours==='object'&&!Array.isArray(b.jours)?b.jours:{};RDV.srv=!!(b&&b.rdv);
