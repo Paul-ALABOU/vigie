@@ -753,7 +753,7 @@ $('vws').onclick=async()=>{const t=telN($('vw').value);if(!t)return alert('Numé
 
 /* 1.42 (Paul, 16 déc.) : la liste de tous les catalogues créés, avec la boutique qui a créé chacun */
 let CL=[];
-async function liste(){try{CL=await rpc('admin_catalogues',{p_statut:null,p_q:''})||[];paintListe()}catch(e){$('lsbd').innerHTML='<tr><td colspan="4" class="mut">'+esc(e.message||String(e))+'</td></tr>'}}
+async function liste(){try{CL=(await rpc('admin_catalogues',{p_statut:null,p_q:''})||[]).slice().sort((a,b)=>String(b.cree_le||'').localeCompare(String(a.cree_le||'')));paintListe()}catch(e){$('lsbd').innerHTML='<tr><td colspan="4" class="mut">'+esc(e.message||String(e))+'</td></tr>'}}
 function paintListe(){const sb=$('lsb'),cur=sb.value,bt={};CL.forEach(x=>{const k=x.client||x.tel||'';if(!bt[k])bt[k]={k,n:x.boutique||'',c:x.client||'',t:x.tel||'',nb:0};bt[k].nb++});
  const BL=Object.values(bt).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
  sb.innerHTML='<option value="">Toutes les boutiques ('+BL.length+')</option>'+BL.map(b=>`<option value="${esc(b.k)}">${esc(b.n||telA(b.t))}${b.c?' · '+esc(b.c):''} (${b.nb})</option>`).join('');if(BL.some(b=>b.k===cur))sb.value=cur;
