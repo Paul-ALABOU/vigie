@@ -69,7 +69,7 @@
      "fichier": "rubrique-4-regler-son-compte.mp4",
      "titre": "Régler son compte",
      "duree": 44,
-     "poids": 1577545
+     "poids": 1579095
     }
    ],
    "fiches": []
@@ -84,7 +84,7 @@
      "fichier": "rubrique-5-enregistrer-ses-produits.mp4",
      "titre": "Enregistrer ses produits",
      "duree": 27,
-     "poids": 879133
+     "poids": 896153
     }
    ],
    "fiches": []
@@ -98,12 +98,11 @@
     {
      "fichier": "rubrique-6-creer-son-catalogue.mp4",
      "titre": "Créer son catalogue",
-     "duree": 36,
-     "poids": 1150452
+     "duree": 48,
+     "poids": 1608442
     }
    ],
-   "fiches": [],
-   "note": "Cette vidéo montre la création d'avant la version 1.40 : aujourd'hui, l'appli fait d'abord choisir la formule (le gratuit en premier), puis les articles."
+   "fiches": []
   },
   {
    "n": 7,
@@ -130,7 +129,7 @@
      "fichier": "rubrique-8-recevoir-ses-commandes.mp4",
      "titre": "Recevoir ses commandes",
      "duree": 79,
-     "poids": 2665994
+     "poids": 2669659
     }
    ],
    "fiches": []
@@ -171,11 +170,10 @@
    {
     "fichier": "tutoriel-complet-vigie-business.mp4",
     "titre": "VIGIE Business, pas à pas",
-    "duree": 293,
-    "poids": 9893802
+    "duree": 306,
+    "poids": 10391865
    }
   ],
-  "fiches": [],
-  "note": "Comme la rubrique 6, la partie catalogue montre la création d'avant la version 1.40."
+  "fiches": []
  }
 }
