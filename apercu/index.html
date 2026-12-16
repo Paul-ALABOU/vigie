@@ -2967,7 +2967,7 @@ function fCatPick(ed,keep){CPE=ed&&ed.px?ed:null;FRM_KEEP=keep?1:0;if(!keep){FRM
  <div class="frc-g" role="radiogroup" aria-label="Choisissez votre formule" id="frm_g">${O.map(o=>frmCarte(o,o.i===FRM_I,'frmTap')).join('')}</div>
  <p class="hint frm-h">${si('lock')} Une seule formule par catalogue ; elle ne change plus une fois le catalogue créé.${PLAY?'':' Le paiement se fait par Wave, après la création.'}</p>
  <div class="cp-bar"><span class="cp-n" id="frm_n" aria-live="polite"></span><button type="button" class="btn l" onclick="closeM()">Annuler</button><button type="button" class="btn" id="frm_go" onclick="frmSuivant()">Suivant</button></div></div>`);frmBar()}
-function frmTap(i){FRM_I=i;const g=document.getElementById('frm_g');if(g)g.innerHTML=frmCartes().map(o=>frmCarte(o,o.i===FRM_I,'frmTap')).join('');frmBar()}
+function frmTap(i){if(FRM_I!==i)CP_FULL=0;FRM_I=i;const g=document.getElementById('frm_g');if(g)g.innerHTML=frmCartes().map(o=>frmCarte(o,o.i===FRM_I,'frmTap')).join('');frmBar()}
 function frmBar(){const n=document.getElementById('frm_n'),go=document.getElementById('frm_go'),lm=frmLim();if(n)n.innerHTML=lm?`<b>${frmNom(lm)}</b><small>${lm.ar} · ${lm.px?num(lm.px)+' F':'gratuit'}</small>`:'<b>Aucune formule choisie</b><small>Touchez une formule</small>';if(go)go.disabled=!lm}
 function frmSuivant(){if(!frmLim())return toast('Touchez une formule');closeM();cpArticles(CPE,FRM_KEEP||!!CPK)}
 function frmBan(){const lm=frmLim();return lm?`<div class="frm-ban">${si('book')}<span><b>${frmNom(lm)}</b> · ${lm.ar} · ${lm.px?num(lm.px)+' F':'gratuit'}</span><a href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">Changer</a></div>`:''}
