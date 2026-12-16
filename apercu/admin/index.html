@@ -35,6 +35,10 @@ button.sm{padding:9px 12px;font-size:13.5px}
 #parc{margin-bottom:16px}.parc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.pe .pl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}.pe .pl b{font:700 20px var(--serif)}.pe .pb{height:10px;background:#F0EDE4;border-radius:99px;overflow:hidden;margin:6px 0 4px}.pe .pb i{display:block;height:100%;background:var(--p);border-radius:99px}.pe small{font-size:12.5px}
 @media(max-width:1080px){.parc{grid-template-columns:1fr}}
 @media(max-width:860px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.agws{grid-template-columns:1fr}.rlr{flex-direction:column;align-items:stretch}.rla{justify-content:flex-start}}
+/* 1.45 : historique des échanges */
+#fect{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin:2px 0 8px;resize:vertical}
+.ech .ect{flex-basis:100%;white-space:pre-wrap;line-height:1.45}
+.ecb{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#F0EDE4;color:var(--onyx)}.ecb.whatsapp{background:#E3F1EA;color:#0E4D3C}.ecb.appel{background:#E6EEF7;color:#24466E}.ecb.visite{background:#F3EEDF;color:#7A5F2B}
 </style>
 <style>
 :root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
@@ -429,7 +433,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <section class="pg" data-pg="relances">
   <div class="card sec">
    <h2>Relances <span class="mut" id="rln" style="font:500 14px var(--serif)"></span></h2>
-   <p class="note" style="margin:0 0 10px">Les boutiques à recontacter, groupe par groupe, avec un message déjà écrit. « WhatsApp » ouvre la conversation avec ce message : relisez-le, puis envoyez-le vous-même. Touchez ensuite « Relancée ✓ » : la marque reste 60 jours, <b>sur cet appareil seulement</b> (vos collègues ne la voient pas).</p>
+   <p class="note" style="margin:0 0 10px">Les boutiques à recontacter, groupe par groupe, avec un message déjà écrit. « WhatsApp » ouvre la conversation avec ce message : relisez-le, puis envoyez-le vous-même. Touchez ensuite « Relancée ✓ ». <span id="rlnote">La marque reste 60 jours.</span></p>
    <div class="tkt" id="rlf"></div>
    <p class="mut" id="rld" style="margin:0 0 10px"></p>
    <div id="rll"></div>
@@ -1160,7 +1164,7 @@ function paintRel(){if(!$('rll'))return;const R=rlListe(),M=rlMarques(),n={};Obj
  $('rlf').querySelectorAll('button').forEach(b=>b.onclick=()=>{RLF=b.dataset.k;RLN=15;paintRel()});
  const L=R.filter(x=>x.t===RLF).sort((a,b)=>(!!M[a.k])-(!!M[b.k])||a.o-b.o);$('rld').textContent=RLT[RLF][1];
  const tot=Object.values(n).reduce((s,v)=>s+v,0);$('rln').textContent='· '+nf(tot)+' à relancer';const bd=$('rbadge');if(bd){bd.textContent=tot;bd.hidden=!tot}
- const it=x=>{const m=M[x.k],w=waL(x.tel,x.m);return`<div class="rlr${m?' fait':''}"><div class="rlt"><b>${esc(x.b||'Boutique')}</b> <span class="mut">${esc(telA(x.tel))}</span><br><span>${esc(x.q)}</span>${m?`<br><span class="ok">Relancée ${esc(rel(m))}</span>`:''}</div><div class="rla">${w?`<a class="rbt" href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button type="button" class="l sm" data-v="${esc(x.k)}">Voir le message</button>${x.id?`<button type="button" class="l sm" data-f="${esc(x.id)}">Fiche</button>`:''}<button type="button" class="l sm" data-m="${esc(x.k)}">${m?'Annuler':'Relancée ✓'}</button></div></div>`};
+ const it=x=>{const m=M[x.k],w=waL(x.tel,x.m);return`<div class="rlr${m?' fait':''}"><div class="rlt"><b>${esc(x.b||'Boutique')}</b> <span class="mut">${esc(telA(x.tel))}</span><br><span>${esc(x.q)}</span>${m?`<br><span class="ok">Relancée ${esc(rel(m))}${esc(rlPar(x.k))}</span>`:''}</div><div class="rla">${w?`<a class="rbt" href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button type="button" class="l sm" data-v="${esc(x.k)}">Voir le message</button>${x.id?`<button type="button" class="l sm" data-f="${esc(x.id)}">Fiche</button>`:''}${m&&!rlRet(x.k)?'':`<button type="button" class="l sm" data-m="${esc(x.k)}">${m?'Annuler':'Relancée ✓'}</button>`}</div></div>`};
  const vis=L.slice(0,RLN);$('rll').innerHTML=(vis.map(it).join('')||'<p class="mut">Personne à relancer ici pour le moment.</p>')+(L.length>RLN?`<button type="button" class="l" data-plus="1" style="width:100%;margin-top:8px">Voir ${nf(Math.min(15,L.length-RLN))} de plus (${nf(L.length-RLN)} restantes)</button>`:'');
  $('rll').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.plus){RLN+=15;return paintRel()}if(b.dataset.f)return fiche(b.dataset.f);if(b.dataset.m){rlMarquer(b.dataset.m,!M[b.dataset.m]);return paintRel()}
@@ -1178,6 +1182,42 @@ function paintParc(){if(!$('parc'))return;const T=C.filter(k=>stDe(k)!=='inactif
  $('rac').insertAdjacentHTML('beforeend',h)}}
 {const a2=aller;aller=function(p,e){a2(p,e);if(PGC==='argent')paintArgent();if(PGC==='relances')paintRel()}}
 agInit();
+/* 1.45 (16 déc., demande de Paul « RAJOUTE LHISTORIQUE ») : historique des échanges dans la fiche de chaque boutique,
+   partagé par toute l'équipe, et « Relancée ✓ » vue par tous. Fonctions serveur : migration 1.45_historique_echanges.
+   Si le serveur n'a pas encore ces fonctions, les relances restent notées sur l'appareil, comme en 1.44. */
+const ECN={whatsapp:'WhatsApp',appel:'Appel',visite:'Visite',note:'Note'};
+let ECS=null,RLS={};
+async function rlCharger(){try{const L=await rpc('admin_relances_faites',{p_jours:60})||[];const m={};L.forEach(x=>m[x.relance]=x);RLS=m;ECS=true}catch(_){ECS=false}}
+const rlPar=k=>ECS&&RLS[k]&&RLS[k].par?' par '+RLS[k].par:'';
+const rlRet=k=>!ECS||!RLS[k]||!!RLS[k].retirable;
+function rlNote(){const n=$('rlnote');if(n)n.innerHTML=ECS?'La marque reste 60 jours et <b>toute l\'équipe la voit</b>, avec le nom de la personne qui a relancé. Elle s\'ajoute aussi à l\'historique de la fiche.':'La marque reste 60 jours, <b>sur cet appareil seulement</b> (vos collègues ne la voient pas).'}
+{const m0=rlMarques;rlMarques=function(){if(!ECS)return m0();const m={};for(const k in RLS)m[k]=+new Date(RLS[k].le);return m}}
+{const m1=rlMarquer;rlMarquer=function(k,on){if(!ECS)return m1(k,on);const fin=()=>rlCharger().then(()=>{paintRel();rac()});
+ if(on){const x=rlListe().find(r=>r.k===k);if(!x||!x.id){toast('Boutique introuvable : la relance n\'est pas notée.',true);return}
+  RLS[k]={id:0,relance:k,le:new Date().toISOString(),par:'vous',retirable:true};
+  rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:'whatsapp',p_texte:'Relance « '+RLT[x.t][0]+' » : '+x.q,p_relance:k}).then(fin).catch(e=>{delete RLS[k];paintRel();toast(e.message,true)});return}
+ const r=RLS[k];if(!r)return;if(!r.retirable){toast('Seule la personne qui a relancé (dans les 24 heures) ou le chef d\'agence peut annuler.',true);return}
+ delete RLS[k];rpc('admin_echange_retirer',{p_id:r.id}).then(fin).catch(e=>{RLS[k]=r;paintRel();toast(/niveau/.test(e.message)?'Vous ne pouvez plus annuler cette relance.':e.message,true)})}}
+{const r1=paintRel;paintRel=function(){r1();rlNote()}}
+{const p3=paint;paint=function(){p3.apply(this,arguments);rlCharger().then(()=>{paintRel();rac()})}}
+{const a3=aller;aller=function(p,e){a3(p,e);if(PGC==='relances')rlCharger().then(paintRel)}}
+/* fiche : historique des échanges */
+const ecD=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+function echFiche(id){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fec'))return;const k=DLGN;let canal='whatsapp';
+ const box=document.createElement('div');box.className='fs';box.id='fec';
+ box.innerHTML=`<h3>Historique des échanges</h3><p class="note" style="margin:0 0 8px">Notez chaque message, appel ou visite. Toute l'équipe le voit ici : on sait ce qui a été dit, et personne ne recontacte la boutique pour rien.</p><div id="fecf"><div class="tkt" id="fecc">${Object.keys(ECN).map(c=>`<button type="button" data-c="${c}" class="${c===canal?'on':''}">${ECN[c]}</button>`).join('')}</div><textarea id="fect" maxlength="500" placeholder="Ex. A appelé : veut payer son catalogue vendredi"></textarea><div class="row2"><button type="button" id="fecok">Noter l'échange</button></div></div><div id="fecl"><p class="mut">Chargement…</p></div>`;
+ const st=$('mdc').querySelector('.fs');if(st)$('mdc').insertBefore(box,st);else $('mdc').appendChild(box);
+ $('fecc').onclick=e=>{const b=e.target.closest('button');if(!b)return;canal=b.dataset.c;$('fecc').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b))};
+ const liste=()=>rpc('admin_echanges',{p_compte:x.id}).then(L=>{if(k!==DLGN)return;L=L||[];
+   $('fecl').innerHTML=L.length?L.map(e=>`<div class="cli ech"><span class="mut">${esc(ecD(e.le))}</span><span class="ecb ${esc(e.canal)}">${esc(ECN[e.canal]||e.canal)}</span><span class="sp"></span><span class="mut">par ${esc(e.par||'—')}</span><span class="ect">${esc(e.texte)}</span>${e.retirable?`<button type="button" class="l sm" data-x="${+e.id}">Retirer</button>`:''}</div>`).join(''):'<p class="mut">Aucun échange noté pour cette boutique.</p>'})
+  .catch(()=>{if(k!==DLGN)return;$('fecf').hidden=true;$('fecl').innerHTML='<p class="mut">L\'historique sera disponible après la mise à jour du serveur.</p>'});
+ $('fecl').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer le retrait';b.classList.add('dg');return}
+  b.disabled=true;try{await rpc('admin_echange_retirer',{p_id:+b.dataset.x});toast('Note retirée.');rlCharger().then(()=>{paintRel();rac()});liste()}catch(er){b.disabled=false;toast(/niveau/.test(er.message)?'Vous ne pouvez plus retirer cette note (24 heures passées).':er.message,true)}};
+ $('fecok').onclick=async()=>{const t=$('fect').value.trim();if(!t){$('fect').focus();return toast('Écrivez ce qui a été dit.',true)}
+  $('fecok').disabled=true;try{await rpc('admin_echange_ajouter',{p_compte:x.id,p_canal:canal,p_texte:t.slice(0,500)});$('fect').value='';toast('✓ Échange noté.');liste()}catch(er){toast(er.message,true)}finally{if($('fecok'))$('fecok').disabled=false}};
+ liste()}
+{const f1=fiche;fiche=function(id){f1(id);echFiche(id)}}
+
 
 /* ===== APERÇU : données d'exemple ===== */
 (function(){const now=Date.now(),H=36e5,Dd=864e5,r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -1261,7 +1301,22 @@ agInit();
   if(f==='admin_paiement_confirmer'){if(!['declare','a_payer'].includes(x.statut)||x.prix<=0)throw new Error('Ce catalogue n\'attend plus de paiement.');if(a.p_montant!==x.prix)throw new Error('Le montant ne correspond pas au prix du catalogue : rien n\'a été confirmé.');
    x.montant_paye+=x.prix;x.prix=0;x.pages_ok=x.pages;x.statut='paye';x.paye_le=new Date().toISOString();x.paye_par=mb(MOI[DR]).nom;x.motif=null;jn('paiement_confirme',x.serie+' · '+a.p_montant+' F');if(NIV>=2)equipe();return{statut:'paye'}}
   if(f==='admin_paiement_refuser'){const m=String(a.p_motif||'').trim();if(!m)throw new Error('Indiquez un motif.');if(x.statut!=='declare')throw new Error('Ce catalogue n\'attend plus de paiement.');x.statut='refuse';x.motif=m.slice(0,120);jn('paiement_refuse',x.serie+' · '+x.motif);if(NIV>=2)equipe();return{statut:'refuse'}}}
+/* 1.45 aperçu : historique des échanges (rejoue les règles du serveur) */
+ const ECD=[];let ECI=0,ECR=0;const ecA=(c,canal,texte,mid,mn,rl)=>{const m=mb(mid);ECD.push({id:++ECI,compte:c,le:new Date(now-mn*6e4).toISOString(),canal,texte,relance:rl||null,par_id:mid,par:m.nom,par_role:m.role})};
+ ecA('c1','visite',"Passé à la boutique à Adjamé : montré comment ajouter 20 photos d'un coup.",'m2',6*1440);
+ ecA('c1','whatsapp',"Envoyé le lien de la page d'installation, il l'a bien reçu.",'m4',3*1440);
+ ecA('c1','appel','A appelé : veut payer son catalogue de 5 000 F vendredi, après le marché.','m3',26*60);
+ ecA('c0','note','Préfère être appelée le matin, avant 10 h.','m5',2*1440);
+ function ecMock(f,a){if(NIV<1)throw new Error('niveau');const me=mb(MOI[DR]),ret=e=>NIV>=3||(e.par_id===me.id&&Date.now()-new Date(e.le)<864e5);
+  if(f==='admin_echanges')return ECD.filter(e=>e.compte===a.p_compte).sort((x,y)=>String(y.le).localeCompare(String(x.le))).map(e=>Object.assign({},e,{retirable:ret(e)}));
+  if(f==='admin_echange_ajouter'){if(!/^(whatsapp|appel|visite|note)$/.test(a.p_canal))throw new Error('canal');const t=String(a.p_texte||'').trim().slice(0,500);if(!t)throw new Error('texte');const c=C.find(z=>z.id===a.p_compte);if(!c)throw new Error('compte');
+   if(a.p_relance){const d=ECD.find(e=>e.relance===a.p_relance&&Date.now()-new Date(e.le)<60*864e5);if(d)return d.id}
+   ECD.push({id:++ECI,compte:c.id,le:new Date().toISOString(),canal:a.p_canal,texte:t,relance:a.p_relance||null,par_id:me.id,par:me.nom,par_role:me.role});jn(a.p_relance?'relance':'echange_'+a.p_canal,c.boutique);return ECI}
+  if(f==='admin_echange_retirer'){const i=ECD.findIndex(e=>e.id===a.p_id);if(i<0)return false;if(!ret(ECD[i]))throw new Error('niveau');const e=ECD.splice(i,1)[0],c=C.find(z=>z.id===e.compte);jn('echange_retire',(c?c.boutique:'')+' · '+e.texte.slice(0,40));return true}
+  if(f==='admin_relances_faites'){if(!ECR&&typeof rlListe==='function'){const p=rlListe().find(x=>x.t==='apayer'&&x.id);if(p){ECR=1;ECD.push({id:++ECI,compte:p.id,le:new Date(now-2*H).toISOString(),canal:'whatsapp',texte:'Relance « '+RLT[p.t][0]+' » : '+p.q,relance:p.k,par_id:'m4',par:'Ibrahim',par_role:'agent'})}}
+   const m={};ECD.filter(e=>e.relance&&Date.now()-new Date(e.le)<60*864e5).forEach(e=>{if(!m[e.relance]||m[e.relance].le<e.le)m[e.relance]=e});return Object.values(m).map(e=>({id:e.id,relance:e.relance,le:e.le,par:e.par,retirable:ret(e)}))}}
  window.rpc=async function(f,a){a=a||{};
+  if(/^admin_(echanges|echange_ajouter|echange_retirer|relances_faites)$/.test(f))return ecMock(f,a);
   /* 1.38 aperçu : code de déblocage, codes oubliés, historique d'un seul client */
   if(f==='admin_deblocage'){if(NIV<2)throw new Error('niveau');const c=C.find(c=>c.tel===a.p_tel);if(!c)return null;jn('code_deblocage',a.p_tel);if(NIV>=2)equipe();return String(10000000+Math.floor(Math.random()*9e7))}
   if(f==='admin_codes_oublies'){if(NIV<2)throw new Error('niveau');const q=(a.p_q||'').toLowerCase();return[{le:new Date(now-5*H).toISOString(),client:'VG-00004',boutique:'Pharma Plus',tel:'2250788990011',moyen:'deblocage',donnees:true},{le:new Date(now-3*Dd).toISOString(),client:'VG-00002',boutique:'Chez Moussa',tel:'2250505123456',moyen:'secours',donnees:true}].filter(x=>!q||[x.client,x.boutique,x.tel].some(v=>String(v).toLowerCase().includes(q)))}
