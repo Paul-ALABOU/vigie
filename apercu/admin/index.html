@@ -56,7 +56,7 @@ select.vse{width:100%}
 .vv .tools .vsend{margin-top:0}
 .vsl{display:grid;gap:6px;margin-top:10px}
 .vsb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
-.vsb:hover{border-color:var(--em,#0E4D3C)}.vsb small{color:var(--mut);font-size:12.5px}
+.vsb:hover,.vsb:focus-visible{border-color:var(--em,#0E4D3C);background:#F3F7F5;color:inherit}.vsb small{color:var(--mut);font-size:12.5px}
 #fvd .row2{flex-wrap:wrap;gap:8px}
 </style>
 <style>
@@ -382,7 +382,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <section class="pg" data-pg="videos">
   <div class="card sec" id="videos">
    <h2>Vidéos tutoriels <span class="mut" id="vmaj" style="font:500 14px var(--serif)"></span></h2>
-   <p class="note" style="margin:0 0 10px">Les vidéos à montrer ou à envoyer aux clients, rangées par rubrique. Touchez une rubrique pour la regarder, puis « Envoyer par WhatsApp ». Une vidéo ne se charge que si vous appuyez sur lecture.</p>
+   <p class="note" style="margin:0 0 10px">Les vidéos à montrer ou à envoyer aux clients, rangées par rubrique. Touchez une rubrique pour la regarder, puis « Envoyer à une boutique » : la fiche du client s'ouvre avec le message prêt, et l'envoi est noté dans son historique. Une vidéo ne se charge que si vous appuyez sur lecture.</p>
    <div class="tkt" id="vth"></div>
    <div id="vdl"><p class="mut">Chargement des vidéos…</p></div>
   </div>
