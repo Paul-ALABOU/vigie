@@ -3784,7 +3784,7 @@ async function verifEtape(){if(SYN.verifie===true)return;
  const g=id=>document.getElementById(id),tl=CUR&&CUR.cloud&&CUR.cloud.tel?telAff(CUR.cloud.tel):'';
  vfOpen(`<h2 style="margin-bottom:6px">Dernière étape : faites vérifier votre numéro</h2>
  <p class="hint" style="margin-bottom:14px">C'est gratuit. Touchez le bouton vert : WhatsApp s'ouvre avec votre code déjà écrit. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</p>
- <div style="display:flex;flex-direction:column;gap:10px"><a class="btn" id="ve_go" role="button" aria-disabled="true" style="justify-content:center;min-height:54px;font-size:16px;pointer-events:none;opacity:.6">Préparation…</a><button class="btn l" id="ve_x" style="justify-content:center">Plus tard</button></div>
+ <div style="display:flex;flex-direction:column;gap:10px"><a class="btn" id="ve_go" role="button" aria-disabled="true" style="justify-content:center;text-decoration:none;min-height:54px;font-size:16px;pointer-events:none;opacity:.6">Préparation…</a><button class="btn l" id="ve_x" style="justify-content:center">Plus tard</button></div>
  <p class="hint" id="ve_s" style="margin-top:12px;font-size:13px">Ensuite, vos clients voient « ✓ Vérifié par VIGIE » sur vos catalogues.</p>`);
  const plusTard=()=>{vfClose();toast('Vous pourrez le faire plus tard dans Paramètres')};
  g('ve_x').onclick=plusTard;
