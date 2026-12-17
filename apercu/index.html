@@ -2891,8 +2891,8 @@ function lgcOpen(img){lgcClose();
 function lgcClose(){const d=document.getElementById('lgc');if(d)d.remove();LGC=null}
 function lgcDims(){const L=LGC,r=L.rot%2;return{w:r?L.img.naturalHeight:L.img.naturalWidth,h:r?L.img.naturalWidth:L.img.naturalHeight}}
 /* échelle relative au cadre (1 = le cadre fait 1) : min = image entière, couvre = cadre rempli, max = 4 x couvre */
-function lgcLim(){const{w,h}=lgcDims(),m=Math.max(w,h),n=Math.min(w,h);return{min:1/m,cov:1/n,max:4/n}}
-function lgcReset(cover){const l=lgcLim();LGC.s=cover?l.cov:l.min;LGC.cx=0;LGC.cy=0;lgcDraw()}
+function lgcLim(){const{w,h}=lgcDims(),n=Math.min(w,h),fit=1.04/Math.hypot(w,h);return{min:fit*.8,fit,cov:1/n,max:4/n}}
+function lgcReset(cover){const l=lgcLim();LGC.s=cover?l.cov:l.fit;LGC.cx=0;LGC.cy=0;lgcDraw()}
 function lgcFit(){lgcReset(false)}
 function lgcRot(){LGC.rot=(LGC.rot+1)%4;const l=lgcLim();LGC.s=Math.min(l.max,Math.max(l.min,LGC.s));lgcDraw()}
 function lgcClamp(){const L=LGC,{w,h}=lgcDims(),iw=w*L.s,ih=h*L.s;
