@@ -429,6 +429,8 @@ details.more[open] summary{margin-bottom:10px}
 @keyframes fbS{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 .bk-b:disabled{opacity:.3;cursor:default}
 .fb-snd{all:unset;cursor:pointer;margin-left:6px;font-size:15px}
+.fb-zm{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:7px 14px 7px 11px;border-radius:99px;border:1.5px solid var(--line,#D9D4C7);background:#fff;color:#121614;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;vertical-align:middle}
+.fb-zm svg{width:17px;height:17px;flex:none}
 .fb-act{flex-wrap:wrap}
 .vd-wrap{display:flex;justify-content:center;margin-bottom:12px}
 .vd-wrap canvas,.vd-wrap video{max-height:58vh;max-width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px -12px rgba(30,27,58,.4);background:#000}
@@ -2533,17 +2535,17 @@ function catBadges(p){const s=stock(p),b=[];
    La plus-value est le catalogue : il passe en tête, chaque article est présenté comme dans
    le catalogue envoyé (aplat de la couleur du produit, carte blanche, nom en capitales, « + »). */
 /* 1.33 : zoom sur la photo d'un article. Téléphone : pincer, double-toucher, glisser. Ordinateur : molette, double-clic, boutons + et −. */
-const VZ=(()=>{let ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX=0,tapY=0,dX=0,dY=0,moved=false,lastT='';
+const VZ=(()=>{let onC=null,ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX=0,tapY=0,dX=0,dY=0,moved=false,lastT='';
  const stg=()=>ov.querySelector('.vz-st');
  function lim(){const r=stg().getBoundingClientRect(),w=el.offsetWidth*s,h=el.offsetHeight*s,mx=Math.max(0,(w-r.width)/2+24),my=Math.max(0,(h-r.height)/2+24);if(s<=1){tx=0;ty=0;return}tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))}
  function ap(){if(s<1.01)s=1;lim();el.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;ov.classList.toggle('z',s>1);const o=ov.querySelector('.vz-o');if(o)o.textContent=Math.round(s*100)+' %'}
  function mid(){const r=stg().getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
  function at(ns,cx,cy){ns=Math.max(1,Math.min(6,ns));const[mx,my]=mid(),px=cx-mx,py=cy-my;tx=px-(px-tx)*ns/s;ty=py-(py-ty)*ns/s;s=ns;ap()}
  function key(e){if(!ov)return;if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='+'||e.key==='=')at(s*1.5,...mid());else if(e.key==='-')at(s/1.5,...mid())}
- function close(){if(!ov)return;ov.remove();ov=null;document.removeEventListener('keydown',key,true);document.body.style.overflow=''}
- function open(media,title,sub){close();el=media;s=1;tx=0;ty=0;P.clear();pin=null;
+ function close(){if(!ov)return;ov.remove();ov=null;const cb=onC;onC=null;if(cb)try{cb()}catch(_){};document.removeEventListener('keydown',key,true);document.body.style.overflow=''}
+ function open(media,title,sub,opt){close();el=media;onC=opt&&opt.onClose||null;s=1;tx=0;ty=0;P.clear();pin=null;
   ov=document.createElement('div');ov.className='vz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Photo agrandie');
-  ov.innerHTML='<div class="vz-st"></div><div class="vz-top"><span class="vz-t"><b></b><small></small></span><button class="vz-x" type="button" aria-label="Fermer">×</button></div><div class="vz-bar"><button class="vz-mo" type="button" aria-label="Dézoomer">−</button><span class="vz-o">100 %</span><button class="vz-pl" type="button" aria-label="Zoomer">+</button></div><p class="vz-h">Pincez ou touchez deux fois pour zoomer · sur ordinateur : molette ou double-clic</p>';
+  ov.innerHTML='<div class="vz-st"></div><div class="vz-top"><span class="vz-t"><b></b><small></small></span><button class="vz-x" type="button" aria-label="Fermer">×</button></div><div class="vz-bar"><button class="vz-mo" type="button" aria-label="Dézoomer">−</button><span class="vz-o">100 %</span><button class="vz-pl" type="button" aria-label="Zoomer">+</button></div><p class="vz-h">Écartez deux doigts pour zoomer, rapprochez-les pour dézoomer, ou touchez + et −</p>';
   ov.querySelector('.vz-t b').textContent=title||'';ov.querySelector('.vz-t small').textContent=sub||'';
   el.classList.add('vz-img');el.draggable=false;const st=stg();st.appendChild(el);document.body.appendChild(ov);document.body.style.overflow='hidden';
   ov.querySelector('.vz-x').onclick=close;ov.querySelector('.vz-pl').onclick=()=>at(s*1.5,...mid());ov.querySelector('.vz-mo').onclick=()=>at(s/1.5,...mid());
@@ -2559,8 +2561,8 @@ const VZ=(()=>{let ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX
    if(e.type==='pointerup'&&e.pointerType==='touch'&&!moved){const now=Date.now();if(now-tap<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<40){tap=0;at(s>1?1:2.5,e.clientX,e.clientY)}else{tap=now;tapX=e.clientX;tapY=e.clientY}}
    else if(e.type==='pointerup'&&!moved&&s===1&&e.target===st&&e.pointerType!=='touch')close()};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
-  setTimeout(()=>{try{ov.querySelector('.vz-x').focus()}catch(_){}},30);return ov}
- return{open,close,_st:()=>({s,tx,ty})}})();
+  setTimeout(()=>{try{ov.querySelector('.vz-x').focus()}catch(_){}},30);/* 1.44 : ouvert par un pincement sur la page : on arrive déjà agrandi, à l'endroit pincé */if(opt&&opt.z){const me=el,go=()=>{if(!ov||el!==me)return;const r=me.getBoundingClientRect();if(!r.width)return;at(opt.z.s||2.2,r.left+(opt.z.rx??.5)*r.width,r.top+(opt.z.ry??.5)*r.height)};if(me.tagName==='IMG'&&!me.complete)me.addEventListener('load',()=>requestAnimationFrame(go),{once:true});else requestAnimationFrame(()=>requestAnimationFrame(go))}return ov}
+ return{open,close,isOpen:()=>!!ov,_st:()=>({s,tx,ty})}})();
 function catCard(p){const sel=CS.has(p.id),b=catBadges(p);
  return`<div class="cat-card${sel?' on':''}${p.photo?'':p.phr?' phld':' noph'}" role="checkbox" aria-checked="${sel}" aria-label="${esc(p.nom)}" tabindex="0" data-id="${p.id}" onclick="catTog('${p.id}',this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();catTog('${p.id}',this)}">
  <div class="cat-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy" onload="catTile(this)" onerror="catPhErr(this)">`:p.phr?`<span class="cat-ld">${si('cloud')}<small>Photo pas encore arrivée</small></span>`:`<span class="cat-ini">${esc(p.nom.trim().charAt(0).toUpperCase())}</span><button class="cat-addph" onclick="event.stopPropagation();fProd('${p.id}')">+ Photo</button>`}
@@ -3282,17 +3284,22 @@ function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFix
  <div class="fb-book" id="fb_book"><div class="fb-p fb-pl"><img id="fb_L" alt=""></div><div class="fb-p fb-pr"><img id="fb_R" alt=""></div>
  <div class="fb-leaf" id="fb_leaf"><div class="fb-f"><img alt=""><i></i></div><div class="fb-bk"><img alt=""><i></i></div></div><div class="fb-spine"></div></div>
  <button class="bk-b" id="fb_next" aria-label="Page suivante" onclick="fbTurn(1)">›</button></div>
- <div class="bk-n"><span id="bk_n"></span> <button class="fb-snd" onclick="FB.snd=!FB.snd;this.innerHTML=si(FB.snd?'speaker':'mute')" aria-label="Son du livre">${si(FB.snd?'speaker':'mute')}</button></div>
+ <div class="bk-n"><span id="bk_n"></span> <button type="button" class="fb-zm" onclick="fbZoom()" aria-label="Zoomer sur la page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Zoom</button> <button class="fb-snd" onclick="FB.snd=!FB.snd;this.innerHTML=si(FB.snd?'speaker':'mute')" aria-label="Son du livre">${si(FB.snd?'speaker':'mute')}</button></div>
  ${PDFD.lock?payPanel():''}<div class="pd-wrap"${PDFD.lock?' hidden':''}><p class="pd-how">Comment l'envoyer à vos clients ?</p>
  <div class="pd-choice"><button class="pd-opt main" onclick="livreGo()"><span class="pd-ic">${si('book')}</span><span><b>Livre numérique <em>Recommandé</em></b><small>Un lien : vos clients tournent les pages comme un magazine et commandent sur WhatsApp.</small></span></button>
  ${sh?`<button class="pd-opt" onclick="pdfShare()"><span class="pd-ic">${si('file')}</span><span><b>Fichier PDF</b><small>Un seul fichier, qui s'ouvre même sans connexion. Bouton Commander sous chaque article.</small></span></button>`:`<a class="pd-opt" href="${PDFD.url}" download="${esc(PDFD.name)}"><span class="pd-ic">${si('file')}</span><span><b>Fichier PDF</b><small>Enregistrez-le, puis envoyez-le depuis WhatsApp.</small></span></a>`}</div>
  <div class="pd-more"><button class="cat-lk" onclick="closeM()">Fermer</button>${sh?`<a class="cat-lk" href="${PDFD.url}" download="${esc(PDFD.name)}">Enregistrer le PDF</a>`:''}<button class="cat-lk" onclick="vidGo()">${ico('film')}Vidéo pour le statut</button>${PDFD.code?`<span class="hint">Catalogue n° ${esc(PDFD.code)}${PDFD.frm?' · '+esc(PDFD.frm):''} · prix valables jusqu'au ${fd(PDFD.exp)}</span>`:''}</div></div>`);
  document.getElementById('modal').style.maxWidth='900px';
  const bk=document.getElementById('fb_book');let sx=null;
- bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ /* 1.44 : deux doigts écartés sur la page ouvrent le zoom, à l'endroit pincé */
+ bk.addEventListener('touchstart',e=>{if(e.touches.length<2){sx=e.touches[0].clientX;return}sx=null;if(VZ.isOpen())return;e.preventDefault();const a=e.touches[0],b=e.touches[1],mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2,r=bk.getBoundingClientRect();
+  let x0=r.left,w=r.width,i=FB.s;if(FB.two){w=r.width/2;const L=fbL(FB.s),R=fbR(FB.s);if(mx>r.left+w&&R!=null){i=R;x0=r.left+w}else i=L??R??0}
+  fbZoom({s:2.2,rx:Math.max(0,Math.min(1,(mx-x0)/w)),ry:Math.max(0,Math.min(1,(my-r.top)/r.height))},i)},{passive:false});
  bk.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>40){fbTurn(d<0?1:-1);e.preventDefault()}});
  bk.addEventListener('click',e=>{const r=bk.getBoundingClientRect();fbTurn(e.clientX-r.left>r.width/2?1:-1)});
  fbMode();fbHist();fbBarOn()}
+/* 1.44 : zoomer et dézoomer sur une page du catalogue (bouton « Zoom » ou deux doigts) */
+function fbZoom(z,i){if(!PDFD)return;if(i==null)i=FB.two?(fbR(FB.s)??fbL(FB.s)??0):FB.s;const u=fbU(i);if(!u)return;const im=new Image();im.alt='Page '+(i+1);im.src=u;VZ.open(im,'Page '+(i+1)+' / '+fbN(),PDFD.title||'',z?{z}:undefined)}
 addEventListener('resize',()=>{if(document.getElementById('fb_book'))fbMode()});
 addEventListener('keydown',e=>{if(!document.getElementById('fb_book'))return;if(e.key==='ArrowRight')fbTurn(1);else if(e.key==='ArrowLeft')fbTurn(-1)});
 /* --- vidéo du livre (MP4) --- */
@@ -3562,7 +3569,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.40.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.44.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
