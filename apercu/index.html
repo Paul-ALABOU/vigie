@@ -4791,6 +4791,8 @@ function demoVit(){const q=new URLSearchParams(location.search),v=q.get('vitrine
  /* aperçu : ?gratuit=pris pour voir le cas « gratuit déjà utilisé » */
  if(q.get('gratuit')==='pris')try{catGrSet(false,'VC-000001',new Date(Date.now()+12*864e5).toISOString().slice(0,10))}catch(_){}}
 function demoCat(){const DB={},WV='2250700000099';let N=42;
+ /* aperçu : ?dbg affiche l'état du gratuit gardé par l'appli */
+ if(/[?&]dbg\b/.test(location.search)){const fp=fCatPick;fCatPick=function(){const r=fp.apply(this,arguments);setTimeout(()=>{const m=document.querySelector('[role=dialog]');if(m)m.insertAdjacentHTML('afterbegin','<pre id=dbg style="font-size:11px;white-space:pre-wrap">gr='+JSON.stringify(P().gr||null)+' tf='+CAT_TF+' on='+catOnline()+'</pre>')},1500);return r}}
  catOnline=function(){return true};sbTok=async function(){return'apercu'};
  const sb0=sbFn,et=c=>({id:c.id,serie:c.serie,titre:c.titre,pages:c.pages,pages_ok:c.pages_ok,prix:c.prix,statut:c.statut,motif:c.motif,wave_ref:c.wave_ref,wave:/^(a_payer|declare|refuse)$/.test(c.statut)?WV:null,tarifs:catTar(),gratuit:!!c.gr,gratuit_dispo:!grLe(c.id),gratuit_libre:!grLe(null),gratuit_le:grLe(null)}),
   /* aperçu 1.41 : un gratuit tous les 30 jours, compte test (?test=1) sans limite (comme le serveur) */
