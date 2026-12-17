@@ -2881,7 +2881,7 @@ let LGC=null;
 function lgcOpen(img){lgcClose();
  const d=document.createElement('div');d.className='lgc';d.id='lgc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Recadrer le logo');
  d.innerHTML=`<div class="lgc-b"><h2>Recadrer votre logo</h2><p class="hint">Glissez l'image avec le doigt pour la placer. Utilisez <b>+</b> et <b>−</b> pour l'agrandir ou la réduire. Les coins grisés ne seront pas visibles sur le catalogue.</p>
- <div class="lgc-st" id="lgc_st"><canvas id="lgc_c"></canvas><div class="lgc-ring"></div></div>
+ <div class="lgc-st" id="lgc_st" role="img" aria-label="Logo à placer : glissez avec le doigt"><canvas id="lgc_c"></canvas><div class="lgc-ring"></div></div>
  <div class="lgc-z"><button type="button" aria-label="Réduire l'image" onclick="lgcZoom(-1)">−</button><input type="range" id="lgc_r" min="0" max="1000" step="1" aria-label="Taille de l'image" oninput="lgcSlide(this.value)"><button type="button" aria-label="Agrandir l'image" onclick="lgcZoom(1)">+</button></div>
  <div class="lgc-o"><button type="button" class="btn l s" onclick="lgcRot()">↻ Tourner</button><button type="button" class="btn l s" onclick="lgcFit()">Image entière</button></div>
  <div class="actions"><button type="button" class="btn l" onclick="lgcClose()">Annuler</button><button type="button" class="btn" onclick="lgcOk()">Valider ce logo</button></div></div>`;
