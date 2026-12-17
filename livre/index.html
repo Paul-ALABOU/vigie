@@ -98,6 +98,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .exp[hidden]{display:none}
 .vrf{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#7C2D12;color:#fff;font-size:13px;font-weight:600;line-height:1.35}
 .vrf[hidden]{display:none}
+.vrf.ok{align-self:flex-start;margin:0 14px 6px;padding:4px 11px;border-radius:99px;background:#E6F2EC;color:#0E4D3C;font-size:12.5px;font-weight:700;line-height:1.3}
 .sell.ok b.vok{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:1px 8px;border-radius:99px;background:#E6F2EC;color:#0E4D3C;font-size:12px}
 .sell.no{border-color:#F5C9A8;background:#FFF6EE;color:#7C2D12}.sell.no svg{stroke:#C2410C}
 .exp a{flex:none;color:#F2780C;background:#fff;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:700}
@@ -272,7 +273,8 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  {const sr=(vf&&vf.ok&&vf.serie)||(!src.id&&/^VC-\d{6}$/.test(d.code||'')?d.code:'');if(sr){$('foot').firstChild.textContent='Catalogue n° '+sr+' · créé avec '}}
  const shop=String((vf&&vf.ok&&vf.shop)||d.shop||'Catalogue'),W=+d.w||1080,H=+d.h||1920;document.title=(d.title?d.title+' — ':'')+shop;$('shop').textContent=shop;try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){const A=d.col.a,G=ok(d.col.g)?d.col.g:'#C2A46B';document.querySelectorAll('style').forEach(t=>{t.textContent=t.textContent.replace(/#0E4D3C/gi,A).replace(/#C2A46B/gi,G)});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=A}}catch(e){}
  let wa=safeUrl(d.wa);if(vf&&vf.ok){const q=(wa.match(/[?&]text=[^&]*/)||[''])[0].replace(/^&/,'?');wa=`https://wa.me/${vf.tel}${q}`}
- if(vf&&!(vf.ok&&vf.verifie)){const v=$('vrf');v.textContent='Numéro non vérifié par VIGIE : rien ne prouve que ce numéro est celui de la boutique. Ne payez rien avant d\'avoir parlé avec le vendeur.';v.hidden=false}
+ /* 1.43 (Paul, 17 déc.) : plus de bandeau rouge ; un badge vert seulement quand VIGIE a vérifié le numéro de la boutique */
+ if(vf&&vf.ok&&vf.verifie){const v=$('vrf');v.textContent='✓ Vérifié par VIGIE';v.title='VIGIE a vérifié que ce numéro WhatsApp est bien celui de la boutique';v.classList.add('ok');v.removeAttribute('role');v.hidden=false}
  if(wa){$('wa').href=wa;$('wa').style.display=''}
  /* catalogue expiré : on prévient le client que les prix ont pu changer */
  const now=new Date(),td=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;

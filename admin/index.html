@@ -66,6 +66,7 @@ body{font:15px/1.45 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;b
 /* barre latérale */
 .side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--onyx);color:#E9E6DD;display:flex;flex-direction:column;padding:22px 16px;z-index:6}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}.brand i{width:38px;height:38px;border-radius:11px;background:var(--p);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 19px var(--serif);font-style:normal}
+.brand .blg{width:38px;height:38px;flex:none;display:block;border-radius:9px}
 .brand b{font:700 17px var(--serif);letter-spacing:.12em;color:#fff}.brand small{display:block;color:var(--gold);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
 .me{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px 18px;border-bottom:1px solid rgba(194,164,107,.25);margin-bottom:14px}
 .me .av{width:64px;height:64px;border-radius:50%;background:var(--p);border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 24px var(--serif);margin-bottom:10px}
@@ -291,7 +292,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
 </head>
 <body class="anon">
 <aside class="side" id="side">
- <div class="brand"><i>V</i><div><b>VIGIE</b><small>Back office</small></div></div>
+ <div class="brand"><img class="blg" src="icons/icon-192.png" alt="" width="38" height="38"><div><b>VIGIE</b><small>Back office</small></div></div>
  <div class="me"><div class="av" id="av">A</div><b id="rl">Administrateur</b><span id="who"></span></div>
  <nav class="nav" id="nav">
   <p class="ng">Suivi</p>
@@ -469,7 +470,7 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <section class="pg" data-pg="ouvertures">
   <div class="card sec" id="vcard">
    <h2>Ouverture des boutiques <span class="mut" id="vn" style="font:500 14px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif"></span></h2>
-   <p class="note" style="margin:0 0 10px">Valider l'ouverture d'une boutique, c'est vérifier son numéro : le commerçant envoie son code par WhatsApp à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors « Numéro vérifié par VIGIE ».</p>
+   <p class="note" style="margin:0 0 10px">Chaque nouvelle boutique apparaît ici dès sa création, avec son code (depuis l'appli 1.43). Valider l'ouverture d'une boutique, c'est vérifier son numéro : la vendeuse touche « Vérifier mon numéro sur WhatsApp » et envoie son code à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors le badge vert « ✓ Vérifié par VIGIE ». Une boutique qui n'a pas encore envoyé son code reste dans cette liste : rien ne la bloque.</p>
    <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro.</p>
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
   </div>
