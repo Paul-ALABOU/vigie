@@ -3774,8 +3774,34 @@ function secAff(){if(!_secQ)return;if(document.getElementById('vf')){setTimeout(
  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="vf_n" style="width:20px;height:20px">J'ai noté ma clé</label>
  <div class="actions"><button class="btn l" id="vf_cp">Copier</button><button class="btn" id="vf_ok" disabled>Terminé</button></div>`);
  const g=id=>document.getElementById(id);g('vf_n').onchange=()=>{g('vf_ok').disabled=!g('vf_n').checked};
- g('vf_cp').onclick=()=>{try{navigator.clipboard.writeText(q.k).then(()=>toast('Clé copiée : collez-la dans un endroit sûr'))}catch(e){}};g('vf_ok').onclick=vfClose}
+ g('vf_cp').onclick=()=>{try{navigator.clipboard.writeText(q.k).then(()=>toast('Clé copiée : collez-la dans un endroit sûr'))}catch(e){}};g('vf_ok').onclick=()=>{vfClose();if(q.neuf)setTimeout(verifEtape,350)}}
 async function secNouvelle(){if(!confirm('Créer une nouvelle clé de secours ? L\'ancienne ne marchera plus.'))return;try{const j=await sbFn('compte',{action:'secours_nouvelle'},await sbTok(true));secMontrer(j.secours)}catch(e){if(e.code!=='annule')toast(e.message)}}
+/* 1.43 (Paul, 17 déc. 20 h 09) : à la fin de la création de la boutique, une seule étape, légère et jamais bloquante.
+   Le bouton vert ouvre WhatsApp avec le code déjà écrit : il ne reste qu'à appuyer sur Envoyer. « Plus tard » laisse
+   commencer tout de suite (à refaire dans Paramètres). La demande est créée dès l'ouverture de cette fenêtre :
+   la boutique apparaît aussitôt dans « Ouverture des boutiques » au back office, avec son code. */
+async function verifEtape(){if(SYN.verifie===true)return;
+ const g=id=>document.getElementById(id),tl=CUR&&CUR.cloud&&CUR.cloud.tel?telAff(CUR.cloud.tel):'';
+ vfOpen(`<h2 style="margin-bottom:6px">Dernière étape : faites vérifier votre numéro</h2>
+ <p class="hint" style="margin-bottom:14px">C'est gratuit. Touchez le bouton vert : WhatsApp s'ouvre avec votre code déjà écrit. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</p>
+ <div style="display:flex;flex-direction:column;gap:10px"><a class="btn" id="ve_go" role="button" aria-disabled="true" style="justify-content:center;min-height:54px;font-size:16px;pointer-events:none;opacity:.6">Préparation…</a><button class="btn l" id="ve_x" style="justify-content:center">Plus tard</button></div>
+ <p class="hint" id="ve_s" style="margin-top:12px;font-size:13px">Ensuite, vos clients voient « ✓ Vérifié par VIGIE » sur vos catalogues.</p>`);
+ const plusTard=()=>{vfClose();toast('Vous pourrez le faire plus tard dans Paramètres')};
+ g('ve_x').onclick=plusTard;
+ const repli=m=>{const a=g('ve_go');if(a)a.remove();const s=g('ve_s');if(s)s.textContent=m;const x=g('ve_x');if(x){x.textContent='Commencer';x.classList.remove('l');x.onclick=()=>vfClose()}};
+ let j;try{j=await sbFn('compte',{action:'verif_demande'},await sbTok(true))}catch(e){if(g('ve_go'))repli('Pas de connexion pour le moment. Vous pourrez faire vérifier votre numéro plus tard, dans Paramètres.');return}
+ if(!g('ve_go'))return;
+ if(j&&j.verifie){SYN.verifie=true;return vfClose()}
+ const w=/^\d{8,15}$/.test(j&&j.whatsapp||'')?j.whatsapp:'',code=String(j&&j.code||'').replace(/[^A-Z0-9-]/gi,'');
+ if(!w||!code)return repli('VIGIE prépare encore son numéro de vérification. Vous pourrez le faire plus tard, dans Paramètres.');
+ const a=g('ve_go');a.href=`https://wa.me/${w}?text=${encodeURIComponent('Vérification VIGIE : '+code)}`;a.target='_blank';a.rel='noopener noreferrer';
+ a.removeAttribute('aria-disabled');a.style.pointerEvents='';a.style.opacity='';a.innerHTML=ico('send')+'Vérifier mon numéro sur WhatsApp';
+ if(tl)g('ve_s').innerHTML=`Envoyez-le depuis ce téléphone (numéro ${esc(tl)}). Ensuite, vos clients voient « ✓ Vérifié par VIGIE » sur vos catalogues.`;
+ a.onclick=()=>setTimeout(()=>{if(!document.getElementById('vf'))return;vfOpen(`<h2 style="margin-bottom:6px">Appuyez sur Envoyer dans WhatsApp</h2>
+  <p class="hint" style="margin-bottom:14px">Votre code <b>${esc(code)}</b> est déjà écrit. Dès que VIGIE reçoit le message, votre boutique est vérifiée : l'appli vous le dira.</p>
+  <p class="hint" style="margin-bottom:14px;font-size:13px">WhatsApp ne s'est pas ouvert ? Vous pourrez recommencer dans Paramètres.</p>
+  <div class="actions"><button class="btn" id="ve_ok" style="flex:1;justify-content:center;min-height:50px">C'est fait</button></div>`);
+  document.getElementById('ve_ok').onclick=()=>{vfClose();toast('Merci ! VIGIE vérifie votre numéro')}},400)}
 /* vérification gratuite du numéro : message WhatsApp envoyé depuis le numéro de la boutique, validé par VIGIE */
 async function verifOuvrir(){modal(`<h2>Numéro vérifié par VIGIE</h2><p class="hint">Chargement…</p>`);
  try{const j=await sbFn('compte',{action:'verif_demande'},await sbTok(true));
@@ -4820,7 +4846,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
 /* ===== APERÇU 1.27 : changement de numéro simulé (rien n'est envoyé) ===== */
 function demoTel(){const PIN='123456',CLE='ABCDEFGHJKMN',DEB='12345678';let cle=CLE;
  accTel=function(){return CUR&&CUR.cloud?CUR.cloud.tel:'2250700000001'};
- const bd0=bootDemo;bootDemo=async function(){await bd0();try{CUR.cloud={tel:'2250700000001',uid:'apercu',sel:'apercu',rev:0};SYN.pw=await cloudPw('2250700000001',PIN);SYN.tok='apercu';SYN.exp=Date.now()+864e5;SYN.uid='apercu';SYN.verifie=false;SYN.at=Date.now();
+ const bd0=bootDemo;bootDemo=async function(){await bd0();try{CUR.cloud={tel:'2250700000001',uid:'apercu',sel:'apercu',rev:0};SYN.pw=await cloudPw('2250700000001',PIN);SYN.tok='apercu';SYN.exp=Date.now()+864e5;SYN.uid='apercu';SYN.verifie=false;SYN.at=Date.now();if(new URLSearchParams(location.search).has('ouverture'))setTimeout(()=>secMontrer('ABCDEFGHJKMN',true),700);/* aperçu 1.43 : fin de création simulée */
   cloudTxt=function(){return'Aperçu : rien n\'est envoyé en ligne'};if(view==='params')render()}catch(e){console.warn('aperçu numéro',e)}};
  const tc0=telChanger;telChanger=function(){tc0();const e=document.getElementById('tc_e');if(e)e.insertAdjacentHTML('beforebegin',`<p class="hint" style="margin:8px 0;padding:8px 10px;border:1px dashed #C2A46B;border-radius:12px;background:#FBF7EC;color:#6B4F1D"><b>Aperçu seulement :</b> code <b>${PIN}</b>, clé de secours <b>${cle.replace(/(.{4})(?=.)/g,'$1-')}</b> ou code de déblocage <b>${DEB}</b>. Le numéro 07 00 00 00 99 joue une autre boutique. Rien n'est envoyé.</p>`)};
  const sb1=sbFn,E=(code,x)=>{const e=new Error(FN_ERR[code]||code);e.code=code==='faux'?'invalid_credentials':code;e.status=400;e.info=Object.assign({err:code},x||{});throw e};
