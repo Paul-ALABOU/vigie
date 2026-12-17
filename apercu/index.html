@@ -1940,7 +1940,7 @@ function catTopDe(){const t=catTar();return t.length>1?t[t.length-2][0]+1:Infini
 /* catalogue ouvert dans la formule la plus haute (le serveur a le dernier mot : sans signature, rien n'est envoyé) */
 function catTopOk(){const k=PDFD&&PDFD.id&&(P().cats||[]).find(c=>c.id===PDFD.id),po=k&&k.po!=null?+k.po:0;return!!k&&po>=catTopDe()&&k.st==='paye'}
 let CAT_TF=0;
-async function catTarFetch(){if(!catOnline()||Date.now()-CAT_TF<600000)return;CAT_TF=Date.now();
+async function catTarFetch(){if(!catOnline()||Date.now()-CAT_TF<60000)return;CAT_TF=Date.now();
  try{const r=await sbFn('catalogue',{action:'tarifs'},await sbTok());if(r&&typeof r==='object'){const a=JSON.stringify(P().tarifs)+JSON.stringify(P().gr||null);catTarSet(r.tarifs);if(r.gratuit&&typeof r.gratuit==='object')catGrSet(r.gratuit.dispo,r.gratuit.serie,r.gratuit.le,r.gratuit.test);if(a!==JSON.stringify(P().tarifs)+JSON.stringify(P().gr||null))dspMaj()}}catch(e){}}
 function catOnline(){return SB_ON()&&navigator.onLine!==false&&!!(CUR&&CUR.cloud&&SYN.pw)}
 /* ===== 1.30 : compte test (réservé par le serveur à la boutique de test de Paul, VG-00001) =====
@@ -1995,7 +1995,7 @@ async function catDevis(re,pp,title,dsp){const local=()=>({id:'',serie:(re&&/^CA
  if(!catOnline()){
   modal(`<h2>Connexion nécessaire</h2><p style="margin-bottom:10px">Pour créer un catalogue, VIGIE vérifie votre formule en ligne : le catalogue gratuit est offert <b>${CAT_GR_TXT}</b>.</p><p class="hint" style="margin-bottom:14px">Allumez internet${CUR&&CUR.cloud?'':' et reliez votre boutique à votre numéro (Paramètres)'}, puis réessayez.</p><div class="actions"><button class="btn" onclick="closeM()">Compris</button></div>`);return null}
  const id=(re&&re.id)||livreId();modal(`<h2>Préparation du catalogue…</h2><p class="hint">Numéro de série${PLAY?'':' et prix'}</p>`);
- try{const e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true));catTarSet(e.tarifs);return{id,serie:e.serie,etat:e}}
+ try{const e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true));catTarSet(e.tarifs);/* 1.41 : l'état du gratuit suit tout de suite la réponse du serveur */if(e&&typeof e.gratuit_libre==='boolean')catGrSet(e.gratuit_libre,e.gratuit_libre?'':(e.gratuit?e.serie:catGr().s),e.gratuit_le,catGr().t);return{id,serie:e.serie,etat:e}}
  catch(err){const e=err&&err.info&&err.info.etat;if(err&&err.code==='en_attente'&&e)return{id,serie:e.serie,etat:e};
   if(err&&err.code==='limite'){closeM();toast('Beaucoup de catalogues créés aujourd\'hui : réessayez demain.');return null}
   if(err&&err.code==='pages'){closeM();toast(`${catMax()} pages d'articles au plus : choisissez moins d'articles.`);return null}
@@ -2962,7 +2962,7 @@ function frmEtat(L){const lm=frmLim();if(!lm)return{ok:false,msg:'Choisissez d\'
  if(/moins chère/.test(o.why))return{ok:false,msg:`Ces articles tiennent dans une formule moins chère : ajoutez des articles, ou changez de formule.`};
  return{ok:false,msg:o.why.replace('Trop d\'articles pour cette formule','Avec vos rayons, ces articles font trop de pages')}}
 function frmCarte(o,on,clic){return`<button type="button" role="radio" aria-checked="${on}" class="frc${on?' on':''}${o.ok?'':' off'}" ${o.ok&&clic?`onclick="${clic}(${o.i})"`:'aria-disabled="true"'}><span class="frc-r" aria-hidden="true"></span><span class="frc-t"><b>${frmNom(o)}</b><small>${o.pg} · ${o.ar}</small><small>Valable ${CAT_VAL} jours${o.px?'':' · offert '+CAT_GR_TXT}${o.top?' · avec la Boutique en ligne':''}</small>${o.ok?'':`<small class="frc-d">${esc(o.why)}</small>`}</span><span class="frc-p">${o.px?num(o.px)+' F':'Gratuit'}</span></button>`}
-function fCatPick(ed,keep){CPE=ed&&ed.px?ed:null;FRM_KEEP=keep?1:0;if(!keep){FRM_I=-1;CPK=null}if(!cpBase().length)return cpArticles(ed,keep);
+function fCatPick(ed,keep){setTimeout(catTarFetch,30);CPE=ed&&ed.px?ed:null;FRM_KEEP=keep?1:0;if(!keep){FRM_I=-1;CPK=null}if(!cpBase().length)return cpArticles(ed,keep);
  const O=frmCartes();if(!O.some(o=>o.ok&&o.i===FRM_I)){const g=O.find(o=>o.ok&&!o.px);FRM_I=g?g.i:-1}
  modal(`<div class="cp"><h2>${CPE?'Modifier mon catalogue':'Créer un catalogue'} ${vx('Choisissez d\'abord votre formule. Le catalogue gratuit est en premier. Chaque formule dit combien de pages et combien d\'articles vous pouvez mettre. Puis touchez Suivant.')}</h2>
  <p class="cp-h"><b>Étape 1 sur 3.</b> Choisissez votre formule. Elle fixe le nombre d'articles de votre catalogue.</p>
