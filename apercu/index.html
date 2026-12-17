@@ -1312,6 +1312,24 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .ntD{width:9px;height:9px;border-radius:50%;background:#E5484D;flex-shrink:0}
 
 </style>
+<style id="v-lgc">/* 1.42 : recadrer le logo avant import */
+.lgc{position:fixed;inset:0;z-index:70;background:rgba(10,14,12,.86);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.lgc-b{background:var(--card,#fff);color:var(--text,#121614);border-radius:18px;padding:18px 16px 16px;width:min(100%,380px);box-shadow:0 24px 60px -16px rgba(0,0,0,.6)}
+.lgc-b h2{font-size:19px;margin:0 0 4px}
+.lgc-b .hint{margin:0 0 12px;font-size:14px;line-height:1.4}
+.lgc-st{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.lgc-st:active{cursor:grabbing}
+.lgc-st canvas{position:absolute;inset:0;width:100%;height:100%}
+.lgc-ring{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at center,transparent 0,transparent 77.6%,rgba(0,0,0,.45) 78%)}
+.lgc-ring:after{content:"";position:absolute;left:-5%;top:-5%;width:110%;height:110%;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.95)}
+.lgc-z{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.lgc-z button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line2,#ddd);background:var(--primary-soft,#eef5f2);color:var(--text,#121614);font-size:24px;font-weight:700;line-height:1;flex:none;cursor:pointer}
+.lgc-z input{flex:1;height:32px;accent-color:var(--primary,#0E4D3C)}
+.lgc-o{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.lgc-o .btn{flex:1;justify-content:center;min-width:120px}
+.lgc-b .actions{display:flex;gap:8px;margin-top:12px}
+.lgc-b .actions .btn{flex:1;justify-content:center;min-height:48px;font-size:16px}
+</style>
 <style id="v-logo">.vlogo{border-radius:22%;box-shadow:0 0 0 1px rgba(194,164,107,.45);flex-shrink:0}</style>
 <style id="v-catcol">
 .cc-h{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
@@ -2854,7 +2872,52 @@ async function compressImg(f,max){const url=URL.createObjectURL(f),img=new Image
  let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return PHOTO_(d)}
 let LOGO=null,LGD=false;
 function logoShow(){const b=document.getElementById('v_lgb');if(b)b.innerHTML=LOGO?`<img src="${LOGO}" alt="Logo">`:'<span>Aucun logo</span>';const d=document.getElementById('v_lgd');if(d)d.style.display=LOGO?'':'none'}
-async function logoPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;try{const d=await compressImg(f,400);if(!d)return toast('Image trop lourde');LOGO=d;LGD=false;logoShow()}catch(e){toast('Impossible de lire cette image')}}
+/* 1.42 : avant d'importer le logo, la vendeuse le recadre (glisser au doigt, agrandir ou réduire, tourner).
+   Les coins grisés seront coupés par le rond du catalogue. Résultat : un carré de 400 px. */
+async function logoPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ let img;try{const url=URL.createObjectURL(f);img=new Image();img.src=url;await img.decode();URL.revokeObjectURL(url)}catch(e){return toast('Impossible de lire cette image')}
+ lgcOpen(img)}
+let LGC=null;
+function lgcOpen(img){lgcClose();
+ const d=document.createElement('div');d.className='lgc';d.id='lgc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Recadrer le logo');
+ d.innerHTML=`<div class="lgc-b"><h2>Recadrer votre logo</h2><p class="hint">Glissez l'image avec le doigt pour la placer. Utilisez <b>+</b> et <b>−</b> pour l'agrandir ou la réduire. Les coins grisés ne seront pas visibles sur le catalogue.</p>
+ <div class="lgc-st" id="lgc_st"><canvas id="lgc_c"></canvas><div class="lgc-ring"></div></div>
+ <div class="lgc-z"><button type="button" aria-label="Réduire l'image" onclick="lgcZoom(-1)">−</button><input type="range" id="lgc_r" min="0" max="1000" step="1" aria-label="Taille de l'image" oninput="lgcSlide(this.value)"><button type="button" aria-label="Agrandir l'image" onclick="lgcZoom(1)">+</button></div>
+ <div class="lgc-o"><button type="button" class="btn l s" onclick="lgcRot()">↻ Tourner</button><button type="button" class="btn l s" onclick="lgcFit()">Image entière</button></div>
+ <div class="actions"><button type="button" class="btn l" onclick="lgcClose()">Annuler</button><button type="button" class="btn" onclick="lgcOk()">Valider ce logo</button></div></div>`;
+ document.body.appendChild(d);
+ LGC={img,rot:0,s:1,cx:0,cy:0,pts:new Map(),pz:null};lgcReset(true);lgcBind();
+ d.addEventListener('keydown',e=>{if(e.key==='Escape')lgcClose()});setTimeout(()=>d.querySelector('.btn:not(.l)')?.focus(),50)}
+function lgcClose(){const d=document.getElementById('lgc');if(d)d.remove();LGC=null}
+function lgcDims(){const L=LGC,r=L.rot%2;return{w:r?L.img.naturalHeight:L.img.naturalWidth,h:r?L.img.naturalWidth:L.img.naturalHeight}}
+/* échelle relative au cadre (1 = le cadre fait 1) : min = image entière, couvre = cadre rempli, max = 4 x couvre */
+function lgcLim(){const{w,h}=lgcDims(),m=Math.max(w,h),n=Math.min(w,h);return{min:1/m,cov:1/n,max:4/n}}
+function lgcReset(cover){const l=lgcLim();LGC.s=cover?l.cov:l.min;LGC.cx=0;LGC.cy=0;lgcDraw()}
+function lgcFit(){lgcReset(false)}
+function lgcRot(){LGC.rot=(LGC.rot+1)%4;const l=lgcLim();LGC.s=Math.min(l.max,Math.max(l.min,LGC.s));lgcDraw()}
+function lgcClamp(){const L=LGC,{w,h}=lgcDims(),iw=w*L.s,ih=h*L.s;
+ const mx=Math.max(0,(iw-1)/2),my=Math.max(0,(ih-1)/2);L.cx=Math.min(mx,Math.max(-mx,L.cx));L.cy=Math.min(my,Math.max(-my,L.cy))}
+function lgcPaint(x,F){const L=LGC;x.fillStyle='#fff';x.fillRect(0,0,F,F);x.save();x.translate(F/2+L.cx*F,F/2+L.cy*F);x.rotate(L.rot*Math.PI/2);
+ const k=L.s*F;x.imageSmoothingQuality='high';x.drawImage(L.img,-L.img.naturalWidth*k/2,-L.img.naturalHeight*k/2,L.img.naturalWidth*k,L.img.naturalHeight*k);x.restore()}
+function lgcDraw(){if(!LGC)return;lgcClamp();const c=document.getElementById('lgc_c'),st=document.getElementById('lgc_st');if(!c||!st)return;
+ const F=Math.round(st.clientWidth*(window.devicePixelRatio||1))||300;if(c.width!==F){c.width=F;c.height=F}lgcPaint(c.getContext('2d'),F);
+ const l=lgcLim(),r=document.getElementById('lgc_r');if(r)r.value=Math.round(1000*Math.log(LGC.s/l.min)/Math.log(l.max/l.min))}
+function lgcSet(s){const l=lgcLim(),o=LGC.s;s=Math.min(l.max,Math.max(l.min,s));LGC.cx*=s/o;LGC.cy*=s/o;LGC.s=s;lgcDraw()}
+function lgcSlide(v){const l=lgcLim();lgcSet(l.min*Math.pow(l.max/l.min,v/1000))}
+function lgcZoom(d){lgcSet(LGC.s*(d>0?1.2:1/1.2))}
+function lgcBind(){const st=document.getElementById('lgc_st');if(!st)return;
+ const pos=e=>{const r=st.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
+ const dist=()=>{const p=[...LGC.pts.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+ st.addEventListener('pointerdown',e=>{if(!LGC)return;st.setPointerCapture(e.pointerId);LGC.pts.set(e.pointerId,pos(e));LGC.pz=LGC.pts.size>1?{d:dist(),s:LGC.s}:null;e.preventDefault()});
+ st.addEventListener('pointermove',e=>{if(!LGC||!LGC.pts.has(e.pointerId))return;const p=pos(e),o=LGC.pts.get(e.pointerId);LGC.pts.set(e.pointerId,p);
+  if(LGC.pts.size>1&&LGC.pz){const d=dist();if(LGC.pz.d>0)lgcSet(LGC.pz.s*d/LGC.pz.d);LGC.cx+=(p.x-o.x)/2;LGC.cy+=(p.y-o.y)/2}else{LGC.cx+=p.x-o.x;LGC.cy+=p.y-o.y}lgcDraw()});
+ const up=e=>{if(!LGC)return;LGC.pts.delete(e.pointerId);LGC.pz=LGC.pts.size>1?{d:dist(),s:LGC.s}:null};
+ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ st.addEventListener('wheel',e=>{if(!LGC)return;e.preventDefault();lgcZoom(e.deltaY<0?1:-1)},{passive:false});
+ window.addEventListener('resize',lgcDraw)}
+function lgcOk(){if(!LGC)return;const F=400,c=document.createElement('canvas');c.width=F;c.height=F;lgcPaint(c.getContext('2d'),F);
+ let q=.88,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}d=PHOTO_(d);
+ if(!d){toast('Image trop lourde');return}LOGO=d;LGD=false;lgcClose();logoShow();toast('Logo recadré')}
 /* ================= CATALOGUE PDF (LIVRE) — 1.9.5 =================
    Pages au format écran de téléphone (9:16) : une page = un écran, on feuillette d'un geste
    dans WhatsApp ou Messenger. Au plus 4 produits par page, page « Coups de cœur » pour mettre
