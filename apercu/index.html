@@ -1941,7 +1941,7 @@ function catTopDe(){const t=catTar();return t.length>1?t[t.length-2][0]+1:Infini
 function catTopOk(){const k=PDFD&&PDFD.id&&(P().cats||[]).find(c=>c.id===PDFD.id),po=k&&k.po!=null?+k.po:0;return!!k&&po>=catTopDe()&&k.st==='paye'}
 let CAT_TF=0;
 async function catTarFetch(){if(!catOnline()||Date.now()-CAT_TF<60000)return;CAT_TF=Date.now();
- try{const r=await sbFn('catalogue',{action:'tarifs'},await sbTok());window.DBGR=JSON.stringify(r);if(r&&typeof r==='object'){const a=JSON.stringify(P().tarifs)+JSON.stringify(P().gr||null);catTarSet(r.tarifs);if(r.gratuit&&typeof r.gratuit==='object')catGrSet(r.gratuit.dispo,r.gratuit.serie,r.gratuit.le,r.gratuit.test);if(a!==JSON.stringify(P().tarifs)+JSON.stringify(P().gr||null))dspMaj()}}catch(e){window.DBGE=String(e&&e.message||e)}}
+ try{const r=await sbFn('catalogue',{action:'tarifs'},await sbTok());if(r&&typeof r==='object'){const a=JSON.stringify(P().tarifs)+JSON.stringify(P().gr||null);catTarSet(r.tarifs);if(r.gratuit&&typeof r.gratuit==='object')catGrSet(r.gratuit.dispo,r.gratuit.serie,r.gratuit.le,r.gratuit.test);if(a!==JSON.stringify(P().tarifs)+JSON.stringify(P().gr||null))dspMaj()}}catch(e){}}
 function catOnline(){return SB_ON()&&navigator.onLine!==false&&!!(CUR&&CUR.cloud&&SYN.pw)}
 /* ===== 1.30 : compte test (réservé par le serveur à la boutique de test de Paul, VG-00001) =====
    Le titulaire choisit son mot de passe dans l'appli ; le serveur le hache et le vérifie (5 erreurs = 15 minutes de blocage).
@@ -4775,7 +4775,7 @@ function demoTel(){const PIN='123456',CLE='ABCDEFGHJKMN',DEB='12345678';let cle=
 
 function demoSec(){const sb3=sbFn;
  const bd1=bootDemo;bootDemo=async function(){await bd1();if(!D.entreprise.secteur)D.entreprise.secteur='vetements'};
- sbFn=async function(fn,b,t){if(fn==='catalogue'&&b&&b.action==='tarifs'){await new Promise(r=>setTimeout(r,200));return{tarifs:catTar()}}return sb3(fn,b,t)}}
+ /* 1.41 : les tarifs et l'état du gratuit viennent de demoCat (compte test compris) */sbFn=async function(fn,b,t){return sb3(fn,b,t)}}
 function demoDsp(){const DS={},sb2=sbFn;sbFn=async function(fn,b,t){if(fn!=='catalogue'||!b||b.action!=='devis')return sb2(fn,b,t);const d=[1,2,4].includes(+b.disposition)?+b.disposition:4;
  if(DS[b.id]&&DS[b.id]!==d){const e=new Error('disposition');e.code='disposition';e.status=409;e.info={err:'disposition',etat:{disposition:DS[b.id]}};throw e}
  const r=await sb2(fn,b,t);DS[b.id]=d;return Object.assign({},r,{disposition:d})}}
@@ -4791,8 +4791,6 @@ function demoVit(){const q=new URLSearchParams(location.search),v=q.get('vitrine
  /* aperçu : ?gratuit=pris pour voir le cas « gratuit déjà utilisé » */
  if(q.get('gratuit')==='pris')try{catGrSet(false,'VC-000001',new Date(Date.now()+12*864e5).toISOString().slice(0,10))}catch(_){}}
 function demoCat(){const DB={},WV='2250700000099';let N=42;
- /* aperçu : ?dbg affiche l'état du gratuit gardé par l'appli */
- if(/[?&]dbg\b/.test(location.search)){const fp=fCatPick;fCatPick=function(){const r=fp.apply(this,arguments);setTimeout(()=>{const m=document.querySelector('[role=dialog]');document.body.insertAdjacentHTML('beforeend','<div role=status style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#ff0;color:#000;font:12px monospace;padding:4px">DBG gr='+JSON.stringify(P().gr||null)+' tf='+CAT_TF+' on='+catOnline()+' err='+(window.DBGE||'')+' r='+(window.DBGR||'')+'</div>')},1500);return r}}
  catOnline=function(){return true};sbTok=async function(){return'apercu'};
  const sb0=sbFn,et=c=>({id:c.id,serie:c.serie,titre:c.titre,pages:c.pages,pages_ok:c.pages_ok,prix:c.prix,statut:c.statut,motif:c.motif,wave_ref:c.wave_ref,wave:/^(a_payer|declare|refuse)$/.test(c.statut)?WV:null,tarifs:catTar(),gratuit:!!c.gr,gratuit_dispo:!grLe(c.id),gratuit_libre:!grLe(null),gratuit_le:grLe(null)}),
   /* aperçu 1.41 : un gratuit tous les 30 jours, compte test (?test=1) sans limite (comme le serveur) */
