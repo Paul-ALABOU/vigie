@@ -182,11 +182,11 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .vz-t b{font:600 17px/1.25 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vz-t small{font-size:13px;color:#D9C9A0}
 .vz-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}
-.vz-bar{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+.vz-bar{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(18,22,20,.82);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
 .vz-bar button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .vz-bar button:hover,.vz-x:hover{background:rgba(255,255,255,.24)}
 .vz-o{min-width:62px;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.vz-h{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:0 14px;text-align:center;font-size:12px;color:rgba(255,255,255,.66)}
+.vz-h{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:0 14px;text-align:center;font-size:12px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8)}
 .vz button:focus-visible{outline:3px solid #C2A46B;outline-offset:2px}
 
 /* 1.33 : cartes de la Boutique sur le modèle choisi par Paul (grande photo sur fond doux, nom, prix, petit bouton) */
@@ -208,7 +208,8 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .it .q b{min-width:18px;text-align:center;font-size:14px}
 .chips button{padding:9px 16px;background:transparent;color:rgba(255,255,255,.72)}
 .chips button.on{background:#fff;color:#121614;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
-.bar .zoom{display:grid;place-items:center;font-size:0}
+.bar .zoom{display:flex;align-items:center;gap:7px;width:auto;padding:0 16px 0 13px;border-radius:99px;font:700 15px "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;background:rgba(255,255,255,.18)}
+.bar .zoom svg{flex:none}
 </style>
 </head>
 <body>
@@ -220,12 +221,13 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
  <div class="demo" aria-hidden="true"><div class="pg l"></div><div class="pg r"></div><div class="pg t"></div><span class="h">👆</span></div>
  <h2>Feuilletez comme un livre</h2>
  <p id="cct">Glissez votre doigt <b>de droite à gauche</b> pour tourner les pages.</p>
+ <p class="s">Pour voir une photo de près : écartez deux doigts sur la page, ou touchez <b>Zoom</b>.</p>
  <p class="s" id="ccs">Touchez « + » sous un article pour l'ajouter à votre panier.</p>
  <button id="ccgo" type="button">Ouvrir le catalogue</button>
 </div></div></div>
 <div class="tip off" id="tip"></div>
 <div class="shop" id="btq" hidden><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div>
-<div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button><button id="zoom" class="zoom" aria-label="Agrandir la page" title="Agrandir la page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+<div class="bar" id="bar" hidden><button id="prev" aria-label="Page précédente">‹</button><span id="num"></span><button id="next" aria-label="Page suivante">›</button><button id="zoom" class="zoom" aria-label="Zoomer sur la page" title="Zoomer sur la page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span aria-hidden="true">Zoom</span></button></div>
 <div class="sheet" id="sh" hidden role="dialog" aria-modal="true" aria-labelledby="sh_t"><div class="sh-in"><div class="sh-h"><h2 id="sh_t">Mon panier</h2><button type="button" class="sh-x" id="sh_x" aria-label="Fermer">×</button></div><div id="sh_b"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="foot" id="foot">Catalogue créé avec <a href="https://paul-alabou.github.io/vigie/installer/">VIGIE</a></div>
@@ -299,14 +301,20 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  pf.on('flip',()=>{upd();learnt()});upd();$('bar').hidden=false;
  $('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
  /* 1.33 : agrandir la page affichée (pincer, double-toucher, molette) */
- $('zoom').onclick=()=>{const i=pf.getCurrentPageIndex(),u=PSRC[i];if(!u)return;const im=new Image();im.alt='Page '+(i+1);im.src=u;VZ.open(im,'Page '+(i+1)+' / '+N,d.shop||'')};
+ /* 1.44 : zoomer et dézoomer sur la page : bouton « Zoom », ou deux doigts écartés directement sur la page */
+ let pz=0;const pageZoom=(i,z)=>{const u=PSRC[i];if(!u)return;const im=new Image();im.alt='Page '+(i+1);im.src=u;VZ.open(im,'Page '+(i+1)+' / '+N,d.shop||'',{z,onClose:()=>{setTimeout(()=>{try{if(pf.getCurrentPageIndex()!==i)pf.turnToPage(i);upd()}catch(_){}},60)}})};
+ $('zoom').onclick=()=>pageZoom(pf.getCurrentPageIndex());
+ book.addEventListener('touchstart',e=>{if(e.touches.length<2||VZ.isOpen())return;e.preventDefault();e.stopPropagation();pz=Date.now();const a=e.touches[0],b=e.touches[1],mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2,r=book.getBoundingClientRect();
+  let i=pf.getCurrentPageIndex(),x0=r.left,w=r.width;if(two&&r.width>sz.w*1.5){w=r.width/2;if(mx>r.left+w){x0=r.left+w;if(i>0)i=Math.min(N-1,i+1)}}
+  pageZoom(i,{s:2.2,rx:Math.max(0,Math.min(1,(mx-x0)/w)),ry:Math.max(0,Math.min(1,(my-r.top)/r.height))})},{capture:true,passive:false});
+ ['touchmove','touchend'].forEach(ty=>book.addEventListener(ty,e=>{if(Date.now()-pz<1500)e.stopPropagation()},{capture:true,passive:true}));
  addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
  ['pointerdown','mousedown','touchstart'].forEach(t=>book.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('a[data-f]'))e.stopPropagation()},{capture:true,passive:true}));
  book.addEventListener('click',e=>{const f=e.target.closest('a[data-f]');if(f){e.preventDefault();e.stopPropagation();CART.add(f.dataset.f,1,true);return}const r=e.target.closest('a[data-rdv]');if(r){e.preventDefault();e.stopPropagation();if(CART.count())$('cartgo').click();else CART.toast('Touchez + sous un modèle pour le choisir, puis prenez rendez-vous.');return}const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
  CART.paint();
  /* glissement lent du doigt : on tourne quand même la page */
  let tx=null,ty=0,ti=0;book.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ti=pf.getCurrentPageIndex()},{passive:true});
- book.addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;
+ book.addEventListener('touchend',e=>{if(tx==null)return;if(Date.now()-pz<1500){tx=null;return}const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;
   if(!(Math.abs(dx)>45&&dy<Math.abs(dx)))return;let n=0;const chk=()=>{if(pf.getState()!=='read'&&n++<25)return setTimeout(chk,60);if(pf.getCurrentPageIndex()===ti)dx<0?pf.flipNext('bottom'):pf.flipPrev('bottom')};setTimeout(chk,80)},{passive:true});
  /* Guide pour les clients qui ne savent pas qu'il faut feuilleter */
  const fine=matchMedia('(pointer:fine)').matches,vu=(()=>{try{return localStorage.getItem('vigie_livre_vu')==='1'}catch(e){return false}})();
@@ -329,17 +337,17 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(BTQ)shopInit(d,src,wa,shop,pf);
  window.__pf=pf}
 /* 1.33 : zoom sur la photo d'un article. Téléphone : pincer, double-toucher, glisser. Ordinateur : molette, double-clic, boutons + et −. */
-const VZ=(()=>{let ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX=0,tapY=0,dX=0,dY=0,moved=false,lastT='';
+const VZ=(()=>{let onC=null,ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX=0,tapY=0,dX=0,dY=0,moved=false,lastT='';
  const stg=()=>ov.querySelector('.vz-st');
  function lim(){const r=stg().getBoundingClientRect(),w=el.offsetWidth*s,h=el.offsetHeight*s,mx=Math.max(0,(w-r.width)/2+24),my=Math.max(0,(h-r.height)/2+24);if(s<=1){tx=0;ty=0;return}tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))}
  function ap(){if(s<1.01)s=1;lim();el.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;ov.classList.toggle('z',s>1);const o=ov.querySelector('.vz-o');if(o)o.textContent=Math.round(s*100)+' %'}
  function mid(){const r=stg().getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
  function at(ns,cx,cy){ns=Math.max(1,Math.min(6,ns));const[mx,my]=mid(),px=cx-mx,py=cy-my;tx=px-(px-tx)*ns/s;ty=py-(py-ty)*ns/s;s=ns;ap()}
  function key(e){if(!ov)return;e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='+'||e.key==='=')at(s*1.5,...mid());else if(e.key==='-')at(s/1.5,...mid())}
- function close(){if(!ov)return;ov.remove();ov=null;document.removeEventListener('keydown',key,true);document.body.style.overflow=''}
- function open(media,title,sub){close();el=media;s=1;tx=0;ty=0;P.clear();pin=null;
+ function close(){if(!ov)return;ov.remove();ov=null;const cb=onC;onC=null;if(cb)try{cb()}catch(_){};document.removeEventListener('keydown',key,true);document.body.style.overflow=''}
+ function open(media,title,sub,opt){close();el=media;onC=opt&&opt.onClose||null;s=1;tx=0;ty=0;P.clear();pin=null;
   ov=document.createElement('div');ov.className='vz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Photo agrandie');
-  ov.innerHTML='<div class="vz-st"></div><div class="vz-top"><span class="vz-t"><b></b><small></small></span><button class="vz-x" type="button" aria-label="Fermer">×</button></div><div class="vz-bar"><button class="vz-mo" type="button" aria-label="Dézoomer">−</button><span class="vz-o">100 %</span><button class="vz-pl" type="button" aria-label="Zoomer">+</button></div><p class="vz-h">Pincez ou touchez deux fois pour zoomer · sur ordinateur : molette ou double-clic</p>';
+  ov.innerHTML='<div class="vz-st"></div><div class="vz-top"><span class="vz-t"><b></b><small></small></span><button class="vz-x" type="button" aria-label="Fermer">×</button></div><div class="vz-bar"><button class="vz-mo" type="button" aria-label="Dézoomer">−</button><span class="vz-o">100 %</span><button class="vz-pl" type="button" aria-label="Zoomer">+</button></div><p class="vz-h">Écartez deux doigts pour zoomer, rapprochez-les pour dézoomer, ou touchez + et −</p>';
   ov.querySelector('.vz-t b').textContent=title||'';ov.querySelector('.vz-t small').textContent=sub||'';
   el.classList.add('vz-img');el.draggable=false;const st=stg();st.appendChild(el);document.body.appendChild(ov);document.body.style.overflow='hidden';
   ov.querySelector('.vz-x').onclick=close;ov.querySelector('.vz-pl').onclick=()=>at(s*1.5,...mid());ov.querySelector('.vz-mo').onclick=()=>at(s/1.5,...mid());
@@ -355,8 +363,8 @@ const VZ=(()=>{let ov=null,el=null,s=1,tx=0,ty=0,P=new Map(),pin=null,tap=0,tapX
    if(e.type==='pointerup'&&e.pointerType==='touch'&&!moved){const now=Date.now();if(now-tap<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<40){tap=0;at(s>1?1:2.5,e.clientX,e.clientY)}else{tap=now;tapX=e.clientX;tapY=e.clientY}}
    else if(e.type==='pointerup'&&!moved&&s===1&&e.target===st&&e.pointerType!=='touch')close()};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
-  setTimeout(()=>{try{ov.querySelector('.vz-x').focus()}catch(_){}},30);return ov}
- return{open,close,_st:()=>({s,tx,ty})}})();
+  setTimeout(()=>{try{ov.querySelector('.vz-x').focus()}catch(_){}},30);/* 1.44 : ouvert par un pincement sur la page : on arrive déjà agrandi, à l'endroit pincé */if(opt&&opt.z){const me=el,go=()=>{if(!ov||el!==me)return;const r=me.getBoundingClientRect();if(!r.width)return;at(opt.z.s||2.2,r.left+(opt.z.rx??.5)*r.width,r.top+(opt.z.ry??.5)*r.height)};if(me.tagName==='IMG'&&!me.complete)me.addEventListener('load',()=>requestAnimationFrame(go),{once:true});else requestAnimationFrame(()=>requestAnimationFrame(go))}return ov}
+ return{open,close,isOpen:()=>!!ov,_st:()=>({s,tx,ty})}})();
 /* Vue « Boutique » : le catalogue comme un petit site, avec le même panier que les pages. */
 function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
  const items=CART.items;if(!items.length)return;
