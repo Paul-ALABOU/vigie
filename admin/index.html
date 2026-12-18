@@ -235,6 +235,8 @@ body.anon .mnb{display:none}
 .mf .mok li::marker{color:var(--ok)}.mf .mko li::marker{color:#B23B2E}
 .mf .mat{background:#FBF6EA;border:1px solid #E9DCBB;border-radius:10px;padding:8px 10px 8px 28px;margin-top:6px}
 .mf .mft{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.mf .mft a,.mf .mft button{font-size:13px}
+/* 18 déc. : cas pratiques, réponse prête à envoyer à la vendeuse */
+.mf .mrep{background:#EEF6F1;border:1px solid #CFE3D7;border-radius:10px;padding:10px 12px;margin-top:6px}.mf .mrep p{margin:0 0 10px;white-space:pre-line;line-height:1.5}.mf .mrep .row2{display:flex;gap:8px;flex-wrap:wrap}.mf .mrep a.waf{padding:9px 14px;font-size:14px}
 .mreg{border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:6px}.mreg summary{cursor:pointer;font-weight:700}
 .mreg ul{margin:8px 0 0;padding-left:20px}.mreg li{margin:4px 0;line-height:1.45}
 .mf.hl{box-shadow:0 0 0 3px rgba(194,164,107,.55)}
@@ -886,12 +888,16 @@ function manAff(ouvrir){const el=$('mfl');if(!MAN){el.innerHTML='<p class="mut">
   <h4>Qui fait quoi</h4><div class="mqui">${manTxt(f.qui||'')}</div>
   ${bl('Ce que dit ou voit le client',f.symptome)}${bl('Vérifier que c\'est bien le client',f.verifier)}${bl('Étapes',f.etapes,1)}${bl('Ce que le client garde',f.garde,0,'mok')}${bl('Ce que le client perd',f.perd,0,'mko')}
   ${f.attention&&f.attention.length?`<h4>Attention</h4><div class="mat">${li(f.attention)}</div>`:''}
+  ${(Array.isArray(f.reponse)?f.reponse:[]).filter(r=>r&&r.t).map((r,i)=>`<h4>Réponse à envoyer à la vendeuse${r.si?' · '+esc(r.si):''}</h4><div class="mrep"><p>${manTxt(r.t)}</p><div class="row2"><button type="button" class="l mcp" data-f="${esc(f.id)}" data-i="${i}">Copier la réponse</button><a class="waf" href="https://wa.me/?text=${encodeURIComponent(String(r.t).replace(/\*\*/g,''))}" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div></div>`).join('')}
   <div class="mft">${f.page&&PG[f.page]?`<a href="#${esc(f.page)}" class="waf">Ouvrir ${esc(PG[f.page])}</a>`:''}${(f.voir||[]).map(v=>{const g=F.find(z=>z.id===v);return g?`<a href="#manuel" class="mlk l" data-f="${esc(v)}">Voir : ${manTxt(g.titre)}</a>`:''}).join('')}</div>
   <p class="mut" style="font-size:12px;margin:10px 0 0">Ajouté le ${esc(new Date((f.ajoute||MAN.maj)+'T12:00:00Z').toLocaleDateString('fr-FR'))}${f.maj?' · modifié le '+esc(new Date(f.maj+'T12:00:00Z').toLocaleDateString('fr-FR')):''}</p></div></details>`).join('')||'<p class="mut">Aucun cas ne correspond. Essayez un autre mot, ou touchez « Tous ».</p>'}
 function manuel(ouvrir){manCharger().then(()=>{if(ouvrir){MANT='tous';$('mq').value=''}manAff(ouvrir);if(ouvrir){const d=document.getElementById('mf-'+ouvrir);if(d){d.classList.add('hl');setTimeout(()=>d.classList.remove('hl'),2200);d.scrollIntoView({block:'start',behavior:'smooth'})}}}).catch(e=>{$('mfl').innerHTML='<p class="warn">Le manuel ne s\'affiche pas ('+esc(e.message)+'). Actualisez la page.</p>'})}
 function manuelOuvrir(id){if(!$('mdl').hidden)fermer();aller('manuel');manuel(id)}
 {let mt;$('mq').oninput=()=>{clearTimeout(mt);mt=setTimeout(()=>manAff(),200)}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.mlk');if(!a)return;e.preventDefault();manuelOuvrir(a.dataset.f)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.mcp');if(!b||!MAN)return;const f=MAN.fiches.find(z=>z.id===b.dataset.f),r=f&&(f.reponse||[]).filter(x=>x&&x.t)[+b.dataset.i];if(!r)return;const t=String(r.t).replace(/\*\*/g,''),ok=()=>{b.textContent='Copié ✓';setTimeout(()=>b.textContent='Copier la réponse',2000)};
+ const old=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();if(r)ok();else b.textContent='Copie impossible : sélectionnez le texte'};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()});
 {const a1=aller;aller=function(p,ecrire){a1(p,ecrire);if(PGC==='manuel'&&!MAN)manuel()}}
 /* messages et fenêtres (remplacent les boîtes du navigateur) */
 let TT;function toast(m,bad){const t=$('toast');t.textContent=String(m==null?'':m);t.classList.toggle('bad',!!bad);t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),Math.min(10000,2800+t.textContent.length*45))}
@@ -1156,7 +1162,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.49.1';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.50.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
