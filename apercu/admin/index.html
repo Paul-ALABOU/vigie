@@ -1490,6 +1490,75 @@ let FVL=null;
   r.querySelectorAll(':scope > button').forEach(bt=>a.appendChild(bt));if(a.children.length)r.appendChild(a)})}}
 {const f3=fiche;fiche=function(id,sel){f3(id,sel);ficheV(id)}}
 
+/* 1.51 (Paul, 18 déc. 20 h 43) : formules par durée (payée une fois, modifiable et régénérable pendant sa durée)
+   et actions du chef d'agence sur le compte d'une boutique : offrir un catalogue, réduction, catalogue gratuit en plus,
+   changer la formule d'un catalogue, supprimer (« Gérer »). Les pages des formules restent (Paul, 20 h 50). */
+let CD=null;const CD0=[30,7,14,30];
+const cdur=()=>{const t=CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]];return Array.isArray(CD)&&CD.length===t.length?CD:t.length===CD0.length?CD0:t.map(()=>30)};
+const durT=j=>j===7?'1 semaine':j<28&&j%7===0?(j/7)+' semaines':j===30||j===31?'1 mois':j+' jours';
+const frmL=()=>{let pv=0;const t=CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]],d=cdur();return t.map((r,i)=>{const de=pv+1;pv=r[0];return{k:i+1,de,a:r[0],p:r[1],j:d[i]||30}})};
+const frmLab=f=>(f.a>=100?`${f.de} pages et plus`:f.de===f.a?`${f.a} page${f.a>1?'s':''}`:`${f.de} à ${f.a} pages`);
+Object.assign(CERR,{pct:'Choisissez une réduction entre 5 % et 100 %.',gratuit_deja:'Cette boutique a déjà un catalogue gratuit en plus, pas encore utilisé.',formule:'Formule introuvable.',formule_petite:'Ce catalogue a trop de pages pour cette formule.',gratuit:'Le catalogue gratuit ne change pas de formule : offrez-lui plutôt un catalogue.',durees:'Durées invalides : de 1 à 90 jours.'});
+{const c0=cats;cats=async function(){try{CD=await rpc('admin_durees',{p_durees:null})}catch(e){}return c0.apply(this,arguments)}}
+/* formule d'un catalogue d'après ses pages payées (comme le serveur) */
+function frmDe(c){const F=frmL();if(c.gratuit||c.statut==='gratuit')return F.find(f=>!f.p)||null;const n=Math.max(1,+c.pages_ok||0,+c.pages||0);return F.find(f=>n<=f.a)||F[F.length-1]}
+/* Offrir un catalogue : les montants proposés disent la durée */
+{const o0=offrirDlg;offrirDlg=function(compte,bq,apres){o0(compte,bq,apres);const F=frmL();$('mdc').querySelectorAll('input[name=ofm]').forEach(r=>{const f=F.find(z=>z.p&&String(z.p)===r.value);if(f&&r.parentElement)r.parentElement.innerHTML=`<input type="radio" name="ofm" value="${f.p}"${r.checked?' checked':''}> <b>${fmF(f.p)}</b> · Formule ${f.k} · ${frmLab(f)} · valable ${durT(f.j)}`});
+ $('mdc').querySelectorAll('input[name=ofm]').forEach(r=>r.onchange=()=>{const o=$('mdc').querySelector('input[name=ofm]:checked').value==='';$('ofa').hidden=!o;if(o)$('ofa').focus()})}}
+function reducDlg(compte,bq,apres){dlg('Accorder une réduction à '+(bq||'cette boutique'),`<p class="note" style="margin:0 0 10px">La réduction se déduit toute seule de son prochain catalogue payant, une fois. Son catalogue gratuit n'y touche pas.</p>
+ <div class="mot">${[10,20,30,50].map((p,i)=>`<label><input type="radio" name="rdp" value="${p}"${i?'':' checked'}> <b>${p} %</b></label>`).join('')}<label><input type="radio" name="rdp" value=""> Autre</label></div>
+ <input id="rda" inputmode="numeric" placeholder="Réduction en % (5 à 100)" style="margin-top:8px" hidden>
+ <label class="lbl" for="rdo">Motif (facultatif)</label><input id="rdo" maxlength="120" placeholder="Ex. fidélité, geste commercial">
+ <p class="warn" id="rde"></p><div class="row2"><button type="button" id="rdg">Accorder</button><button type="button" class="l" id="rdx">Annuler</button></div>`);
+ $('mdc').querySelectorAll('input[name=rdp]').forEach(r=>r.onchange=()=>{const o=$('mdc').querySelector('input[name=rdp]:checked').value==='';$('rda').hidden=!o;if(o)$('rda').focus()});
+ $('rdx').onclick=apres?apres:fermer;
+ $('rdg').onclick=async()=>{const v=$('mdc').querySelector('input[name=rdp]:checked').value||$('rda').value,n=parseInt(String(v).replace(/\D/g,''),10);if(!(n>=5&&n<=100))return $('rde').textContent=CERR.pct;$('rdg').disabled=true;
+  try{await rpc('admin_reduction',{p_compte:compte,p_pct:n,p_motif:$('rdo').value.trim().slice(0,120)||null});toast('✓ '+n+' % de réduction accordés à '+(bq||'la boutique')+' sur son prochain catalogue payant.');cRendu(apres)}
+  catch(e){$('rdg').disabled=false;$('rde').textContent=cErr(e)}}}
+function gratuitDlg(compte,bq,apres){dlg('Ajouter un catalogue gratuit à '+(bq||'cette boutique'),`<p class="note" style="margin:0 0 10px">Elle pourra créer un catalogue gratuit de plus tout de suite, sans attendre les 30 jours. Il suit les règles du gratuit (1 à 3 pages, figé une fois créé). Les 30 jours repartent ensuite de ce nouveau catalogue.</p>
+ <label class="lbl" for="gro">Motif (facultatif)</label><input id="gro" maxlength="120" placeholder="Ex. son gratuit avait une erreur">
+ <p class="warn" id="gre"></p><div class="row2"><button type="button" id="grg">Ajouter</button><button type="button" class="l" id="grx">Annuler</button></div>`);
+ $('grx').onclick=apres?apres:fermer;
+ $('grg').onclick=async()=>{$('grg').disabled=true;try{await rpc('admin_gratuit_ajouter',{p_compte:compte,p_motif:$('gro').value.trim().slice(0,120)||null});toast('✓ '+(bq||'La boutique')+' peut créer un catalogue gratuit de plus.');cRendu(apres)}catch(e){$('grg').disabled=false;$('gre').textContent=cErr(e)}}}
+function formuleDlg(c,apres){const F=frmL().filter(f=>f.p>0),cur=frmDe(c),bq=c.boutique||telA(c.tel)||'cette boutique',n=Math.max(1,+c.pages||1);
+ dlg('Changer la formule de '+c.serie,`<p class="note" style="margin:0 0 10px">Formule actuelle : <b>${cur?(cur.p?'Formule '+cur.k+' · '+fmF(cur.p):'gratuit'):'—'}</b>. La nouvelle formule s'applique tout de suite : même numéro, même lien, et sa durée repart d'aujourd'hui. La vendeuse peut ensuite modifier et refaire son catalogue sans payer pendant cette durée.</p>
+ <div class="mot">${F.map(f=>{const ok=n<=f.a;return`<label${ok?'':' class="mut"'}><input type="radio" name="fmk" value="${f.k}"${ok?'':' disabled'}${cur&&cur.k===f.k?' checked':''}> <b>Formule ${f.k}</b> · ${frmLab(f)} · ${fmF(f.p)} · valable ${durT(f.j)}${ok?'':' · trop petite pour ses '+n+' pages'}</label>`}).join('')}</div>
+ <div class="mot" style="margin-top:10px"><label><input type="radio" name="fmp" value="0" checked> <b>Offerte par VIGIE</b> (rien à payer)</label><label><input type="radio" name="fmp" value="1"> <b>Payée hors appli</b> (Wave déjà reçu)</label></div>
+ <input id="fmr" inputmode="numeric" placeholder="Montant reçu sur Wave, en F CFA" style="margin-top:8px" hidden>
+ <label class="lbl" for="fmo">Motif (facultatif)</label><input id="fmo" maxlength="120" placeholder="Ex. elle passe à 1 mois">
+ <p class="warn" id="fme"></p><div class="row2"><button type="button" id="fmg">Changer la formule</button><button type="button" class="l" id="fmx">Annuler</button></div>`);
+ $('mdc').querySelectorAll('input[name=fmp]').forEach(r=>r.onchange=()=>{const p=$('mdc').querySelector('input[name=fmp]:checked').value==='1';$('fmr').hidden=!p;if(p)$('fmr').focus()});
+ $('fmx').onclick=()=>catGerer(c,apres);
+ $('fmg').onclick=async()=>{const k=$('mdc').querySelector('input[name=fmk]:checked'),f=k&&F.find(z=>String(z.k)===k.value);if(!f)return $('fme').textContent='Choisissez une formule.';
+  const py=$('mdc').querySelector('input[name=fmp]:checked').value==='1',r=py?parseInt(String($('fmr').value).replace(/\D/g,''),10):0;
+  if(py&&!(r>=1&&r<=f.p))return $('fme').textContent='Montant reçu entre 1 F et '+fmF(f.p)+'.';
+  if(!confirm(c.serie+' ('+bq+') passe en Formule '+f.k+' ('+fmF(f.p)+', valable '+durT(f.j)+' à partir d\'aujourd\'hui).\n'+(py?'Montant reçu sur Wave : '+fmF(r)+(r<f.p?' (le reste, '+fmF(f.p-r)+', est offert)':''):'Offerte par VIGIE : rien à payer.')+'\n\nConfirmer ?'))return;
+  $('fmg').disabled=true;try{const x=await rpc('admin_catalogue_formule',{p_serie:c.serie,p_formule:f.k,p_recu:r,p_motif:$('fmo').value.trim().slice(0,120)||null})||{};
+   toast('✓ '+c.serie+' est en Formule '+f.k+(x.fin?', valable jusqu\'au '+new Date(x.fin).toLocaleDateString('fr-FR'):'')+'.');cRendu(apres)}
+  catch(e){$('fmg').disabled=false;$('fme').textContent=cErr(e)}}}
+/* « Gérer » : changer la formule (catalogue payant, pas en attente de paiement, pas supprimé) */
+{const g0=catGerer;catGerer=function(c,apres){g0(c,apres);if(cSup(c)||c.statut==='declare'||c.gratuit||c.statut==='gratuit')return;const m=$('mdc'),fs=m&&m.querySelector('.fs');if(!fs)return;
+ const cur=frmDe(c),b=document.createElement('div');b.className='fs';b.innerHTML=`<h3>Formule</h3><p class="note" style="margin:0">${cur&&cur.p?`Formule ${cur.k} · ${fmF(cur.p)} · valable ${durT(cur.j)}.`:''} Passer à une autre formule, offerte ou payée hors appli.</p><div class="row2"><button type="button" class="l" id="gfm">Changer de formule</button></div>`;
+ fs.after(b);$('gfm').onclick=()=>formuleDlg(c,apres)}}
+/* fiche : actions sur le compte de la boutique (chef d'agence) et lignes des offres */
+{const c1=ficheCats;ficheCats=function(x,L){c1(x,L);if(NIV<3)return;const f=$('fof');if(!f)return;const row=f.parentElement,re=()=>fiche(x.id);
+ const box=document.createElement('div');box.className='fvac';box.innerHTML=`<p class="lbl" style="margin:12px 0 6px">Actions sur le compte de ${esc(x.boutique||'la boutique')}</p>`;row.before(box);box.appendChild(row);
+ f.textContent='Offrir un catalogue';row.insertAdjacentHTML('beforeend','<button type="button" class="l" id="frd">Accorder une réduction</button><button type="button" class="l" id="fgr2">Ajouter un catalogue gratuit</button>');
+ box.insertAdjacentHTML('beforeend','<p class="note" style="margin:6px 0 0">Retirer un catalogue ou changer sa formule : bouton « Gérer » sur le catalogue.</p>');
+ $('frd').onclick=()=>reducDlg(x.id,x.boutique,re);$('fgr2').onclick=()=>gratuitDlg(x.id,x.boutique,re);
+ const k=DLGN;rpc('admin_offres',{p_compte:x.id}).then(O=>{if(k!==DLGN||!$('fofl'))return;(O||[]).filter(o=>!o.annule_le).forEach(o=>{const b=$('fofl').querySelector(`.foa[data-i="${o.id}"]`),r=b?b.closest('.cli'):[...$('fofl').querySelectorAll('.cli')].find(z=>z.querySelector('b')&&z.querySelector('b').textContent===fmF(o.montant)+' offerts');if(!r)return;const t=r.querySelector('b');
+  if(o.genre==='reduction')t.textContent=o.utilise_le?'Réduction de '+o.pct+' % ('+fmF(o.montant)+')':'Réduction de '+o.pct+' %';
+  else if(o.genre==='gratuit'){t.textContent='Catalogue gratuit en plus';const s=r.querySelector('.cst.declare');if(s)s.textContent='Pas encore créé'}})}).catch(()=>{})}}
+/* Tarifs : la durée de chaque formule */
+paintTar=function(){if($('ctr').contains(document.activeElement))return;const D=cdur().slice();let pv=0;$('ctr').innerHTML=CT.map((r,i)=>{const de=pv+1;pv=r[0];return`<div class="ctar"><span class="mut">De ${de} à</span><input type="number" min="1" max="120" step="1" data-i="${i}" data-k="0" value="${esc(r[0])}"><span class="mut">pages :</span><input type="number" min="0" step="500" data-i="${i}" data-k="1" value="${esc(r[1])}"><span class="mut">F, valable</span><input type="number" min="1" max="90" step="1" data-j="${i}" value="${esc(D[i]||30)}" aria-label="Durée en jours"><span class="mut">jours</span><button class="l" data-d="${i}" aria-label="Retirer cette tranche">×</button></div>`}).join('')||'<p class="mut">Aucun tarif.</p>';
+ CD=D;$('ctr').querySelectorAll('input[data-k]').forEach(n=>n.oninput=()=>{CT[+n.dataset.i][+n.dataset.k]=parseInt(n.value,10)});$('ctr').querySelectorAll('input[data-j]').forEach(n=>n.oninput=()=>{CD[+n.dataset.j]=parseInt(n.value,10)});
+ $('ctr').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{CT.splice(+b.dataset.d,1);if(CD)CD.splice(+b.dataset.d,1);paintTar()})};
+$('cta').onclick=()=>{const l=CT[CT.length-1];CT.push([Math.min(40,(l?l[0]:0)+1),l?l[1]:0]);CD=cdur().concat([30]);paintTar()};
+$('cts').onclick=async()=>{const t=CT.map(r=>[parseInt(r[0],10),parseInt(r[1],10)]),d=(CD||[]).slice(0,t.length).map(j=>parseInt(j,10));while(d.length<t.length)d.push(30);
+ if(!t.length||t.some((r,i)=>!(r[0]>=1&&r[0]<=120&&r[1]>=0&&(!i||r[0]>t[i-1][0]))))return alert('Tarifs invalides : pages croissantes de 1 à 120, prix entiers.');if(d.some(j=>!(j>=1&&j<=90)))return alert(CERR.durees);
+ if(!confirm('Nouveaux tarifs :\n'+t.map((r,i)=>'De '+(i?t[i-1][0]+1:1)+' à '+r[0]+' pages : '+(r[1]?nf(r[1])+' F':'gratuit')+', valable '+durT(d[i])).join('\n')+'\n\nIls s\'appliquent aux prochains catalogues. Enregistrer ?'))return;
+ try{await rpc('admin_tarifs',{p_tarifs:t});await rpc('admin_durees',{p_durees:d});alert('Tarifs enregistrés ✓');document.activeElement.blur();cats()}catch(e){alert(e.message)}};
+
 function vidFicheAller(id,sel){fiche(id,sel);setTimeout(()=>{const b=$('fvd');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})},120)}
 /* depuis la page des vidéos : « Envoyer à une boutique » sur chaque vidéo */
 function vidChoisir(fichier){const t=vidTout().find(z=>z.v.fichier===fichier);if(!t)return;
@@ -1622,6 +1691,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    STH.unshift({le:new Date().toISOString(),client:'VG-'+String(C.indexOf(x)+1).padStart(5,'0'),boutique:x.boutique,ancien:o,nouveau:a.p_statut,motif:(a.p_motif||'').trim()||null,par:mb(MOI[DR]).nom});jn('statut_'+a.p_statut,x.boutique);return{statut:a.p_statut,change:true,ancien:o}}
   if(f==='admin_statuts_hist'){if(NIV<2)throw new Error('niveau');return STH}
   if(f==='admin_assistance'){const m=mb(MOI[DR]);FD.unshift({quand:new Date().toISOString(),par_id:m.id,par:m.nom,par_role:m.role,boutique:a.p_boutique,client:a.p_client,objet:a.p_objet,note:a.p_note});jn('assistance',a.p_objet+' · '+a.p_client);if(NIV>=2)equipe();return true}
+  /* aperçu 1.51 : formules par durée et actions sur une boutique (rejoue les règles de la migration 1.51) */
+  if(f==='admin_durees'){if(a.p_durees!=null){if(NIV<3)throw new Error('niveau');window.AP_DUR=a.p_durees.slice();jn('durees',JSON.stringify(a.p_durees))}return(window.AP_DUR||[30,7,14,30]).slice()}
+  if(/^admin_(reduction|gratuit_ajouter|catalogue_formule)$/.test(f)){if(NIV<3)throw new Error('niveau');const m=mb(MOI[DR]),nw=()=>new Date().toISOString();
+   if(f==='admin_reduction'){const p=+a.p_pct;if(!(p>=5&&p<=100))throw new Error('pct');const c=C.find(z=>z.id===a.p_compte);if(!c)throw new Error('compte');OFD.push({id:OFD.length+1,compte:c.id,montant:0,genre:'reduction',pct:p,motif:a.p_motif||null,le:nw(),par:m.nom,utilise_serie:null,utilise_le:null,annule_le:null});jn('reduction_accordee',p+' % · '+c.boutique);return{id:OFD.length,pct:p}}
+   if(f==='admin_gratuit_ajouter'){const c=C.find(z=>z.id===a.p_compte);if(!c)throw new Error('compte');if(OFD.some(o=>o.compte===c.id&&o.genre==='gratuit'&&!o.utilise_le&&!o.annule_le))throw new Error('gratuit_deja');OFD.push({id:OFD.length+1,compte:c.id,montant:0,genre:'gratuit',pct:null,motif:a.p_motif||null,le:nw(),par:m.nom,utilise_serie:null,utilise_le:null,annule_le:null});jn('gratuit_ajoute',c.boutique);return{id:OFD.length}}
+   const x=CAD.find(c=>c.serie===String(a.p_serie||'').toUpperCase());if(!x)throw new Error('catalogue');const k=+a.p_formule,t=TAR[k-1],D=window.AP_DUR||[30,7,14,30],r=+a.p_recu||0;
+   if(!t||!(t[1]>0))throw new Error('formule');if(r<0||r>t[1])throw new Error('montant');if(x.supprime_le||x.validite==='supprime')throw new Error('supprime');if(x.statut==='declare')throw new Error('paiement_en_attente');if(x.gratuit)throw new Error('gratuit');if(x.pages>t[0])throw new Error('formule_petite');
+   const j=D[k-1]||30;Object.assign(x,{statut:'paye',prix:0,wave_ref:null,pages_ok:Math.max(x.pages_ok||0,t[0]),montant_paye:(x.montant_paye||0)+r,offert:(x.offert||0)+(t[1]-r),paye_le:nw(),fin:new Date(Date.now()+(j+(x.prolonge_jours||0))*Dd).toISOString(),validite:'valable',motif:a.p_motif||(r?'Formule '+k+' · '+r+' F reçus':'Formule '+k+' offerte par VIGIE')});
+   x.suppr=new Date(+new Date(x.fin)+3*Dd).toISOString();jn('formule_changee',x.serie+' · formule '+k+' · '+r+' F reçus · '+x.boutique);if(NIV>=2)equipe();return{serie:x.serie,formule:k,pages_ok:x.pages_ok,duree:j,fin:x.fin,validite:x.validite}}
   /* 1.39b aperçu : gérer les catalogues (rejoue les règles du serveur) */
   if(/^admin_(catalogue_supprimer|catalogue_modifier|offrir|offres|offre_annuler|garantie_accorder)$/.test(f)){
    if(f==='admin_offres'){if(NIV<1)non();return OFD.filter(o=>o.compte===a.p_compte).slice().reverse()}
