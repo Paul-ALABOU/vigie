@@ -1542,8 +1542,8 @@ function formuleDlg(c,apres){const F=frmL().filter(f=>f.p>0),cur=frmDe(c),bq=c.b
  fs.after(b);$('gfm').onclick=()=>formuleDlg(c,apres)}}
 /* fiche : actions sur le compte de la boutique (chef d'agence) et lignes des offres */
 {const c1=ficheCats;ficheCats=function(x,L){c1(x,L);if(NIV<3)return;const f=$('fof');if(!f)return;const row=f.parentElement,re=()=>fiche(x.id);
- const box=document.createElement('div');box.className='fvac';box.innerHTML=`<p class="lbl" style="margin:12px 0 6px">Actions sur le compte de ${esc(x.boutique||'la boutique')}</p>`;row.before(box);box.appendChild(row);
- f.textContent='Offrir un catalogue';row.insertAdjacentHTML('beforeend','<button type="button" class="l" id="frd">Accorder une réduction</button><button type="button" class="l" id="fgr2">Ajouter un catalogue gratuit</button>');
+ const box=document.createElement('div');box.className='fvac';box.style.gridColumn='1/-1';if($('fofl'))$('fofl').style.gridColumn='1/-1';box.innerHTML=`<p class="lbl" style="margin:12px 0 6px">Actions sur le compte de ${esc(x.boutique||'la boutique')}</p>`;row.before(box);box.appendChild(row);
+ f.textContent='Offrir un catalogue';row.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:0';row.insertAdjacentHTML('beforeend','<button type="button" class="l" id="frd">Accorder une réduction</button><button type="button" class="l" id="fgr2">Ajouter un catalogue gratuit</button>');
  box.insertAdjacentHTML('beforeend','<p class="note" style="margin:6px 0 0">Retirer un catalogue ou changer sa formule : bouton « Gérer » sur le catalogue.</p>');
  $('frd').onclick=()=>reducDlg(x.id,x.boutique,re);$('fgr2').onclick=()=>gratuitDlg(x.id,x.boutique,re);
  const k=DLGN;rpc('admin_offres',{p_compte:x.id}).then(O=>{if(k!==DLGN||!$('fofl'))return;(O||[]).filter(o=>!o.annule_le).forEach(o=>{const b=$('fofl').querySelector(`.foa[data-i="${o.id}"]`),r=b?b.closest('.cli'):[...$('fofl').querySelectorAll('.cli')].find(z=>z.querySelector('b')&&z.querySelector('b').textContent===fmF(o.montant)+' offerts');if(!r)return;const t=r.querySelector('b');
