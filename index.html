@@ -2163,7 +2163,7 @@ if(PLAY)Object.assign(ST_LBL,{a_payer:'Pages gratuites seulement',refuse:'Pages 
 function catUpd(c,o){const k=(P().cats||[]).find(x=>x.c===c||(o&&o.id&&x.id===o.id));if(k){Object.assign(k,o);save()}return k}
 function catEtat(e){if(!e||!e.serie)return;const o={st:e.statut,pr:e.prix,po:e.pages_ok};
  if(typeof e.gratuit==='boolean'){o.gr=e.gratuit?1:0;if(typeof e.gratuit_libre==='boolean'){const pris=!e.gratuit_libre;catGrSet(!pris,pris?(e.gratuit?e.serie:catGr().s):'',e.gratuit_le,catGr().t)}else{const pris=e.gratuit||e.gratuit_dispo===false;catGrSet(!pris,e.gratuit?e.serie:pris?catGr().s:'')}}if(['valable','verrouille','supprime'].includes(e.validite))o.vl=e.validite;if(DT_(String(e.fin||'').slice(0,10)))o.fn=String(e.fin).slice(0,10);if(DT_(String(e.suppr||'').slice(0,10)))o.sp=String(e.suppr).slice(0,10);if(Number.isInteger(e.commandes)&&e.commandes>=0)CMDN[e.serie]={n:e.commandes,m:+e.commandes_m||0,l:Array.isArray(e.commandes_l)?e.commandes_l:[]};catUpd(e.serie,o)}
-/* plan des pages : couverture, sommaire, coups de cœur (facultatif), pages d'articles, dernière page */
+/* plan des pages : couverture, vitrine de la boutique, coups de cœur (facultatif), pages d'articles, dernière page */
 function pdfPlan(L,star,per){per=DSP.includes(+per)?+per:PER;const groups=[];L.forEach(p=>{let g=groups.find(g=>g.cat===p.cat);if(!g)groups.push(g={cat:p.cat,items:[]});g.items.push(p)});
  const plan=[{t:'cover'},{t:'sum'}],toc=[];if(star.length)plan.push({t:'p',kicker:'À la une',title:'Coups de cœur',sub:'Promos, nouveautés et meilleures ventes',items:star});
  let cur=null;groups.forEach(g=>{const big=g.items.length>=per/2;if(!cur||big||cur.items.length+g.items.length>per){cur={t:'p',cats:[],items:[]};plan.push(cur)}
@@ -3315,7 +3315,7 @@ function frmSuivant(){if(!frmLim())return toast('Touchez une formule');closeM();
 function frmBan(){const lm=frmLim();return lm?`<div class="frm-ban">${si('book')}<span><b>${frmNom(lm)}</b> · ${lm.ar} · ${lm.px?num(lm.px)+' F':'gratuit'}</span><a href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">Changer</a></div>`:''}
 function frmChoisie(L){return frmOpts(L).find(o=>o.ok&&o.i===FRM_I)||null}
 /* audit 18 déc. : « 3 pages d'articles + 5 pages offertes = 8 pages » (la vendeuse voyait « 3 pages » puis « Page 1 sur 8 ») */
-function frmPages(L,o,lm){try{const sb=document.getElementById('pd_star'),star=(sb?sb.checked:true)&&L.length>4?pdfStar(L).slice(0,o.d):[],n=pdfPlan(L,star,o.d).plan.length+(!PLAY&&lm&&!lm.px?1:0),ex=n-o.pp;return ex>0?`${pl(o.pp,'page')} d'articles + ${ex} page${ex>1?'s':''} offerte${ex>1?'s':''} (couverture, sommaire…) = ${n} pages`:pl(o.pp,'page')}catch(e){return pl(o.pp,'page')}}
+function frmPages(L,o,lm){try{const sb=document.getElementById('pd_star'),star=(sb?sb.checked:true)&&L.length>4?pdfStar(L).slice(0,o.d):[],n=pdfPlan(L,star,o.d).plan.length+(!PLAY&&lm&&!lm.px?1:0),ex=n-o.pp;return ex>0?`${pl(o.pp,'page')} d'articles + ${ex} page${ex>1?'s':''} offerte${ex>1?'s':''} (couverture, vitrine…) = ${n} pages`:pl(o.pp,'page')}catch(e){return pl(o.pp,'page')}}
 function frmResume(L){const lm=frmLim(),o=frmChoisie(L);if(!lm)return`<p class="hint">Aucune formule choisie. <a href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">Choisir ma formule</a></p>`;
  return`<div class="frc on frc-1"><span class="frc-t"><b>${frmNom(lm)}</b><small>${lm.pg} · valable ${CAT_VAL} jours</small><small class="frc-d">${o?`Pour vos ${pl(L.length,'article')} : ${DSP_LBL[o.d].replace('1 grande photo','1 photo')}, ${frmPages(L,o,lm)}`:esc(frmEtat(L).msg)}</small>${o&&o.flou?'<small class="frc-w">Vos photos sont petites : elles seront un peu moins nettes en grand.</small>':''}<a class="cs-m" href="#" onclick="event.preventDefault();closeM();fCatPick(CPE,1)">${si('pen')}<span>Changer de formule</span></a></span><span class="frc-p">${lm.px?num(lm.px)+' F':'Gratuit'}</span></div>`}
 function dspMaj(){const g=document.getElementById('pd_dg'),i=document.getElementById('pd_d'),bt=document.getElementById('pd_go');if(!g)return;const L=frmListe();g.innerHTML=frmResume(L);const o=frmChoisie(L);if(i)i.value=o?o.d:'';if(bt){bt.classList.toggle('frc-wait',!o);bt.innerHTML=o?ico('book')+(CED?'Créer la nouvelle version':'Créer mon catalogue'):'Cette formule ne convient pas à ces articles'}}
@@ -3443,18 +3443,34 @@ async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e
  const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=ty0+190,thh=Math.max(150,Math.min(Math.round(tw2*.95),BH-190-(ty0+190)));for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,thh,RCAT,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,thh],uri:u,ph:1})}
  const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp',T);
  bk(x,'Feuilletez  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
-/* sommaire + comment commander */
+/* comment commander (dernière page) */
 function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez vos articles',''],[wa?'Touchez « Ajouter »':'Écrivez-nous',wa?'puis envoyez sur WhatsApp':'avec l\'article et la quantité'],['Payez',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
  st.forEach(([a,b],i)=>{const y=Y+i*150;x.fillStyle=c1;x.beginPath();x.arc(X+40,y+8,38,0,7);x.fill();x.fillStyle='#fff';x.font=`800 40px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),X+40,y+10);x.textBaseline='alphabetic';x.textAlign='left';
   x.fillStyle=ink;x.font=`700 38px ${FONT}`;x.fillText(wrap(x,a,W-120,1)[0],X+110,y);x.fillStyle=mut;x.font=`500 30px ${FONT}`;wrap(x,b,W-120,2).forEach((l,k)=>x.fillText(l,X+110,y+46+k*36))})}
-async function pageSummary(toc,n,N,ex){const Th=brandTh(),{c,x}=pdfCanvas(Th.bg),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'','Sommaire','',n,N,Th);
- const T=toc.slice(0,8),y1=340,avail=1180-y1,rh=Math.min(160,Math.floor(avail/Math.max(1,T.length))),bh=rh-16;
- for(let i=0;i<T.length;i++){const t=T[i],y=y1+i*rh;x.fillStyle=PK.card;rRect(x,56,y,BW-112,bh,RCAT);x.fill();const im=t.p?await photoImg(t.p):null;pdfPhoto(x,im,t.p||{nom:t.cat},56,y,bh,bh,RCAT,im?tileCol(im,i):TILES[i%TILES.length]);
-  bk(x,UP(t.cat),56+bh+32,y+bh/2+13,Math.min(36,bh*.3),800,PK.ink,BW-112-bh-230,'left',1,0,1);
-  bk(x,`p. ${t.page}  →`,BW-88,y+bh/2+12,30,700,PK.mut,180,'right');links.push({r:[56,y,BW-112,bh],dest:t.page-1})}
- const y0=y1+T.length*rh+24;if(waLink()){x.fillStyle=PK.card;rRect(x,56,y0,BW-112,170,RCAT);x.fill();x.fillStyle=PK.wa;rRect(x,96,y0+43,190,84,42);x.fill();bk(x,'+ Ajouter',191,y0+97,34,800,'#fff',170,'center',1);
-  bk(x,'Touchez « Ajouter » sous l\'article pour commander',326,y0+75,32,700,PK.ink,BW-56-326-40,'left',2,42)}
- pageFoot(x,n,N,-1,Th);return{c,links}}
+/* 18 déc. (Paul) : la 2e page n'est plus un sommaire mais la vitrine de la boutique : photos de ses articles, logo et nom en grand, aucun autre texte */
+const rgbaOf=(col,a)=>{let r=0,g=0,b=0;const h=String(col).match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i),m=String(col).match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i);if(h){let t=h[1];if(t.length===3)t=t.replace(/./g,'$&$&');const n=parseInt(t,16);r=n>>16&255;g=n>>8&255;b=n&255}else if(m){r=+m[1];g=+m[2];b=+m[3]}return`rgba(${r},${g},${b},${a})`};
+function coverImg(x,img,X,Y,W,H){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=W/k,h=H/k;x.drawImage(img,(img.naturalWidth-w)/2,(img.naturalHeight-h)/2,w,h,X,Y,W,H)}
+async function pageVitrine(L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,logo=await logoImg();
+ /* photos : de préférence celles qui ne sont pas déjà sur la couverture */
+ const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],cov=[hero,...pool.filter(p=>p!==hero).slice(0,3)];
+ const ims=[];for(const p of pool.filter(p=>p.photo&&!cov.includes(p)))if(ims.length<4){const im=await photoImg(p);if(im)ims.push(im)}
+ if(ims.length<3){ims.length=0;for(const p of pool.filter(p=>p.photo))if(ims.length<4){const im=await photoImg(p);if(im)ims.push(im)}}
+ const n=ims.length,HB=n?1200:0,G=10;
+ if(n===1)coverImg(x,ims[0],0,0,BW,HB);
+ else if(n===2){const w=(BW-G)/2;coverImg(x,ims[0],0,0,w,HB);coverImg(x,ims[1],w+G,0,w,HB)}
+ else if(n>=3){const lw=Math.round(BW*.58),rw=BW-lw-G,m=n-1,rh=(HB-G*(m-1))/m;coverImg(x,ims[0],0,0,lw,HB);for(let i=0;i<m;i++)coverImg(x,ims[i+1],lw+G,i*(rh+G),rw,rh)}
+ if(n){const gr=x.createLinearGradient(0,HB*.48,0,HB);gr.addColorStop(0,rgbaOf(T.bg,0));gr.addColorStop(.7,rgbaOf(T.bg,.78));gr.addColorStop(1,rgbaOf(T.bg,1));x.fillStyle=gr;x.fillRect(0,0,BW,HB+2)}
+ else{const gr=x.createRadialGradient(BW/2,760,40,BW/2,760,900);gr.addColorStop(0,T.dark?'rgba(255,255,255,.14)':'rgba(255,255,255,.4)');gr.addColorStop(1,rgbaOf(T.bg,0));x.fillStyle=gr;x.fillRect(0,0,BW,BH)}
+ /* le logo, en grand, dans un médaillon blanc */
+ const cy=n?HB-40:700,R=200;x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=40;x.shadowOffsetY=12;x.fillStyle='#fff';x.beginPath();x.arc(BW/2,cy,R+16,0,7);x.fill();x.restore();
+ x.strokeStyle=rgbaOf(T.bg,.9);x.lineWidth=4;x.beginPath();x.arc(BW/2,cy,R+2,0,7);x.stroke();
+ if(logo){x.save();x.beginPath();x.arc(BW/2,cy,R-6,0,7);x.clip();x.fillStyle='#fff';x.fillRect(BW/2-R,cy-R,2*R,2*R);const k=Math.min((R*1.62)/logo.naturalWidth,(R*1.62)/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,cy-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
+ else bk(x,initials(e.nom||'?').slice(0,2),BW/2,cy+56,160,800,T.bg,R*1.6,'center',1,0,2);
+ /* le nom de la boutique, seul texte de la page */
+ const nm=UP(e.nom||'');let ns=128,ll;for(;;){x.font=`800 ${ns}px ${FONT}`;try{x.letterSpacing='3px'}catch(_){};ll=wrap(x,nm,BW-120,9);try{x.letterSpacing='0px'}catch(_){};if(ns<=56||ll.length===1||(ll.length===2&&ns<=104))break;ns-=4}if(ll.length>3){x.font=`800 ${ns}px ${FONT}`;ll=wrap(x,nm,BW-120,3)}
+ const ny=cy+R+60+ns;ll.forEach((t,k)=>bk(x,t,BW/2,ny+k*ns*1.08,ns,800,T.fg,BW-120,'center',1,0,3));
+ const ly=ny+(ll.length-1)*ns*1.08+70;x.fillStyle=T.fg;x.globalAlpha=.85;x.fillRect(BW/2-70,ly,140,8);x.globalAlpha=1;
+ return{c,links:[]}}
 async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
  if(logo){x.save();x.beginPath();x.arc(BW/2,230,64,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(104/logo.naturalWidth,104/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,230-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
  bk(x,UP(e.nom),BW/2,logo?360:300,30,800,T.fg,BW-112,'center',1,0,6);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,logo?410:350,28,500,T.mu,BW-112,'center');
@@ -3523,7 +3539,7 @@ async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp,fo=null;
  const N=plan.length,ex=L[0].ref;PDFD_T=title;PDFD_K=kick;PDFD_C=q.serie;PDFD_EXP=PDF_PX&&DT_(re.v)?re.v:addDays(today(),vd);
  modal(`<h2>Création du catalogue…</h2><p class="hint" id="pd_prog">Page 1 sur ${N}</p>`);
  const pages=[];PDF_IT=[];PDF_L=L;try{for(let i=0;i<N;i++){PDF_PG=i;const pl=plan[i],pe=document.getElementById('pd_prog');if(pe)pe.textContent=`Page ${i+1} sur ${N}`;
-   const r=pl.t==='cover'?await pageCover(title,L,star):pl.t==='sum'?await pageSummary(toc,i+1,N,ex):pl.t==='back'?await pageBack(i+1,N,ex):pl.t==='frm'?await pageFormules(i+1,N):await pageProducts(pl.kicker,pl.title,pl.sub,pl.items,i+1,N);
+   const r=pl.t==='cover'?await pageCover(title,L,star):pl.t==='sum'?await pageVitrine(L,star):pl.t==='back'?await pageBack(i+1,N,ex):pl.t==='frm'?await pageFormules(i+1,N):await pageProducts(pl.kicker,pl.title,pl.sub,pl.items,i+1,N);
    const blob=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.8));pages.push({blob,jpg:new Uint8Array(await blob.arrayBuffer()),links:r.links})}}
  catch(e){console.error(e);closeM();return toast('Impossible de créer le catalogue sur cet appareil')}
  if(PDFD){URL.revokeObjectURL(PDFD.url);PDFD.pages.forEach(p=>URL.revokeObjectURL(p.url))}
@@ -3858,7 +3874,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.48.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.49.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
