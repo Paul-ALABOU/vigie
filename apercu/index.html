@@ -3109,7 +3109,7 @@ function pheSmall(C,m){const k=Math.min(1,m/Math.max(C.width,C.height)),c=docume
 /* bords : lignes et colonnes presque toutes noires (barres d'une capture d'écran) ou d'une seule couleur (marges).
    On garde la plus longue suite de lignes « photo ». Renvoie null si rien à couper. */
 function pheBords(C){try{const s=pheSmall(C,320),w=s.width,h=s.height,d=s.getContext('2d').getImageData(0,0,w,h).data;
- const bar=(n,get)=>{let dk=0,su=0,s2=0;for(let i=0;i<n;i++){const o=get(i),L=.299*d[o]+.587*d[o+1]+.114*d[o+2];su+=L;s2+=L*L;if(L<45)dk++}const m=su/n,sd=Math.sqrt(Math.max(0,s2/n-m*m));return{b:dk/n>.7||sd<6,f:sd<6}};
+ const bar=(n,get)=>{let dk=0,su=0,s2=0;for(let i=0;i<n;i++){const o=get(i),L=.299*d[o]+.587*d[o+1]+.114*d[o+2];su+=L;s2+=L*L;if(L<45)dk++}const m=su/n,sd=Math.sqrt(Math.max(0,s2/n-m*m));return{b:dk/n>.7||sd<6,f:sd<6&&m>=60}};
  const run=(F,gap)=>{const S=[];for(let i=0;i<F.length;){if(F[i].b){i++;continue}let j=i;while(j<F.length&&!F[j].b)j++;S.push([i,j]);i=j}
   const M=[];S.forEach(a=>{if(M.length&&a[0]-M[M.length-1][1]<=gap)M[M.length-1][1]=a[1];else M.push(a.slice())});return M.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]||null};
  /* marge unie (fond blanc…) : on en laisse un peu autour de l'article ; barre noire avec du texte : coupée net */
@@ -3123,6 +3123,7 @@ function pheStats(B){const s=pheSmall(B,256),d=s.getContext('2d').getImageData(0
  for(let i=0;i<d.length;i+=4){H[0][d[i]]++;H[1][d[i+1]]++;H[2][d[i+2]]++}
  return H.map(h=>{let a=0,lo=0,hi=255;for(;lo<255&&(a+=h[lo])<n*.005;lo++);a=0;for(;hi>0&&(a+=h[hi])<n*.005;hi--);
   if(hi-lo<20||hi-lo>238)return[0,255];const g=Math.min(1.7,255/(hi-lo)),c=(lo+hi)/2;return[c-127.5/g,c+127.5/g]})}
+function pheLv(){if(!PHE)return;const s=PHE.st,R=PHE.R||pheRotC(PHE.B,s.rot),c=document.createElement('canvas'),sw=Math.max(1,Math.round(s.cr.w*R.width)),sh=Math.max(1,Math.round(s.cr.h*R.height));c.width=sw;c.height=sh;c.getContext('2d').drawImage(R,Math.round(s.cr.x*R.width),Math.round(s.cr.y*R.height),sw,sh,0,0,sw,sh);PHE.lv=pheStats(c)}
 function pheLut(st){const g=PHE_G[st.li]||1,L=[0,1,2].map(ch=>{const t=new Uint8ClampedArray(256),[a,b]=st.au&&PHE.lv?PHE.lv[ch]:[0,255];
  for(let v=0;v<256;v++){let u=(v-a)/(b-a);u=Math.min(1,Math.max(0,u));t[v]=Math.round(255*Math.pow(u,g))}return t});return L}
 function pheFx(x,w,h,st){if(!st.au&&!st.li)return;const im=x.getImageData(0,0,w,h),d=im.data,L=pheLut(st),sa=st.au?1.14:1;
@@ -3131,19 +3132,19 @@ function pheFx(x,w,h,st){if(!st.au&&!st.li)return;const im=x.getImageData(0,0,w,
 async function pheOpen(src,done,st0){pheClose();let B;try{B=await pheLoad(src)}catch(e){return toast('Impossible de lire cette photo')}
  const d=document.createElement('div');d.className='lgc phe';d.id='phe';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Retoucher la photo');
  d.innerHTML=`<div class="lgc-b phe-b"><h2>Retoucher la photo</h2><p class="hint" id="phe_h">Tirez les coins blancs pour couper ce qui dépasse.</p>
- <div class="phe-st" id="phe_st"><div class="phe-im" id="phe_im"><canvas id="phe_c"></canvas><div class="phe-cr" id="phe_cr"><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i></div></div></div>
+ <div class="phe-st" id="phe_st"><div class="phe-im" id="phe_im"><canvas id="phe_c"></canvas><div class="phe-cr" id="phe_cr"><i class="h tl" role="img" aria-label="Coin en haut à gauche"></i><i class="h tr" role="img" aria-label="Coin en haut à droite"></i><i class="h bl" role="img" aria-label="Coin en bas à gauche"></i><i class="h br" role="img" aria-label="Coin en bas à droite"></i></div></div></div>
  <div class="phe-t"><button type="button" class="phe-k" id="phe_bd" onclick="pheAuto()"><span aria-hidden="true">✂</span>Enlever les bords</button><button type="button" class="phe-k" onclick="pheRot()"><span aria-hidden="true">↻</span>Tourner</button>
  <button type="button" class="phe-k" onclick="pheLi(1)"><span aria-hidden="true">☀</span>Plus clair</button><button type="button" class="phe-k" id="phe_au" aria-pressed="false" onclick="pheAu()"><span aria-hidden="true">✨</span>Améliorer</button></div>
  <div class="phe-o"><button type="button" class="btn l s" onclick="pheLi(-1)">Plus sombre</button><button type="button" class="btn l s" id="phe_sq" aria-pressed="false" onclick="pheSq()">Carré</button><button type="button" class="btn l s" onclick="pheReset()">Recommencer</button></div>
  <div class="actions"><button type="button" class="btn l" onclick="pheClose()">Annuler</button><button type="button" class="btn" onclick="pheOk()">Valider la photo</button></div></div>`;
  document.body.appendChild(d);
- const st=st0?JSON.parse(JSON.stringify(st0)):pheSt0();PHE={B,st,done,R:null,lv:null,pts:null};PHE.lv=pheStats(B);
- pheBind();pheRender();d.addEventListener('keydown',e=>{if(e.key==='Escape')pheClose()});setTimeout(()=>document.getElementById('phe_bd')?.focus(),50)}
+ const st=st0?JSON.parse(JSON.stringify(st0)):pheSt0();PHE={B,st,done,R:null,lv:null,pts:null};let ab=null;if(!st0){ab=pheBords(B);if(ab)st.cr=ab}
+ pheBind();pheRender();if(ab)pheMsg('Bords enlevés tout seuls. Tirez les coins blancs si besoin, ou touchez Recommencer.');d.addEventListener('keydown',e=>{if(e.key==='Escape')pheClose()});setTimeout(()=>document.getElementById('phe_bd')?.focus(),50)}
 function pheClose(){const d=document.getElementById('phe');if(d)d.remove();PHE=null}
 function pheDims(){const B=PHE.B,r=PHE.st.rot%2;return{w:r?B.height:B.width,h:r?B.width:B.height}}
 /* dessine la photo (tournée, couleurs) à la taille de l'écran ; le cadre de coupe est un calque au-dessus */
 function pheRender(){if(!PHE)return;const st=PHE.st,im=document.getElementById('phe_im'),stg=document.getElementById('phe_st'),c=document.getElementById('phe_c');if(!im||!stg||!c)return;
- PHE.R=pheRotC(PHE.B,st.rot);const{w,h}=pheDims(),mw=stg.clientWidth||320,mh=Math.max(220,Math.min(window.innerHeight*.5,520)),k=Math.min(mw/w,mh/h),cw=Math.round(w*k),ch=Math.round(h*k);
+ PHE.R=pheRotC(PHE.B,st.rot);if(st.au)pheLv();const{w,h}=pheDims(),mw=stg.clientWidth||320,mh=Math.max(220,Math.min(window.innerHeight*.5,520)),k=Math.min(mw/w,mh/h),cw=Math.round(w*k),ch=Math.round(h*k);
  im.style.width=cw+'px';im.style.height=ch+'px';const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);c.width=pw;c.height=ph;
  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(PHE.R,0,0,pw,ph);pheFx(x,pw,ph,st);pheCrop();
  const au=document.getElementById('phe_au');if(au){au.classList.toggle('on',st.au);au.setAttribute('aria-pressed',st.au)}const sq=document.getElementById('phe_sq');if(sq){sq.classList.toggle('on',st.sq);sq.setAttribute('aria-pressed',st.sq)}}
@@ -3152,7 +3153,7 @@ function pheMsg(t){const h=document.getElementById('phe_h');if(h)h.textContent=t
 function pheAuto(){if(!PHE)return;const cr=pheBords(PHE.R||pheRotC(PHE.B,PHE.st.rot));if(!cr){pheMsg('Pas de bord à enlever sur cette photo. Vous pouvez tirer les coins vous-même.');return toast('Pas de bord à enlever')}
  PHE.st.sq=false;PHE.st.cr=cr;pheRender();pheMsg('Bords enlevés. Tirez les coins si vous voulez couper plus.');toast('Bords enlevés')}
 function pheRot(){const s=PHE.st,c=s.cr;s.rot=(s.rot+1)%4;s.cr={x:1-c.y-c.h,y:c.x,w:c.h,h:c.w};pheRender()}
-function pheLi(n){const s=PHE.st,v=Math.max(-2,Math.min(3,s.li+n));if(v===s.li)return toast(n>0?'Lumière au maximum':'Lumière au minimum');s.li=v;pheRender();pheMsg(v>0?'Plus clair : '+'☀'.repeat(v):v<0?'Plus sombre':'Lumière d\'origine')}
+function pheLi(n){const s=PHE.st,v=Math.max(-2,Math.min(3,s.li+n));if(v===s.li)return toast(n>0?'Lumière au maximum':'Lumière au minimum');s.li=v;pheRender();pheMsg(v>0?'Plus clair ('+v+' sur 3). Touchez encore pour éclaircir plus.':v<0?'Plus sombre':'Lumière d\'origine')}
 function pheAu(){PHE.st.au=!PHE.st.au;pheRender();pheMsg(PHE.st.au?'Couleurs améliorées. Touchez encore pour revenir.':'Couleurs d\'origine')}
 function pheSqFit(){const s=PHE.st,{w,h}=pheDims(),c=s.cr,pw=c.w*w,ph=c.h*h,m=Math.min(pw,ph),nw=m/w,nh=m/h;s.cr={x:c.x+(c.w-nw)/2,y:c.y+(c.h-nh)/2,w:nw,h:nh}}
 function pheSq(){const s=PHE.st;s.sq=!s.sq;if(s.sq)pheSqFit();pheRender()}
@@ -3175,7 +3176,7 @@ function pheBind(){const im=document.getElementById('phe_im');if(!im)return;cons
 /* photo finale : la partie gardée, en 900 px au plus (comme à l'import), JPEG sous la taille permise */
 function pheOk(){if(!PHE)return;const s=PHE.st,R=PHE.R||pheRotC(PHE.B,s.rot),sx=Math.round(s.cr.x*R.width),sy=Math.round(s.cr.y*R.height),sw=Math.max(1,Math.round(s.cr.w*R.width)),sh=Math.max(1,Math.round(s.cr.h*R.height));
  const k=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));const x=c.getContext('2d');
- x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(R,sx,sy,sw,sh,0,0,c.width,c.height);pheFx(x,c.width,c.height,s);
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(R,sx,sy,sw,sh,0,0,c.width,c.height);if(s.au)pheLv();pheFx(x,c.width,c.height,s);
  let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}d=PHOTO_(d);if(!d)return toast('Photo trop lourde');
  const done=PHE.done,st=JSON.parse(JSON.stringify(s));pheClose();try{done(d,st)}catch(e){console.error(e)}toast('Photo retouchée')}
 /* ================= CATALOGUE PDF (LIVRE) — 1.9.5 =================
