@@ -1468,7 +1468,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(f==='admin_statuts_hist'){if(NIV<2)throw new Error('niveau');return STH}
   if(f==='admin_assistance'){const m=mb(MOI[DR]);FD.unshift({quand:new Date().toISOString(),par_id:m.id,par:m.nom,par_role:m.role,boutique:a.p_boutique,client:a.p_client,objet:a.p_objet,note:a.p_note});jn('assistance',a.p_objet+' · '+a.p_client);if(NIV>=2)equipe();return true}
   /* 1.39b aperçu : gérer les catalogues (rejoue les règles du serveur) */
-  if(/^admin_(catalogue_supprimer|catalogue_modifier|offrir|offres|offre_annuler)$/.test(f)){
+  if(/^admin_(catalogue_supprimer|catalogue_modifier|offrir|offres|offre_annuler|garantie_accorder)$/.test(f)){
    if(f==='admin_offres'){if(NIV<1)non();return OFD.filter(o=>o.compte===a.p_compte).slice().reverse()}
    if(NIV<3)throw new Error('niveau');
    if(f==='admin_garantie_accorder'){if(NIV<3)throw new Error('niveau');const x=DMD.find(d=>d.ref===String(a.p_ref).toUpperCase());if(!x||!/^GARANTIE/.test(x.message||''))throw new Error('garantie');if(x.statut==='fait')throw new Error('garantie_traitee');
