@@ -291,6 +291,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
    if(CART.on&&l.ph)return'';
+   if(typeof l.u==='string'&&/^https:\/\/paul-alabou\.github\.io\/vigie\/installer\/$/.test(l.u))return`<a class="hs" href="${esc(l.u)}" target="_blank" rel="noopener" style="${st}" aria-label="Créer mon catalogue gratuit"></a>`;
    if(l.u&&CART.rdv)return`<a class="hs" href="#" data-rdv="1" style="${st}" aria-label="Prendre rendez-vous"></a>`;
    if(l.u){const u=safeUrl(l.u);return u?`<a class="hs" href="${esc(u)}" target="_blank" rel="noopener" style="${st}" aria-label="Commander"></a>`:''}
    if(Number.isInteger(l.d))return`<a class="hs" href="#" data-go="${l.d}" style="${st}" aria-label="Aller à la page ${l.d+1}"></a>`;return''}).join('');
