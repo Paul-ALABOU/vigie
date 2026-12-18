@@ -338,6 +338,9 @@ body.dark .bottom .bs{display:none}
 .bl-i small{display:block;color:var(--muted);font-size:12.5px}.bl-i b{display:block;font-size:16px;overflow-wrap:anywhere}.bl-i em{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}.bl-i a{font-size:13px;color:var(--primary);font-weight:600}
 .bl-wa{margin-top:14px}.bl-wa .btn svg{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
 .gar-h{margin:6px 0 4px;padding:9px 12px;border-radius:12px;background:rgba(22,163,74,.08);color:var(--text,#1E1B3A)}.gar-h svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:#16A34A}
+.cmd-l{display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;border:0;border-radius:10px;background:rgba(14,77,60,.08);color:#0E4D3C;font:inherit;font-size:13.5px;cursor:pointer;text-align:left}.cmd-l.z{background:rgba(0,0,0,.04);color:var(--muted)}.cmd-l svg{width:16px;height:16px;flex:none}
+.cmd-ls{display:grid;gap:8px;margin-top:10px;max-height:46vh;overflow:auto}.cmd-r{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line,#e5e5e5);border-radius:10px}.cmd-r .hint{display:block;margin-top:2px}.cmd-r>b{white-space:nowrap}
+.gar-z{margin:12px 0;padding:10px 12px;border-radius:12px;background:rgba(22,163,74,.08);font-size:14px}.gar-z svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px;color:#16A34A}
 .gar-l{margin:10px 0 14px 18px;display:grid;gap:6px;font-size:14px}.gar-c{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px}.gar-c input{width:22px;height:22px;flex:none;margin-top:1px}
 /* ===== STUDIO STATUT ===== */
 .studio{border:1.5px solid rgba(var(--prgb),.25);background:linear-gradient(135deg,rgba(var(--prgb),.07),var(--glass-b) 60%)}
@@ -1860,26 +1863,38 @@ function stWaTxt(){const lk=catLien(),t=STSET?themeLabel(STSET.t):'';return`${t}
 /* --- garantie VIGIE (premier catalogue payant) --- */
 const GAR=1;
 const GAR_TXT='Créez gratuitement un catalogue tous les 30 jours. Votre premier catalogue payant vous est remboursé si vous ne recevez aucune commande en 30 jours.';
-const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez votre catalogue (WhatsApp, statut…) dans les 3 jours après le paiement.','Aucune commande grâce à ce catalogue pendant ses 30 jours en ligne.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin des 30 jours.','VIGIE vous rembourse par Wave, sur le numéro de votre boutique, dans les 3 jours ouvrés après vérification.'];
+const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez le lien de votre catalogue en ligne (WhatsApp, statut…) dans les 3 jours après le paiement.','Le compteur VIGIE de ce catalogue reste à <b>0 commande</b> pendant ses 30 jours en ligne. Une commande compte quand un client touche « Valider mon panier » dans votre catalogue.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin des 30 jours.','VIGIE vous rembourse par Wave, sur le numéro de votre boutique, dans les 3 jours ouvrés après vérification.'];
 function garC(){const p=P();if(!p.garC){const k=(p.cats||[]).find(k=>!catGratuitK(k)&&k.st==='paye');if(k){p.garC=k.c;save()}}return p.garC||''}
 function garHint(){if(!GAR||PLAY||garC())return'';return`<p class="hint gar-h">${si('check')}<b>Garantie VIGIE</b> : ${GAR_TXT} <a href="#" onclick="event.preventDefault();fGarantie(1)">Voir les conditions</a></p>`}
 function fGarantie(back){modal(`<h2>Garantie VIGIE</h2><p><b>${GAR_TXT}</b></p><ul class="gar-l">${GAR_COND.map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="actions"><button class="btn" onclick="${back?'closeM();fCatPick(CPE,1)':'closeM()'}">${back?'Retour':'Fermer'}</button></div>`)}
 function garBtn(k){if(!GAR||PLAY||!k||k.c!==garC())return'';if(P().garD)return`<span class="tag ok">Garantie demandée le ${fd(P().garD)}</span>`;
  return catVie(k).e==='verrouille'?`<button class="btn s" onclick="fGarDem('${esc(k.c)}')">Demander ma garantie</button>`:''}
-function fGarDem(c){const k=catById(c);if(!k)return;const n=D.commandes.filter(x=>x.cat===k.c).length;
- if(n||!k.u)return modal(`<h2>Garantie VIGIE</h2><p>${n?`VIGIE a noté <b>${pl(n,'commande')}</b> venue${n>1?'s':''} de ce catalogue.`:'Ce catalogue n\'a pas été partagé en ligne.'} La garantie ne s'applique pas.</p><p class="hint" style="margin-top:8px">Une question ? Touchez « Parler au service client » dans le menu.</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`);
+/* 1.45 : compteur des commandes validées avec le catalogue (« Valider mon panier »), lu sur le serveur */
+const CMDN={};
+function cmdOf(k){if(!k)return null;if(CMDN[k.c])return CMDN[k.c];if(k.c!=='VC-000099')return null;let L=[];try{L=JSON.parse(localStorage.getItem('vigie_apercu_cmd')||'[]').filter(x=>x&&x.cat===k.c)}catch(e){}return{n:L.length,l:L.slice(0,20)}}
+function cmdLigne(k){if(!k||!/^VC-/.test(k.c)||['a_payer','declare','refuse'].includes(k.st)||catVie(k).e==='supprime')return'';const o=cmdOf(k);if(!o)return'';
+ return`<button type="button" class="cmd-l${o.n?'':' z'}" onclick="fCmdCat('${esc(k.c)}')">${si('cart')}${o.n?`<b>${pl(o.n,'commande validée')}</b> avec ce catalogue`:'Aucune commande validée pour l\'instant'}</button>`}
+function fCmdCat(c){const k=catById(c),o=cmdOf(k);if(!k||!o)return;const L=(o.l||[]).slice(0,20);
+ modal(`<h2>Commandes de ce catalogue</h2><p class="hint">Catalogue <b>${esc(k.c)}</b> · ${o.n?pl(o.n,'commande validée'):'aucune commande validée'}</p>
+ ${L.length?`<div class="cmd-ls">${L.map(x=>`<div class="cmd-r"><div><b>${fd(String(x.quand).slice(0,10))}</b><span class="hint">${(x.articles||[]).slice(0,6).map(a=>esc(a.n||a.f)+' × '+(a.q|0)).join(', ')}</span></div><b>${num(x.montant)} F</b></div>`).join('')}</div>`:''}
+ <p class="hint" style="margin-top:10px">VIGIE compte une commande quand un client touche « Valider mon panier » dans votre catalogue en ligne. Les articles mis au panier sans valider ne comptent pas. Les commandes écrites directement sur WhatsApp ou venues du PDF ne sont pas comptées.</p>
+ <div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`)}
+function fGarDem(c){const k=catById(c);if(!k)return;const o=cmdOf(k);
+ const non=t=>modal(`<h2>Garantie VIGIE</h2><p>${t}</p><p class="hint" style="margin-top:8px">Une question ? Touchez « Parler au service client » dans le menu.</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`);
+ if(!k.u)return non('Ce catalogue n\'a pas été partagé en ligne. La garantie ne s\'applique pas.');
+ if(!o)return non('VIGIE doit d\'abord lire le compteur de ce catalogue. Connectez-vous à internet, rouvrez « Mon catalogue », puis réessayez.');
+ if(o.n)return non(`Le compteur VIGIE montre <b>${pl(o.n,'commande validée')}</b> avec ce catalogue. La garantie ne s'applique pas.`);
  modal(`<h2>Demander ma garantie</h2><p class="hint">Catalogue <b>${esc(k.c)}</b>${k.pr?' · '+num(k.pr)+' F':''} · créé le ${fd(k.d)}</p>
- <label class="gar-c"><input type="checkbox" id="g_ok"><span>Je déclare n'avoir reçu aucune commande grâce à ce catalogue pendant ses 30 jours.</span></label>
+ <p class="gar-z">${si('check')}Compteur VIGIE : <b>0 commande validée</b> avec ce catalogue pendant ses 30 jours.</p>
  <p class="hint">VIGIE vérifie puis vous rembourse par Wave au ${esc(waNum()||'numéro de votre boutique')}.</p>
  <div class="err" id="g_err"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="g_go" onclick="garEnvoi('${esc(k.c)}')">Envoyer ma demande</button></div>`)}
 async function garEnvoi(c){const k=catById(c),E=document.getElementById('g_err'),b=document.getElementById('g_go');if(!k)return;
- if(!document.getElementById('g_ok').checked){E.textContent='Cochez la case pour confirmer.';return}
  if(!scCo()){E.textContent='Connectez votre compte VIGIE pour envoyer la demande.';return}
- b.disabled=true;E.textContent='';const m=`GARANTIE · ${k.c} · ${k.pr?num(k.pr)+' F':''} · créé le ${fd(k.d)} · aucune commande déclarée · rembourser par Wave au ${waNum()}`;
+ b.disabled=true;E.textContent='';const m=`GARANTIE · ${k.c} · ${k.pr?num(k.pr)+' F':''} · créé le ${fd(k.d)} · compteur VIGIE : 0 commande · rembourser par Wave au ${waNum()}`;
  try{const j=await sbFn('catalogue',{action:'aide',rubrique:'paiement',message:m},await sbTok(true));const ref=String(j.ref||'').replace(/[^A-Z0-9-]/gi,''),w=/^\d{8,15}$/.test(j.whatsapp||'')?j.whatsapp:scWa();
   P().garD=today();P().garRef=ref;save();scWaModal(w,'Bonjour VIGIE, demande '+ref+'. Je demande la garantie de mon catalogue '+k.c+'.',ref)}
- catch(e){b.disabled=false;if(e.code==='annule')return;E.textContent=e.code==='ouvertes'?'Vous avez déjà 3 demandes en cours.':e.message==='horsligne'?'Pas de connexion internet. Réessayez une fois en ligne.':'Envoi impossible pour le moment. Réessayez plus tard.'}}
+ catch(e){b.disabled=false;if(e.code==='annule')return;E.textContent=e.code==='garantie_commandes'?'VIGIE a compté des commandes validées avec ce catalogue : la garantie ne s\'applique pas.':e.code==='ouvertes'?'Vous avez déjà 3 demandes en cours.':e.message==='horsligne'?'Pas de connexion internet. Réessayez une fois en ligne.':'Envoi impossible pour le moment. Réessayez plus tard.'}}
 
 function kpis(mois){
  const t=today(),ref=mois?mois+'-01':t;
@@ -2117,7 +2132,7 @@ const ST_LBL={a_payer:'À débloquer',declare:'Paiement en vérification',refuse
 if(PLAY)Object.assign(ST_LBL,{a_payer:'Pages gratuites seulement',refuse:'Pages gratuites seulement',declare:'En vérification',paye:'Complet'});
 function catUpd(c,o){const k=(P().cats||[]).find(x=>x.c===c||(o&&o.id&&x.id===o.id));if(k){Object.assign(k,o);save()}return k}
 function catEtat(e){if(!e||!e.serie)return;const o={st:e.statut,pr:e.prix,po:e.pages_ok};
- if(typeof e.gratuit==='boolean'){o.gr=e.gratuit?1:0;if(typeof e.gratuit_libre==='boolean'){const pris=!e.gratuit_libre;catGrSet(!pris,pris?(e.gratuit?e.serie:catGr().s):'',e.gratuit_le,catGr().t)}else{const pris=e.gratuit||e.gratuit_dispo===false;catGrSet(!pris,e.gratuit?e.serie:pris?catGr().s:'')}}if(['valable','verrouille','supprime'].includes(e.validite))o.vl=e.validite;if(DT_(String(e.fin||'').slice(0,10)))o.fn=String(e.fin).slice(0,10);if(DT_(String(e.suppr||'').slice(0,10)))o.sp=String(e.suppr).slice(0,10);catUpd(e.serie,o)}
+ if(typeof e.gratuit==='boolean'){o.gr=e.gratuit?1:0;if(typeof e.gratuit_libre==='boolean'){const pris=!e.gratuit_libre;catGrSet(!pris,pris?(e.gratuit?e.serie:catGr().s):'',e.gratuit_le,catGr().t)}else{const pris=e.gratuit||e.gratuit_dispo===false;catGrSet(!pris,e.gratuit?e.serie:pris?catGr().s:'')}}if(['valable','verrouille','supprime'].includes(e.validite))o.vl=e.validite;if(DT_(String(e.fin||'').slice(0,10)))o.fn=String(e.fin).slice(0,10);if(DT_(String(e.suppr||'').slice(0,10)))o.sp=String(e.suppr).slice(0,10);if(Number.isInteger(e.commandes)&&e.commandes>=0)CMDN[e.serie]={n:e.commandes,l:Array.isArray(e.commandes_l)?e.commandes_l:[]};catUpd(e.serie,o)}
 /* plan des pages : couverture, sommaire, coups de cœur (facultatif), pages d'articles, dernière page */
 function pdfPlan(L,star,per){per=DSP.includes(+per)?+per:PER;const groups=[];L.forEach(p=>{let g=groups.find(g=>g.cat===p.cat);if(!g)groups.push(g={cat:p.cat,items:[]});g.items.push(p)});
  const plan=[{t:'cover'},{t:'sum'}],toc=[];if(star.length)plan.push({t:'p',kicker:'À la une',title:'Coups de cœur',sub:'Promos, nouveautés et meilleures ventes',items:star});
@@ -2701,7 +2716,7 @@ let CAT_SH=0;function catPartage(c){const k=catById(c);if(!k)return toast('Catal
 /* aperçu 1.28.1 : ?catalogue=1 met un catalogue d'exemple dans « Mon catalogue » */
 let AP_CAT=0;
 /* aperçu 1.45 : ?garantie=demo ajoute un catalogue payé de 31 jours (verrouillé) pour voir « Demander ma garantie » */
-function apGar(){try{if(new URLSearchParams(location.search).get('garantie')!=='demo')return;const pc=P();if((pc.cats||[]).some(k=>k.c==='VC-000099'))return;pc.cats=(pc.cats||[]).concat([{c:'VC-000099',id:'',t:'Catalogue payé (démo garantie)',d:addDays(today(),-31),m:2,n:8,pp:8,st:'paye',pr:2000,u:'https://paul-alabou.github.io/vigie/livre/#demo',px:D.produits.filter(x=>x.actif).slice(0,8).map(x=>[x.id,x.vente||0])}])}catch(e){}}
+function apGar(){try{if(new URLSearchParams(location.search).get('garantie')!=='demo')return;const pc=P();if((pc.cats||[]).some(k=>k.c==='VC-000099'))return;pc.cats=(pc.cats||[]).concat([{c:'VC-000099',id:'',t:'Catalogue payé (démo garantie)',d:addDays(today(),-31),m:2,n:8,pp:8,st:'paye',pr:2000,u:'https://paul-alabou.github.io/vigie/apercu/livre/#cat=VC-000099',px:D.produits.filter(x=>x.actif).slice(0,8).map(x=>[x.id,x.vente||0])}])}catch(e){}}
 function catHero(all){
  try{const q=new URLSearchParams(location.search),pc=P();if(!AP_CAT&&q.get('catalogue')&&pc&&!(pc.cats||[]).length)pc.cats=[{c:'VC-000001',id:'',t:'Catalogue de démonstration',d:today(),m:2,n:3,pp:2,st:'gratuit',px:D.produits.filter(x=>x.actif).slice(0,3).map(x=>[x.id,x.vente||0])}];AP_CAT=1}catch(e){}
 apGar();catMesIds();catPurge();setTimeout(tstFetch,120);const ph=all.filter(p=>p.photo).slice(0,3),w=wmCfg(),last=(P().cats||[]).slice(-1)[0],lv=last?catVie(last):null,lk=!!(lv&&lv.e!=='valable');
@@ -2885,7 +2900,7 @@ function catStatsCard(){const{C,by,top}=catStats();if(!C.length)return'';setTime
 let CSALL=false;
 /* 1.27 : mes catalogues, à feuilleter avant de les partager */
 function catMes(){apGar();catPurge();const C=(P().cats||[]).slice().reverse();setTimeout(()=>catRefresh(),60);
- modal(`<h2>Mon catalogue</h2>${C.length?`<p class="hint" style="margin-bottom:12px">Parcourez votre catalogue pour le vérifier, puis partagez-le à vos clients. Chaque version reste ici après l'envoi, telle que vos clients l'ont reçue : mêmes prix, même date de validité. Elle est valable ${CAT_VAL} jours, puis verrouillée ${CAT_VER} jours, puis supprimée.</p><div class="cat-st-l">${C.map(k=>`<div class="cat-st-r"><div><b>${esc(k.t)}</b><span class="hint">${/^VC-/.test(k.c)?'N° ':''}${esc(k.c)}${/^VC-/.test(k.c)?' · '+esc(catFrmK(k)):''} · ${fd(k.d)} · ${pl(k.n,'article')} · ${esc(DSP_LBL[dspOf(k)]||'')}${catVie(k).e==='valable'?' · valable jusqu\'au '+fd(catVie(k).fin):''}</span>${catAct(k)}</div></div>`).join('')}</div>`:'<p class="hint" style="margin:6px 0 14px">Vous n\'avez pas encore créé de catalogue.</p>'}
+ modal(`<h2>Mon catalogue</h2>${C.length?`<p class="hint" style="margin-bottom:12px">Parcourez votre catalogue pour le vérifier, puis partagez-le à vos clients. Chaque version reste ici après l'envoi, telle que vos clients l'ont reçue : mêmes prix, même date de validité. Elle est valable ${CAT_VAL} jours, puis verrouillée ${CAT_VER} jours, puis supprimée.</p><div class="cat-st-l">${C.map(k=>`<div class="cat-st-r"><div><b>${esc(k.t)}</b><span class="hint">${/^VC-/.test(k.c)?'N° ':''}${esc(k.c)}${/^VC-/.test(k.c)?' · '+esc(catFrmK(k)):''} · ${fd(k.d)} · ${pl(k.n,'article')} · ${esc(DSP_LBL[dspOf(k)]||'')}${catVie(k).e==='valable'?' · valable jusqu\'au '+fd(catVie(k).fin):''}</span>${cmdLigne(k)}${catAct(k)}</div></div>`).join('')}</div>`:'<p class="hint" style="margin:6px 0 14px">Vous n\'avez pas encore créé de catalogue.</p>'}
  <div class="actions">${C.length?'':`<button class="btn" onclick="closeM();go('catalogue');setTimeout(fCatPick,120)">Créer un catalogue</button>`}<button class="btn l" onclick="closeM()">Fermer</button></div>`)}
 /* 1.10.1 (sécurité) : rappel tant que le compte n'a pas de code PIN (données non chiffrées) */
 function pinBanner(){try{if(!CUR||CUR.pin||!cryptoOK())return'';const l=P().pinLater;if(l&&today()<l)return''}catch(e){return''}
@@ -4964,7 +4979,7 @@ function pisteCat(k){const t=PISTES[k];if(!t)return;Object.assign(PK,t.pk);TILES
  brandTh=function(){return{bg:t.cover,dark:true,fg:'#fff',mu:'rgba(255,255,255,.82)',ln:'rgba(255,255,255,.3)'}}}
 async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function(){};flush=async function(){};idbWrite=async function(){};regSave=async function(){};dbOK=false;
  /* protections : l'exemple ne touche à aucune vraie boutique de l'appareil ni au serveur */
- try{const SP=Storage.prototype,si=SP.setItem,ri=SP.removeItem,cl=SP.clear,ok=(o,k)=>o!==localStorage||k==='vigie_ca_cache'||k==='vigie_apercu_livre'||/^vigie_apercu_(rdv|rdvn|hor)$/.test(k);SP.setItem=function(k,v){if(ok(this,k))return si.call(this,k,v)};SP.removeItem=function(k){if(ok(this,k))return ri.call(this,k)};SP.clear=function(){if(this!==localStorage)return cl.call(this)}}catch(e){}
+ try{const SP=Storage.prototype,si=SP.setItem,ri=SP.removeItem,cl=SP.clear,ok=(o,k)=>o!==localStorage||k==='vigie_ca_cache'||k==='vigie_apercu_livre'||/^vigie_apercu_(rdv|rdvn|hor|cmd)$/.test(k);SP.setItem=function(k,v){if(ok(this,k))return si.call(this,k,v)};SP.removeItem=function(k){if(ok(this,k))return ri.call(this,k)};SP.clear=function(){if(this!==localStorage)return cl.call(this)}}catch(e){}
  try{indexedDB.deleteDatabase=()=>({});const op=indexedDB.open.bind(indexedDB);indexedDB.open=(n,v)=>{if(String(n).startsWith('vigie'))throw new Error('aperçu');return op(n,v)}}catch(e){}
  const f0=window.fetch.bind(window);window.fetch=(u,o)=>/supabase|cloudinary/.test(String(u&&u.url||u))?Promise.reject(new Error('aperçu : pas de serveur')):f0(u,o);
  CUR={id:'apercu',name:'Awa Koné',biz:'Boutique Awa',color:'#0F766E'};D=demo();if(!/[?&]photos=non\b/.test(location.search))try{demoPhotos(D)}catch(e){}initPrefs();try{demoVit()}catch(e){console.warn(e)}
