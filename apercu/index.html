@@ -335,7 +335,7 @@ body.dark .bottom .bs{display:none}
 .bl-nav{display:flex;gap:8px;justify-content:space-between;margin:4px 0 12px}
 .bl-hero{text-align:center}.bl-hero small{display:block;color:var(--muted)}.bl-hero>b{display:block;font-size:34px;line-height:1.2;margin:4px 0}.bl-hero>span{font-size:14px;color:var(--muted)}
 .bl-g{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:14px}.bl-i{display:flex;gap:10px;align-items:flex-start}.bl-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(var(--prgb),.1);color:var(--primary)}.bl-ic svg{width:18px;height:18px}
-.bl-i small{display:block;color:var(--muted);font-size:12.5px}.bl-i b{display:block;font-size:16px;overflow-wrap:anywhere}.bl-i em{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}.bl-i a{font-size:13px}
+.bl-i small{display:block;color:var(--muted);font-size:12.5px}.bl-i b{display:block;font-size:16px;overflow-wrap:anywhere}.bl-i em{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}.bl-i a{font-size:13px;color:var(--primary);font-weight:600}
 .bl-wa{margin-top:14px}.bl-wa .btn svg{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
 .gar-h{margin:6px 0 4px;padding:9px 12px;border-radius:12px;background:rgba(22,163,74,.08);color:var(--text,#1E1B3A)}.gar-h svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:#16A34A}
 .gar-l{margin:10px 0 14px 18px;display:grid;gap:6px;font-size:14px}.gar-c{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px}.gar-c input{width:22px;height:22px;flex:none;margin-top:1px}
@@ -1810,7 +1810,7 @@ function crRappel(cid){const c=C_(cid),w=telNorm(c.tel);
  ${w?'':`<div class="f" style="margin-top:10px"><label for="k_tel">Son numéro WhatsApp</label><input id="k_tel" inputmode="tel" placeholder="07 00 00 00 00"></div>`}
  <div class="err" id="k_err"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="crEnvoi('${cid}')">${ico('send')}Ouvrir WhatsApp</button></div>`)}
 function crEnvoi(cid){const c=C_(cid);let w=telNorm(c.tel);if(!w){const t=val('k_tel');w=telNorm(t);if(!w){document.getElementById('k_err').textContent='Écrivez son numéro (10 chiffres).';return}c.tel=S_(t.trim(),40)}
- const txt=(val('k_msg')||crMsg(cid)).slice(0,900);c.rappel=today();save();waOpen('https://wa.me/'+w+'?text='+encodeURIComponent(txt));closeM();render()}
+ const txt=Array.from(val('k_msg')||crMsg(cid)).slice(0,900).join('');c.rappel=today();save();waOpen('https://api.whatsapp.com/send?phone='+w+'&text='+encodeURIComponent(txt));closeM();render()}
 function crVoir(cid){const c=C_(cid),V=D.ventes.filter(v=>v.client===cid&&vt(v).reste>0),K=CRD().filter(x=>x.client===cid),R=D.reglements.filter(x=>x.client===cid).sort((a,b)=>b.date.localeCompare(a.date));
  const row=(a,b)=>`<div class="cr-d"><span>${a}</span><span style="white-space:nowrap">${b}</span></div>`;
  modal(`<h2>${esc(c.nom)}</h2><p class="hint" style="margin-bottom:8px">Doit en tout : <b>${fmt(Math.max(detteClient(cid),0))}</b>${c.tel?' · '+esc(c.tel):''}</p>
@@ -1846,7 +1846,7 @@ function vBilan(){const B=bilanData(BLW),ev=bilanEv(B);if(BLW===bilanDefOff()&&P
  <div class="card bl-g">${it('trend','Article phare',B.top?esc(B.top.nom):'Aucune vente',B.top?pl(B.top.q,'vendu'):'')}${it('wallet','Argent reçu',num(B.enc)+' F')}${it('out','Dépenses',num(B.dep)+' F')}${it('coin','Bénéfice estimé',num(B.benef)+' F')}
  ${it('users','On me doit encore',num(B.du)+' F',B.du?`<a href="#" onclick="event.preventDefault();go('credits')">Voir qui</a>`:'')}${it('clip','Commandes reçues',String(B.cmd),B.cmdCat?B.cmdCat+' par le catalogue':'')}${it('img','Statuts publiés',String(B.st))}${it('alert','Articles presque finis',String(B.low),B.low?`<a href="#" onclick="event.preventDefault();go('stocks')">Voir</a>`:'')}</div>
  <div class="card bl-wa"><p><b>Recevoir ce bilan sur mon WhatsApp</b></p><p class="hint" style="margin:4px 0 10px">Touchez le bouton : WhatsApp s'ouvre avec le bilan déjà écrit. Appuyez sur Envoyer.</p><div class="cr-a"><button class="btn" onclick="bilanWa()">${si('send')}Envoyer sur WhatsApp</button><button class="btn l" onclick="bilanCopy()">Copier le texte</button></div></div>`}
-function bilanWa(){const w=telNorm(accTel()||D.entreprise.wa||D.entreprise.tel||'');waOpen('https://wa.me/'+(w||'')+'?text='+encodeURIComponent(bilanTxt(bilanData(BLW))))}
+function bilanWa(){const w=telNorm(accTel()||D.entreprise.wa||D.entreprise.tel||'');waOpen('https://api.whatsapp.com/send?'+(w?'phone='+w+'&':'')+'text='+encodeURIComponent(bilanTxt(bilanData(BLW))))}
 async function bilanCopy(){try{await navigator.clipboard.writeText(bilanTxt(bilanData(BLW)));toast('Bilan copié')}catch(e){toast('Copie impossible sur cet appareil')}}
 function bilanBanner(){const g=new Date().getDay();if((g!==0&&g!==1)||!D.ventes.length||P().bilanVu===wkStart(bilanDefOff()))return'';
  return`<div class="alert st-ban"><span>Votre <b>bilan de la semaine</b> est prêt.</span><button class="btn o s" onclick="bilanGo()">Voir mon bilan</button></div>`}
