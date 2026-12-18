@@ -3270,8 +3270,8 @@ function pageTop(x,logo,kicker,title,sub,n,N,T){const c1=T?T.fg:cssVar('--primar
  if(logo){x.save();x.beginPath();x.arc(56+28,84,28,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(50/logo.naturalWidth,50/logo.naturalHeight);x.drawImage(logo,84-logo.naturalWidth*k/2,84-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();lx=128}
  bk(x,UP(e.nom),lx,96,30,800,ink,620,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,96,28,700,mut,200,'right',1,0,2);
  x.fillStyle=T?T.ln:PK.line;x.fillRect(56,132,BW-112,2);
- if(kicker)bk(x,UP(kicker),56,192,28,800,c1,BW-112,'left',1,0,5);bk(x,UP(title),56,258,60,800,ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,300,30,500,mut,BW-112)}
-function pageFoot(x,n,N,ex,T){const wa=waNum();bk(x,ex?'Touchez « Ajouter » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1870,30,600,T?T.mu:PK.mut,BW-112,'center');catMark(x,T)}
+ if(kicker)bk(x,UP(kicker),56,192,28,800,c1,BW-112,'left',1,0,5);bk(x,UP(title),56,kicker||sub?258:250,60,800,ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,300,30,500,mut,BW-112)}
+function pageFoot(x,n,N,ex,T){const wa=waNum();if(ex!==-1)bk(x,ex?'Touchez « Ajouter » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1870,30,600,T?T.mu:PK.mut,BW-112,'center');catMark(x,T)}
 const pdfCanvas=(bg)=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=bg||PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
 /* 1.12.2 : couvertures (1re, 2e) et dernière page aux couleurs de la boutique (couleur choisie dans VIGIE).
    Texte blanc ou noir selon ce qui se lit le mieux sur cette couleur. */
@@ -3280,20 +3280,20 @@ function brandTh(){const c1=cssVar('--primary','#5046E5');let r=80,g=70,b=229;co
  const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},L=.2126*f(r)+.7152*f(g)+.0722*f(b),dark=1.05/(L+.05)>=(L+.05)/.057;
  return{bg:`rgb(${r},${g},${b})`,dark,fg:dark?'#fff':PK.ink,mu:dark?'rgba(255,255,255,.82)':'rgba(0,31,63,.72)',ln:dark?'rgba(255,255,255,.3)':'rgba(0,31,63,.2)'}}
 /* page de produits : 1 à 4 articles */
-async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),links=[],logo=await logoImg();pageTop(x,logo,kicker,title,sub,n,N);
+async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),links=[],logo=await logoImg();pageTop(x,logo,'',title,'',n,N);
  const X=56,Y=340,W=BW-112,H=1470,g=28,k=items.length;
  if(k===1)await cardB(x,items[0],X,Y,W,H,1120,links,0);
  else if(k===2){const h2=(H-g)/2;for(let i=0;i<2;i++)await cardH(x,items[i],X,Y+i*(h2+g),W,h2,links,i)}
  else if(k===3){const h1=760,h2=H-h1-g,w2=(W-g)/2;await cardB(x,items[0],X,Y,W,h1,420,links,0);await cardB(x,items[1],X,Y+h1+g,w2,h2,h2-340,links,1);await cardB(x,items[2],X+w2+g,Y+h1+g,w2,h2,h2-340,links,2)}
  else{const w2=(W-g)/2,h2=(H-g)/2;for(let i=0;i<4;i++)await cardB(x,items[i],X+(i%2)*(w2+g),Y+Math.floor(i/2)*(h2+g),w2,h2,h2-340,links,i)}
- pageFoot(x,n,N,waLink()?1:0);return{c,links}}
+ pageFoot(x,n,N,-1);return{c,links}}
 /* couverture */
 async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=T.fg,links=[],logo=await logoImg();
  const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
  /* en-tête de marque : logo, nom, accroche de la boutique */
  let hx=204;if(logo){x.save();x.beginPath();x.arc(118,110,62,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(112/logo.naturalWidth,112/logo.naturalHeight);x.drawImage(logo,118-logo.naturalWidth*k/2,110-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}else{x.fillStyle=T.fg;x.beginPath();x.arc(118,110,62,0,7);x.fill();bk(x,initials(e.nom||'?').slice(0,2),118,130,54,800,T.bg,110,'center',1,0,1)}
  /* audit 18 déc. : en haut, l'accroche et le titre (le mois) en petit ; le nom de la boutique passe en grand sous la photo */
- bk(x,UP(PDFD_K||'Catalogue'),hx,98,32,800,T.fg,BW-hx-56,'left',1,0,4);bk(x,title,hx,144,30,500,T.mu,BW-hx-56,'left',1);
+ bk(x,UP(PDFD_K||'Catalogue')+'  ·  '+UP(title),hx,122,30,800,T.fg,BW-hx-56,'left',1,0,3);
  x.fillStyle=c1;x.fillRect(56,190,90,8);
  const BX=56,BY=226,BWd=BW-112,BHh=900;pdfPhoto(x,himg,hero,BX,BY,BWd,BHh,RCAT*1.4,tileCol(himg,0));const hu=waLink(hero);if(hu)links.push({r:[BX,BY,BWd,BHh],uri:hu,ph:1});
  /* étiquette du produit vedette, jamais coupée (2 lignes au besoin) */
@@ -3302,29 +3302,29 @@ async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e
  x.fillStyle='#fff';x.fillRect(BX+30,BY+BHh-30-lh,lw,lh);ll.forEach((t,k)=>bk(x,t,BX+62,BY+BHh-30-lh+52+k*38,30,800,PK.ink,lw-40,'left',1,0,0));
  bk(x,pr,BX+62,BY+BHh-58,30,700,pro?PK.red:PK.mut,lw-64,'left',1);if(pro){x.font=`700 30px ${FONT}`;const pw=x.measureText(pr).width;x.fillStyle=PK.red;x.fillRect(BX+62+pw+16,BY+BHh-86,x.measureText(pro).width+24,40);bk(x,pro,BX+62+pw+28,BY+BHh-57,26,800,'#fff',200,'left',1)}
  const ty0=BY+BHh+96,nm=UP(e.nom||'');let ns=92;for(;;){x.font=`800 ${ns}px ${FONT}`;if(ns<=54||x.measureText(nm).width<=BW-112)break;ns-=4}
- bk(x,nm,56,ty0+40,ns,800,T.fg,BW-112,'left',1,0,0);if(e.slogan)bk(x,e.slogan,56,ty0+100,32,600,T.fg,BW-112,'left',1);
- bk(x,`${L.length} article${L.length>1?'s':''}${PDFD_EXP?'  ·  prix valables jusqu\'au '+fd(PDFD_EXP):''}`,56,ty0+150,30,500,T.mu,BW-112);
+ bk(x,nm,56,ty0+40,ns,800,T.fg,BW-112,'left',1,0,0);if(PDFD_EXP)bk(x,'Prix valables jusqu\'au '+fd(PDFD_EXP),56,ty0+110,30,500,T.mu,BW-112);
  const th=pool.filter(p=>p!==hero).slice(0,3),tw2=(BW-112-2*20)/3,ty=ty0+190,thh=Math.max(150,Math.min(Math.round(tw2*.95),BH-190-(ty0+190)));for(let i=0;i<th.length;i++){const X=56+i*(tw2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X,ty,tw2,thh,RCAT,tileCol(im,i+1));const u=waLink(th[i]);if(u)links.push({r:[X,ty,tw2,thh],uri:u,ph:1})}
  const u=waLink();if(u)orderBtn(x,56,BH-150,BW-112,84,u,links,'Écrire sur WhatsApp',T);
- bk(x,'Faites glisser pour feuilleter  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
+ bk(x,'Feuilletez  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
 /* sommaire + comment commander */
-function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez vos articles','Regardez les photos et les prix'],[wa?'Touchez « Ajouter »':'Écrivez-nous',wa?'puis envoyez-la sur WhatsApp au '+wa:'avec le nom de l\'article et la quantité'],['Payez simplement',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
+function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez vos articles',''],[wa?'Touchez « Ajouter »':'Écrivez-nous',wa?'puis envoyez sur WhatsApp':'avec l\'article et la quantité'],['Payez',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
  st.forEach(([a,b],i)=>{const y=Y+i*150;x.fillStyle=c1;x.beginPath();x.arc(X+40,y+8,38,0,7);x.fill();x.fillStyle='#fff';x.font=`800 40px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),X+40,y+10);x.textBaseline='alphabetic';x.textAlign='left';
   x.fillStyle=ink;x.font=`700 38px ${FONT}`;x.fillText(wrap(x,a,W-120,1)[0],X+110,y);x.fillStyle=mut;x.font=`500 30px ${FONT}`;wrap(x,b,W-120,2).forEach((l,k)=>x.fillText(l,X+110,y+46+k*36))})}
-async function pageSummary(toc,n,N,ex){const Th=brandTh(),{c,x}=pdfCanvas(Th.bg),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'Sommaire','Au programme',`${toc.reduce((s,t)=>s+t.nb,0)} articles · ${toc.length} rayon${toc.length>1?'s':''}`,n,N,Th);
+async function pageSummary(toc,n,N,ex){const Th=brandTh(),{c,x}=pdfCanvas(Th.bg),c1=cssVar('--primary','#5046E5'),links=[];pageTop(x,await logoImg(),'','Sommaire','',n,N,Th);
  const T=toc.slice(0,8),y1=340,avail=1180-y1,rh=Math.min(160,Math.floor(avail/Math.max(1,T.length))),bh=rh-16;
  for(let i=0;i<T.length;i++){const t=T[i],y=y1+i*rh;x.fillStyle=PK.card;rRect(x,56,y,BW-112,bh,RCAT);x.fill();const im=t.p?await photoImg(t.p):null;pdfPhoto(x,im,t.p||{nom:t.cat},56,y,bh,bh,RCAT,im?tileCol(im,i):TILES[i%TILES.length]);
-  bk(x,String(i+1).padStart(2,'0'),56+bh+32,y+bh/2-6,26,800,c1,80,'left',1,0,2);bk(x,UP(t.cat),56+bh+32,y+bh/2+34,Math.min(36,bh*.3),800,PK.ink,BW-112-bh-330,'left',1,0,1);
-  bk(x,`${t.nb} article${t.nb>1?'s':''} · p. ${t.page} →`,BW-88,y+bh/2+12,28,700,PK.mut,300,'right');links.push({r:[56,y,BW-112,bh],dest:t.page-1})}
- const y0=y1+T.length*rh+24;x.fillStyle=PK.card;x.fillRect(56,y0,BW-112,620);x.fillStyle=c1;x.fillRect(56,y0,BW-112,8);bk(x,'COMMENT COMMANDER ?',96,y0+96,40,800,PK.ink,BW-192,'left',1,0,1);howTo(x,96,y0+196,BW-192,c1,PK.ink,PK.mut,ex);
- pageFoot(x,n,N,0,Th);return{c,links}}
+  bk(x,UP(t.cat),56+bh+32,y+bh/2+13,Math.min(36,bh*.3),800,PK.ink,BW-112-bh-230,'left',1,0,1);
+  bk(x,`p. ${t.page}  →`,BW-88,y+bh/2+12,30,700,PK.mut,180,'right');links.push({r:[56,y,BW-112,bh],dest:t.page-1})}
+ const y0=y1+T.length*rh+24;if(waLink()){x.fillStyle=PK.card;rRect(x,56,y0,BW-112,170,RCAT);x.fill();x.fillStyle=PK.wa;rRect(x,96,y0+43,190,84,42);x.fill();bk(x,'+ Ajouter',191,y0+97,34,800,'#fff',170,'center',1);
+  bk(x,'Touchez « Ajouter » sous l\'article pour commander',326,y0+75,32,700,PK.ink,BW-56-326-40,'left',2,42)}
+ pageFoot(x,n,N,-1,Th);return{c,links}}
 async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
  if(logo){x.save();x.beginPath();x.arc(BW/2,230,64,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(104/logo.naturalWidth,104/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,230-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
  bk(x,UP(e.nom),BW/2,logo?360:300,30,800,T.fg,BW-112,'center',1,0,6);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,logo?410:350,28,500,T.mu,BW-112,'center');
- bk(x,'MERCI !',BW/2,600,120,800,T.fg,BW-112,'center',1,0,2);bk(x,'Une question ? Écrivez-nous.',BW/2,670,34,500,T.mu,BW-112,'center');
+ bk(x,'MERCI !',BW/2,600,120,800,T.fg,BW-112,'center',1,0,2);
  x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=T.dark?c1:PK.ink;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
  const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp',T);
- bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,30,500,T.mu,BW-112,'center');if(PDFD_C)bk(x,'Catalogue n° '+PDFD_C,BW/2,1752,28,600,T.mu,BW-112,'center');catMark(x,T,1);
+ bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,30,500,T.mu,BW-112,'center');catMark(x,T);
  return{c,links}}
 /* 1.35 (Paul) : dernière page du catalogue GRATUIT : les formules payantes et « Commander votre catalogue »,
    qui ouvre WhatsApp vers le service client pour régler ; la formule est ensuite envoyée depuis le back office.
@@ -3337,17 +3337,16 @@ async function pageFormules(n,N){const T=brandTh(),{c,x}=pdfCanvas(T.bg),links=[
  /* audit 18 déc. (positionnement de Paul) : le catalogue gratuit en avant, les formules payantes en petit en dessous */
  bk(x,'VOUS VENDEZ AUSSI ?',BW/2,200,32,800,T.mu,BW-112,'center',1,0,6);
  bk(x,F0?'Créez votre catalogue gratuit':'Votre catalogue comme celui-ci',BW/2,300,76,800,T.fg,BW-160,'center',2,86);
- bk(x,'Comme celui-ci, avec vos produits : vous l\'envoyez sur WhatsApp et vos clients commandent en un geste.',BW/2,490,32,500,T.mu,BW-160,'center',2,44);
- const X=56,W=BW-112;let y=580;
- if(F0){const L4=[`Gratuit, ${CAT_GR_TXT}`,`Jusqu'à ${F0.a*4} articles en photo`,'Vos clients commandent sur WhatsApp',`Valable ${CAT_VAL} jours`];x.fillStyle='#fff';rRect(x,X,y,W,370,32);x.fill();
+ const X=56,W=BW-112;let y=470;
+ if(F0){const L4=[`Gratuit, ${CAT_GR_TXT}`,'Vos clients commandent sur WhatsApp'];x.fillStyle='#fff';rRect(x,X,y,W,214,32);x.fill();
   L4.forEach((l,i)=>{const ly=y+82+i*78;x.fillStyle=PK.wa;x.beginPath();x.arc(X+76,ly-12,24,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(X+64,ly-12);x.lineTo(X+73,ly-3);x.lineTo(X+89,ly-22);x.stroke();x.lineCap='butt';bk(x,l,X+124,ly,36,700,PK.ink,W-164,'left',1)});
-  y+=410;const bw=BW-192,bh=124;x.fillStyle=T.dark?'#fff':PK.wa;rRect(x,96,y,bw,bh,bh/2);x.fill();bk(x,'Créer mon catalogue gratuit',BW/2,y+bh/2+16,44,800,T.dark?PK.ink:'#fff',bw-60,'center',1);links.push({r:[90,y-6,bw+12,bh+12],uri:VIGIE_INST});
-  bk(x,'Avec l\'application VIGIE Business, sur votre téléphone.',BW/2,y+bh+56,28,500,T.mu,BW-160,'center',1);y+=bh+130}
- if(PR.length){bk(x,'Besoin de plus de pages ?',BW/2,y,32,800,T.fg,BW-160,'center',1);y+=30;const rh=78,gap=12;
+  y+=254;const bw=BW-192,bh=124;x.fillStyle=T.dark?'#fff':PK.wa;rRect(x,96,y,bw,bh,bh/2);x.fill();bk(x,'Créer mon catalogue gratuit',BW/2,y+bh/2+16,44,800,T.dark?PK.ink:'#fff',bw-60,'center',1);links.push({r:[90,y-6,bw+12,bh+12],uri:VIGIE_INST});
+  y+=bh+120}
+ if(PR.length){bk(x,'Plus de pages ?',BW/2,y,32,800,T.fg,BW-160,'center',1);y+=30;const rh=78,gap=12;
   PR.forEach((r,i)=>{const top=i===PR.length-1&&PR.length>1;x.fillStyle=T.dark?'rgba(255,255,255,.14)':'rgba(255,255,255,.7)';rRect(x,X+60,y,W-120,rh,22);x.fill();
-   bk(x,`Formule ${r.k} · ${top?lab(r)+' + Boutique':lab(r)}`,X+96,y+rh/2+10,28,700,T.fg,W*.6,'left',1);bk(x,num(r.px)+' F',X+W-96,y+rh/2+10,30,800,T.fg,W*.3,'right',1);
+   bk(x,top?lab(r)+' + Boutique':lab(r),X+96,y+rh/2+10,28,700,T.fg,W*.6,'left',1);bk(x,num(r.px)+' F',X+W-96,y+rh/2+10,30,800,T.fg,W*.3,'right',1);
    links.push({r:[X+60,y,W-120,rh],uri:frmWa(`Formule ${r.k} (${lab(r)}${top?' d\'articles':''}, ${num(r.px)} F)`)});y+=rh+gap});
-  bk(x,'Touchez une formule pour la demander au service client VIGIE sur WhatsApp. Paiement par Wave.',BW/2,y+40,26,500,T.mu,BW-160,'center',2,36)}
+  bk(x,'Paiement par Wave',BW/2,y+40,26,500,T.mu,BW-160,'center',1)}
  catMark(x,T,1);return{c,links}}
 /* --- écriture du fichier PDF (images JPEG + liens) --- */
 function pdfHexUtf16(s){let h='FEFF';for(const ch of String(s)){const cp=ch.codePointAt(0);if(cp>0xFFFF){const v=cp-0x10000;h+=(0xD800+(v>>10)).toString(16).padStart(4,'0')+(0xDC00+(v&0x3FF)).toString(16).padStart(4,'0')}else h+=cp.toString(16).padStart(4,'0')}return'<'+h.toUpperCase()+'>'}
