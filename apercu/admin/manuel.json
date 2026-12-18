@@ -32,11 +32,11 @@
    ],
    "etapes": [
     "D'abord, le prix se corrige dans le stock : « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
-    "**Catalogue payant encore valable** (dans ses 30 jours) : « Mes catalogues » › « Modifier » sur ce catalogue. Elle arrive directement sur ses articles, déjà cochés, avec « Formule déjà payée ». « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
+    "**Catalogue payant encore valable** (pendant sa durée : 1 semaine, 2 semaines ou 1 mois selon la formule) : « Mes catalogues » › « Modifier » sur ce catalogue. Elle arrive directement sur ses articles, déjà cochés, avec « Formule déjà payée ». « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
     "Elle **ne paie rien**. Le catalogue garde **son numéro, son lien et sa date de fin** : pas besoin de renvoyer le lien, ses clientes voient les nouveaux prix en le rouvrant (parfois après quelques minutes).",
     "Elle peut aussi ajouter ou retirer des articles, dans la limite de sa formule (par exemple 32 articles pour la formule à 2 000 F).",
     "S'il lui faut plus d'articles que sa formule n'en permet : toucher « Plus d'articles » à côté de « Formule déjà payée », puis choisir la formule. Elle paie **le prix complet de la nouvelle formule** par Wave (pas la différence). Le catalogue garde son numéro et son lien, et la même mise en page (photos par page). Jusqu'au paiement, ses clientes voient la version actuelle ; après le paiement, il est valable 30 jours.",
-    "**Catalogue payant verrouillé** (ses 30 jours sont passés) : il ne se modifie plus. Elle crée un nouveau catalogue, qui se paie selon sa formule.",
+    "**Catalogue payant verrouillé** (sa durée est passée) : il ne se modifie plus. Elle crée un nouveau catalogue, qui se paie selon sa formule.",
     "**Catalogue gratuit** : il ne se modifie pas (le bouton Modifier n'apparaît pas). Elle peut créer un catalogue payant avec le bon prix, ou attendre la date de son prochain gratuit, affichée sur la formule gratuite.",
     "Si un geste est justifié pour un gratuit, le chef d'agence ouvre Catalogues et paiements › « Gérer » sur ce catalogue › Supprimer, en cochant « Rendre le catalogue gratuit à … »."
    ],
@@ -47,7 +47,7 @@
    "perd": [],
    "attention": [
     "La modification sans payer existe depuis VIGIE 1.50.0 : si elle ne voit pas « Formule déjà payée » après « Modifier », son appli n'est pas à jour.",
-    "La date de fin ne bouge pas : modifier ne rallonge pas les 30 jours.",
+    "La date de fin ne bouge pas : modifier ne rallonge pas sa durée.",
     "Supprimer efface les pages en ligne : l'ancien lien ne s'ouvre plus. On ne peut pas revenir en arrière."
    ],
    "page": "catalogues",
@@ -84,7 +84,7 @@
     "**Catalogue payant encore valable** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article pour le cocher, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
     "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin. Le nombre d'articles reste limité par sa formule : si l'appli dit qu'il y en a trop, elle en retire un.",
     "Si elle veut plus d'articles que sa formule n'en permet : « Plus d'articles » à côté de « Formule déjà payée ». Elle paie le prix complet de la nouvelle formule par Wave, garde le même numéro, le même lien et la même mise en page ; le catalogue est valable 30 jours à partir du paiement.",
-    "Si le catalogue est verrouillé (30 jours passés), elle crée un nouveau catalogue, qui se paie selon sa formule.",
+    "Si le catalogue est verrouillé (sa durée est passée), elle crée un nouveau catalogue, qui se paie selon sa formule.",
     "**Catalogue gratuit** : il ne se modifie pas. Même réponse que pour un mauvais prix : catalogue payant, ou prochain gratuit à la date affichée (12 articles au plus)."
    ],
    "garde": [
@@ -193,7 +193,7 @@
     "Clients › sa boutique : regardez l'état du catalogue (valable, verrouillé, en pause) et le statut de la boutique."
    ],
    "etapes": [
-    "Rappel : un catalogue est valable **30 jours**, puis verrouillé **3 jours**, puis supprimé.",
+    "Rappel : un catalogue est valable **1 semaine** (2 000 F), **2 semaines** (3 000 F) ou **1 mois** (5 000 F et gratuit), puis verrouillé **3 jours**, puis supprimé.",
     "**Verrouillé, catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier » › nouvelle version (nouveau numéro, se paie selon sa formule), puis envoyer le nouveau lien.",
     "**Geste du chef d'agence** : « Gérer » sur le catalogue › Prolonger 7, 15 ou 30 jours. Marche sur un catalogue verrouillé, pas sur un catalogue supprimé.",
     "**En pause** : « Gérer » › « Remettre en ligne » (chef d'agence).",

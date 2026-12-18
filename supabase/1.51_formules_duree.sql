@@ -147,7 +147,7 @@ end $$;
 -- changer la formule d'un catalogue : appliqué tout de suite, offert (0 F reçu) ou payé hors appli (montant reçu sur Wave)
 create or replace function public.admin_catalogue_formule(p_serie text, p_formule int, p_recu int default 0, p_motif text default null)
 returns json language plpgsql security definer set search_path = public as $$
-declare c public.catalogues; t jsonb; a int; px int; r int := coalesce(p_recu, 0);
+declare c public.catalogues; t jsonb; a int; px int; r int := coalesce(p_recu, 0); garde boolean; d0 int;
 begin
   perform public.admin_exiger(3);
   t := (select valeur::jsonb from prive.reglages where cle = 'tarifs');
@@ -162,10 +162,16 @@ begin
   if c.gratuit then raise exception 'gratuit'; end if;
   if c.pages > a then raise exception 'formule_petite'; end if;
   p_motif := nullif(left(regexp_replace(trim(coalesce(p_motif, '')), '[\r\n<>]', ' ', 'g'), 120), '');
+  -- payé et encore valable : la durée ne repart pas de zéro (même départ, fin jamais avancée) ; sinon elle part d'aujourd'hui
+  garde := c.statut = 'paye' and c.paye_le is not null and prive.cat_fin(c) > now();
+  d0 := c.duree_jours;
   update public.catalogues set formule = p_formule, statut = 'paye', prix = 0, wave_ref = null, test_formule = null,
-    montant_paye = montant_paye + r, offert = offert + (px - r), paye_le = now(), paye_par = auth.uid(),
+    montant_paye = montant_paye + r, offert = offert + (px - r), paye_le = case when garde then c.paye_le else now() end, paye_par = auth.uid(),
     motif = coalesce(p_motif, case when r = 0 then 'Formule ' || p_formule || ' offerte par VIGIE' else 'Formule ' || p_formule || ' · ' || r || ' F reçus' end),
     maj_le = now() where id = c.id returning * into c;
+  if garde and d0 is not null and c.duree_jours < d0 then
+    update public.catalogues set duree_jours = d0 where id = c.id returning * into c;
+  end if;
   perform public.admin_noter('formule_changee', c.serie || ' · formule ' || p_formule || ' · ' || r || ' F reçus · ' || coalesce(c.boutique, c.tel));
   return json_build_object('serie', c.serie, 'formule', p_formule, 'pages_ok', c.pages_ok, 'duree', c.duree_jours,
                            'fin', prive.cat_fin(c), 'validite', prive.cat_etat(c));
