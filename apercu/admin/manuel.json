@@ -210,8 +210,12 @@
    ],
    "reponse": [
     {
-     "si": "",
-     "t": "Bonjour, un catalogue VIGIE reste ouvert 30 jours, puis il est verrouillé 3 jours avant d'être supprimé. Pour continuer à vendre : Menu ☰ › Mon catalogue, touchez « Modifier » sur votre catalogue, puis le gros bouton vert « Créer la nouvelle version ». Envoyez ensuite le nouveau lien à vos clientes."
+     "si": "Catalogue payant",
+     "t": "Bonjour, un catalogue VIGIE reste ouvert 30 jours, puis il est verrouillé 3 jours avant d'être supprimé. Pour continuer à vendre : Menu ☰ › Mon catalogue, touchez « Modifier » sur votre catalogue, puis le gros bouton vert « Créer la nouvelle version ». Envoyez ensuite le nouveau lien à vos clientes. La nouvelle version se paie comme un nouveau catalogue."
+    },
+    {
+     "si": "Catalogue gratuit",
+     "t": "Bonjour, un catalogue VIGIE reste ouvert 30 jours, puis il est verrouillé 3 jours avant d'être supprimé. Votre catalogue gratuit ne se modifie pas : créez un nouveau catalogue (le gratuit est possible une fois tous les 30 jours, VIGIE vous montre la date du prochain), puis envoyez le nouveau lien à vos clientes."
     }
    ],
    "ajoute": "2026-12-18"
