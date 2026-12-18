@@ -1872,7 +1872,7 @@ function garBtn(k){if(!GAR||PLAY||!k||k.c!==garC())return'';if(P().garD)return`<
  return catVie(k).e==='verrouille'?`<button class="btn s" onclick="fGarDem('${esc(k.c)}')">Demander ma garantie</button>`:''}
 /* 1.45 : compteur des commandes validées avec le catalogue (« Valider mon panier »), lu sur le serveur */
 const CMDN={};
-function cmdOf(k){if(!k)return null;if(CMDN[k.c])return CMDN[k.c];if(k.c!=='VC-000099')return null;let L=[];try{L=JSON.parse(localStorage.getItem('vigie_apercu_cmd')||'[]').filter(x=>x&&x.cat===k.c)}catch(e){}return{n:L.length,m:L.reduce((t,x)=>t+(+x.montant||0),0),l:L.slice(0,20)}}
+function cmdOf(k){if(!k)return null;if(CMDN[k.c])return CMDN[k.c];if(!/^VC-\d{6}$/.test(k.c))return null;let L=[];try{L=JSON.parse(localStorage.getItem('vigie_apercu_cmd')||'[]').filter(x=>x&&x.cat===k.c)}catch(e){}return{n:L.length,m:L.reduce((t,x)=>t+(+x.montant||0),0),l:L.slice(0,20)}}
 function cmdLigne(k){if(!k||!/^VC-/.test(k.c)||['a_payer','declare','refuse'].includes(k.st)||catVie(k).e==='supprime')return'';const o=cmdOf(k);if(!o)return'';
  return`<button type="button" class="cmd-l${o.n?'':' z'}" onclick="fCmdCat('${esc(k.c)}')">${si('cart')}${o.n?`<b>${pl(o.n,'commande validée')}</b> avec ce catalogue`:'Aucune commande validée pour l\'instant'}</button>`}
 function fCmdCat(c){const k=catById(c),o=cmdOf(k);if(!k||!o)return;const L=(o.l||[]).slice(0,20);
