@@ -1691,6 +1691,8 @@ async function decStr(t,key=CK){if(typeof t!=='string'||!t.startsWith(ENC_PFX)||
 
 /* ===== BASE DE DONNÉES INTERNE (IndexedDB) ===== */
 let DB_NAME='vigie_db';const DB_V=2,TABLES=['produits','clients','ventes','entrees','depenses','reglements','commandes'],KEEP_SNAP=14;
+/* 1.45.1 : vrai si les données de cet appareil viennent d'une version sans crédits clients (1.44 ou avant) */
+let VX_LOC=false;
 let idb=null,dbOK=false,lastSave=null,saveTimer=null,saving=false,persisted=null,fileHandle=null,fileOK=false;
 let bc=null;
 const TAB_ID=Math.random().toString(36).slice(2);
@@ -1703,8 +1705,8 @@ async function idbLoad(){const t=idb.transaction([...TABLES,'meta'],'readonly');
  const reqs=TABLES.map(s=>reqP(t.objectStore(s).getAll()));const m=t.objectStore('meta');
  const [rows,ent,prefs,last,enc,crd]=await Promise.all([Promise.all(reqs),reqP(m.get('entreprise')),reqP(m.get('prefs')),reqP(m.get('lastSave')),reqP(m.get('enc')),reqP(m.get('credits'))]);
  lastSave=last||null;
- if(enc)return sanitizeData(JSON.parse(await decStr(enc)));
- if(!ent)return null;const d={entreprise:ent,prefs};TABLES.forEach((s,i)=>d[s]=rows[i]);d.credits=Array.isArray(crd)?crd:[];if(CK)needEnc=true;return sanitizeData(d)}
+ if(enc){const j=JSON.parse(await decStr(enc));VX_LOC=!!j&&!Array.isArray(j.credits);return sanitizeData(j)}
+ if(!ent)return null;const d={entreprise:ent,prefs};TABLES.forEach((s,i)=>d[s]=rows[i]);VX_LOC=!Array.isArray(crd);d.credits=Array.isArray(crd)?crd:[];if(CK)needEnc=true;return sanitizeData(d)}
 async function idbWrite(){if(CK)try{localStorage.removeItem(KEY)}catch(e){}const plain=JSON.stringify(Object.assign({},D)),enc=CK?await encStr(plain):null;
  return new Promise((res,rej)=>{const t=idb.transaction([...TABLES,'meta','snapshots'],'readwrite');
  TABLES.forEach(s=>{const st=t.objectStore(s);st.clear();if(!enc)(D[s]||[]).forEach(row=>st.put(row))});
@@ -1739,7 +1741,7 @@ async function linkFile(){try{fileHandle=await showSaveFilePicker({suggestedName
 async function reauthFile(){try{fileOK=(await fileHandle.requestPermission({mode:'readwrite'}))==='granted';if(fileOK){await writeFile();toast('Copie dans le fichier réactivée')}render(false)}catch(e){toast('Autorisation refusée')}}
 async function unlinkFile(){fileHandle=null;fileOK=false;await reqP(idb.transaction('meta','readwrite').objectStore('meta').delete('fileHandle'));render(false);toast('Fichier délié')}
 async function writeFile(){try{const body=CK&&CUR&&CUR.ks?JSON.stringify({vigie_backup:2,app:'VIGIE',kdf:{salt:CUR.ks,it:KDF_IT},indice:'code PIN du compte',data:await encStr(JSON.stringify(D))}):JSON.stringify(D);const w=await fileHandle.createWritable();await w.write(body);await w.close()}catch(e){fileOK=false;console.warn(e)}}
-function load(){try{const s=localStorage.getItem(KEY);if(s&&s[0]==='{')return sanitizeData(JSON.parse(s))}catch(e){}return null}
+function load(){try{const s=localStorage.getItem(KEY);if(s&&s[0]==='{'){const j=JSON.parse(s);VX_LOC=!!j&&!Array.isArray(j.credits);return sanitizeData(j)}}catch(e){}return null}
 async function reencSnaps(oldK,newK){if(!dbOK)return;const all=await reqP(idb.transaction('snapshots','readonly').objectStore('snapshots').getAll());const out=[];
  for(const x of all){try{let txt=x.data;if(typeof txt==='string'&&txt.startsWith(ENC_PFX)){let t=null;for(const k of [oldK,newK]){if(!k)continue;try{t=await decStr(txt,k);break}catch(e){}}if(t==null)continue;txt=t}x.data=newK?await encStr(txt,newK):txt;out.push(x)}catch(e){}}
  await new Promise((res,rej)=>{const t=idb.transaction('snapshots','readwrite');const st=t.objectStore('snapshots');st.clear();out.forEach(x=>st.put(x));t.oncomplete=res;t.onerror=()=>rej(t.error)})}
@@ -3705,7 +3707,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.45.0-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.45.1-apercu',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4155,21 +4157,23 @@ function cloudTxt(){const h=SYN.at?new Date(SYN.at).toLocaleTimeString('fr-FR',{
 async function cloudPush(){if(!CUR||!CUR.cloud||!SYN.k||SYN.busy)return;SYN.busy=true;cloudSet('run');
  try{const tok=await sbTok();if(CUR.cloud.rev>0){const ok=await cloudPull(true);if(!ok)return}
   await phGuard(tok);const {o,up}=await cloudLite(D);await phUpload(up,tok);const blob=await encStr(JSON.stringify(o),SYN.k);
-  let rev=await sbReq('/rest/v1/rpc/vigie_push',{json:{p_rev:CUR.cloud.rev||0,p_sel:CUR.cloud.sel,p_blob:blob}},tok);
-  if(rev===-1){SYN.busy=false;await cloudPull(false,true);SYN.busy=true;await phGuard(tok);const r2=await cloudLite(D);await phUpload(r2.up,tok);rev=await sbReq('/rest/v1/rpc/vigie_push',{json:{p_rev:CUR.cloud.rev||0,p_sel:CUR.cloud.sel,p_blob:await encStr(JSON.stringify(r2.o),SYN.k)}},tok)}
+  let rev=await sbReq('/rest/v1/rpc/vigie_push',{json:{p_rev:CUR.cloud.rev||0,p_sel:CUR.cloud.sel,p_blob:blob,p_v:APP_VER}},tok);
+  if(rev===-1){SYN.busy=false;await cloudPull(false,true);SYN.busy=true;await phGuard(tok);const r2=await cloudLite(D);await phUpload(r2.up,tok);rev=await sbReq('/rest/v1/rpc/vigie_push',{json:{p_rev:CUR.cloud.rev||0,p_sel:CUR.cloud.sel,p_blob:await encStr(JSON.stringify(r2.o),SYN.k),p_v:APP_VER}},tok)}
   if(rev>0){CUR.cloud.rev=rev;CUR.cloud.dirty=false;await regSave();cloudSet('ok')}else cloudSet('err','conflit');
   sbReq('/rest/v1/comptes?on_conflict=id',{json:cloudFiche(),h:{Prefer:'resolution=merge-duplicates,return=minimal'}},tok).catch(()=>{})}
  catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.message)}finally{SYN.busy=false}}
 /* reçoit la version du serveur si elle est plus récente ; renvoie false si rien n'a pu être vérifié */
 async function cloudPull(inPush,force){if(!CUR||!CUR.cloud||!SYN.k)return false;if(SYN.busy&&!inPush)return false;
+ /* 1.45.1 : appareil venu d'une ancienne version : on relit toujours le serveur et on garde ses crédits avant d'envoyer */
+ const fx=VX_LOC||!!CUR.cloud.vx;if(fx){force=true;if(!CUR.cloud.vx){CUR.cloud.vx=1;regSave()}}
  try{const tok=await sbTok();const h=await sbReq('/rest/v1/donnees?select=rev&id=eq.'+SYN.uid,{},tok);const rr=h&&h[0]?+h[0].rev:0;
   if(!force&&rr<=(CUR.cloud.rev||0)){if(!inPush)cloudSet('ok');return true}
-  if(!rr)return true;
+  if(!rr){if(fx){VX_LOC=false;delete CUR.cloud.vx;await regSave()}return true}
   const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+SYN.uid,{},tok))[0];if(!row)return true;
   const raw=JSON.parse(await decStr(row.blob,SYN.k)),{o}=await phResolve(raw,tok,SYN.uid,SYN.k,true);
-  const vx=!Array.isArray(o.credits);let x=sanitizeData(o);let loc=CUR.cloud.dirty||saveTimer;if(loc)x=sanitizeData(cloudMerge(D,x));if(vx&&crGarde(x,D))loc=true;
+  const vx=!Array.isArray(o.credits);let x=sanitizeData(o);const sv=x;let loc=CUR.cloud.dirty||saveTimer;if(loc)x=sanitizeData(cloudMerge(D,x));if(vx&&crGarde(x,D))loc=true;if(fx&&loc&&x!==sv)crGarde(x,sv);
   if(phKeep(x,D))loc=true;
-  cloudApply(x);CUR.cloud.rev=+row.rev;CUR.cloud.dirty=!!loc;await regSave();if(!inPush){cloudSet('ok');if(loc)cloudLater(500)}setTimeout(phFill,50);return true}
+  cloudApply(x);CUR.cloud.rev=+row.rev;CUR.cloud.dirty=!!loc;if(fx){VX_LOC=false;delete CUR.cloud.vx}await regSave();if(!inPush){cloudSet('ok');if(loc)cloudLater(500)}setTimeout(phFill,50);return true}
  catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.message);return false}}
 let _clApply=false;
 function cloudApply(x){_clApply=true;try{const v=view;D=x;initPrefs();applyPrefs();save();flush();view=v;if(!document.querySelector('#ov.on'))render()}finally{_clApply=false}}
