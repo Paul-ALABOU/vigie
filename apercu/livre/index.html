@@ -259,7 +259,7 @@ function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c
  const bt=h.get('boutique')==='1',vf=h.get('verif')==='non'?{ok:false}:h.get('verif')==='attente'?{ok:true,tel:'2250707070707',shop:'',verifie:false,btq:bt}:{ok:true,tel:'2250707070707',shop:'',verifie:true,btq:bt};
  if(vf.ok&&h.get('rdv')==='1')vf.rdv=true;
  if(h.has('apercu'))return{local:true,verif:vf};
- return{json:'../../livre/demo/catalogue.json',base:'../../livre/demo/',verif:vf}}
+ return{json:'demo/catalogue.json',base:'demo/',verif:vf}}
 async function start(){const src=source();let d;if(!src)return fail('Lien non reconnu','Ce lien ne vient pas de VIGIE. Demandez au vendeur de vous renvoyer son catalogue.');
  /* registre VIGIE d'abord : un catalogue verrouillé ou supprimé ne s'ouvre plus, même si ses fichiers sont encore en ligne */
 
