@@ -1334,6 +1334,35 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .lgc-z input{flex:1;height:32px;accent-color:var(--primary,#0E4D3C)}
 .lgc-o{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
 .lgc-o .btn{flex:1;justify-content:center;min-width:120px}
+/* 1.47 : retouche de la photo d'un article */
+.phe .phe-b{width:min(100%,440px);padding:16px 14px 14px}
+.phe .lgc-b .hint{min-height:20px}
+.phe-st{width:100%;display:flex;justify-content:center;align-items:center;background:#1A1F1C;border-radius:14px;padding:10px;box-sizing:border-box;min-height:200px}
+.phe-im{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.phe-im canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.phe-cr{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.58);outline:2px solid #fff;outline-offset:-1px;cursor:move}
+.phe-cr:before,.phe-cr:after{content:"";position:absolute;pointer-events:none;border:0 solid rgba(255,255,255,.45)}
+.phe-cr:before{left:33.3%;right:33.3%;top:0;bottom:0;border-left-width:1px;border-right-width:1px}
+.phe-cr:after{top:33.3%;bottom:33.3%;left:0;right:0;border-top-width:1px;border-bottom-width:1px}
+.phe-cr .h{position:absolute;width:26px;height:26px;border:0 solid #fff;pointer-events:none}
+.phe-cr .tl{left:-3px;top:-3px;border-left-width:6px;border-top-width:6px;border-top-left-radius:4px}
+.phe-cr .tr{right:-3px;top:-3px;border-right-width:6px;border-top-width:6px;border-top-right-radius:4px}
+.phe-cr .bl{left:-3px;bottom:-3px;border-left-width:6px;border-bottom-width:6px;border-bottom-left-radius:4px}
+.phe-cr .br{right:-3px;bottom:-3px;border-right-width:6px;border-bottom-width:6px;border-bottom-right-radius:4px}
+.phe-t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}
+.phe-k{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:14px;border:1.5px solid var(--line2,#ddd);background:var(--primary-soft,#eef5f2);color:var(--text,#121614);font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:6px 8px;line-height:1.15}
+.phe-k span{font-size:22px;line-height:1}
+.phe-k.on{background:var(--primary,#0E4D3C);color:#fff;border-color:var(--primary,#0E4D3C)}
+.phe-o{display:flex;gap:6px;margin:0 0 4px}
+.phe-o .btn{flex:1;justify-content:center;font-size:13px;padding:8px 6px}
+.phe-o .btn.on{background:var(--primary,#0E4D3C);color:#fff;border-color:var(--primary,#0E4D3C)}
+.phe .actions .btn{min-height:48px;font-size:16px}
+.lot-ph{display:flex;flex-direction:column;gap:6px;width:84px}
+.lot-ph img{cursor:pointer}
+.lot-ph .btn{justify-content:center;padding:7px 4px;font-size:12.5px;width:100%;box-sizing:border-box}
+.lot-ph .btn.bd{background:#FFF4D6;border-color:#E8B54A;color:#7A4B00}
+.lot-bd{display:flex;gap:8px;align-items:flex-start;background:#FFF4D6;border:1px solid #E8B54A;color:#5C3A00;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;margin:8px 0 0}
+.ph-btns .btn.bd{background:#FFF4D6;border-color:#E8B54A;color:#7A4B00}
 .lgc-b .actions{display:flex;gap:8px;margin-top:12px}
 .lgc-b .actions .btn{flex:1;justify-content:center;min-height:48px;font-size:16px}
 </style>
@@ -2410,10 +2439,10 @@ function catPhErr(i){try{const c=i.closest('.cat-card');if(c)c.classList.add('ph
 function unP(n,u){u=String(u||'');if(Math.abs(+n||0)<2||!u||u.length<=2||/[sxz]$/i.test(u.split(' ')[0])||/\.|^(kg|g|l|ml|cl|m|cm|mm|m2|m3)$/i.test(u.split(' ')[0]))return u;const w=u.split(' ');w[0]+='s';return w.join(' ')}
 function fProd(id){
  const p=id?P_(id):{nom:'',cat:'',unite:'pièce',achat:'',vente:'',init:0,seuil:P().seuil,actif:true,desc:'',photo:'',promo:null,cata:true,ref:''};
- PH=p.photo||'';PHD=false;
+ PH=p.photo||'';PHD=false;PHSRC=null;PHST=null;PHBD=false;
  modal(`<h2>${id?'Modifier l\'article':'Nouvel article'}${p.ref?` <span class="tag">${esc(p.ref)}</span>`:''}</h2>
  ${id?'':`<p class="ez-intro">${vx('Un : prenez la photo de l\'article. Deux : écrivez son nom. Trois : écrivez son prix. Puis touchez Enregistrer.')}<span>${ico('cam')}Photo · ${ico('pen')}Nom · ${ico('coin')}Prix</span></p>`}
- <div class="f ez-ph"><div class="ph-row"><div class="ph-box" id="p_phb"></div><div class="ph-btns"><label class="btn ez-cam" for="p_phf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('p_phf').click()">${ico('cam')}${p.photo?'Changer la photo':'Prendre la photo'}</label><input type="file" id="p_phf" accept="image/*" style="display:none" onchange="phPick(this)"><button type="button" class="btn d s" id="p_phd" onclick="phDel()">Retirer la photo</button></div></div><p class="hint ph-tip">Conseil : fond clair, lumière du jour, produit en entier.</p></div>
+ <div class="f ez-ph"><div class="ph-row"><div class="ph-box" id="p_phb"></div><div class="ph-btns"><label class="btn ez-cam" for="p_phf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('p_phf').click()">${ico('cam')}${p.photo?'Changer la photo':'Prendre la photo'}</label><input type="file" id="p_phf" accept="image/*" style="display:none" onchange="phPick(this)"><button type="button" class="btn l s" id="p_phe" onclick="phEd()">✂ Retoucher la photo</button><button type="button" class="btn d s" id="p_phd" onclick="phDel()">Retirer la photo</button></div></div><p class="hint ph-tip">Conseil : fond clair, lumière du jour, produit en entier.</p></div>
  <div class="f"><label for="p_nom">${ico('pen')}Nom de l'article</label><input id="p_nom" value="${esc(p.nom)}" placeholder="Ex. Riz parfumé 5 kg"></div>
  <div class="row2"><div class="f"><label for="p_ven">${ico('coin')}Prix de vente (F)</label><input type="number" min="0" inputmode="numeric" id="p_ven" value="${p.vente}" placeholder="Ex. 4200"></div><div class="f"><label for="p_ini">${ico('box')}${id?'Stock de départ':'Quantité'}</label><input type="number" min="0" inputmode="numeric" id="p_ini" value="${p.init}"></div></div>
  <details class="more" ${simple()?'':'open'}><summary>Plus d'options : prix d'achat, promo, description…</summary>
@@ -2506,21 +2535,23 @@ function fLot(){LOT=[];modal(`<h2>Ajouter des articles ${vx('Touchez Choisir dan
  <label class="btn l ez-big lot-go" for="lot_c" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_c').click()">${ico('cam')}Prendre une photo</label><input type="file" id="lot_c" accept="image/*" capture="environment" style="display:none" onchange="lotPick(this)"></div>
  <p class="hint" style="margin-top:12px">Besoin de la catégorie ou du prix d'achat ? <a href="#" onclick="event.preventDefault();fProd()">Remplir la fiche complète</a>.</p>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button></div>`)}
-async function lotJpeg(f){if(f.type&&!/^image\//.test(f.type))return'';try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+async function lotJpeg(f,inf){if(f.type&&!/^image\//.test(f.type))return'';try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
  const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
- const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);if(inf)inf.bd=!!pheBords(c);
  let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return PHOTO_(d)}catch(e){console.warn(e);return''}}
 async function lotPick(inp,add){const F=[...(inp.files||[])];inp.value='';if(!F.length)return;if(!add)LOT=[];const place=LOT_MAX-LOT.length,T=F.slice(0,Math.max(0,place));
  const w=document.getElementById('lot_w');let bad=0;
- for(let i=0;i<T.length;i++){if(w)w.innerHTML=`<p class="lot-pr">${si('img')}Préparation des photos : ${i+1} sur ${T.length}…</p>`;const d=await lotJpeg(T[i]);if(d)LOT.push({ph:d,nom:'',prix:'',q:''});else bad++}
+ for(let i=0;i<T.length;i++){if(w)w.innerHTML=`<p class="lot-pr">${si('img')}Préparation des photos : ${i+1} sur ${T.length}…</p>`;const inf={},d=await lotJpeg(T[i],inf);if(d)LOT.push({ph:d,nom:'',prix:'',q:'',f:T[i],bd:inf.bd});else bad++}
  if(F.length>T.length)toast(`${LOT_MAX} photos au plus à la fois : les autres attendront le prochain envoi.`);else if(bad)toast(`${bad} photo${bad>1?'s':''} illisible${bad>1?'s':''} : choisissez-en une autre.`);
  if(!LOT.length)return fLot();lotShow()}
 function lotShow(){const n=LOT.length;modal(`<h2>${pl(n,'photo')} ${vx('Sous chaque photo, écrivez le nom de l\'article et son prix. La quantité est facultative. Puis touchez Enregistrer.')}</h2>
  <p class="hint">Écrivez le nom et le prix de chaque article. La quantité est facultative.</p>
- <div class="lot-l">${LOT.map((x,i)=>`<div class="lot-r"><img src="${x.ph}" alt="Photo ${i+1}"><div class="lot-f"><input id="lot_n${i}" maxlength="80" placeholder="Nom de l'article" aria-label="Nom de l'article ${i+1}" value="${esc(x.nom)}" oninput="LOT[${i}].nom=this.value;this.classList.remove('bad')"><div class="lot-2"><input id="lot_p${i}" type="number" min="0" inputmode="numeric" placeholder="Prix (F)" aria-label="Prix de l'article ${i+1}" value="${esc(x.prix)}" oninput="LOT[${i}].prix=this.value;this.classList.remove('bad')"><input id="lot_q${i}" type="number" min="0" inputmode="numeric" placeholder="Quantité" aria-label="Quantité de l'article ${i+1}" value="${esc(x.q)}" oninput="LOT[${i}].q=this.value"></div></div><button type="button" class="lot-x" aria-label="Retirer la photo ${i+1}" onclick="lotDel(${i})">×</button></div>`).join('')}</div>
+ ${(b=>b?`<p class="lot-bd" role="note"><span aria-hidden="true">✂</span><span>${b>1?b+' photos ont':'Une photo a'} des bords à couper (capture d'écran, bandes noires). Touchez <b>Retoucher</b> sous la photo.</span></p>`:'')(LOT.filter(x=>x.bd).length)}
+ <div class="lot-l">${LOT.map((x,i)=>`<div class="lot-r" id="lot_r${i}"><div class="lot-ph"><img src="${x.ph}" alt="Photo ${i+1} : toucher pour la retoucher" onclick="lotEd(${i})"><button type="button" class="btn l s${x.bd?' bd':''}" onclick="lotEd(${i})" aria-label="Retoucher la photo ${i+1}">✂ Retoucher</button></div><div class="lot-f"><input id="lot_n${i}" maxlength="80" placeholder="Nom de l'article" aria-label="Nom de l'article ${i+1}" value="${esc(x.nom)}" oninput="LOT[${i}].nom=this.value;this.classList.remove('bad')"><div class="lot-2"><input id="lot_p${i}" type="number" min="0" inputmode="numeric" placeholder="Prix (F)" aria-label="Prix de l'article ${i+1}" value="${esc(x.prix)}" oninput="LOT[${i}].prix=this.value;this.classList.remove('bad')"><input id="lot_q${i}" type="number" min="0" inputmode="numeric" placeholder="Quantité" aria-label="Quantité de l'article ${i+1}" value="${esc(x.q)}" oninput="LOT[${i}].q=this.value"></div></div><button type="button" class="lot-x" aria-label="Retirer la photo ${i+1}" onclick="lotDel(${i})">×</button></div>`).join('')}</div>
  ${n<LOT_MAX?`<div id="lot_w" class="lot-2b"><label class="btn l s" for="lot_f2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_f2').click()">${ico('img')}Autres photos de la galerie</label><input type="file" id="lot_f2" accept="image/*" multiple style="display:none" onchange="lotPick(this,1)"><label class="btn l s" for="lot_c2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_c2').click()">${ico('cam')}Prendre une photo</label><input type="file" id="lot_c2" accept="image/*" capture="environment" style="display:none" onchange="lotPick(this,1)"></div>`:''}
  <div class="err" id="lot_err"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="lotSave()">Enregistrer ${n>1?'les '+n+' articles':'l\'article'}</button></div>`)}
+function lotEd(i){const x=LOT[i];if(!x)return;pheOpen(x.f||x.ph,(d,st)=>{if(!LOT[i])return;LOT[i].ph=d;LOT[i].st=st;LOT[i].bd=false;lotShow();setTimeout(()=>document.getElementById('lot_r'+i)?.scrollIntoView({block:'center'}),60)},x.st)}
 function lotDel(i){LOT.splice(i,1);if(!LOT.length)return fLot();lotShow()}
 function lotSave(){let miss=0,first=null;LOT.forEach((x,i)=>{const okN=!!String(x.nom).trim(),okP=+x.prix>0;[['lot_n'+i,okN],['lot_p'+i,okP]].forEach(([id,ok])=>{const e=document.getElementById(id);if(e)e.classList.toggle('bad',!ok);if(!ok&&!first)first=e});if(!okN||!okP)miss++});
  if(miss){const e=document.getElementById('lot_err');if(e)e.textContent=`Il manque le nom ou le prix de ${pl(miss,'article')} (en rouge).`;if(first)first.focus();return}
@@ -2858,16 +2889,17 @@ function poShow(){const r=parseOrder(val('po_txt')),e=document.getElementById('p
 function poGo(){const r=parseOrder(val('po_txt'));if(!r.ok.length){document.getElementById('po_err').textContent='Aucun article reconnu : vérifiez que le message contient des références (ex. REF-001).';return}
  const k=r.cat?catById(r.cat):null;fCmd(null,{src:'wa',cat:k?r.cat:'',lignes:r.ok.map(x=>({produit:x.p.id,qte:x.qte,prix:poPrix(x.p,k)})),note:'Commande WhatsApp'+(r.cat?' · '+r.cat:'')+(r.bad.length?' · réf. inconnues : '+r.bad.join(', '):'')})}
 /* --- photo produit --- */
-let PH='',PHD=false;
-function phShow(){const b=document.getElementById('p_phb');if(b)b.innerHTML=PH?`<img src="${PH}" alt="Photo du produit">`:'<label for="p_phf" class="ph-empty" aria-label="Prendre la photo">'+si('cam')+'</label>';const cm=document.querySelector('#modal .ez-cam');if(cm)cm.innerHTML=ico('cam')+(PH?'Changer la photo':'Prendre la photo');const d=document.getElementById('p_phd');if(d)d.style.display=PH?'':'none'}
+let PH='',PHD=false,PHSRC=null,PHST=null,PHBD=false;
+function phShow(){const b=document.getElementById('p_phb');if(b)b.innerHTML=PH?`<img src="${PH}" alt="Photo du produit">`:'<label for="p_phf" class="ph-empty" aria-label="Prendre la photo">'+si('cam')+'</label>';const cm=document.querySelector('#modal .ez-cam');if(cm)cm.innerHTML=ico('cam')+(PH?'Changer la photo':'Prendre la photo');const d=document.getElementById('p_phd');if(d)d.style.display=PH?'':'none';const e=document.getElementById('p_phe');if(e){e.style.display=PH?'':'none';e.classList.toggle('bd',!!(PH&&PHBD));e.textContent=PH&&PHBD?'✂ Couper les bords':'✂ Retoucher la photo'}}
 async function phPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(f.type&&!/^image\//.test(f.type))return toast('Choisissez une image');
  const b=document.getElementById('p_phb');if(b)b.innerHTML='<span>Préparation…</span>';
  try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
   const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);const bd=!!pheBords(c);
   let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
-  if(!PHOTO_(d)){phShow();return toast('Photo trop lourde, essayez une autre image')}PH=d;PHD=false;phShow()}catch(e){console.warn(e);phShow();toast('Impossible de lire cette photo')}}
-function phDel(){PH='';PHD=true;phShow()}
+  if(!PHOTO_(d)){phShow();return toast('Photo trop lourde, essayez une autre image')}PH=d;PHD=false;PHSRC=f;PHST=null;PHBD=bd;phShow();if(bd)toast('Cette photo a des bords : touchez « Couper les bords »')}catch(e){console.warn(e);phShow();toast('Impossible de lire cette photo')}}
+function phDel(){PH='';PHD=true;PHSRC=null;PHST=null;PHBD=false;phShow()}
+function phEd(){if(!PH)return;if(!PHSRC)PHSRC=PH;pheOpen(PHSRC,(d,st)=>{PH=d;PHD=false;PHBD=false;PHST=st;phShow()},PHST)}
 /* ================= STATISTIQUES DES CATALOGUES (1.9.9) =================
    Chaque commande collée depuis WhatsApp porte la référence du catalogue : VIGIE compte
    les commandes et le montant obtenus par catalogue, et les articles les plus demandés. */
@@ -3041,6 +3073,95 @@ function lgcBind(){const st=document.getElementById('lgc_st');if(!st)return;
 function lgcOk(){if(!LGC)return;const F=400,c=document.createElement('canvas');c.width=F;c.height=F;lgcPaint(c.getContext('2d'),F);
  let q=.88,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}d=PHOTO_(d);
  if(!d){toast('Image trop lourde');return}LOGO=d;LGD=false;lgcClose();logoShow();toast('Logo recadré')}
+/* ===== 1.47 (Paul, 18 déc.) : retoucher la photo d'un article avant le catalogue =====
+   Une fenêtre simple, à gros boutons : couper les bords (en tirant les coins, ou « Enlever les bords »
+   qui trouve tout seul les bandes noires d'une capture d'écran TikTok/WhatsApp ou les marges unies),
+   tourner, éclaircir, améliorer. Tout se fait sur le téléphone, sans internet ni frais.
+   La photo de départ n'est jamais abîmée : « Recommencer » y revient, et à l'import la retouche part
+   de la photo d'origine (pleine taille), pour garder la netteté après la coupe. */
+let PHE=null;
+const PHE_G={'-2':1.38,'-1':1.18,'0':1,'1':.82,'2':.68,'3':.57};
+function pheSt0(){return{rot:0,cr:{x:0,y:0,w:1,h:1},li:0,au:false,sq:false}}
+async function pheLoad(src){/* src : fichier choisi, ou photo déjà enregistrée (data:image/jpeg) */
+ const url=typeof src==='string'?src:URL.createObjectURL(src),img=new Image();img.src=url;try{await img.decode()}finally{if(typeof src!=='string')URL.revokeObjectURL(url)}
+ const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c}
+function pheRotC(B,rot){if(!rot)return B;const c=document.createElement('canvas'),r=rot%2;c.width=r?B.height:B.width;c.height=r?B.width:B.height;const x=c.getContext('2d');
+ x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/2);x.drawImage(B,-B.width/2,-B.height/2);return c}
+function pheSmall(C,m){const k=Math.min(1,m/Math.max(C.width,C.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(C.width*k));c.height=Math.max(1,Math.round(C.height*k));c.getContext('2d').drawImage(C,0,0,c.width,c.height);return c}
+/* bords : lignes et colonnes presque toutes noires (barres d'une capture d'écran) ou d'une seule couleur (marges).
+   On garde la plus longue suite de lignes « photo ». Renvoie null si rien à couper. */
+function pheBords(C){try{const s=pheSmall(C,320),w=s.width,h=s.height,d=s.getContext('2d').getImageData(0,0,w,h).data;
+ const bar=(n,get)=>{let dk=0,su=0,s2=0;for(let i=0;i<n;i++){const o=get(i),L=.299*d[o]+.587*d[o+1]+.114*d[o+2];su+=L;s2+=L*L;if(L<45)dk++}const m=su/n,sd=Math.sqrt(Math.max(0,s2/n-m*m));return{b:dk/n>.7||sd<6,f:sd<6&&m>=60}};
+ const run=(F,gap)=>{const S=[];for(let i=0;i<F.length;){if(F[i].b){i++;continue}let j=i;while(j<F.length&&!F[j].b)j++;S.push([i,j]);i=j}
+  const M=[];S.forEach(a=>{if(M.length&&a[0]-M[M.length-1][1]<=gap)M[M.length-1][1]=a[1];else M.push(a.slice())});return M.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]||null};
+ /* marge unie (fond blanc…) : on en laisse un peu autour de l'article ; barre noire avec du texte : coupée net */
+ const pad=(F,a,b,n)=>{const p=Math.round(n*.03);let i=0;while(i<p&&a>0&&F[a-1].f){a--;i++}i=0;while(i<p&&b<n&&F[b].f){b++;i++}return[a,b]};
+ const R=[];for(let y=0;y<h;y++)R.push(bar(w,i=>(y*w+i)*4));let ry=run(R,Math.max(2,Math.round(h*.015)));if(!ry||ry[1]-ry[0]<h*.25)return null;ry=pad(R,ry[0],ry[1],h);
+ const Cc=[];for(let x=0;x<w;x++)Cc.push(bar(ry[1]-ry[0],i=>((ry[0]+i)*w+x)*4));let rx=run(Cc,Math.max(2,Math.round(w*.015)));if(!rx||rx[1]-rx[0]<w*.25)return null;rx=pad(Cc,rx[0],rx[1],w);
+ const cr={x:rx[0]/w,y:ry[0]/h,w:(rx[1]-rx[0])/w,h:(ry[1]-ry[0])/h};return cr.w*cr.h>.94?null:cr}catch(e){console.warn(e);return null}}
+async function pheHasBords(src){try{const c=await pheLoad(src);return !!pheBords(c)}catch(e){return false}}
+/* couleurs : niveaux automatiques (« Améliorer »), puis lumière (courbe gamma), puis saturation */
+function pheStats(B){const s=pheSmall(B,256),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data,n=d.length/4,H=[0,1,2].map(()=>new Uint32Array(256));
+ for(let i=0;i<d.length;i+=4){H[0][d[i]]++;H[1][d[i+1]]++;H[2][d[i+2]]++}
+ return H.map(h=>{let a=0,lo=0,hi=255;for(;lo<255&&(a+=h[lo])<n*.005;lo++);a=0;for(;hi>0&&(a+=h[hi])<n*.005;hi--);
+  if(hi-lo<20||hi-lo>238)return[0,255];const g=Math.min(1.7,255/(hi-lo)),c=(lo+hi)/2;return[c-127.5/g,c+127.5/g]})}
+function pheLv(){if(!PHE)return;const s=PHE.st,R=PHE.R||pheRotC(PHE.B,s.rot),c=document.createElement('canvas'),sw=Math.max(1,Math.round(s.cr.w*R.width)),sh=Math.max(1,Math.round(s.cr.h*R.height));c.width=sw;c.height=sh;c.getContext('2d').drawImage(R,Math.round(s.cr.x*R.width),Math.round(s.cr.y*R.height),sw,sh,0,0,sw,sh);PHE.lv=pheStats(c)}
+function pheLut(st){const g=PHE_G[st.li]||1,L=[0,1,2].map(ch=>{const t=new Uint8ClampedArray(256),[a,b]=st.au&&PHE.lv?PHE.lv[ch]:[0,255];
+ for(let v=0;v<256;v++){let u=(v-a)/(b-a);u=Math.min(1,Math.max(0,u));t[v]=Math.round(255*Math.pow(u,g))}return t});return L}
+function pheFx(x,w,h,st){if(!st.au&&!st.li)return;const im=x.getImageData(0,0,w,h),d=im.data,L=pheLut(st),sa=st.au?1.14:1;
+ for(let i=0;i<d.length;i+=4){let r=L[0][d[i]],g=L[1][d[i+1]],b=L[2][d[i+2]];if(sa!==1){const l=.299*r+.587*g+.114*b;r=l+(r-l)*sa;g=l+(g-l)*sa;b=l+(b-l)*sa}d[i]=r;d[i+1]=g;d[i+2]=b}x.putImageData(im,0,0)}
+/* ouvre l'éditeur. done(photo, état) reçoit la photo retouchée (JPEG) et l'état, pour reprendre plus tard. */
+async function pheOpen(src,done,st0){pheClose();let B;try{B=await pheLoad(src)}catch(e){return toast('Impossible de lire cette photo')}
+ const d=document.createElement('div');d.className='lgc phe';d.id='phe';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Retoucher la photo');
+ d.innerHTML=`<div class="lgc-b phe-b"><h2>Retoucher la photo</h2><p class="hint" id="phe_h">Tirez les coins blancs pour couper ce qui dépasse.</p>
+ <div class="phe-st" id="phe_st"><div class="phe-im" id="phe_im"><canvas id="phe_c"></canvas><div class="phe-cr" id="phe_cr"><i class="h tl" role="img" aria-label="Coin en haut à gauche"></i><i class="h tr" role="img" aria-label="Coin en haut à droite"></i><i class="h bl" role="img" aria-label="Coin en bas à gauche"></i><i class="h br" role="img" aria-label="Coin en bas à droite"></i></div></div></div>
+ <div class="phe-t"><button type="button" class="phe-k" id="phe_bd" onclick="pheAuto()"><span aria-hidden="true">✂</span>Enlever les bords</button><button type="button" class="phe-k" onclick="pheRot()"><span aria-hidden="true">↻</span>Tourner</button>
+ <button type="button" class="phe-k" onclick="pheLi(1)"><span aria-hidden="true">☀</span>Plus clair</button><button type="button" class="phe-k" id="phe_au" aria-pressed="false" onclick="pheAu()"><span aria-hidden="true">✨</span>Améliorer</button></div>
+ <div class="phe-o"><button type="button" class="btn l s" onclick="pheLi(-1)">Plus sombre</button><button type="button" class="btn l s" id="phe_sq" aria-pressed="false" onclick="pheSq()">Carré</button><button type="button" class="btn l s" onclick="pheReset()">Recommencer</button></div>
+ <div class="actions"><button type="button" class="btn l" onclick="pheClose()">Annuler</button><button type="button" class="btn" onclick="pheOk()">Valider la photo</button></div></div>`;
+ document.body.appendChild(d);
+ const st=st0?JSON.parse(JSON.stringify(st0)):pheSt0();PHE={B,st,done,R:null,lv:null,pts:null};let ab=null;if(!st0){ab=pheBords(B);if(ab)st.cr=ab}
+ pheBind();pheRender();if(ab)pheMsg('Bords enlevés tout seuls. Tirez les coins blancs si besoin, ou touchez Recommencer.');d.addEventListener('keydown',e=>{if(e.key==='Escape')pheClose()});setTimeout(()=>document.getElementById('phe_bd')?.focus(),50)}
+function pheClose(){const d=document.getElementById('phe');if(d)d.remove();PHE=null}
+function pheDims(){const B=PHE.B,r=PHE.st.rot%2;return{w:r?B.height:B.width,h:r?B.width:B.height}}
+/* dessine la photo (tournée, couleurs) à la taille de l'écran ; le cadre de coupe est un calque au-dessus */
+function pheRender(){if(!PHE)return;const st=PHE.st,im=document.getElementById('phe_im'),stg=document.getElementById('phe_st'),c=document.getElementById('phe_c');if(!im||!stg||!c)return;
+ PHE.R=pheRotC(PHE.B,st.rot);if(st.au)pheLv();const{w,h}=pheDims(),mw=stg.clientWidth||320,mh=Math.max(220,Math.min(window.innerHeight*.5,520)),k=Math.min(mw/w,mh/h),cw=Math.round(w*k),ch=Math.round(h*k);
+ im.style.width=cw+'px';im.style.height=ch+'px';const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);c.width=pw;c.height=ph;
+ const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(PHE.R,0,0,pw,ph);pheFx(x,pw,ph,st);pheCrop();
+ const au=document.getElementById('phe_au');if(au){au.classList.toggle('on',st.au);au.setAttribute('aria-pressed',st.au)}const sq=document.getElementById('phe_sq');if(sq){sq.classList.toggle('on',st.sq);sq.setAttribute('aria-pressed',st.sq)}}
+function pheCrop(){const r=PHE&&PHE.st.cr,e=document.getElementById('phe_cr');if(!r||!e)return;e.style.left=r.x*100+'%';e.style.top=r.y*100+'%';e.style.width=r.w*100+'%';e.style.height=r.h*100+'%'}
+function pheMsg(t){const h=document.getElementById('phe_h');if(h)h.textContent=t}
+function pheAuto(){if(!PHE)return;const cr=pheBords(PHE.R||pheRotC(PHE.B,PHE.st.rot));if(!cr){pheMsg('Pas de bord à enlever sur cette photo. Vous pouvez tirer les coins vous-même.');return toast('Pas de bord à enlever')}
+ PHE.st.sq=false;PHE.st.cr=cr;pheRender();pheMsg('Bords enlevés. Tirez les coins si vous voulez couper plus.');toast('Bords enlevés')}
+function pheRot(){const s=PHE.st,c=s.cr;s.rot=(s.rot+1)%4;s.cr={x:1-c.y-c.h,y:c.x,w:c.h,h:c.w};pheRender()}
+function pheLi(n){const s=PHE.st,v=Math.max(-2,Math.min(3,s.li+n));if(v===s.li)return toast(n>0?'Lumière au maximum':'Lumière au minimum');s.li=v;pheRender();pheMsg(v>0?'Plus clair ('+v+' sur 3). Touchez encore pour éclaircir plus.':v<0?'Plus sombre':'Lumière d\'origine')}
+function pheAu(){PHE.st.au=!PHE.st.au;pheRender();pheMsg(PHE.st.au?'Couleurs améliorées. Touchez encore pour revenir.':'Couleurs d\'origine')}
+function pheSqFit(){const s=PHE.st,{w,h}=pheDims(),c=s.cr,pw=c.w*w,ph=c.h*h,m=Math.min(pw,ph),nw=m/w,nh=m/h;s.cr={x:c.x+(c.w-nw)/2,y:c.y+(c.h-nh)/2,w:nw,h:nh}}
+function pheSq(){const s=PHE.st;s.sq=!s.sq;if(s.sq)pheSqFit();pheRender()}
+function pheReset(){PHE.st=pheSt0();pheRender();pheMsg('Photo de départ. Tirez les coins blancs pour couper ce qui dépasse.')}
+function pheBind(){const im=document.getElementById('phe_im');if(!im)return;const MIN=.12;
+ const pos=e=>{const r=im.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,pw:r.width,ph:r.height}};
+ im.addEventListener('pointerdown',e=>{if(!PHE)return;const p=pos(e),c=PHE.st.cr,tx=34/p.pw,ty=34/p.ph,near=(a,b,t)=>Math.abs(a-b)<=t;let m=null;
+  const L=near(p.x,c.x,tx),Rr=near(p.x,c.x+c.w,tx),T=near(p.y,c.y,ty),Bm=near(p.y,c.y+c.h,ty);
+  if(L&&T)m='tl';else if(Rr&&T)m='tr';else if(L&&Bm)m='bl';else if(Rr&&Bm)m='br';else if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h)m='mv';if(!m)return;
+  im.setPointerCapture(e.pointerId);PHE.pts={id:e.pointerId,m,p0:p,c0:{...c}};e.preventDefault()});
+ im.addEventListener('pointermove',e=>{if(!PHE||!PHE.pts||PHE.pts.id!==e.pointerId)return;const p=pos(e),g=PHE.pts,c0=g.c0;let dx=p.x-g.p0.x,dy=p.y-g.p0.y,{x,y,w,h}=c0;
+  if(g.m==='mv'){x=Math.min(1-w,Math.max(0,x+dx));y=Math.min(1-h,Math.max(0,y+dy))}
+  else{const l=g.m[1]==='l',t=g.m[0]==='t';let x0=x,y0=y,x1=x+w,y1=y+h;
+   if(PHE.st.sq){const{w:W,h:H}=pheDims();const sx=(l?-dx:dx)*W,sy=(t?-dy:dy)*H,s=Math.abs(sx)>Math.abs(sy)?sx:sy;dx=(l?-s:s)/W;dy=(t?-s:s)/H}
+   if(l)x0=Math.min(x1-MIN,Math.max(0,x0+dx));else x1=Math.max(x0+MIN,Math.min(1,x1+dx));if(t)y0=Math.min(y1-MIN,Math.max(0,y0+dy));else y1=Math.max(y0+MIN,Math.min(1,y1+dy));
+   x=x0;y=y0;w=x1-x0;h=y1-y0;if(PHE.st.sq){const{w:W,h:H}=pheDims(),m=Math.min(w*W,h*H);if(l)x=x1-m/W;if(t)y=y1-m/H;w=m/W;h=m/H}}
+  PHE.st.cr={x,y,w,h};pheCrop()});
+ const up=e=>{if(PHE&&PHE.pts&&PHE.pts.id===e.pointerId)PHE.pts=null};im.addEventListener('pointerup',up);im.addEventListener('pointercancel',up);
+ window.addEventListener('resize',()=>{if(PHE)pheRender()})}
+/* photo finale : la partie gardée, en 900 px au plus (comme à l'import), JPEG sous la taille permise */
+function pheOk(){if(!PHE)return;const s=PHE.st,R=PHE.R||pheRotC(PHE.B,s.rot),sx=Math.round(s.cr.x*R.width),sy=Math.round(s.cr.y*R.height),sw=Math.max(1,Math.round(s.cr.w*R.width)),sh=Math.max(1,Math.round(s.cr.h*R.height));
+ const k=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(R,sx,sy,sw,sh,0,0,c.width,c.height);if(s.au)pheLv();pheFx(x,c.width,c.height,s);
+ let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}d=PHOTO_(d);if(!d)return toast('Photo trop lourde');
+ const done=PHE.done,st=JSON.parse(JSON.stringify(s));pheClose();try{done(d,st)}catch(e){console.error(e)}toast('Photo retouchée')}
 /* ================= CATALOGUE PDF (LIVRE) — 1.9.5 =================
    Pages au format écran de téléphone (9:16) : une page = un écran, on feuillette d'un geste
    dans WhatsApp ou Messenger. Au plus 4 produits par page, page « Coups de cœur » pour mettre
@@ -3704,7 +3825,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.46.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.47.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
