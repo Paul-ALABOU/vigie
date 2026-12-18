@@ -3465,6 +3465,7 @@ async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e
 function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez vos articles',''],[wa?'Touchez « Ajouter »':'Écrivez-nous',wa?'puis envoyez sur WhatsApp':'avec l\'article et la quantité'],['Payez',payTxt().replace(/^Paiement\s*:\s*/i,'')]];
  st.forEach(([a,b],i)=>{const y=Y+i*150;x.fillStyle=c1;x.beginPath();x.arc(X+40,y+8,38,0,7);x.fill();x.fillStyle='#fff';x.font=`800 40px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),X+40,y+10);x.textBaseline='alphabetic';x.textAlign='left';
   x.fillStyle=ink;x.font=`700 38px ${FONT}`;x.fillText(wrap(x,a,W-120,1)[0],X+110,y);x.fillStyle=mut;x.font=`500 30px ${FONT}`;wrap(x,b,W-120,2).forEach((l,k)=>x.fillText(l,X+110,y+46+k*36))})}
+<<<<<<< Updated upstream
 /* 18 déc. (Paul) : la 2e page n'est plus un sommaire mais la vitrine de la boutique : photos de ses articles, logo et nom en grand, aucun autre texte */
 const rgbaOf=(col,a)=>{let r=0,g=0,b=0;const h=String(col).match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i),m=String(col).match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i);if(h){let t=h[1];if(t.length===3)t=t.replace(/./g,'$&$&');const n=parseInt(t,16);r=n>>16&255;g=n>>8&255;b=n&255}else if(m){r=+m[1];g=+m[2];b=+m[3]}return`rgba(${r},${g},${b},${a})`};
 function coverImg(x,img,X,Y,W,H){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=W/k,h=H/k;x.drawImage(img,(img.naturalWidth-w)/2,(img.naturalHeight-h)/2,w,h,X,Y,W,H)}
@@ -3496,6 +3497,39 @@ async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entr
  x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=T.dark?c1:PK.ink;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
  const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp',T);
  bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,1700,30,500,T.mu,BW-112,'center');catMark(x,T);
+=======
+/* 18 déc. (Paul) : la 2e page n'est plus un sommaire, c'est la page de la marque : le logo et le nom de la boutique en grand,
+   sur ses propres photos voilées à sa couleur, sans aucun autre texte (ni numéro de page). */
+const brandGold=T=>{try{return catPal().gold||T.fg}catch(e){return T.fg}},rgbA=(rgb,a)=>String(rgb).replace(/^rgb\(/,'rgba(').replace(/\)$/,','+a+')');
+function brandMark(x,cx,cy,r,logo,T,ring){const e=D.entreprise;
+ if(ring){x.save();x.strokeStyle=brandGold(T);x.globalAlpha=.9;x.lineWidth=Math.max(3,r*.016);x.beginPath();x.arc(cx,cy,r*1.16,0,7);x.stroke();x.restore()}
+ x.save();x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=r*.22;x.shadowOffsetY=r*.05;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=logo?'#fff':T.fg;x.fill();x.restore();
+ if(logo){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const k=Math.min(r*1.72/logo.naturalWidth,r*1.72/logo.naturalHeight);x.drawImage(logo,cx-logo.naturalWidth*k/2,cy-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
+ else{x.save();x.font=`800 ${Math.round(r*.8)}px ${FONT}`;x.fillStyle=T.bg;x.textAlign='center';x.textBaseline='middle';x.fillText(initials(e.nom||'?').slice(0,2),cx,cy+r*.04);x.restore()}}
+function brandName(x,nm,cy,T,max,min,maxW){/* nom de la boutique en grand : une ligne si possible, sinon deux, jamais coupé */
+ let s=max,L=[nm];for(;;){x.font=`800 ${s}px ${FONT}`;try{x.letterSpacing=Math.round(s*.04)+'px'}catch(e){}if(x.measureText(nm).width<=maxW||s<=Math.round(max*.72))break;s-=4}
+ if(x.measureText(nm).width>maxW){for(s=Math.round(max*.8);;s-=4){x.font=`800 ${s}px ${FONT}`;L=wrap(x,nm,maxW,9);if((L.length<=2&&L.every(l=>x.measureText(l).width<=maxW))||s<=min)break}L=L.slice(0,3)}
+ const lh=Math.round(s*1.08);x.fillStyle=T.fg;x.textAlign='center';L.forEach((l,k)=>x.fillText(l,BW/2,cy+k*lh));try{x.letterSpacing='0px'}catch(e){}x.textAlign='left';return cy+(L.length-1)*lh}
+async function pageSummary(toc,n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,logo=await logoImg();
+ /* fond : jusqu'à 4 photos de la boutique (pas celle de la couverture quand il y en a assez), sans filigrane, sous un voile à sa couleur */
+ const pool=(PDF_L||[]).filter(p=>p&&p.photo),vp=vitPhare(),pick=pool.filter(p=>p!==vp).slice(pool.length>4?1:0,(pool.length>4?1:0)+4),ims=[];
+ for(const p of pick){const im=await photoImg(p);if(im)ims.push([im,p])}
+ if(ims.length){const wm=PDFWM;PDFWM=null;const k=ims.length,h2=BH/2,w2=BW/2;
+  ims.forEach(([im,p],i)=>{const r=k===1?[0,0,BW,BH]:k===2?[0,i*h2,BW,h2]:k===3?(i?[(i-1)*w2,h2,w2,h2]:[0,0,BW,h2]):[(i%2)*w2,Math.floor(i/2)*h2,w2,h2];pdfPhoto(x,im,p,r[0],r[1],r[2],r[3],0,tileCol(im,i))});PDFWM=wm;
+  const g=x.createLinearGradient(0,0,0,BH);g.addColorStop(0,rgbA(T.bg,.80));g.addColorStop(.32,rgbA(T.bg,.93));g.addColorStop(.68,rgbA(T.bg,.93));g.addColorStop(1,rgbA(T.bg,.84));x.fillStyle=g;x.fillRect(0,0,BW,BH)}
+ else{/* sans photo : de grands cercles discrets autour du logo */x.save();x.strokeStyle=T.ln;x.lineWidth=3;[420,560,720,900].forEach(r=>{x.beginPath();x.arc(BW/2,780,r,0,7);x.stroke()});x.restore()}
+ brandMark(x,BW/2,780,250,logo,T,1);
+ const yb=brandName(x,UP(e.nom||''),1250,T,132,72,BW-140);
+ x.fillStyle=brandGold(T);x.fillRect(BW/2-80,yb+66,160,6);
+ return{c,links:[]}}
+async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
+ /* 18 déc. (Paul) : logo et nom de la boutique en grand ici aussi */
+ brandMark(x,BW/2,250,112,logo,T,0);const yb=brandName(x,UP(e.nom||''),470,T,72,44,BW-140);x.fillStyle=brandGold(T);x.fillRect(BW/2-50,yb+40,100,5);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,yb+98,30,500,T.mu,BW-112,'center');
+ bk(x,'MERCI !',BW/2,Math.max(720,yb+(e.slogan||e.ville?220:180)),100,800,T.fg,BW-112,'center',1,0,2);
+ const by=Math.max(800,yb+(e.slogan||e.ville?300:260));x.fillStyle='#fff';x.fillRect(56,by,BW-112,600);x.fillStyle=T.dark?c1:PK.ink;x.fillRect(56,by,BW-112,10);howTo(x,104,by+130,BW-208,c1,PK.ink,PK.mut,ex);
+ const u=waLink();if(u)orderBtn(x,96,by+670,BW-192,110,u,links,'Écrire sur WhatsApp',T);
+ bk(x,PDFD_EXP?`Prix valables jusqu'au ${fd(PDFD_EXP)}, dans la limite des stocks.`:`Prix valables au ${fd(today())}, dans la limite des stocks.`,BW/2,by+900,30,500,T.mu,BW-112,'center');catMark(x,T);
+>>>>>>> Stashed changes
  return{c,links}}
 /* 1.35 (Paul) : dernière page du catalogue GRATUIT : les formules payantes et « Commander votre catalogue »,
    qui ouvre WhatsApp vers le service client pour régler ; la formule est ensuite envoyée depuis le back office.
@@ -5352,6 +5386,22 @@ window.APRDV=(function(){const KL='vigie_apercu_rdv',KH='vigie_apercu_hor',KN='v
   const bl=[];for(let i=1;i<=7;i++)bl.push(await pg(i,i%2?'#0E4D3C':'#7a5b2e'));
   PDFD={code:'VC-000003',id:'',exp:'2026-12-19',blob:new Blob(['x'],{type:'application/pdf'}),url:'blob:x',name:'Catalogue.pdf',title:'Décembre 2026',items:[],pages:bl.map(b=>({blob:b,url:URL.createObjectURL(b),links:[]}))};
   pdfShow();if(q.get('scroll'))setTimeout(()=>{document.getElementById('modal').scrollTop=+q.get('scroll')},600)}catch(e){document.title='erreur essai : '+e.message}},1800)})();
+</script>
+<script>
+/* aperçu seulement : ?essai=marque dessine les vraies pages de marque (couverture, page 2, une page d'articles, dernière page)
+   avec des articles d'exemple ; &nom=… nom de la boutique, &logo=0 sans logo, &photos=0 sans photo, &voir=N montre la page N en grand */
+(function(){const q=new URLSearchParams(location.search);if(q.get('essai')!=='marque')return;
+ setTimeout(async()=>{try{const lk=document.getElementById('lock');if(lk)lk.style.display='none';
+  const nom=q.get('nom')||'DIVERSITE SHOP',ph=q.get('photos')!=='0';let logo=null;
+  if(q.get('logo')!=='0'){const k=document.createElement('canvas');k.width=k.height=400;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,400,400);x.fillStyle='#A61E5D';x.beginPath();x.arc(200,170,110,0,7);x.fill();x.fillStyle='#fff';x.font='800 120px sans-serif';x.textAlign='center';x.fillText('D',200,212);x.fillStyle='#151515';x.font='800 44px sans-serif';x.fillText('DIVERSITE',200,340);logo=k.toDataURL('image/png')}
+  D.entreprise=Object.assign({},D.entreprise,{nom,logo:logo||'',slogan:q.get('slogan')||''});
+  const noms=['Riz parfumé','Huile','Sucre','Lait','Savon','Pagne wax','Sac à main','Sandales'],L=noms.map((n,i)=>({id:'ess'+i,nom:n,cat:i<5?'Épicerie':'Mode',vente:1500+i*500,prix:1500+i*500,actif:true,photo:ph?'cartes/a'+String(i+1).padStart(2,'0')+'.jpg':''}));
+  PDF_L=L;PDFD_T='Décembre 2026';PDFD_K='Catalogue';PDFD_C='VC-000026';PDFD_EXP='2027-01-17';
+  const out=[];const add=async(f,nm)=>{try{const r=await f();const b=await new Promise(res=>r.c.toBlob(res,'image/jpeg',.85));out.push({blob:b,url:URL.createObjectURL(b),links:r.links||[]})}catch(e){console.error(nm,e);document.title='erreur '+nm+' : '+e.message}};
+  await add(()=>pageCover('Décembre 2026',L,[]),'couverture');await add(()=>pageSummary([],2,4,''),'page 2');await add(()=>pageProducts('','Épicerie','',L.slice(0,4),3,4),'articles');await add(()=>pageBack(4,4,''),'fin');
+  PDFD={code:'VC-000026',id:'',exp:'2027-01-17',blob:new Blob(['x'],{type:'application/pdf'}),url:'blob:x',name:'Catalogue.pdf',title:'Décembre 2026',items:[],pages:out};
+  const v=+q.get('voir');if(v&&out[v-1]){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#222;display:flex;align-items:center;justify-content:center';d.innerHTML='<img src="'+out[v-1].url+'" style="max-width:100%;max-height:100%;display:block">';document.body.appendChild(d)}else pdfShow();
+  if(!/^erreur/.test(document.title))document.title='MARQUE ok '+out.length+' pages'}catch(e){document.title='erreur essai : '+e.message}},1800)})();
 </script>
 <script>
 /* aperçu seulement : ?police=1 écrit dans le titre de l'onglet si la police Manrope est bien chargée (contrôle de l'aperçu), &big=1 active « texte plus grand » */
