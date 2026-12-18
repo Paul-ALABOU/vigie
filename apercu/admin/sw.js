@@ -2,7 +2,7 @@
    Seuls la page, le manifeste, les icônes et la police sont gardés pour s'ouvrir vite.
    Les données (comptes, catalogues, paiements) viennent toujours du serveur et ne sont jamais copiées ici. */
 const P='vigie-admin-'+(self.registration.scope.includes('/apercu/')?'apercu':'site')+'-';
-const V=P+'v1.49.1';
+const V=P+'v1.50.0';
 const SHELL=['./','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

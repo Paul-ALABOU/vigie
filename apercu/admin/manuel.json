@@ -1,7 +1,7 @@
 {
  "version": 1,
- "maj": "2026-12-14",
- "vigie": "1.38.0",
+ "maj": "2026-12-18",
+ "vigie": "1.47.0",
  "regles": [
   "Un code de déblocage part seulement vers le numéro de la boutique, sur WhatsApp. Jamais vers un autre numéro, même si la personne dit avoir changé de téléphone.",
   "Ne demandez jamais au client son code personnel ni sa clé de secours. VIGIE n'en a pas besoin et ne les voit pas.",
@@ -10,12 +10,251 @@
   "Les ventes, clients et articles du commerçant sont chiffrés sur son téléphone : personne chez VIGIE ne peut les lire ni les récupérer."
  ],
  "themes": {
+  "cas": "Cas pratiques",
   "acces": "Connexion et codes",
   "catalogues": "Catalogues et paiements",
   "comptes": "Comptes clients",
   "installation": "Installation"
  },
  "fiches": [
+  {
+   "id": "mauvais-prix",
+   "theme": "cas",
+   "titre": "Un article a un mauvais prix dans le catalogue envoyé",
+   "mots": "mauvais prix erreur de prix prix faux corriger le prix changer le prix modifier catalogue envoyé lien déjà envoyé",
+   "symptome": [
+    "« J'ai mis un mauvais prix dans mon catalogue, comment corriger ? »",
+    "Le catalogue est déjà envoyé à ses clientes."
+   ],
+   "qui": "La vendeuse corrige elle-même dans l'appli. Le chef d'agence intervient seulement pour un geste (gratuit rendu, montant offert).",
+   "verifier": [
+    "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez s'il est gratuit ou payant, et son état."
+   ],
+   "etapes": [
+    "Expliquez d'abord : un catalogue envoyé **ne change plus**. Ses pages en ligne gardent les prix du jour où il a été créé. On corrige en faisant une **nouvelle version**, avec un nouveau lien.",
+    "Le prix se corrige dans le stock : Menu ☰ › « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
+    "**Catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier » sur ce catalogue. Choisir la formule, les articles sont déjà cochés, puis toucher le gros bouton vert « Créer la nouvelle version ».",
+    "La nouvelle version a un **nouveau numéro** et **se paie selon sa formule**, comme un nouveau catalogue. Elle envoie ensuite le nouveau lien à ses clientes.",
+    "**Catalogue gratuit** : il ne se modifie pas (le bouton Modifier n'apparaît pas). Elle peut créer un catalogue payant avec le bon prix, ou attendre la date de son prochain gratuit, affichée sur la formule gratuite.",
+    "Si un geste est justifié, le chef d'agence ouvre Catalogues et paiements › « Gérer » sur ce catalogue › Supprimer, en cochant « Rendre le catalogue gratuit à … » (gratuit) ou « Lui offrir les … F déjà payés » (payant)."
+   ],
+   "garde": [
+    "L'ancienne version reste en ligne avec l'ancien prix jusqu'à sa fin, sauf si on la supprime.",
+    "Ses articles et son stock dans l'appli."
+   ],
+   "perd": [],
+   "attention": [
+    "Un montant offert est déduit seulement quand elle **crée** son catalogue suivant : faites le geste **avant** qu'elle crée la nouvelle version.",
+    "Supprimer efface les pages en ligne : l'ancien lien ne s'ouvre plus. On ne peut pas revenir en arrière."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "deuxieme-gratuit"
+   ],
+   "reponse": [
+    {
+     "si": "Catalogue payant",
+     "t": "Bonjour, un catalogue déjà envoyé garde ses prix : il faut faire une nouvelle version.\n1. Menu ☰ › Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Menu ☰ › Mon catalogue : touchez « Modifier » sur ce catalogue, puis le gros bouton vert « Créer la nouvelle version ».\n3. Envoyez le nouveau lien à vos clientes.\nLa nouvelle version a un nouveau numéro et se paie comme un nouveau catalogue."
+    },
+    {
+     "si": "Catalogue gratuit",
+     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé.\n1. Menu ☰ › Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Ensuite, créez un nouveau catalogue : le bon prix y sera. Le gratuit est possible une fois tous les 30 jours ; VIGIE vous montre la date du prochain.\nSi vous ne voulez pas attendre, dites-le-nous : nous regardons ce que nous pouvons faire."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
+  {
+   "id": "article-oublie",
+   "theme": "cas",
+   "titre": "Ajouter un article oublié dans un catalogue envoyé",
+   "mots": "article oublié ajouter un article nouvel article nouvelle marchandise rajouter compléter le catalogue",
+   "symptome": [
+    "« J'ai oublié un article dans mon catalogue. »",
+    "« J'ai reçu de la nouvelle marchandise, je veux l'ajouter. »"
+   ],
+   "qui": "La vendeuse le fait seule. L'équipe guide.",
+   "verifier": [
+    "Demandez le numéro du catalogue (VC-…) pour savoir s'il est gratuit ou payant."
+   ],
+   "etapes": [
+    "Si l'article n'est pas encore dans l'appli : Menu ☰ › « Mon stock » › « Ajouter des articles » › photo, nom et prix › « Enregistrer ».",
+    "**Catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article pour le cocher, puis le gros bouton vert « Créer la nouvelle version ».",
+    "Le nombre d'articles dépend de la formule. Si l'appli dit « Votre formule permet … articles au plus », elle retire un article ou choisit une formule plus grande.",
+    "La nouvelle version a un nouveau numéro et se paie selon sa formule. Elle envoie le nouveau lien.",
+    "**Catalogue gratuit** : il ne se modifie pas. Même réponse que pour un mauvais prix : catalogue payant, ou prochain gratuit à la date affichée (12 articles au plus)."
+   ],
+   "garde": [
+    "L'ancienne version reste en ligne jusqu'à sa fin."
+   ],
+   "perd": [],
+   "attention": [
+    "Un article épuisé n'est pas proposé dans la liste à cocher : voir la fiche « Un article n'apparaît pas dans la liste »."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "mauvais-prix",
+    "article-absent-liste"
+   ],
+   "reponse": [
+    {
+     "si": "Catalogue payant",
+     "t": "Bonjour, pour ajouter un article :\n1. S'il n'est pas encore dans l'appli : Menu ☰ › Mon stock › « Ajouter des articles », avec sa photo et son prix.\n2. Menu ☰ › Mon catalogue : touchez « Modifier » sur votre catalogue, cochez le nouvel article, puis touchez le gros bouton vert « Créer la nouvelle version ».\n3. Envoyez le nouveau lien à vos clientes.\nLa nouvelle version a un nouveau numéro et se paie comme un nouveau catalogue."
+    },
+    {
+     "si": "Catalogue gratuit",
+     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé. Ajoutez l'article dans Menu ☰ › Mon stock › « Ajouter des articles », puis créez un nouveau catalogue : un payant tout de suite, ou le gratuit à la date que VIGIE vous montre (une fois tous les 30 jours)."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
+  {
+   "id": "photo-a-retoucher",
+   "theme": "cas",
+   "titre": "Une photo du catalogue est mal cadrée, sombre ou à l'envers",
+   "mots": "photo mal cadrée photo sombre photo floue photo à l'envers tourner recadrer retoucher changer la photo image",
+   "symptome": [
+    "« La photo de mon article est sombre / coupée / à l'envers dans le catalogue. »"
+   ],
+   "qui": "La vendeuse le fait seule. L'équipe guide.",
+   "verifier": [],
+   "etapes": [
+    "Menu ☰ › « Mon stock » › toucher l'article.",
+    "Toucher « ✂ Retoucher la photo » : couper les bords, Tourner, Plus clair, Améliorer ou Carré. Ou « Changer la photo » pour en prendre une autre.",
+    "Toucher « Enregistrer ».",
+    "Le catalogue déjà envoyé garde l'ancienne photo : pour la montrer aux clientes, il faut une nouvelle version (même chemin que pour un mauvais prix)."
+   ],
+   "garde": [
+    "L'ancienne version reste en ligne avec l'ancienne photo jusqu'à sa fin."
+   ],
+   "perd": [],
+   "attention": [
+    "La retouche existe depuis VIGIE 1.47.0 : si elle ne voit pas « ✂ Retoucher la photo », son appli n'est pas à jour."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "mauvais-prix"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo : refaites une nouvelle version pour montrer la nouvelle à vos clientes."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
+  {
+   "id": "article-absent-liste",
+   "theme": "cas",
+   "titre": "Un article n'apparaît pas dans la liste à cocher du catalogue",
+   "mots": "article absent article introuvable n'apparaît pas pas dans la liste épuisé stock zéro plus vendu jamais dans un catalogue cocher",
+   "symptome": [
+    "« Quand je crée mon catalogue, mon article n'est pas dans la liste. »",
+    "« Je ne peux pas cocher plus d'articles. »"
+   ],
+   "qui": "La vendeuse le fait seule. L'équipe guide.",
+   "verifier": [],
+   "etapes": [
+    "**Article épuisé** (stock à 0) : il n'est pas proposé. Menu ☰ › « Mon stock » › toucher l'article › « Marchandise reçue », indiquer la quantité.",
+    "**Article mis de côté** : dans l'article, « Plus d'options » › « Catalogue » doit être « Proposé quand je crée un catalogue » (et non « Jamais dans un catalogue »).",
+    "**Article plus vendu** : dans « Plus d'options », « Statut » doit être « En vente ».",
+    "**Impossible d'en cocher plus** : la formule est pleine (« Votre formule permet … articles au plus »). Elle retire un article ou revient à l'étape 1 pour une formule plus grande."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [],
+   "page": "catalogues",
+   "voir": [
+    "article-oublie"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, VIGIE ne propose pas un article quand :\n- son stock est à 0 : dans Menu ☰ › Mon stock, touchez l'article puis « Marchandise reçue » ;\n- il est réglé sur « Jamais dans un catalogue » ou « Plus vendu » : touchez l'article, « Plus d'options », et remettez « Proposé quand je crée un catalogue » et « En vente ».\nSi vous ne pouvez plus cocher, votre formule est pleine : retirez un article ou choisissez une formule plus grande."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
+  {
+   "id": "catalogue-verrouille",
+   "theme": "cas",
+   "titre": "Les clientes ne peuvent plus ouvrir le catalogue",
+   "mots": "catalogue verrouillé catalogue expiré plus valable plus disponible supprimé lien ne marche plus prolonger catalogue en pause",
+   "symptome": [
+    "Les clientes voient « Catalogue verrouillé » ou « Catalogue supprimé » en ouvrant le lien.",
+    "La vendeuse voit « Votre catalogue … est verrouillé depuis le … »."
+   ],
+   "qui": "La vendeuse refait une version. Prolonger ou remettre en ligne : chef d'agence seulement.",
+   "verifier": [
+    "Clients › sa boutique : regardez l'état du catalogue (valable, verrouillé, en pause) et le statut de la boutique."
+   ],
+   "etapes": [
+    "Rappel : un catalogue est valable **30 jours**, puis verrouillé **3 jours**, puis supprimé.",
+    "**Verrouillé, catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier » › nouvelle version (nouveau numéro, se paie selon sa formule), puis envoyer le nouveau lien.",
+    "**Geste du chef d'agence** : « Gérer » sur le catalogue › Prolonger 7, 15 ou 30 jours. Marche sur un catalogue verrouillé, pas sur un catalogue supprimé.",
+    "**En pause** : « Gérer » › « Remettre en ligne » (chef d'agence).",
+    "**Boutique Inactive** : ses catalogues sont bloqués tant qu'elle est suspendue : voir la fiche « Changer le statut d'un client »."
+   ],
+   "garde": [
+    "Ses articles et son stock dans l'appli."
+   ],
+   "perd": [
+    "Supprimé : les pages en ligne sont effacées, l'ancien lien ne s'ouvrira plus."
+   ],
+   "attention": [
+    "Prolonger garde les anciens prix en ligne : si les prix ont changé, conseillez plutôt une nouvelle version."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "statut-client",
+    "mauvais-prix"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, un catalogue VIGIE reste ouvert 30 jours, puis il est verrouillé 3 jours avant d'être supprimé. Pour continuer à vendre : Menu ☰ › Mon catalogue, touchez « Modifier » sur votre catalogue, puis le gros bouton vert « Créer la nouvelle version ». Envoyez ensuite le nouveau lien à vos clientes."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
+  {
+   "id": "deuxieme-gratuit",
+   "theme": "cas",
+   "titre": "La vendeuse veut un deuxième catalogue gratuit avant 30 jours",
+   "mots": "deuxième gratuit autre gratuit gratuit déjà utilisé refaire le gratuit catalogue gratuit 30 jours",
+   "symptome": [
+    "Sur la formule gratuite, elle voit « Déjà utilisé : un catalogue gratuit une fois tous les 30 jours. Le prochain catalogue gratuit sera possible le … »."
+   ],
+   "qui": "La vendeuse choisit. Rendre le gratuit : chef d'agence seulement.",
+   "verifier": [
+    "Clients › sa boutique : regardez son catalogue gratuit, la date de création et ce qui ne va pas dedans."
+   ],
+   "etapes": [
+    "Règle : un catalogue gratuit une fois tous les 30 jours (3 pages, 12 articles au plus). Les comptes Testeur n'ont pas de limite.",
+    "Elle peut attendre la date affichée, ou créer un catalogue payant tout de suite.",
+    "Si son gratuit est raté (erreur de prix, un seul article…), le chef d'agence peut ouvrir « Gérer » › Supprimer en cochant « Rendre le catalogue gratuit à … » : elle en crée un nouveau gratuit tout de suite."
+   ],
+   "garde": [
+    "Ses articles et son stock dans l'appli."
+   ],
+   "perd": [
+    "Si on supprime le gratuit : son lien ne s'ouvre plus pour les clientes."
+   ],
+   "attention": [
+    "Ne passez pas une boutique en Testeur pour lui donner un gratuit : Testeur est réservé aux comptes de test."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "mauvais-prix",
+    "statut-client"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, le catalogue gratuit est possible une fois tous les 30 jours. VIGIE vous montre la date du prochain sur la formule gratuite. En attendant, vous pouvez créer un catalogue payant, ou nous dire ce qui ne va pas dans votre gratuit : nous regardons ce que nous pouvons faire."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
   {
    "id": "code-oublie-avec-cle",
    "theme": "acces",
