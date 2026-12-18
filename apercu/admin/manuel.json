@@ -1,7 +1,7 @@
 {
  "version": 1,
  "maj": "2026-12-18",
- "vigie": "1.47.0",
+ "vigie": "1.50.0",
  "regles": [
   "Un code de déblocage part seulement vers le numéro de la boutique, sur WhatsApp. Jamais vers un autre numéro, même si la personne dit avoir changé de téléphone.",
   "Ne demandez jamais au client son code personnel ni sa clé de secours. VIGIE n'en a pas besoin et ne les voit pas.",
@@ -28,23 +28,26 @@
    ],
    "qui": "La vendeuse corrige elle-même dans l'appli. Le chef d'agence intervient seulement pour un geste (gratuit rendu, montant offert).",
    "verifier": [
-    "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez s'il est gratuit ou payant, et son état."
+    "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez s'il est gratuit ou payant, et son état (valable, verrouillé)."
    ],
    "etapes": [
-    "Expliquez d'abord : un catalogue envoyé **ne change plus**. Ses pages en ligne gardent les prix du jour où il a été créé. On corrige en faisant une **nouvelle version**, avec un nouveau lien.",
-    "Le prix se corrige dans le stock : Menu ☰ › « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
-    "**Catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier » sur ce catalogue. Choisir la formule, les articles sont déjà cochés, puis toucher le gros bouton vert « Créer la nouvelle version ».",
-    "La nouvelle version a un **nouveau numéro** et **se paie selon sa formule**, comme un nouveau catalogue. Elle envoie ensuite le nouveau lien à ses clientes.",
+    "D'abord, le prix se corrige dans le stock : « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
+    "**Catalogue payant encore valable** (dans ses 30 jours) : « Mes catalogues » › « Modifier » sur ce catalogue. Elle arrive directement sur ses articles, déjà cochés, avec « Formule déjà payée ». « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
+    "Elle **ne paie rien**. Le catalogue garde **son numéro, son lien et sa date de fin** : pas besoin de renvoyer le lien, ses clientes voient les nouveaux prix en le rouvrant (parfois après quelques minutes).",
+    "Elle peut aussi ajouter ou retirer des articles, dans la limite de sa formule (par exemple 32 articles pour la formule à 2 000 F).",
+    "S'il lui faut plus d'articles que sa formule n'en permet : toucher « Plus d'articles » à côté de « Formule déjà payée », puis choisir la formule. Elle paie **le prix complet de la nouvelle formule** par Wave (pas la différence). Le catalogue garde son numéro et son lien, et la même mise en page (photos par page). Jusqu'au paiement, ses clientes voient la version actuelle ; après le paiement, il est valable 30 jours.",
+    "**Catalogue payant verrouillé** (ses 30 jours sont passés) : il ne se modifie plus. Elle crée un nouveau catalogue, qui se paie selon sa formule.",
     "**Catalogue gratuit** : il ne se modifie pas (le bouton Modifier n'apparaît pas). Elle peut créer un catalogue payant avec le bon prix, ou attendre la date de son prochain gratuit, affichée sur la formule gratuite.",
-    "Si un geste est justifié, le chef d'agence ouvre Catalogues et paiements › « Gérer » sur ce catalogue › Supprimer, en cochant « Rendre le catalogue gratuit à … » (gratuit) ou « Lui offrir les … F déjà payés » (payant)."
+    "Si un geste est justifié pour un gratuit, le chef d'agence ouvre Catalogues et paiements › « Gérer » sur ce catalogue › Supprimer, en cochant « Rendre le catalogue gratuit à … »."
    ],
    "garde": [
-    "L'ancienne version reste en ligne avec l'ancien prix jusqu'à sa fin, sauf si on la supprime.",
+    "Son numéro VC-, son lien et sa date de fin (catalogue payant modifié).",
     "Ses articles et son stock dans l'appli."
    ],
    "perd": [],
    "attention": [
-    "Un montant offert est déduit seulement quand elle **crée** son catalogue suivant : faites le geste **avant** qu'elle crée la nouvelle version.",
+    "La modification sans payer existe depuis VIGIE 1.50.0 : si elle ne voit pas « Formule déjà payée » après « Modifier », son appli n'est pas à jour.",
+    "La date de fin ne bouge pas : modifier ne rallonge pas les 30 jours.",
     "Supprimer efface les pages en ligne : l'ancien lien ne s'ouvre plus. On ne peut pas revenir en arrière."
    ],
    "page": "catalogues",
@@ -54,11 +57,11 @@
    "reponse": [
     {
      "si": "Catalogue payant",
-     "t": "Bonjour, un catalogue déjà envoyé garde ses prix : il faut faire une nouvelle version.\n1. Menu ☰ › Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Menu ☰ › Mon catalogue : touchez « Modifier » sur ce catalogue, puis le gros bouton vert « Créer la nouvelle version ».\n3. Envoyez le nouveau lien à vos clientes.\nLa nouvelle version a un nouveau numéro et se paie comme un nouveau catalogue."
+     "t": "Bonjour, vous pouvez corriger votre catalogue sans payer, tant qu'il est valable.\n1. Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Mes catalogues : touchez « Modifier » sur ce catalogue, puis « Suivant » et le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : vos clientes verront le bon prix en le rouvrant, inutile de le renvoyer."
     },
     {
      "si": "Catalogue gratuit",
-     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé.\n1. Menu ☰ › Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Ensuite, créez un nouveau catalogue : le bon prix y sera. Le gratuit est possible une fois tous les 30 jours ; VIGIE vous montre la date du prochain.\nSi vous ne voulez pas attendre, dites-le-nous : nous regardons ce que nous pouvons faire."
+     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé.\n1. Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Ensuite, créez un nouveau catalogue : le bon prix y sera. Le gratuit est possible une fois tous les 30 jours ; VIGIE vous montre la date du prochain.\nSi vous ne voulez pas attendre, dites-le-nous : nous regardons ce que nous pouvons faire."
     }
    ],
    "ajoute": "2026-12-18"
@@ -74,21 +77,23 @@
    ],
    "qui": "La vendeuse le fait seule. L'équipe guide.",
    "verifier": [
-    "Demandez le numéro du catalogue (VC-…) pour savoir s'il est gratuit ou payant."
+    "Demandez le numéro du catalogue (VC-…) pour savoir s'il est gratuit ou payant, et s'il est encore valable."
    ],
    "etapes": [
-    "Si l'article n'est pas encore dans l'appli : Menu ☰ › « Mon stock » › « Ajouter des articles » › photo, nom et prix › « Enregistrer ».",
-    "**Catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article pour le cocher, puis le gros bouton vert « Créer la nouvelle version ».",
-    "Le nombre d'articles dépend de la formule. Si l'appli dit « Votre formule permet … articles au plus », elle retire un article ou choisit une formule plus grande.",
-    "La nouvelle version a un nouveau numéro et se paie selon sa formule. Elle envoie le nouveau lien.",
+    "Si l'article n'est pas encore dans l'appli : « Mon stock » › « Ajouter des articles » › photo, nom et prix › « Enregistrer ».",
+    "**Catalogue payant encore valable** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article pour le cocher, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
+    "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin. Le nombre d'articles reste limité par sa formule : si l'appli dit qu'il y en a trop, elle en retire un.",
+    "Si elle veut plus d'articles que sa formule n'en permet : « Plus d'articles » à côté de « Formule déjà payée ». Elle paie le prix complet de la nouvelle formule par Wave, garde le même numéro, le même lien et la même mise en page ; le catalogue est valable 30 jours à partir du paiement.",
+    "Si le catalogue est verrouillé (30 jours passés), elle crée un nouveau catalogue, qui se paie selon sa formule.",
     "**Catalogue gratuit** : il ne se modifie pas. Même réponse que pour un mauvais prix : catalogue payant, ou prochain gratuit à la date affichée (12 articles au plus)."
    ],
    "garde": [
-    "L'ancienne version reste en ligne jusqu'à sa fin."
+    "Son numéro VC-, son lien et sa date de fin (catalogue payant modifié)."
    ],
    "perd": [],
    "attention": [
-    "Un article épuisé n'est pas proposé dans la liste à cocher : voir la fiche « Un article n'apparaît pas dans la liste »."
+    "Un article épuisé n'est pas proposé dans la liste à cocher : voir la fiche « Un article n'apparaît pas dans la liste ».",
+    "La modification sans payer existe depuis VIGIE 1.50.0."
    ],
    "page": "catalogues",
    "voir": [
@@ -98,11 +103,11 @@
    "reponse": [
     {
      "si": "Catalogue payant",
-     "t": "Bonjour, pour ajouter un article :\n1. S'il n'est pas encore dans l'appli : Menu ☰ › Mon stock › « Ajouter des articles », avec sa photo et son prix.\n2. Menu ☰ › Mon catalogue : touchez « Modifier » sur votre catalogue, cochez le nouvel article, puis touchez le gros bouton vert « Créer la nouvelle version ».\n3. Envoyez le nouveau lien à vos clientes.\nLa nouvelle version a un nouveau numéro et se paie comme un nouveau catalogue."
+     "t": "Bonjour, pour ajouter un article sans payer :\n1. S'il n'est pas encore dans l'appli : Mon stock › « Ajouter des articles », avec sa photo et son prix.\n2. Mes catalogues : touchez « Modifier » sur votre catalogue, cochez le nouvel article, touchez « Suivant » puis le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
     },
     {
      "si": "Catalogue gratuit",
-     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé. Ajoutez l'article dans Menu ☰ › Mon stock › « Ajouter des articles », puis créez un nouveau catalogue : un payant tout de suite, ou le gratuit à la date que VIGIE vous montre (une fois tous les 30 jours)."
+     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé. Ajoutez l'article dans Mon stock › « Ajouter des articles », puis créez un nouveau catalogue : un payant tout de suite, ou le gratuit à la date que VIGIE vous montre (une fois tous les 30 jours)."
     }
    ],
    "ajoute": "2026-12-18"
@@ -121,7 +126,7 @@
     "Menu ☰ › « Mon stock » › toucher l'article.",
     "Toucher « ✂ Retoucher la photo » : couper les bords, Tourner, Plus clair, Améliorer ou Carré. Ou « Changer la photo » pour en prendre une autre.",
     "Toucher « Enregistrer ».",
-    "Le catalogue déjà envoyé garde l'ancienne photo : pour la montrer aux clientes, il faut une nouvelle version (même chemin que pour un mauvais prix)."
+    "Le catalogue déjà envoyé garde l'ancienne photo. Catalogue payant encore valable : « Mes catalogues » › « Modifier » › « Suivant » › « Enregistrer les modifications », sans payer et avec le même lien. Catalogue gratuit : un nouveau catalogue (même chemin que pour un mauvais prix)."
    ],
    "garde": [
     "L'ancienne version reste en ligne avec l'ancienne photo jusqu'à sa fin."
@@ -137,7 +142,7 @@
    "reponse": [
     {
      "si": "",
-     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo : refaites une nouvelle version pour montrer la nouvelle à vos clientes."
+     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo. S'il est payant et encore valable, touchez « Modifier » dans Mes catalogues, puis « Enregistrer les modifications » : c'est gratuit et le lien reste le même."
     }
    ],
    "ajoute": "2026-12-18"

@@ -287,7 +287,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
   e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
  const book=$('book');
  const BTQ=!!(vf&&vf.ok&&vf.btq);CART.init(d,src,wa,shop,vf?(vf.ok&&vf.verifie?'oui':'non'):'',BTQ,!!(vf&&vf.ok&&vf.rdv));try{deepFreeze(d)}catch(e){}if(BTQ&&CART.items.length)$('tabs').hidden=false;
- const PSRC=[];book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^p\d{2}\.jpg$/.test(nm))return'';const img=src.base+nm;
+ const PSRC=[];book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^(?:[a-z0-9]{6,10}\/)?p\d{2}\.jpg$/.test(nm))return'';const img=src.base+nm;
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(l.vb)return vf&&vf.ok&&vf.verifie===true?`<span class="vb" style="${st}" role="img" aria-label="Numéro vérifié par VIGIE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:'';
    if(CART.on&&typeof l.f==='string'&&CART.has(l.f))return`<a class="hs add" href="#" data-f="${esc(l.f)}" style="${st}" aria-label="Ajouter ${esc(CART.name(l.f))} au panier"></a>`;
@@ -497,7 +497,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
   items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
   /* 1.30 : produits de la boutique hors catalogue (formule 5 000 F, décidé par le serveur) */
-  if(btq&&Array.isArray(d.boutique))d.boutique.filter(q=>q&&/^REF-\d{3,5}$/.test(String(q.f))&&!by.has(q.f)&&Number.isFinite(+q.p)&&+q.p>=0&&(q.img===undefined||/^b\d{3}\.jpg$/.test(String(q.img)))).slice(0,200)
+  if(btq&&Array.isArray(d.boutique))d.boutique.filter(q=>q&&/^REF-\d{3,5}$/.test(String(q.f))&&!by.has(q.f)&&Number.isFinite(+q.p)&&+q.p>=0&&(q.img===undefined||/^(?:[a-z0-9]{6,10}\/)?b\d{3}\.jpg$/.test(String(q.img)))).slice(0,200)
    .forEach(q=>{if(by.has(q.f))return;q.x=1;q.n=String(q.n||q.f).slice(0,60);items.push(q);by.set(q.f,q)});
   tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
   on=!!(d.cart&&items.length&&d.pages.some(p=>(p.links||[]).some(l=>typeof l.f==='string'&&by.has(l.f))));
