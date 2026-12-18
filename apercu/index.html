@@ -1862,8 +1862,8 @@ function stWaTxt(){const lk=catLien(),t=STSET?themeLabel(STSET.t):'';return`${t}
 
 /* --- garantie VIGIE (premier catalogue payant) --- */
 const GAR=1;
-const GAR_TXT='Créez gratuitement un catalogue tous les 30 jours. Votre premier catalogue payant vous est remboursé si vous ne recevez aucune commande en 30 jours.';
-const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez le lien de votre catalogue en ligne (WhatsApp, statut…) dans les 3 jours après le paiement.','Le compteur VIGIE de ce catalogue reste à <b>0 commande</b> pendant ses 30 jours en ligne. Une commande compte quand un client touche « Valider mon panier » dans votre catalogue.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin des 30 jours.','VIGIE vous rembourse par Wave, sur le numéro de votre boutique, dans les 3 jours ouvrés après vérification.'];
+const GAR_TXT='Créez gratuitement un catalogue tous les 30 jours. Votre premier catalogue payant vous est remboursé en crédit VIGIE si vous ne recevez aucune commande en 30 jours.';
+const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez le lien de votre catalogue en ligne (WhatsApp, statut…) dans les 3 jours après le paiement.','Le compteur VIGIE de ce catalogue reste à <b>0 commande</b> pendant ses 30 jours en ligne. Une commande compte quand un client touche « Valider mon panier » dans votre catalogue.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin des 30 jours.','VIGIE vous rend le prix payé en <b>crédit VIGIE</b>, dans les 3 jours ouvrés après vérification. Ce crédit est déduit tout seul de votre prochain catalogue payant. Il n\'est pas versé en argent.'];
 function garC(){const p=P();if(!p.garC){const k=(p.cats||[]).find(k=>!catGratuitK(k)&&k.st==='paye');if(k){p.garC=k.c;save()}}return p.garC||''}
 function garHint(){if(!GAR||PLAY||garC())return'';return`<p class="hint gar-h">${si('check')}<b>Garantie VIGIE</b> : ${GAR_TXT} <a href="#" onclick="event.preventDefault();fGarantie(1)">Voir les conditions</a></p>`}
 function fGarantie(back){modal(`<h2>Garantie VIGIE</h2><p><b>${GAR_TXT}</b></p><ul class="gar-l">${GAR_COND.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -1887,11 +1887,11 @@ function fGarDem(c){const k=catById(c);if(!k)return;const o=cmdOf(k);
  if(o.n)return non(`Le compteur VIGIE montre <b>${pl(o.n,'commande validée')}</b> avec ce catalogue. La garantie ne s'applique pas.`);
  modal(`<h2>Demander ma garantie</h2><p class="hint">Catalogue <b>${esc(k.c)}</b>${k.pr?' · '+num(k.pr)+' F':''} · créé le ${fd(k.d)}</p>
  <p class="gar-z">${si('check')}Compteur VIGIE : <b>0 commande validée</b> avec ce catalogue pendant ses 30 jours.</p>
- <p class="hint">VIGIE vérifie puis vous rembourse par Wave au ${esc(waNum()||'numéro de votre boutique')}.</p>
+ <p class="hint">VIGIE vérifie, puis vous rend ${k.pr?num(k.pr)+' F':'le prix payé'} en <b>crédit VIGIE</b>. Ce crédit est déduit tout seul de votre prochain catalogue payant.</p>
  <div class="err" id="g_err"></div><div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" id="g_go" onclick="garEnvoi('${esc(k.c)}')">Envoyer ma demande</button></div>`)}
 async function garEnvoi(c){const k=catById(c),E=document.getElementById('g_err'),b=document.getElementById('g_go');if(!k)return;
  if(!scCo()){E.textContent='Connectez votre compte VIGIE pour envoyer la demande.';return}
- b.disabled=true;E.textContent='';const m=`GARANTIE · ${k.c} · ${k.pr?num(k.pr)+' F':''} · créé le ${fd(k.d)} · compteur VIGIE : 0 commande · rembourser par Wave au ${waNum()}`;
+ b.disabled=true;E.textContent='';const m=`GARANTIE · ${k.c} · ${k.pr?num(k.pr)+' F':''} · créé le ${fd(k.d)} · compteur VIGIE : 0 commande · rembourser en crédit VIGIE`;
  try{const j=await sbFn('catalogue',{action:'aide',rubrique:'paiement',message:m},await sbTok(true));const ref=String(j.ref||'').replace(/[^A-Z0-9-]/gi,''),w=/^\d{8,15}$/.test(j.whatsapp||'')?j.whatsapp:scWa();
   P().garD=today();P().garRef=ref;save();scWaModal(w,'Bonjour VIGIE, demande '+ref+'. Je demande la garantie de mon catalogue '+k.c+'.',ref)}
  catch(e){b.disabled=false;if(e.code==='annule')return;E.textContent=e.code==='garantie_commandes'?'VIGIE a compté des commandes validées avec ce catalogue : la garantie ne s\'applique pas.':e.code==='ouvertes'?'Vous avez déjà 3 demandes en cours.':e.message==='horsligne'?'Pas de connexion internet. Réessayez une fois en ligne.':'Envoi impossible pour le moment. Réessayez plus tard.'}}
