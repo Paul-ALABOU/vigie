@@ -311,7 +311,7 @@ button.bqfb{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padd
 .bqops{display:flex;justify-content:center;gap:4px}
 .bqops a,.bqops button{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;background:none;border:0;color:var(--p);box-shadow:none;text-decoration:none}
 .bqops a:hover,.bqops button:hover{background:#EEF4F1}.bqops svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.bqops .off{color:#B9BDB9;pointer-events:none}
+.bqops .off{color:#B9BDB9}.bqops a.off{pointer-events:none}
 td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:700}button.bqgo:hover{background:var(--pd)}
 @media(max-width:760px){
  .bqtop{padding:10px 12px 0}.bqtabs>*{padding:10px 14px 11px}.bqtot{align-items:flex-start;flex-direction:row;gap:12px;width:100%;padding:0 0 10px;order:-1}
@@ -448,7 +448,7 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
     <div><span class="bql">Statut</span><div class="tkt" id="clf"></div></div>
     <div class="bqsel"><label><span class="bql">Ville</span><select id="bqv"><option value="">Toutes</option></select></label><label><span class="bql">Type</span><select id="bqty"><option value="">Tous</option></select></label><label><span class="bql">Activité</span><select id="bqac"><option value="">Toutes</option><option value="7">Venues ces 7 jours</option><option value="abs">Absentes depuis 14 jours ou plus</option></select></label><label><span class="bql">Numéro</span><select id="bqok"><option value="">Tous</option><option value="oui">Vérifié par VIGIE</option><option value="non">Pas encore vérifié</option></select></label></div>
     <button type="button" class="l bqraz" id="bqraz">Effacer les filtres</button></div>
-   <p class="note" style="margin:0 0 10px">Touchez une boutique pour ouvrir sa fiche : statut, catalogues et paiements, code de déblocage, historique.</p>
+   <p class="note" style="margin:0 0 10px;padding:0 18px">Touchez une boutique pour ouvrir sa fiche : statut, catalogues et paiements, code de déblocage, historique.</p>
    <div class="tw bqw"><table class="bqt"><thead><tr><th class="bqph">Logo</th><th data-k="boutique">Boutique</th><th data-k="tel">Numéro</th><th data-k="ville">Ville · type</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_catalogues">Articles · catalogues</th><th>Statut</th><th class="bqop">Opérations</th><th class="bqac">Action</th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
    <p class="note"><b>Statut :</b> <span class="stb actif">Actif</span> client normal. <span class="stb testeur">Testeur</span> toutes les formules de catalogue sans payer : le bouton « Formule (test) » apparaît dans son appli, protégé par un mot de passe qu'il choisit lui-même. <span class="stb inactif">Inactif</span> boutique suspendue : plus de connexion, plus d'envoi de données ni de nouveau catalogue, ses catalogues en ligne sont bloqués. Rien n'est effacé : remettre Actif rend tout. Seul le chef d'agence change un statut.</p>
@@ -974,7 +974,7 @@ table=function(){if(!$('tb'))return;const q=$('q').value.trim().toLowerCase();le
   `<td class="bqs"><span class="stb ${s}">${STL[s]}</span></td>`+
   `<td class="bqo"><div class="bqops"><button type="button" class="bqfi" title="Ouvrir la fiche" aria-label="Ouvrir la fiche de ${esc(nm)}">${BQI.fiche}</button>`+
   (w?`<a class="bqwa" href="${esc(w)}" target="_blank" rel="noopener noreferrer" title="Écrire sur WhatsApp" aria-label="Écrire à ${esc(nm)} sur WhatsApp">${BQI.wa}</a>`:`<span class="off" aria-hidden="true">${BQI.wa}</span>`)+
-  `<button type="button" class="bqca${nb?'':' off'}" data-t="${esc(x.tel||'')}" title="Voir ses catalogues" aria-label="Voir les catalogues de ${esc(nm)}"${nb?'':' tabindex="-1" aria-disabled="true"'}>${BQI.cat}</button></div></td>`+
+  `<button type="button" class="bqca${nb?'':' off'}" data-t="${esc(x.tel||'')}" title="Voir ses catalogues" aria-label="Voir les catalogues de ${esc(nm)}">${BQI.cat}</button></div></td>`+
   `<td class="bqa"><button type="button" class="bqgo" tabindex="-1">Ouvrir</button></td></tr>`}).join('')||`<tr><td colspan="9" class="mut">${C.length?'Aucune boutique ne correspond.':'Aucune boutique pour le moment.'}</td></tr>`;
  $('tb').querySelectorAll('tr.cl').forEach(r=>{r.onclick=e=>{if(e.target.closest('a.bqwa,button.bqca'))return;fiche(r.dataset.id)};r.onkeydown=e=>{if(e.target!==r)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();fiche(r.dataset.id)}}});
  $('tb').querySelectorAll('a.bqwa').forEach(a=>a.onclick=e=>e.stopPropagation());
