@@ -1330,6 +1330,30 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .ntD{width:9px;height:9px;border-radius:50%;background:#E5484D;flex-shrink:0}
 
 </style>
+<style id="v-lgo">/* 18 déc. (Paul) : logo = photo de profil de la boutique (rond, badge vérifié) */
+.av{position:relative}
+.vbdg{position:absolute;right:-4%;bottom:-4%;width:36%;height:36%;min-width:14px;min-height:14px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+.vbdg svg{width:70%;height:70%;display:block}
+.fb-p .fbvb,.fb-f .fbvb,.fb-bk .fbvb{right:auto;bottom:auto;min-width:0;min-height:0;box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(0,0,0,.3)}
+.av.av-lg.av-lg.av-lg{background:#fff!important;padding:0;overflow:visible}
+.av.av-lg img{width:100%;height:100%;border-radius:50%;object-fit:contain;padding:12%;box-sizing:border-box;background:#fff;display:block}
+.av.av-lg.rd img{object-fit:cover;padding:0}
+.vit-v.vit-logo{border-radius:50%;overflow:visible;border:0;padding:0;cursor:pointer;font:inherit}
+.vit-v.vit-logo img{border-radius:50%;background:#fff;padding:13%}
+.vit-v.vit-logo.rd img{padding:0;object-fit:cover}
+.vit-v.vit-logo .vbdg{width:30%;height:30%;right:0;bottom:0}
+.ph-box.lg-pv{border-radius:50%;position:relative;overflow:visible;background:#fff;border-style:solid}
+.ph-box.lg-pv img{border-radius:50%;object-fit:contain;padding:12%;box-sizing:border-box}
+.ph-box.lg-pv.rd img{object-fit:cover;padding:0}
+.ph-box.lg-pv .vbdg{width:30%;height:30%;right:0;bottom:0}
+.lgc-f{display:flex;gap:8px;margin:10px 0 4px}
+.lgc-f button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line2,#ddd);background:var(--card,#fff);color:var(--text,#121614);font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.lgc-f button[aria-pressed="true"]{border-color:var(--primary,#0E4D3C);background:var(--primary-soft,#eef5f2);color:var(--primary,#0E4D3C)}
+.lgc-f i{width:18px;height:18px;border:2.5px solid currentColor;border-radius:4px;display:block}
+.lgc-f i.r{border-radius:50%}
+.lgc-st.rd .lgc-ring{background:radial-gradient(circle at center,transparent 0,transparent 70.4%,rgba(0,0,0,.55) 70.8%)}
+.lgc-st.rd .lgc-ring:after{left:0;top:0;width:100%;height:100%}
+</style>
 <style id="v-lgc">/* 1.42 : recadrer le logo avant import */
 .lgc{position:fixed;inset:0;z-index:70;background:rgba(10,14,12,.86);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .lgc-b{background:var(--card,#fff);color:var(--text,#121614);border-radius:18px;padding:18px 16px 16px;width:min(100%,380px);box-shadow:0 24px 60px -16px rgba(0,0,0,.6)}
@@ -1698,7 +1722,7 @@ const COL_=v=>/^#[0-9A-Fa-f]{6}$/.test(String(v))?String(v):'#5046E5';
 function cleanRows(arr,fn){const out=[],seen=new Set();(Array.isArray(arr)?arr:[]).slice(0,500000).forEach(r=>{if(!r||typeof r!=='object')return;const x=fn(r);if(!x.id||seen.has(x.id))return;seen.add(x.id);out.push(x)});return out}
 function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)||!Array.isArray(d.ventes))throw new Error('format');
  const e=d.entreprise&&typeof d.entreprise==='object'?d.entreprise:{};
- const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),secteur:SEC_(e.secteur),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),logor:PHOTO_(e.logo)?undefined:PHR_(e.logor),logox:!PHOTO_(e.logo)&&!PHR_(e.logor)&&e.logox===1?1:undefined,wm:WM_(e.wm),catCol:CATCOL_(e.catCol)}};
+ const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),secteur:SEC_(e.secteur),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),logof:PHOTO_(e.logo)&&e.logof==='r'?'r':undefined,logor:PHOTO_(e.logo)?undefined:PHR_(e.logor),logox:!PHOTO_(e.logo)&&!PHR_(e.logor)&&e.logox===1?1:undefined,wm:WM_(e.wm),catCol:CATCOL_(e.catCol)}};
  o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),photo:PHOTO_(p.photo),phr:PHOTO_(p.photo)?undefined:PHR_(p.phr),phx:!PHOTO_(p.photo)&&!PHR_(p.phr)&&p.phx===1?1:undefined,photo2:PHOTO_(p.photo2),ph2r:PHOTO_(p.photo2)?undefined:PHR_(p.ph2r),ph2x:!PHOTO_(p.photo2)&&!PHR_(p.ph2r)&&p.ph2x===1?1:undefined,promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
  o.clients=cleanRows(d.clients,c=>({id:ID_(c.id),nom:S_(c.nom,100)||'Client',tel:S_(c.tel,40),quartier:S_(c.quartier,80),rappel:DT_(c.rappel)||undefined}));
  o.credits=cleanRows(d.credits,x=>({id:ID_(x.id),date:DT_(x.date)||today(),client:ID_(x.client),montant:N_(x.montant),quoi:S_(x.quoi,120),promis:DT_(x.promis)})).filter(x=>x.client&&x.montant>0);
@@ -2084,7 +2108,7 @@ function vitPhare(){const id=P().phare,p=id&&P_(id);return p&&p.actif&&p.photo?p
 function vitrineCard(){const e=D.entreprise,nom=e.nom||'Ma boutique',ph=vitPhare(),PH=D.produits.filter(p=>p.actif&&p.photo),s=pdfSold();
  const best=PH.slice().sort((a,b)=>(s[b.id]||0)-(s[a.id]||0))[0],m=today().slice(0,7),nv=D.ventes.filter(v=>String(v.date).slice(0,7)===m).length,na=D.produits.filter(p=>p.actif).length;
  let vis,tag='';
- if(e.logo)vis=`<div class="vit-v vit-logo"><img src="${e.logo}" alt="Logo de ${esc(nom)}"></div>`;
+ if(e.logo)vis=`<button type="button" class="vit-v vit-logo${e.logof==='r'?' rd':''}" onclick="fVitrine()" aria-label="Modifier mon logo"><img src="${e.logo}" alt="Logo de ${esc(nom)}">${vbHtml()}</button>`;
  else if(ph){vis=`<div class="vit-v"><img src="${ph.photo}" alt="${esc(ph.nom)}"></div>`;tag=`<span class="vit-tag">Produit phare · ${esc(ph.nom)}</span>`}
  else if(PH.length>=3)vis=`<div class="vit-v vit-mos">${PH.sort((a,b)=>(s[b.id]||0)-(s[a.id]||0)).slice(0,4).map(p=>`<img src="${p.photo}" alt="">`).join('')}${PH.length===3?'<span></span>':''}</div>`;
  else if(best){vis=`<div class="vit-v"><img src="${best.photo}" alt="${esc(best.nom)}"></div>`;tag=`<span class="vit-tag">Votre vedette · ${esc(best.nom)}</span>`}
@@ -2798,15 +2822,15 @@ function catSetFmt(f){P().catFmt=f;save();render()}
 function catDay(){const L=catList().filter(p=>stock(p)>0);if(!L.length)return toast('Aucun article en stock à proposer');
  const i=(P().catRot||0)%L.length,n=Math.min(5,L.length),pick=[];for(let k=0;k<n;k++)pick.push(L[(i+k)%L.length].id);
  P().catRot=i+n;P().catFmt='statut';CS=new Set(pick);save();render();toast(n+' articles choisis pour le statut du jour. Touchez « Créer les visuels ».')}
-function fVitrine(){const e=D.entreprise;LOGO=e.logo||'';LGD=false;
+function fVitrine(){const e=D.entreprise;LOGO=e.logo||'';LGF=e.logo&&e.logof==='r'?'r':'';LGD=false;
  modal(`<h2>Ma vitrine</h2><p class="hint" style="margin-bottom:12px">Ces informations apparaissent sur vos visuels et vos messages.</p>
- <div class="f"><label>Logo de la boutique (facultatif)</label><div class="ph-row"><div class="ph-box" id="v_lgb"></div><div class="ph-btns"><label class="btn l s" for="v_lgf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('v_lgf').click()">Choisir le logo</label><input type="file" id="v_lgf" accept="image/*" style="display:none" onchange="logoPick(this)"><button type="button" class="btn d s" id="v_lgd" onclick="LOGO='';LGD=true;logoShow()">Retirer</button></div></div></div>
+ <div class="f"><label>Logo de la boutique (facultatif)</label><div class="ph-row"><div class="ph-box" id="v_lgb"></div><div class="ph-btns"><label class="btn l s" for="v_lgf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('v_lgf').click()" id="v_lgl">Choisir le logo</label><button type="button" class="btn l s" id="v_lgr" onclick="lgcEdit()">Recadrer</button><input type="file" id="v_lgf" accept="image/*" style="display:none" onchange="logoPick(this)"><button type="button" class="btn d s" id="v_lgd" onclick="LOGO='';LGF='';LGD=true;logoShow()">Retirer</button></div></div></div>
  ${D.produits.some(p=>p.actif&&p.photo)?`<div class="f"><label for="v_ph">Produit phare (facultatif)</label><select id="v_ph"><option value="">Choisi par VIGIE (le plus vendu)</option>${D.produits.filter(p=>p.actif&&p.photo).map(p=>`<option value="${esc(p.id)}" ${P().phare===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select><span class="hint">Mis en avant sur votre accueil et en grand sur la couverture de vos catalogues.</span></div>`:''}
  ${accTel()?`<div class="f"><span class="lbl">Numéro WhatsApp pour les commandes</span><div class="wa-lock">${si('lock')}<b>${esc(waNum())}</b></div><span class="hint">C'est le numéro de votre compte, choisi à la création de la boutique. Toutes les commandes de vos catalogues arrivent à ce numéro, et personne ne peut le changer depuis l'appli.</span></div>`:`<div class="f"><label for="v_wa">Numéro WhatsApp pour les commandes</label><input id="v_wa" inputmode="tel" maxlength="40" value="${esc(e.wa||e.tel||'')}" placeholder="Ex. 07 00 00 00 01"></div>`}
  <div class="f"><label for="v_slo">Phrase d'accroche (facultatif)</label><input id="v_slo" maxlength="80" value="${esc(e.slogan||'')}" placeholder="Ex. Livraison partout à Abidjan"></div>
  <div class="f"><label for="v_pay">Moyens de paiement affichés</label><input id="v_pay" maxlength="120" value="${esc(payTxt())}"></div>
  <div class="actions"><button class="btn l" onclick="closeM()">Annuler</button><button class="btn" onclick="sVitrine()">Enregistrer</button></div>`);logoShow()}
-function sVitrine(){if(document.getElementById('v_ph')){const v=ID_(val('v_ph'));if(v)P().phare=v;else delete P().phare}Object.assign(D.entreprise,document.getElementById('v_wa')?{wa:S_(val('v_wa').trim(),40)}:{},{slogan:S_(val('v_slo').trim(),80),pay:S_(val('v_pay').trim(),120),logo:PHOTO_(LOGO||'')});{const e=D.entreprise;if(e.logo)delete e.logox;else if(LGD){delete e.logor;e.logox=1}}save();closeM();render();toast('Vitrine enregistrée')}
+function sVitrine(){if(document.getElementById('v_ph')){const v=ID_(val('v_ph'));if(v)P().phare=v;else delete P().phare}Object.assign(D.entreprise,document.getElementById('v_wa')?{wa:S_(val('v_wa').trim(),40)}:{},{slogan:S_(val('v_slo').trim(),80),pay:S_(val('v_pay').trim(),120),logo:PHOTO_(LOGO||'')});{const e=D.entreprise;if(e.logo&&LGF==='r')e.logof='r';else delete e.logof;if(e.logo)delete e.logox;else if(LGD){delete e.logor;e.logox=1}}save();closeM();render();toast('Vitrine enregistrée')}
 /* --- visuels --- */
 function cssVar(n,d){const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||d}
 const RCAT=30;
@@ -3077,24 +3101,38 @@ async function compressImg(f,max){const url=URL.createObjectURL(f),img=new Image
  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
  let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return PHOTO_(d)}
-let LOGO=null,LGD=false;
-function logoShow(){const b=document.getElementById('v_lgb');if(b)b.innerHTML=LOGO?`<img src="${LOGO}" alt="Logo">`:'<span>Aucun logo</span>';const d=document.getElementById('v_lgd');if(d)d.style.display=LOGO?'':'none'}
+let LOGO=null,LGD=false,LGF='';
+/* 18 déc. (Paul) : le logo est la photo de profil de la boutique ; badge vert discret quand VIGIE a vérifié le numéro */
+const VB_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function vbHtml(){return typeof SYN!=='undefined'&&SYN.verifie===true?`<i class="vbdg" role="img" aria-label="Numéro vérifié par VIGIE" title="Numéro vérifié par VIGIE">${VB_SVG}</i>`:''}
+function avHtml(cls){if(!CUR)return'';const e=D.entreprise;if(e.logo)return`<span class="av ${cls||''} av-lg${e.logof==='r'?' rd':''}" title="${esc(e.nom||CUR.name)}"><img src="${e.logo}" alt="Logo de ${esc(e.nom||'la boutique')}">${vbHtml()}</span>`;
+ return`<span class="av ${cls||''}" style="background:${COL_(CUR.color)}" title="${esc(CUR.name)}">${esc(initials(CUR.name))}${vbHtml()}</span>`}
+function logoShow(){const b=document.getElementById('v_lgb');if(b){b.classList.toggle('lg-pv',!!LOGO);b.classList.toggle('rd',!!LOGO&&LGF==='r');b.innerHTML=LOGO?`<img src="${LOGO}" alt="Votre logo">${vbHtml()}`:'<span>Aucun logo</span>'}
+ const d=document.getElementById('v_lgd');if(d)d.style.display=LOGO?'':'none';const r=document.getElementById('v_lgr');if(r)r.style.display=LOGO?'':'none';const l=document.getElementById('v_lgl');if(l)l.textContent=LOGO?'Changer le logo':'Choisir le logo'}
+/* 18 déc. (Paul) : recadrer ou agrandir le logo déjà en place, à tout moment */
+async function lgcEdit(){if(!LOGO)return;const img=new Image();img.src=LOGO;try{await img.decode()}catch(e){return toast('Impossible de lire ce logo')}lgcOpen(img,LGF)}
 /* 1.42 : avant d'importer le logo, la vendeuse le recadre (glisser au doigt, agrandir ou réduire, tourner).
    Les coins grisés seront coupés par le rond du catalogue. Résultat : un carré de 400 px. */
 async function logoPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  let img;try{const url=URL.createObjectURL(f);img=new Image();img.src=url;await img.decode();URL.revokeObjectURL(url)}catch(e){return toast('Impossible de lire cette image')}
- lgcOpen(img)}
+ lgcOpen(img,'')}
 let LGC=null;
-function lgcOpen(img){lgcClose();
+function lgcOpen(img,f){lgcClose();
  const d=document.createElement('div');d.className='lgc';d.id='lgc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Recadrer le logo');
  d.innerHTML=`<div class="lgc-b"><h2>Recadrer votre logo</h2><p class="hint">Glissez l'image avec le doigt pour la placer. Utilisez <b>+</b> et <b>−</b> pour l'agrandir ou la réduire. Les coins grisés ne seront pas visibles sur le catalogue.</p>
  <div class="lgc-st" id="lgc_st" role="img" aria-label="Logo à placer : glissez avec le doigt"><canvas id="lgc_c"></canvas><div class="lgc-ring"></div></div>
  <div class="lgc-z"><button type="button" aria-label="Réduire l'image" onclick="lgcZoom(-1)">−</button><input type="range" id="lgc_r" min="0" max="1000" step="1" aria-label="Taille de l'image" oninput="lgcSlide(this.value)"><button type="button" aria-label="Agrandir l'image" onclick="lgcZoom(1)">+</button></div>
+ <div class="lgc-f" role="group" aria-label="Forme de votre logo"><button type="button" id="lgc_fc" onclick="lgcForme('')"><i></i>Logo carré</button><button type="button" id="lgc_fr" onclick="lgcForme('r')"><i class="r"></i>Logo rond</button></div>
  <div class="lgc-o"><button type="button" class="btn l s" onclick="lgcRot()">↻ Tourner</button><button type="button" class="btn l s" onclick="lgcFit()">Image entière</button></div>
  <div class="actions"><button type="button" class="btn l" onclick="lgcClose()">Annuler</button><button type="button" class="btn" onclick="lgcOk()">Valider ce logo</button></div></div>`;
  document.body.appendChild(d);
- LGC={img,rot:0,s:1,cx:0,cy:0,pts:new Map(),pz:null};lgcReset(true);lgcBind();
+ LGC={img,rot:0,s:1,cx:0,cy:0,pts:new Map(),pz:null,f:f==='r'?'r':''};lgcReset(true);lgcBind();lgcForme(LGC.f,true);
  d.addEventListener('keydown',e=>{if(e.key==='Escape')lgcClose()});setTimeout(()=>d.querySelector('.btn:not(.l)')?.focus(),50)}
+/* logo rond : le rond blanc montre exactement ce que les clients verront ; l'image remplit le rond */
+function lgcForme(f,keep){if(!LGC)return;LGC.f=f==='r'?'r':'';const st=document.getElementById('lgc_st');if(st)st.classList.toggle('rd',LGC.f==='r');
+ const a=document.getElementById('lgc_fc'),b=document.getElementById('lgc_fr');if(a)a.setAttribute('aria-pressed',LGC.f?'false':'true');if(b)b.setAttribute('aria-pressed',LGC.f?'true':'false');
+ const h=document.querySelector('#lgc .hint');if(h)h.innerHTML=LGC.f?'Glissez avec le doigt et utilisez <b>+</b> et <b>−</b> pour que votre logo remplisse bien le rond. Le rond montre ce que vos clients verront.':'Glissez l\'image avec le doigt pour la placer. Utilisez <b>+</b> et <b>−</b> pour l\'agrandir ou la réduire. Les coins grisés ne seront pas visibles sur le catalogue.';
+ if(!keep)lgcReset(true)}
 function lgcClose(){const d=document.getElementById('lgc');if(d)d.remove();LGC=null}
 function lgcDims(){const L=LGC,r=L.rot%2;return{w:r?L.img.naturalHeight:L.img.naturalWidth,h:r?L.img.naturalWidth:L.img.naturalHeight}}
 /* échelle relative au cadre (1 = le cadre fait 1) : min = image entière, couvre = cadre rempli, max = 4 x couvre */
@@ -3124,7 +3162,7 @@ function lgcBind(){const st=document.getElementById('lgc_st');if(!st)return;
  window.addEventListener('resize',lgcDraw)}
 function lgcOk(){if(!LGC)return;const F=400,c=document.createElement('canvas');c.width=F;c.height=F;lgcPaint(c.getContext('2d'),F);
  let q=.88,d=c.toDataURL('image/jpeg',q);while(d.length>PH_MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}d=PHOTO_(d);
- if(!d){toast('Image trop lourde');return}LOGO=d;LGD=false;lgcClose();logoShow();toast('Logo recadré')}
+ if(!d){toast('Image trop lourde');return}LOGO=d;LGF=LGC.f;LGD=false;lgcClose();logoShow();toast('Logo recadré')}
 /* ===== 1.47 (Paul, 18 déc.) : retoucher la photo d'un article avant le catalogue =====
    Une fenêtre simple, à gros boutons : couper les bords (en tirant les coins, ou « Enlever les bords »
    qui trouve tout seul les bandes noires d'une capture d'écran TikTok/WhatsApp ou les marges unies),
@@ -3433,7 +3471,7 @@ async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p
 function pageTop(x,logo,kicker,title,sub,n,N){const B=brandTh(),e=D.entreprise;let lx=56;
  /* 18 déc. (Paul) : chaque page d'articles porte la marque de la boutique : bandeau à sa couleur, logo et nom */
  x.fillStyle=B.bg;x.fillRect(0,0,BW,156);
- if(logo){x.save();x.beginPath();x.arc(56+42,78,42,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(70/logo.naturalWidth,70/logo.naturalHeight);x.drawImage(logo,98-logo.naturalWidth*k/2,78-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();lx=164}
+ if(logo){x.save();x.beginPath();x.arc(56+42,78,42,0,7);x.fillStyle='#fff';x.fill();x.clip();medLogo(x,logo,98,78,42,70);x.restore();lx=164}
  else{x.beginPath();x.arc(98,78,42,0,7);x.fillStyle='#fff';x.fill();bk(x,initials(e.nom||'?').slice(0,2),98,92,36,800,B.dark?B.bg:PK.ink,70,'center',1,0,1);lx=164}
  bk(x,UP(e.nom),lx,92,34,800,B.fg,BW-lx-56-150,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,92,28,700,B.mu,200,'right',1,0,2);
  if(kicker)bk(x,UP(kicker),56,206,26,800,cssVar('--primary','#5046E5'),BW-112,'left',1,0,5);bk(x,UP(title),56,kicker||sub?270:262,56,800,PK.ink,BW-112,'left',1,0,1);x.fillStyle=B.dark?B.bg:PK.ink;x.fillRect(56,290,72,8);if(sub)bk(x,sub,56,300,30,500,PK.mut,BW-112)}
@@ -3457,7 +3495,8 @@ async function pageProducts(kicker,title,sub,items,n,N){const{c,x}=pdfCanvas(),l
 async function pageCover(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=T.fg,links=[],logo=await logoImg();
  const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
  /* en-tête de marque : logo, nom, accroche de la boutique */
- let hx=204;if(logo){x.save();x.beginPath();x.arc(118,110,62,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(112/logo.naturalWidth,112/logo.naturalHeight);x.drawImage(logo,118-logo.naturalWidth*k/2,110-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}else{x.fillStyle=T.fg;x.beginPath();x.arc(118,110,62,0,7);x.fill();bk(x,initials(e.nom||'?').slice(0,2),118,130,54,800,T.bg,110,'center',1,0,1)}
+ let hx=204;if(logo){x.save();x.beginPath();x.arc(118,110,62,0,7);x.fillStyle='#fff';x.fill();x.clip();medLogo(x,logo,118,110,62,112);x.restore()}else{x.fillStyle=T.fg;x.beginPath();x.arc(118,110,62,0,7);x.fill();bk(x,initials(e.nom||'?').slice(0,2),118,130,54,800,T.bg,110,'center',1,0,1)}
+ vbSpot(links,118,110,62);
  /* audit 18 déc. : en haut, l'accroche et le titre (le mois) en petit ; le nom de la boutique passe en grand sous la photo */
  bk(x,UP(PDFD_K||'Catalogue')+'  ·  '+UP(title),hx,122,30,800,T.fg,BW-hx-56,'left',1,0,3);
  x.fillStyle=c1;x.fillRect(56,190,90,8);
@@ -3479,7 +3518,11 @@ function howTo(x,X,Y,W,c1,ink,mut,ex){const wa=waNum(),st=[['Choisissez vos arti
 /* 18 déc. (Paul) : la 2e page n'est plus un sommaire mais la vitrine de la boutique : photos de ses articles, logo et nom en grand, aucun autre texte */
 const rgbaOf=(col,a)=>{let r=0,g=0,b=0;const h=String(col).match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i),m=String(col).match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i);if(h){let t=h[1];if(t.length===3)t=t.replace(/./g,'$&$&');const n=parseInt(t,16);r=n>>16&255;g=n>>8&255;b=n&255}else if(m){r=+m[1];g=+m[2];b=+m[3]}return`rgba(${r},${g},${b},${a})`};
 function coverImg(x,img,X,Y,W,H){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=W/k,h=H/k;x.drawImage(img,(img.naturalWidth-w)/2,(img.naturalHeight-h)/2,w,h,X,Y,W,H)}
-async function pageVitrine(L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,logo=await logoImg();
+/* 18 déc. (Paul) : un logo rond remplit tout le médaillon ; un logo carré garde sa marge blanche */
+function medLogo(x,logo,cx,cy,R,S){const rd=D.entreprise.logof==='r',s=rd?2*R:S,k=(rd?Math.max:Math.min)(s/logo.naturalWidth,s/logo.naturalHeight);x.drawImage(logo,cx-logo.naturalWidth*k/2,cy-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k)}
+/* emplacement du badge « vérifié » sur le médaillon : le livre en ligne le montre seulement si VIGIE a vérifié le numéro */
+function vbSpot(links,cx,cy,R){const b=Math.max(24,Math.round(R*.25)),d=R*.71;links.push({r:[Math.round(cx+d-b),Math.round(cy+d-b),2*b,2*b],vb:1})}
+async function pageVitrine(L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,logo=await logoImg(),links=[];
  /* photos : de préférence celles qui ne sont pas déjà sur la couverture */
  const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],cov=[hero,...pool.filter(p=>p!==hero).slice(0,3)];
  const ims=[];for(const p of pool.filter(p=>p.photo&&!cov.includes(p)))if(ims.length<4){const im=await photoImg(p);if(im)ims.push(im)}
@@ -3493,16 +3536,18 @@ async function pageVitrine(L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.e
  /* le logo, en grand, dans un médaillon blanc */
  const cy=n?HB-40:700,R=200;x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=40;x.shadowOffsetY=12;x.fillStyle='#fff';x.beginPath();x.arc(BW/2,cy,R+16,0,7);x.fill();x.restore();
  x.strokeStyle=rgbaOf(T.bg,.9);x.lineWidth=4;x.beginPath();x.arc(BW/2,cy,R+2,0,7);x.stroke();
- if(logo){x.save();x.beginPath();x.arc(BW/2,cy,R-6,0,7);x.clip();x.fillStyle='#fff';x.fillRect(BW/2-R,cy-R,2*R,2*R);const k=Math.min((R*1.62)/logo.naturalWidth,(R*1.62)/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,cy-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
+ if(logo){x.save();x.beginPath();x.arc(BW/2,cy,R-6,0,7);x.clip();x.fillStyle='#fff';x.fillRect(BW/2-R,cy-R,2*R,2*R);medLogo(x,logo,BW/2,cy,R-6,R*1.62);x.restore()}
  else bk(x,initials(e.nom||'?').slice(0,2),BW/2,cy+56,160,800,T.bg,R*1.6,'center',1,0,2);
  /* le nom de la boutique, seul texte de la page */
  const nm=UP(e.nom||'');let ns=128,ll;for(;;){x.font=`800 ${ns}px ${FONT}`;try{x.letterSpacing='3px'}catch(_){};ll=wrap(x,nm,BW-120,9);try{x.letterSpacing='0px'}catch(_){};if(ns<=56||ll.length===1||(ll.length===2&&ns<=104))break;ns-=4}if(ll.length>3){x.font=`800 ${ns}px ${FONT}`;ll=wrap(x,nm,BW-120,3)}
  const ny=cy+R+60+ns;ll.forEach((t,k)=>bk(x,t,BW/2,ny+k*ns*1.08,ns,800,T.fg,BW-120,'center',1,0,3));
  const ly=ny+(ll.length-1)*ns*1.08+70;x.fillStyle=T.fg;x.globalAlpha=.85;x.fillRect(BW/2-70,ly,140,8);x.globalAlpha=1;
- return{c,links:[]}}
+ vbSpot(links,BW/2,cy,R+8);
+ return{c,links}}
 async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
- if(logo){x.save();x.beginPath();x.arc(BW/2,210,104,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(168/logo.naturalWidth,168/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,210-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
+ if(logo){x.save();x.beginPath();x.arc(BW/2,210,104,0,7);x.fillStyle='#fff';x.fill();x.clip();medLogo(x,logo,BW/2,210,104,168);x.restore()}
  else{x.beginPath();x.arc(BW/2,210,104,0,7);x.fillStyle='#fff';x.fill();bk(x,initials(e.nom||'?').slice(0,2),BW/2,240,84,800,T.dark?T.bg:PK.ink,168,'center',1,0,2)}
+ vbSpot(links,BW/2,210,104);
  bk(x,UP(e.nom),BW/2,384,46,800,T.fg,BW-112,'center',1,0,4);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,436,28,500,T.mu,BW-112,'center');
  bk(x,'MERCI !',BW/2,600,120,800,T.fg,BW-112,'center',1,0,2);
  x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=T.dark?c1:PK.ink;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
@@ -3539,7 +3584,7 @@ function buildPdf(pages,title){const en=new TextEncoder(),parts=[],off=[];let le
  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R /PageLayout /SinglePage /ViewerPreferences << /DisplayDocTitle true >> >>'));
  obj(2,()=>put(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_,i)=>PO(i)+' 0 R').join(' ')}] >>`));
- pages.forEach((p,i)=>{const an=p.links.map(l=>{const[a,b,w,h]=l.r,R=`[${(a*s).toFixed(2)} ${((BH-b-h)*s).toFixed(2)} ${((a+w)*s).toFixed(2)} ${((BH-b)*s).toFixed(2)}]`;
+ pages.forEach((p,i)=>{const an=p.links.filter(l=>!l.vb).map(l=>{const[a,b,w,h]=l.r,R=`[${(a*s).toFixed(2)} ${((BH-b-h)*s).toFixed(2)} ${((a+w)*s).toFixed(2)} ${((BH-b)*s).toFixed(2)}]`;
    return l.uri?`<< /Type /Annot /Subtype /Link /Rect ${R} /Border [0 0 0] /A << /S /URI /URI ${pdfStr(l.uri)} >> >>`:`<< /Type /Annot /Subtype /Link /Rect ${R} /Border [0 0 0] /Dest [${PO(l.dest)} 0 R /Fit] >>`}).join(' ');
   obj(PO(i),()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${PO(i)+2} 0 R >> >> /Contents ${PO(i)+1} 0 R${an?' /Annots ['+an+']':''} >>`));
   const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;obj(PO(i)+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
@@ -3590,7 +3635,9 @@ const fbN=()=>PDFD.pages.length,fbU=i=>i!=null&&i>=0&&i<fbN()?PDFD.pages[i].url:
 const fbSpreads=()=>Math.floor(fbN()/2)+1;
 const fbL=s=>s===0?null:2*s-1,fbR=s=>2*s<fbN()?2*s:null;
 function fbMax(){return FB.two?fbSpreads()-1:fbN()-1}
-function fbImg(el,i){if(!el)return;const u=fbU(i);el.style.visibility=u?'visible':'hidden';if(el.parentElement.classList.contains('fb-p'))el.parentElement.classList.toggle('empty',!u);if(u){el.src=u;el.alt='Page '+(i+1)}else el.removeAttribute('src')}
+function fbVb(el,i){const p=el&&el.parentElement;if(!p)return;p.querySelectorAll('.fbvb').forEach(n=>n.remove());if(i<0||!(typeof SYN!=='undefined'&&SYN.verifie===true)||!PDFD||!PDFD.pages||!PDFD.pages[i])return;
+ (PDFD.pages[i].links||[]).filter(l=>l.vb).forEach(l=>{const[a,b,w,h]=l.r,n=document.createElement('span');n.className='vbdg fbvb';n.setAttribute('aria-hidden','true');n.style.cssText=`left:${a/BW*100}%;top:${b/BH*100}%;width:${w/BW*100}%;height:${h/BH*100}%`;n.innerHTML=VB_SVG;p.appendChild(n)})}
+function fbImg(el,i){if(!el)return;const u=fbU(i);fbVb(el,u?i:-1);el.style.visibility=u?'visible':'hidden';if(el.parentElement.classList.contains('fb-p'))el.parentElement.classList.toggle('empty',!u);if(u){el.src=u;el.alt='Page '+(i+1)}else el.removeAttribute('src')}
 function fbDraw(){const bk=document.getElementById('fb_book');if(!bk)return;bk.classList.toggle('two',FB.two);
  if(FB.two){fbImg(document.getElementById('fb_L'),fbL(FB.s));fbImg(document.getElementById('fb_R'),fbR(FB.s));bk.classList.toggle('closed',FB.s===0);bk.classList.toggle('end',fbR(FB.s)==null)}
  else{fbImg(document.getElementById('fb_R'),FB.s);bk.classList.remove('closed','end')}
@@ -3766,7 +3813,7 @@ function drawNav(){
  if(bn.dataset.built!==NK){bn.innerHTML=NV().map(([k,l])=>k==='catalogue'?`<button data-v="${k}" class="bc" onclick="go('${k}')">${ic(k)}<span class="bc-l">Mes catalogues</span></button>`:`<button data-v="${k}" onclick="go('${k}')">${ic(k)}${NK==='s'?NAVLBL[k]:k==='params'?'Réglages':k==='stocks'?'Stock':k==='commandes'?'<span class="bl">Commandes</span><span class="bs">Commande</span>':k==='catalogue'?'<span class="bl">Catalogue</span><span class="bs">Catal.</span>':l.split(' ')[0]}</button>`).join('')+'<span class="bn-ind" aria-hidden="true"></span>';bn.dataset.built=NK;bn.classList.toggle('simple',NK==='s')}
  bn.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));requestAnimationFrame(bnInd);setTimeout(bnInd,500);
  document.getElementById('sideCo').innerHTML='<b>'+esc(D.entreprise.nom)+'</b>'+esc(CUR?CUR.name:(D.entreprise.ville||''));
- const ab=document.getElementById('accBtn');if(ab)ab.innerHTML=CUR?`<span class="av sm" style="background:${COL_(CUR.color)}" title="${esc(CUR.name)}">${esc(initials(CUR.name))}</span>`:'';
+ const ab=document.getElementById('accBtn');if(ab)ab.innerHTML=avHtml('sm');
 }
 function setSimple(on){P().simple=!!on;save();go(on?'accueil':'dash');toast(on?'Mode simple activé':'Mode complet activé')}
 const tile=(e,t,s,fn,c='')=>`<button class="tile ${c}" onclick="${fn}"><span class="ti" aria-hidden="true">${e}</span><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`;
@@ -3881,7 +3928,7 @@ async function livreGo(){if(!PDFD)return;if(PDFD.lock)return toast(PLAY?'Gardez 
  const prog=(k)=>{const p=document.getElementById('lv_p'),b=document.getElementById('lv_b');if(p)p.textContent=k<N?`Page ${k+1} sur ${N}`:'Dernière vérification…';if(b)b.style.width=Math.round(k/(N+1)*100)+'%'};
  const AUT=livreAutres(),NB=AUT.filter(p=>p.photo).length;
  try{LIVRE_SIG=await sbFn('catalogue',Object.assign({action:'signer',id,pages:N,produits:NB},ver?{v:ver}:{}),await sbTok(true));if(ver&&!(LIVRE_SIG.ow&&LIVRE_SIG.ow['catalogue.json']))throw Object.assign(new Error('version'),{code:'version'});const pages=[];for(let k=0;k<N;k++){prog(k);const nm='p'+String(k+1).padStart(2,'0');await livreUp('image',PDFD.pages[k].blob,`vigie/${id}/${pre}${nm}`);
-   pages.push({img:pre+nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
+   pages.push({img:pre+nm+'.jpg',links:(PDFD.pages[k].links||[]).map(l=>l.vb?{r:l.r,vb:1}:l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
   prog(N);const data={v:3,cart:true,col:{a:catPal().cover,g:catPal().gold},title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
   /* 1.30 : onglet Boutique (formule 5 000 F) : le serveur a signé les photos b001…, on ajoute tous les autres produits */
   if(AUT.length&&LIVRE_SIG.sig&&(LIVRE_SIG.sig.b001||!NB)&&catTopOk()){const p=document.getElementById('lv_p');if(p)p.textContent='Produits de la boutique…';data.boutique=await livreBoutique(AUT,(b,nm)=>livreUp('image',b,`vigie/${id}/${pre}${nm}`),pre)}
@@ -4600,7 +4647,7 @@ function vParams(){
  const KP=[['caM',"Chiffre d'affaires du mois"],['caJ',"Chiffre d'affaires du jour"],['depJ','Dépenses du jour'],['depM','Dépenses du mois'],['benef','Bénéfice estimé'],['caisse','Caisse du mois'],['stock','Valeur du stock'],['cre','Créances clients']];
  const kk=kpis(),tx=kk.caM?Math.round(kk.margeM/kk.caM*100):0,RC=2*Math.PI*30;
  return head('Paramètres','Votre boutique, vos réglages et vos sauvegardes. Chaque réglage est enregistré tout de suite.')+
- `<div class="set-grid" style="margin-bottom:16px"><div class="card pf">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<div class="pf-t"><b>${esc(e.nom||'Ma boutique')}</b><span>${esc(CUR?CUR.name:'')}${CUR&&CUR.cloud&&CUR.cloud.tel?' · '+esc(CUR.cloud.tel):''}</span><span>${esc([e.activite||secLbl(e.secteur),e.ville].filter(Boolean).join(' · '))}</span>${pfVerif()}</div><button class="btn l s" onclick="logoutAsk()">Déconnexion</button></div>
+ `<div class="set-grid" style="margin-bottom:16px"><div class="card pf">${avHtml()}<div class="pf-t"><b>${esc(e.nom||'Ma boutique')}</b><span>${esc(CUR?CUR.name:'')}${CUR&&CUR.cloud&&CUR.cloud.tel?' · '+esc(CUR.cloud.tel):''}</span><span>${esc([e.activite||secLbl(e.secteur),e.ville].filter(Boolean).join(' · '))}</span>${pfVerif()}</div><button class="btn l s" onclick="logoutAsk()">Déconnexion</button></div>
  <div class="card hl"><div class="hl-t"><small>Taux de marge du mois</small><b>${tx>=30?'Très bon':tx>=15?'Correct':kk.caM?'À surveiller':'Pas encore de vente'}</b><span>${kk.caM?'Marge '+num(kk.margeM)+' F sur '+num(kk.caM)+' F de ventes':'Il apparaîtra après la première vente du mois.'}</span></div><div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="7"/><circle cx="37" cy="37" r="30" fill="none" stroke="#86EFAC" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC*Math.max(0,Math.min(tx,100))/100} ${RC}"/></svg><b>${tx} %</b></div></div></div>
  <div class="set-grid"><div style="display:grid;gap:16px">
  ${scCarte()}${cloudCard()}${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
@@ -5114,7 +5161,7 @@ function rdvWa(r,k){const shop=D.entreprise.nom||'',jr=rdvJour(r.jour),nm=String
 function mnIt(k,t,sub,fn){return`<button class="mnI" onclick="mnClose();${fn}"><span class="mnIc">${si(k)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`}
 function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementById('mnP');if(!d||!p)return;
  const st=document.getElementById('dbst'),ok=st&&st.classList.contains('ok'),e=D&&D.entreprise||{},sm=simple();
- p.innerHTML=`<div class="mnH"><div class="mnHt">${CUR?`<span class="av" style="background:${COL_(CUR.color)}">${esc(initials(CUR.name))}</span>`:''}<span><b>${esc(e.nom||'Ma boutique')}</b><small>${esc(CUR?CUR.name:'')}</small>${CUR&&SYN.verifie?'<small class="mnV">✓ Numéro vérifié par VIGIE</small>':''}</span><button class="mnX" aria-label="Fermer le menu" onclick="mnClose()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ p.innerHTML=`<div class="mnH"><div class="mnHt">${avHtml()}<span><b>${esc(e.nom||'Ma boutique')}</b><small>${esc(CUR?CUR.name:'')}</small>${CUR&&SYN.verifie?'<small class="mnV">✓ Numéro vérifié par VIGIE</small>':''}</span><button class="mnX" aria-label="Fermer le menu" onclick="mnClose()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="mnSt ${st?st.className.replace('dbst',''):''}"><i></i>${st?esc(st.title||''):''}</div></div>
  <nav class="mnL" aria-label="Menu">
  ${notifItem()}
@@ -5276,7 +5323,7 @@ function demoCat(){const DB={},WV='2250700000099';let N=42;
 function demoLivre(){accTel=function(){return'2250700000001'};if(/[?&]envoi=1\b/.test(location.search))return demoEnvoi();
  livreGo=async function(){if(!PDFD)return;if(PDFD.lock)return toast(PLAY?'Gardez d\'abord les pages gratuites de votre catalogue pour le mettre en ligne':'Débloquez d\'abord votre catalogue pour le mettre en ligne');const N=PDFD.pages.length;modal(`<h2>Préparation du livre…</h2><p class="hint">Aperçu : le livre reste sur ce téléphone, rien n'est mis en ligne.</p>`);
  try{const rd=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});const imgs={},pages=[];
-  for(let k=0;k<N;k++){const nm='p'+String(k+1).padStart(2,'0')+'.jpg';imgs[nm]=await rd(PDFD.pages[k].blob);pages.push({img:nm,links:(PDFD.pages[k].links||[]).map(l=>l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
+  for(let k=0;k<N;k++){const nm='p'+String(k+1).padStart(2,'0')+'.jpg';imgs[nm]=await rd(PDFD.pages[k].blob);pages.push({img:nm,links:(PDFD.pages[k].links||[]).map(l=>l.vb?{r:l.r,vb:1}:l.uri?Object.assign({r:l.r,u:l.uri},l.f?{f:l.f}:{},l.ph?{ph:1}:{}):{r:l.r,d:l.dest})})}
   const data={v:3,cart:true,title:PDFD.title,shop:D.entreprise.nom,code:PDFD.code||'',exp:PDFD.exp||'',w:BW,h:BH,wa:waLink()||'',pages,items:PDFD.items||[]};
   const TOP=N>=catTopDe()||catTopOk();if(TOP){const A=livreAutres();if(A.length)data.boutique=await livreBoutique(A,async(bl,nm)=>{imgs[nm+'.jpg']=await rd(bl)})}
   localStorage.setItem('vigie_apercu_livre',JSON.stringify({data,imgs}));const u=new URL('livre/#apercu'+(TOP?'&boutique=1':'')+(rdvMode()?'&rdv=1':''),location.href).href;
