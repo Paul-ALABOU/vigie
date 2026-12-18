@@ -2823,7 +2823,9 @@ let VFONT=null;function vFont(){if(!VFONT){VFONT=(async()=>{try{if(!document.fon
 async function photoImg(p){await vFont();await wmPrep();if(!p.photo)return null;const i=new Image();i.src=p.photo;try{await i.decode();return i}catch(e){return null}}
 async function photoImg2(p){if(!p||!p.photo||!p.photo2)return null;const i=new Image();i.src=p.photo2;try{await i.decode();return i}catch(e){return null}}
 /* 1.48 : vignette de la 2e photo, en bas à droite de la photo principale, cadre blanc */
-function pdfPhoto2(x,img,X,Y,W,H){if(!img)return;const s=Math.round(Math.min(W,H)*.38),b=Math.max(5,Math.round(s*.04)),m=Math.max(12,Math.round(s*.08)),rx=X+W-s-m,ry=Y+H-s-m,r=Math.round(s*.14);
+function pdfPhoto2(x,img,X,Y,W,H){if(!img)return;const s=Math.round(Math.min(W,H)*.38),b=Math.max(5,Math.round(s*.04)),m=Math.max(12,Math.round(s*.08)),rx=X+W-s-m,r=Math.round(s*.14);let ry=Y+H-s-m;
+ /* au-dessus du filigrane « coin » (en bas à droite) pour ne pas le cacher */
+ if(typeof PDFWM!=='undefined'&&PDFWM&&PDFWM.on&&PDFWM.mode==='coin'&&Math.min(W,H)>=200){const fs=Math.max(16,Math.min(24,Math.round(Math.min(W,H)*.05)));ry-=Math.round(fs*2.1+fs*.5)}
  x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=s*.12;x.shadowOffsetY=s*.03;x.fillStyle='#fff';rRect(x,rx,ry,s,s,r);x.fill();x.restore();
  x.save();rRect(x,rx+b,ry+b,s-2*b,s-2*b,Math.max(4,r-b));x.clip();const w=img.naturalWidth,h=img.naturalHeight,q=Math.min(w,h);x.fillStyle='#fff';x.fillRect(rx+b,ry+b,s-2*b,s-2*b);x.drawImage(img,(w-q)/2,(h-q)/2,q,q,rx+b,ry+b,s-2*b,s-2*b);x.restore()}
 function drawPhoto(x,img,p,X,Y,W,H,r,c1,c2){x.save();rRect(x,X,Y,W,H,r);x.clip();
