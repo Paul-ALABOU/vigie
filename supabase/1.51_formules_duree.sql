@@ -243,3 +243,14 @@ grant execute on function public.admin_durees(jsonb) to authenticated;
 grant execute on function public.admin_offres(uuid) to authenticated;
 revoke all on function prive.cat_duree_trg() from public, anon, authenticated;
 revoke all on function prive.gratuit_bon_trg() from public, anon, authenticated;
+
+-- garantie VIGIE arrêtée (choix de Paul, 18 déc. 21 h 38) : plus aucun remboursement accordé ;
+-- les crédits déjà accordés ne sont pas touchés (aucun au 18 déc. 21 h 40)
+create or replace function public.admin_garantie_accorder(p_ref text)
+returns json language plpgsql security definer set search_path to 'public' as $$
+begin
+  perform public.admin_exiger(3);
+  raise exception 'garantie_fermee';
+end $$;
+revoke all on function public.admin_garantie_accorder(text) from public, anon;
+grant execute on function public.admin_garantie_accorder(text) to authenticated;

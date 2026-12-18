@@ -1926,7 +1926,7 @@ function stGeste(){if(!stPool().length)return toast('Ajoutez d\'abord des articl
 function stWaTxt(){const lk=catLien(),t=STSET?themeLabel(STSET.t):'';return`${t} chez ${D.entreprise.nom||'nous'} 🛍️`+(lk?`\nTout mon catalogue ici 👉 ${lk}`:`\nCommandez sur WhatsApp${waNum()?' au '+waNum():''} avec la référence.`)}
 
 /* --- garantie VIGIE (premier catalogue payant) --- */
-const GAR=1;
+const GAR=0; /* 1.51 : garantie VIGIE arrêtée (Paul, 18 déc.) */
 const GAR_TXT='Créez gratuitement un catalogue tous les 30 jours. Votre premier catalogue payant vous est remboursé en crédit VIGIE si vous ne recevez aucune commande pendant toute sa durée (1 semaine, 2 semaines ou 1 mois selon la formule).';
 const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez le lien de votre catalogue en ligne (WhatsApp, statut…) dans les 3 jours après le paiement.','Le compteur VIGIE de ce catalogue reste à <b>0 commande</b> pendant toute sa durée en ligne (1 semaine, 2 semaines ou 1 mois selon la formule). Une commande compte quand un client touche « Valider mon panier » dans votre catalogue.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin de sa durée.','VIGIE vous rend le prix payé en <b>crédit VIGIE</b>, dans les 3 jours ouvrés après vérification. Ce crédit est déduit tout seul de votre prochain catalogue payant. Il n\'est pas versé en argent.'];
 function garC(){const p=P();if(!p.garC){const k=(p.cats||[]).find(k=>!catGratuitK(k)&&k.st==='paye');if(k){p.garC=k.c;save()}}return p.garC||''}
