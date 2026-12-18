@@ -347,7 +347,9 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
 .fvc .fvch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .fvc .fvcd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut,#5f6b66)}
 .fvc .fvca{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
-.fvc .fvca a{font-weight:700;font-size:13px}
+.fvc .fvca a{font-weight:700;font-size:13px;color:#0E4D3C}
+.fvc .fvca button{padding:7px 12px;font-size:13px}
+.fvc>.row2,.fvc>#fofl,.fvc>p{grid-column:1/-1}
 .fvc .cli.gone{opacity:.55}
 @media(max-width:760px){.mdb.fv{max-height:96vh}.fvt{grid-template-columns:repeat(2,minmax(0,1fr))}.fvid .waf{width:100%;text-align:center}.fvc{grid-template-columns:1fr}}
 </style>
@@ -1465,11 +1467,11 @@ function ficheV(id){const x=C.find(c=>c.id===id),m=$('mdc'),b=$('mdl')&&$('mdl')
  const kv=m.querySelector(':scope > dl.kv'),wa=[...m.querySelectorAll(':scope > .row2')].find(r=>r.querySelector('a.waf')),ca=$('fca')&&$('fca').closest('.fs');
  const h=document.createElement('div');h.className='fvh';
  h.innerHTML=`<div class="fvid">${bqAv(nm)}<div class="fvnm"><h3>${esc(nm)}</h3><p>${esc([x.nom,x.ville,ACT[x.activite]].filter(Boolean).join(' · ')||'—')}</p><p>${esc(telA(x.tel))} ${VOK[x.tel]?'<span class="ok">✓ vérifié</span>':'<span class="mut">non vérifié</span>'}</p></div><span class="stb ${s}">${STL[s]}</span>${w?`<a class="waf" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a>`:''}</div>`+
-  `<div class="fvt"><div><b>${nf(x.nb_produits||0)}</b><small>articles en stock</small></div><div><b id="fvxnc">${nf(x.nb_catalogues||0)}</b><small>catalogues</small></div><div><b id="fvxcm">—</b><small>commandes validées</small></div><div><b>${dj(x.cree_le)}</b><small>cliente depuis · vue ${x.vu_le?esc(rel(x.vu_le)):'—'}</small></div></div><nav class="fvn" aria-label="Aller à"></nav>`;
+  `<div class="fvt"><div><b>${nf(x.nb_produits||0)}</b><small>articles en stock</small></div><div><b id="fvxnc">${nf(x.nb_catalogues||0)}</b><small>catalogues</small></div><div><b id="fvxcm">—</b><small>commandes validées</small></div><div><b>${dj(x.cree_le)}</b><small>boutique ouverte le · vue ${x.vu_le?esc(rel(x.vu_le)):'—'}</small></div></div><nav class="fvn" aria-label="Aller à"></nav>`;
  if(!Object.keys(CMN).length){const k=DLGN;rpc('admin_cat_commandes_nb').then(N=>{(N||[]).forEach(r=>{if(r&&r.serie)CMN[r.serie]=+r.commandes||0});if(k===DLGN&&FVL&&FVL[0].id===id&&$('fca'))ficheCats(FVL[0],FVL[1])}).catch(()=>{})}
  m.insertBefore(h,m.firstChild);if(wa)wa.remove();
  if(ca){const t=ca.querySelector('h3');if(t)t.textContent='Catalogues générés';$('fca').classList.add('fvc');h.after(ca)}
- if(kv){const f=document.createElement('div');f.className='fs';f.id='fvxinf';f.innerHTML='<h3>Informations</h3>';(ca||h).after(f);f.appendChild(kv)}
+ if(kv){[...kv.querySelectorAll('dt')].forEach(t=>{if(/catalogues/i.test(t.textContent)){const d=t.nextElementSibling;t.remove();if(d)d.remove()}});const f=document.createElement('div');f.className='fs';f.id='fvxinf';f.innerHTML='<h3>Informations</h3>';(ca||h).after(f);f.appendChild(kv)}
  const nv=h.querySelector('.fvn');m.querySelectorAll(':scope > .fs').forEach((z,i)=>{const t=z.querySelector('h3');if(!t)return;if(!z.id)z.id='fvxs'+i;const bt=document.createElement('button');bt.type='button';bt.textContent=t.textContent.replace(/^Historique des /,'').replace(/^./,c=>c.toUpperCase());bt.onclick=()=>z.scrollIntoView({block:'start',behavior:'smooth'});nv.appendChild(bt)})}
 {const d0=dlg;dlg=function(){const b=$('mdl')&&$('mdl').querySelector('.mdb');if(b)b.classList.remove('fv');return d0.apply(this,arguments)}}
 let FVL=null;
@@ -1481,7 +1483,7 @@ let FVL=null;
   const se=r.querySelector(':scope > b'),ti=se&&se.nextElementSibling,top=document.createElement('div');top.className='fvch';if(se)top.appendChild(se);
   const st=r.querySelector(':scope > .cst');if(st)top.appendChild(st);r.insertBefore(top,r.firstChild);
   const d=document.createElement('div');d.className='fvcd';
-  d.innerHTML=[`Créé le ${dj(c.cree_le)}`,c.pages?`${nf(c.pages)} page${c.pages>1?'s':''}`:'',c.gratuit||!(c.prix>0)?'Gratuit':'Formule '+fmF(c.prix),c.fin&&!sup?`fin le ${dj(c.fin)}`:''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+  d.innerHTML=[`Créé le ${dj(c.cree_le)}`,c.pages?`${nf(c.pages)} page${c.pages>1?'s':''}`:'',c.gratuit?'Gratuit':(c.prix||c.montant_paye)?'Formule '+fmF(c.prix||c.montant_paye):''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
   (ti||top).after(d);
   const a=document.createElement('div');a.className='fvca';
   if(/^[a-z0-9]{12}$/.test(c.id||'')&&!sup)a.insertAdjacentHTML('beforeend',`<a href="https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/${esc(c.id)}" target="_blank" rel="noopener" title="S'ouvre si le vendeur a mis ce catalogue en ligne">Feuilleter</a>`);
