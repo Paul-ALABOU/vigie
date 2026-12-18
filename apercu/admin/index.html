@@ -325,6 +325,31 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
  .bqt td.bqo{grid-column:1/3;border-top:1px solid #F0EDE5;padding-top:8px}.bqt td.bqa{grid-column:3;border-top:1px solid #F0EDE5;padding-top:8px;text-align:right}.bqops{justify-content:flex-start}
  .bqt tr:not(.cl) td{display:block;padding:12px}
 }
+
+/* 1.51 fiche vendeur */
+.mdb.fv{max-width:980px}
+.fvh{margin:-4px 0 6px}
+.fvid{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fvid .bqav{width:58px;height:58px;border-radius:16px;font-size:20px}
+.fvid .fvnm{flex:1;min-width:180px}.fvid h3{margin:0;font-size:21px;line-height:1.2}
+.fvid p{margin:3px 0 0;color:var(--mut,#5f6b66);font-size:13.5px}
+.fvid .stb{padding:5px 13px;font-size:12.5px}
+.fvid .waf{white-space:nowrap}
+.fvt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.fvt>div{border:1px solid var(--line,#e6e2d8);border-radius:14px;padding:11px 12px;background:#FBFAF7}
+.fvt b{display:block;font-size:19px;color:#0E4D3C;line-height:1.15}.fvt small{color:var(--mut,#5f6b66);font-size:12px}
+.fvn{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.fvn button{flex:none;background:#F3EEDF;color:#121614;border:0;border-radius:99px;padding:7px 13px;font:600 13px/1 inherit;cursor:pointer}
+.fvn button:hover{background:#C2A46B;color:#fff}
+.fvc{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.fvc .cli{display:flex;flex-direction:column;align-items:stretch;gap:5px;border:1px solid var(--line,#e6e2d8);border-radius:14px;padding:12px;margin:0;background:#fff}
+.fvc .cli>.sp{display:none}
+.fvc .fvch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fvc .fvcd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut,#5f6b66)}
+.fvc .fvca{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.fvc .fvca a{font-weight:700;font-size:13px}
+.fvc .cli.gone{opacity:.55}
+@media(max-width:760px){.mdb.fv{max-height:96vh}.fvt{grid-template-columns:repeat(2,minmax(0,1fr))}.fvid .waf{width:100%;text-align:center}.fvc{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="anon"><div style="position:sticky;top:0;z-index:9;background:#F3EEDF;color:#6B4F1D;text-align:center;font:700 12px system-ui;padding:5px">Aperçu · données d'exemple, rien n'est envoyé au serveur · <a href="#" id="voir2e" style="color:#6B4F1D;margin-right:10px">Voir la 2e étape de connexion</a> Voir comme <select id="voir" style="font:700 12px system-ui;padding:2px 6px;border-radius:8px;border:1px solid #D9CBA6;background:#fff;color:#6B4F1D;margin-left:4px"><option value="chef">Chef d'agence</option><option value="manager">Manager</option><option value="agent">Agent</option></select></div>
@@ -1433,6 +1458,36 @@ function vidFiche(id,sel){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fvd'
  const ap=$('fec')||$('mdc').querySelector('.fs');if(ap)$('mdc').insertBefore(box,ap);else $('mdc').appendChild(box);
  vidForm($('fvdf'),x,sel,()=>{if(ECHL)ECHL()})}
 {const f2=fiche;fiche=function(id,sel){f2(id);vidFiche(id,sel)}}
+/* 1.51 : fiche vendeur complète (en-tête, chiffres, catalogues en premier) */
+function ficheV(id){const x=C.find(c=>c.id===id),m=$('mdc'),b=$('mdl')&&$('mdl').querySelector('.mdb');if(!x||!m||!b||m.querySelector('.fvh'))return;b.classList.add('fv');
+ const s=stDe(x),nm=x.boutique||'Sans nom',w=waL(x.tel,'Bonjour, ici VIGIE, au sujet de votre boutique '+(x.boutique||'')+'.'),dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+ $('mdt').textContent='Fiche vendeur';
+ const kv=m.querySelector(':scope > dl.kv'),wa=[...m.querySelectorAll(':scope > .row2')].find(r=>r.querySelector('a.waf')),ca=$('fca')&&$('fca').closest('.fs');
+ const h=document.createElement('div');h.className='fvh';
+ h.innerHTML=`<div class="fvid">${bqAv(nm)}<div class="fvnm"><h3>${esc(nm)}</h3><p>${esc([x.nom,x.ville,ACT[x.activite]].filter(Boolean).join(' · ')||'—')}</p><p>${esc(telA(x.tel))} ${VOK[x.tel]?'<span class="ok">✓ vérifié</span>':'<span class="mut">non vérifié</span>'}</p></div><span class="stb ${s}">${STL[s]}</span>${w?`<a class="waf" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a>`:''}</div>`+
+  `<div class="fvt"><div><b>${nf(x.nb_produits||0)}</b><small>articles en stock</small></div><div><b id="fvxnc">${nf(x.nb_catalogues||0)}</b><small>catalogues</small></div><div><b id="fvxcm">—</b><small>commandes validées</small></div><div><b>${dj(x.cree_le)}</b><small>cliente depuis · vue ${x.vu_le?esc(rel(x.vu_le)):'—'}</small></div></div><nav class="fvn" aria-label="Aller à"></nav>`;
+ if(!Object.keys(CMN).length){const k=DLGN;rpc('admin_cat_commandes_nb').then(N=>{(N||[]).forEach(r=>{if(r&&r.serie)CMN[r.serie]=+r.commandes||0});if(k===DLGN&&FVL&&FVL[0].id===id&&$('fca'))ficheCats(FVL[0],FVL[1])}).catch(()=>{})}
+ m.insertBefore(h,m.firstChild);if(wa)wa.remove();
+ if(ca){const t=ca.querySelector('h3');if(t)t.textContent='Catalogues générés';$('fca').classList.add('fvc');h.after(ca)}
+ if(kv){const f=document.createElement('div');f.className='fs';f.id='fvxinf';f.innerHTML='<h3>Informations</h3>';(ca||h).after(f);f.appendChild(kv)}
+ const nv=h.querySelector('.fvn');m.querySelectorAll(':scope > .fs').forEach((z,i)=>{const t=z.querySelector('h3');if(!t)return;if(!z.id)z.id='fvxs'+i;const bt=document.createElement('button');bt.type='button';bt.textContent=t.textContent.replace(/^Historique des /,'').replace(/^./,c=>c.toUpperCase());bt.onclick=()=>z.scrollIntoView({block:'start',behavior:'smooth'});nv.appendChild(bt)})}
+{const d0=dlg;dlg=function(){const b=$('mdl')&&$('mdl').querySelector('.mdb');if(b)b.classList.remove('fv');return d0.apply(this,arguments)}}
+let FVL=null;
+{const c0=ficheCats;ficheCats=function(x,L){c0(x,L);FVL=[x,L];const el=$('fca');if(!el)return;el.classList.add('fvc');
+ const V=L.filter(c=>!cSup(c));if($('fvxnc'))$('fvxnc').textContent=nf(V.length);
+ if($('fvxcm')){const n=V.reduce((a,c)=>a+(CMN[c.serie]||0),0);$('fvxcm').textContent=Object.keys(CMN).length?nf(n):'—'}
+ const R=[...el.children].filter(z=>z.classList.contains('cli'));
+ R.forEach((r,i)=>{const c=L[i];if(!c)return;const sup=cSup(c),dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+  const se=r.querySelector(':scope > b'),ti=se&&se.nextElementSibling,top=document.createElement('div');top.className='fvch';if(se)top.appendChild(se);
+  const st=r.querySelector(':scope > .cst');if(st)top.appendChild(st);r.insertBefore(top,r.firstChild);
+  const d=document.createElement('div');d.className='fvcd';
+  d.innerHTML=[`Créé le ${dj(c.cree_le)}`,c.pages?`${nf(c.pages)} page${c.pages>1?'s':''}`:'',c.gratuit||!(c.prix>0)?'Gratuit':'Formule '+fmF(c.prix),c.fin&&!sup?`fin le ${dj(c.fin)}`:''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+  (ti||top).after(d);
+  const a=document.createElement('div');a.className='fvca';
+  if(/^[a-z0-9]{12}$/.test(c.id||'')&&!sup)a.insertAdjacentHTML('beforeend',`<a href="https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/${esc(c.id)}" target="_blank" rel="noopener" title="S'ouvre si le vendeur a mis ce catalogue en ligne">Feuilleter</a>`);
+  r.querySelectorAll(':scope > button').forEach(bt=>a.appendChild(bt));if(a.children.length)r.appendChild(a)})}}
+{const f3=fiche;fiche=function(id,sel){f3(id,sel);ficheV(id)}}
+
 function vidFicheAller(id,sel){fiche(id,sel);setTimeout(()=>{const b=$('fvd');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})},120)}
 /* depuis la page des vidéos : « Envoyer à une boutique » sur chaque vidéo */
 function vidChoisir(fichier){const t=vidTout().find(z=>z.v.fichier===fichier);if(!t)return;
