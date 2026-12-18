@@ -3690,7 +3690,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.45.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.45.2',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -3704,7 +3704,7 @@ function majReload(){MAJ_PEND=true;if(!(document.hidden||!majBusy()))return;MAJ_
 /* on ne retente pas sans fin si le serveur sert encore l'ancienne page (cache de 10 min) */
 function majTried(v){try{const t=JSON.parse(localStorage.getItem('vigie_maj_try')||'{}');return t.v===v&&Date.now()-t.t<15*60e3}catch(e){return false}}
 function majMark(v){try{localStorage.setItem('vigie_maj_try',JSON.stringify({v,t:Date.now()}))}catch(e){}}
-async function majCheck(force){if(!force&&Date.now()-MAJ.last<10*60e3)return;MAJ.last=Date.now();
+async function majCheck(force,lim){if(!force&&Date.now()-MAJ.last<(lim||5*60e3))return;MAJ.last=Date.now();
  if(navigator.onLine===false){MAJ.st='off';return majPaint()}
  if(force)MAJ.st='';majPaint();
  try{const r=await fetch((majWeb()?'version.json':MAJ_URL)+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();MAJ.remote=String(j.v||'');
@@ -3722,8 +3722,8 @@ function majCard(){setTimeout(()=>{majPaint();if(!MAJ.st)majCheck(1)},0);
  <span class="hint">${majWeb()?'Les nouvelles versions s\'installent toutes seules dès que l\'appareil est connecté à internet. Rien à télécharger, vos données sont conservées.':'Version ordinateur (fichier) : une nouvelle version s\'installe avec le nouveau fichier VIGIE_Setup. Pour des mises à jour automatiques, utilisez la version en ligne.'}</span></div>`}
 function majPcBar(){if(document.getElementById('maj_bar'))return;try{if(sessionStorage.getItem('vigie_maj_bar')===MAJ.remote)return;sessionStorage.setItem('vigie_maj_bar',MAJ.remote)}catch(e){}
  const d=document.createElement('div');d.className='upd';d.id='maj_bar';d.innerHTML=`<span>Nouvelle version ${esc(MAJ.remote)} de VIGIE disponible (vous avez la ${APP_VER}).</span><a class="btn s" href="https://paul-alabou.github.io/vigie/installer/" target="_blank" rel="noopener">Voir</a><button class="btn l s" aria-label="Fermer">✕</button>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(MAJ_PEND)majReload()}else majCheck()});
-addEventListener('online',()=>majCheck(1));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(MAJ_PEND)majReload()}else majCheck(0,60e3)});
+addEventListener('online',()=>majCheck(1));addEventListener('pageshow',e=>{if(e.persisted)majCheck(1)});
 setInterval(()=>{if(MAJ_PEND)majReload();else majCheck()},60e3);
 addEventListener('load',()=>{setTimeout(()=>majCheck(1),2500);
  let v=null;try{v=sessionStorage.getItem('vigie_maj_ok');sessionStorage.removeItem('vigie_maj_ok')}catch(e){}

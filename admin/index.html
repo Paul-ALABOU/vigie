@@ -1153,6 +1153,24 @@ async function installer(){if(BIP){const e=BIP;BIP=null;try{e.prompt();await e.u
 document.querySelectorAll('.instb').forEach(b=>b.onclick=installer);
 const horsl=()=>{const b=$('horsl');if(b)b.hidden=navigator.onLine!==false};addEventListener('online',horsl);addEventListener('offline',horsl);horsl();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+/* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
+   (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
+   fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
+const BO_VER='1.49.1';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
+const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
+function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
+function boTried(v){try{const t=JSON.parse(sessionStorage.getItem('vigie_bo_try')||'{}');return t.v===v&&Date.now()-t.t<10*60e3}catch(_){return false}}
+async function boGo(){if(!BO_NEW||boTried(BO_NEW))return boBar();if(!document.hidden&&boBusy())return boBar();
+ try{sessionStorage.setItem('vigie_bo_try',JSON.stringify({v:BO_NEW,t:Date.now()}))}catch(_){}
+ try{const r=await navigator.serviceWorker?.getRegistration?.();if(r)await r.update()}catch(_){}location.reload()}
+function boBar(){if($('bo_maj'))return;const d=document.createElement('div');d.id='bo_maj';d.className='horsl';d.style.background='#0E4D3C';
+ d.innerHTML='Nouvelle version du back office ('+BO_NEW+'). <button type="button" style="margin-left:8px;font:inherit;font-weight:800;padding:3px 12px;border-radius:8px;border:0;background:#C2A46B;color:#121614;cursor:pointer">Recharger</button>';
+ d.querySelector('button').onclick=()=>{try{sessionStorage.removeItem('vigie_bo_try')}catch(_){}BO_ACT=0;location.reload()};document.body.prepend(d)}
+async function boCheck(lim){if(Date.now()-BO_LAST<(lim||5*60e3))return;BO_LAST=Date.now();if(navigator.onLine===false||location.protocol!=='https:')return;
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j.v||'');if(v&&boCmp(v,BO_VER)>0){BO_NEW=v;boGo()}}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BO_NEW)boGo()}else boCheck(60e3)});
+addEventListener('online',()=>boCheck(1));setInterval(()=>{if(BO_NEW)boGo();else boCheck()},60e3);setTimeout(()=>boCheck(1),3000);
 instMaj();matchMedia('(display-mode: standalone)').addEventListener?.('change',instMaj);
 /* 1.44 (audit du back office, 16 déc.) : rubrique « Argent » (manager et chef), rubrique « Relances » (toute l'équipe),
    parcours des vendeuses sur le tableau de bord. Tout est calculé ici avec les données déjà chargées : aucune nouvelle fonction serveur. */
