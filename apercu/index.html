@@ -2783,9 +2783,10 @@ let CAT_SH=0;function catPartage(c){const k=catById(c);if(!k)return toast('Catal
 /* aperçu 1.28.1 : ?catalogue=1 met un catalogue d'exemple dans « Mon catalogue » */
 let AP_CAT=0;
 /* aperçu 1.45 : ?garantie=demo ajoute un catalogue payé de 31 jours (verrouillé) pour voir « Demander ma garantie » */
-function apMod(){try{if(!/[?&]modif=1\b/.test(location.search))return;const pc=P();if((pc.cats||[]).some(k=>k.c==='VC-000098'))return;const L=D.produits.filter(x=>x.actif).slice(0,14);
+function apMod(){try{if(!/[?&]modif=1\b/.test(location.search))return;const pc=P();
  /* aperçu 1.50 : &plus=1 ajoute 6 articles au stock (pas au catalogue) pour essayer « Plus d'articles » (formule plus grande) */
- if(/[?&]plus=1\b/.test(location.search))['Biscuits','Café 250 g','Thé vert','Lessive 1 kg','Bougies','Allumettes'].forEach((nm,i)=>D.produits.push({id:uid('P'),ref:nextRef(),nom:nm,cat:'Divers',unite:'pièce',achat:0,vente:300+100*i,init:10,seuil:2,actif:true,desc:'',promo:null,cata:true,photo:''}));
+ if(/[?&]plus=1\b/.test(location.search)&&!D.produits.some(x=>x.nom==='Biscuits'))['Biscuits','Café 250 g','Thé vert','Lessive 1 kg','Bougies','Allumettes'].forEach((nm,i)=>D.produits.push({id:uid('P'),ref:nextRef(),nom:nm,cat:'Divers',unite:'pièce',achat:0,vente:300+100*i,init:10,seuil:2,actif:true,desc:'',promo:null,cata:true,photo:''}));
+ if((pc.cats||[]).some(k=>k.c==='VC-000098'))return;const L=D.produits.filter(x=>x.actif&&x.cat!=='Divers').slice(0,14);
  pc.cats=(pc.cats||[]).concat([Object.assign({c:'VC-000098',id:'apercumodif1',t:'Décembre 2026',d:addDays(today(),-5),fn:addDays(today(),25),sp:addDays(today(),28),vl:'valable',v:addDays(today(),25),m:4,n:L.length,pp:5,st:'paye',po:5,k:'Catalogue',s:1,w:1,vd:30,px:L.map(x=>[x.id,pPrix(x)])},/[?&]envoi=1\b/.test(location.search)?{u:'https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/apercumodif1'}:{})])}catch(e){console.warn(e)}}
 function apGar(){apMod();try{if(new URLSearchParams(location.search).get('garantie')!=='demo')return;const pc=P();if((pc.cats||[]).some(k=>k.c==='VC-000099'))return;pc.cats=(pc.cats||[]).concat([{c:'VC-000099',id:'',t:'Catalogue payé (démo garantie)',d:addDays(today(),-31),m:2,n:8,pp:8,st:'paye',pr:2000,u:'https://paul-alabou.github.io/vigie/apercu/livre/#cat=VC-000099',px:D.produits.filter(x=>x.actif).slice(0,8).map(x=>[x.id,x.vente||0])}])}catch(e){}}
 function catHero(all){
