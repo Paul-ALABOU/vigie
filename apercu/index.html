@@ -1860,7 +1860,7 @@ function stWaTxt(){const lk=catLien(),t=STSET?themeLabel(STSET.t):'';return`${t}
 /* --- garantie VIGIE (premier catalogue payant) --- */
 const GAR=1;
 const GAR_TXT='Votre premier catalogue payant est remboursé si vous ne recevez aucune commande en 30 jours.';
-const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez votre catalogue (WhatsApp, statut…) dans les 3 jours après le paiement.','Aucune commande grâce à ce catalogue pendant ses 30 jours en ligne.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin des 30 jours.','VIGIE vous rembourse par Wave, sur le numéro de votre boutique, dans les 3 jours ouvrés après vérification.'];
+const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez votre catalogue (WhatsApp, statut…) dans les 3 jours après le paiement.','Aucune commande grâce à ce catalogue pendant ses 30 jours en ligne.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin des 30 jours.','VIGIE vous rembourse par Wave, sur le numéro de votre boutique, dans les 3 jours ouvrés après vérification.'];
 function garC(){const p=P();if(!p.garC){const k=(p.cats||[]).find(k=>!catGratuitK(k)&&k.st==='paye');if(k){p.garC=k.c;save()}}return p.garC||''}
 function garHint(){if(!GAR||PLAY||garC())return'';return`<p class="hint gar-h">${si('check')}<b>Garantie VIGIE</b> : ${GAR_TXT} <a href="#" onclick="event.preventDefault();fGarantie(1)">Voir les conditions</a></p>`}
 function fGarantie(back){modal(`<h2>Garantie VIGIE</h2><p><b>${GAR_TXT}</b></p><ul class="gar-l">${GAR_COND.map(x=>`<li>${x}</li>`).join('')}</ul>
