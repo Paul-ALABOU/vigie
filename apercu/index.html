@@ -4134,6 +4134,10 @@ async function phGuard(tok){if(!D||!(CUR.cloud.rev>0))return 0;if(!(D.produits||
  const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+SYN.uid,{},tok))[0];if(!row||!row.blob)return 0;
  const n=phKeep(D,JSON.parse(await decStr(row.blob,SYN.k)),true);if(n){phQuiet();setTimeout(phFill,50)}return n}
 /* ---------- fusion (deux appareils modifiés hors ligne) : on garde toutes les lignes ---------- */
+/* 1.45 : données envoyées par une version plus ancienne (sans crédits) : on garde les crédits, rappels et marques de cet appareil */
+function crGarde(x,d){if(!x||!d)return false;let n=0;const m=new Map();(x.credits||[]).forEach(r=>r&&m.set(r.id,r));(d.credits||[]).forEach(r=>{if(r&&!m.has(r.id)){m.set(r.id,r);n++}});x.credits=[...m.values()];
+ const dc=new Map((d.clients||[]).map(c=>[c&&c.id,c]));(x.clients||[]).forEach(c=>{const o=c&&dc.get(c.id);if(o&&o.rappel&&!c.rappel){c.rappel=o.rappel;n++}});
+ const px=x.prefs||(x.prefs={}),pd=d.prefs||{};['bilanVu','garC','garD','garRef'].forEach(k=>{if(pd[k]&&!px[k]){px[k]=pd[k];n++}});return n>0}
 function cloudMerge(a,b){const o=Object.assign({},b,a,{entreprise:Object.assign({},b.entreprise,a.entreprise),prefs:Object.assign({},b.prefs,a.prefs)});
  TABLES.forEach(t=>{const m=new Map();(b[t]||[]).forEach(r=>r&&m.set(r.id,r));(a[t]||[]).forEach(r=>{if(!r)return;const q=m.get(r.id);if(t==='produits'&&q&&!r.photo&&!r.phr&&(q.photo||q.phr))r=Object.assign({},r,{photo:q.photo,phr:q.phr});m.set(r.id,r)});o[t]=[...m.values()]});
  {const m=new Map();(b.credits||[]).forEach(r=>r&&m.set(r.id,r));(a.credits||[]).forEach(r=>r&&m.set(r.id,r));o.credits=[...m.values()]}
@@ -4163,7 +4167,7 @@ async function cloudPull(inPush,force){if(!CUR||!CUR.cloud||!SYN.k)return false;
   if(!rr)return true;
   const row=(await sbReq('/rest/v1/donnees?select=rev,sel,blob&id=eq.'+SYN.uid,{},tok))[0];if(!row)return true;
   const raw=JSON.parse(await decStr(row.blob,SYN.k)),{o}=await phResolve(raw,tok,SYN.uid,SYN.k,true);
-  let x=sanitizeData(o);let loc=CUR.cloud.dirty||saveTimer;if(loc)x=sanitizeData(cloudMerge(D,x));
+  const vx=!Array.isArray(o.credits);let x=sanitizeData(o);let loc=CUR.cloud.dirty||saveTimer;if(loc)x=sanitizeData(cloudMerge(D,x));if(vx&&crGarde(x,D))loc=true;
   if(phKeep(x,D))loc=true;
   cloudApply(x);CUR.cloud.rev=+row.rev;CUR.cloud.dirty=!!loc;await regSave();if(!inPush){cloudSet('ok');if(loc)cloudLater(500)}setTimeout(phFill,50);return true}
  catch(e){cloudSet(/horsligne|fetch|network/i.test(e.message)?'off':'err',e.message);return false}}

@@ -480,6 +480,14 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   $('sh_b').innerHTML=`<div class="rv-ok"><b>Demande ${esc(ref)} pas encore confirmée</b><span>${esc(jLong(j))} à ${esc(h.replace(':','h'))} chez ${esc(shop)}.</span>${code?`<span class="rv-code">Votre code : <b>${esc(code)}</b></span>`:''}<span>Pour la valider, envoyez maintenant ce code par WhatsApp depuis votre propre numéro. Sans ce message, le salon ne peut pas confirmer et la demande s'efface.</span></div>
   ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>Envoyer le code à ${esc(shop)} sur WhatsApp</a><p class="ok-m">WhatsApp s'ouvre avec votre demande et le code : touchez Envoyer. Le salon vous confirmera l'heure et la durée.</p>`:''}
   <button type="button" class="lk" data-act="close">Fermer</button>`;cart.clear();store();paint()}
+ /* 1.45 : une commande validée (« Valider mon panier ») est comptée pour ce catalogue :
+    date, articles et montant seulement, rien sur le client. Les ajouts au panier ne comptent pas. */
+ let rpcCmd=(b)=>b.p_id&&fetch(SB.url+'/rest/v1/rpc/catalogue_commande',{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'}).catch(()=>{});
+ function noteCmd(){if(rdv||T.v!=='recap'||!count())return;
+  const a=[...cart].map(([f,k])=>{const q=by.get(f);return{f:q.f,n:q.n,q:k,p:Math.round(+q.p)}});
+  const sig=(cid||'demo')+'|'+a.map(x=>x.f+'x'+x.q).join(',');
+  try{if(sessionStorage.getItem('vigie_cmd_dernier')===sig)return;sessionStorage.setItem('vigie_cmd_dernier',sig)}catch(e){}
+  try{rpcCmd({p_id:cid,p_articles:a,p_ref:AGC?AGC.r:null},d0)}catch(e){}}
  function init(d,src,wa,sh,vr,btq,rv){d0=d;shop=sh;verif=vr||'';rdv=!!rv;cid=String(src.id||'');const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
   items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
@@ -499,7 +507,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
    if(dj){RV.j=dj.dataset.j;$('rv_d').querySelectorAll('.rv-b').forEach(x=>x.classList.toggle('on',x===dj));rdvHeures()}
    else if(dh){RV.h=dh.dataset.h;$('rv_h').querySelectorAll('.rv-b').forEach(x=>x.classList.toggle('on',x===dh));$('rv_go').disabled=false}
    else if(e.target.closest('#rv_go'))rdvEnvoyer()});
-  $('sh').addEventListener('click',e=>{if(e.target.closest('#valid')){const m=$('ok_m');if(m)m.innerHTML='Commande prête dans WhatsApp. Pensez à toucher <b>Envoyer</b>.'}},true);
+  $('sh').addEventListener('click',e=>{if(e.target.closest('#valid')){noteCmd();const m=$('ok_m');if(m)m.innerHTML='Commande prête dans WhatsApp. Pensez à toucher <b>Envoyer</b>.'}},true);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)close()})}
  return{init,add,paint,num,count,toast,get on(){return on},get rdv(){return rdv},setRpc:fn=>{rpcRdv=fn},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
 /* les données du catalogue ne changent plus une fois affichées */
