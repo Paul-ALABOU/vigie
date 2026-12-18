@@ -3403,11 +3403,13 @@ async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p
  if(p.desc)bk(x,p.desc,tx,y,30,500,PK.mut,tw,'left',3,40);
  priceRow(x,p,tx,Y+H-pad-84-24,56,tw);addBtn(x,tx,Y+H-pad-84,tw,84,u,links,p)}
 /* bandeau haut et pied de page, très épurés */
-function pageTop(x,logo,kicker,title,sub,n,N,T){const c1=T?T.fg:cssVar('--primary','#5046E5'),ink=T?T.fg:PK.ink,mut=T?T.mu:PK.mut,e=D.entreprise;let lx=56;
- if(logo){x.save();x.beginPath();x.arc(56+28,84,28,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(50/logo.naturalWidth,50/logo.naturalHeight);x.drawImage(logo,84-logo.naturalWidth*k/2,84-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();lx=128}
- bk(x,UP(e.nom),lx,96,30,800,ink,620,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,96,28,700,mut,200,'right',1,0,2);
- x.fillStyle=T?T.ln:PK.line;x.fillRect(56,132,BW-112,2);
- if(kicker)bk(x,UP(kicker),56,192,28,800,c1,BW-112,'left',1,0,5);bk(x,UP(title),56,kicker||sub?258:250,60,800,ink,BW-112,'left',1,0,1);if(sub)bk(x,sub,56,300,30,500,mut,BW-112)}
+function pageTop(x,logo,kicker,title,sub,n,N){const B=brandTh(),e=D.entreprise;let lx=56;
+ /* 18 déc. (Paul) : chaque page d'articles porte la marque de la boutique : bandeau à sa couleur, logo et nom */
+ x.fillStyle=B.bg;x.fillRect(0,0,BW,156);
+ if(logo){x.save();x.beginPath();x.arc(56+42,78,42,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(70/logo.naturalWidth,70/logo.naturalHeight);x.drawImage(logo,98-logo.naturalWidth*k/2,78-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();lx=164}
+ else{x.beginPath();x.arc(98,78,42,0,7);x.fillStyle='#fff';x.fill();bk(x,initials(e.nom||'?').slice(0,2),98,92,36,800,B.dark?B.bg:PK.ink,70,'center',1,0,1);lx=164}
+ bk(x,UP(e.nom),lx,92,34,800,B.fg,BW-lx-56-150,'left',1,0,3);if(n)bk(x,String(n).padStart(2,'0')+' / '+String(N).padStart(2,'0'),BW-56,92,28,700,B.mu,200,'right',1,0,2);
+ if(kicker)bk(x,UP(kicker),56,206,26,800,cssVar('--primary','#5046E5'),BW-112,'left',1,0,5);bk(x,UP(title),56,kicker||sub?270:262,56,800,PK.ink,BW-112,'left',1,0,1);x.fillStyle=B.dark?B.bg:PK.ink;x.fillRect(56,290,72,8);if(sub)bk(x,sub,56,300,30,500,PK.mut,BW-112)}
 function pageFoot(x,n,N,ex,T){const wa=waNum();if(ex!==-1)bk(x,ex?'Touchez « Ajouter » sous l\'article pour commander':(wa?'Commandez sur WhatsApp · '+wa:D.entreprise.nom),BW/2,1870,30,600,T?T.mu:PK.mut,BW-112,'center');catMark(x,T)}
 const pdfCanvas=(bg)=>{const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d');x.fillStyle=bg||PK.paper;x.fillRect(0,0,BW,BH);return{c,x}};
 /* 1.12.2 : couvertures (1re, 2e) et dernière page aux couleurs de la boutique (couleur choisie dans VIGIE).
@@ -3472,8 +3474,9 @@ async function pageVitrine(L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.e
  const ly=ny+(ll.length-1)*ns*1.08+70;x.fillStyle=T.fg;x.globalAlpha=.85;x.fillRect(BW/2-70,ly,140,8);x.globalAlpha=1;
  return{c,links:[]}}
 async function pageBack(n,N,ex){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=cssVar('--primary','#5046E5'),links=[],logo=await logoImg();
- if(logo){x.save();x.beginPath();x.arc(BW/2,230,64,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(104/logo.naturalWidth,104/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,230-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
- bk(x,UP(e.nom),BW/2,logo?360:300,30,800,T.fg,BW-112,'center',1,0,6);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,logo?410:350,28,500,T.mu,BW-112,'center');
+ if(logo){x.save();x.beginPath();x.arc(BW/2,210,104,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(168/logo.naturalWidth,168/logo.naturalHeight);x.drawImage(logo,BW/2-logo.naturalWidth*k/2,210-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore()}
+ else{x.beginPath();x.arc(BW/2,210,104,0,7);x.fillStyle='#fff';x.fill();bk(x,initials(e.nom||'?').slice(0,2),BW/2,240,84,800,T.dark?T.bg:PK.ink,168,'center',1,0,2)}
+ bk(x,UP(e.nom),BW/2,384,46,800,T.fg,BW-112,'center',1,0,4);if(e.slogan||e.ville)bk(x,e.slogan||e.ville,BW/2,436,28,500,T.mu,BW-112,'center');
  bk(x,'MERCI !',BW/2,600,120,800,T.fg,BW-112,'center',1,0,2);
  x.fillStyle='#fff';x.fillRect(56,760,BW-112,620);x.fillStyle=T.dark?c1:PK.ink;x.fillRect(56,760,BW-112,10);howTo(x,104,900,BW-208,c1,PK.ink,PK.mut,ex);
  const u=waLink();if(u)orderBtn(x,96,1460,BW-192,110,u,links,'Écrire sur WhatsApp',T);
@@ -3874,7 +3877,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.49.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.49.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
