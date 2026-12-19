@@ -3,7 +3,7 @@
 --    sa durée : tout autre catalogue de la même formule créé pendant cette durée est payé d'office (0 F), et se
 --    termine le même jour que le catalogue payé.
 --  * Réglage « couverture » : 'meme' (même formule seulement, réglage de départ) ou 'inferieure' (une formule payée
---    couvre aussi les formules plus petites). Le choix revient à Paul.
+--    couvre aussi les formules plus petites). Choix de Paul (19 déc. 8 h 02) : même formule seulement.
 --  * Les catalogues en attente de paiement de la même formule passent payés dès qu'un paiement est confirmé.
 --  * Les paiements déjà annoncés (Wave envoyé, « en vérification ») ne sont pas touchés : le back office décide.
 --  * Back office : « Changer de formule » refuse d'encaisser une formule déjà payée pour cette période.
@@ -197,3 +197,17 @@ begin
   return new;
 end $$;
 revoke all on function prive.cat_duree_trg() from public, anon, authenticated;
+
+-- 1.52 b (appliquée aussi en ligne, migration vigie_1_52_b_couverture_source) : la couverture renvoie d'abord
+-- au catalogue vraiment payé, pas à un catalogue lui-même couvert
+create or replace function prive.couverture(p_compte uuid, p_id text, p_prix int)
+returns public.catalogues language sql stable set search_path = public as $$
+  select x.* from public.catalogues x
+   where x.compte = p_compte and x.id is distinct from p_id and coalesce(p_prix, 0) > 0
+     and x.statut = 'paye' and not x.gratuit and not x.bloque and x.test_formule is null
+     and x.supprime_le is null and x.pages_effacees_le is null and x.pages_ok > 0
+     and prive.cat_etat(x) = 'valable'
+     and case when (select valeur from prive.reglages where cle = 'couverture') = 'inferieure'
+              then prive.prix(x.pages_ok) >= p_prix else prive.prix(x.pages_ok) = p_prix end
+   order by prive.cat_fin(x) desc, (x.couvert_par is null) desc, x.cree_le limit 1
+$$;

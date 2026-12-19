@@ -1161,7 +1161,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.51.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.51.1';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1365,7 +1365,7 @@ const cdur=()=>{const t=CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]];r
 const durT=j=>j===7?'1 semaine':j<28&&j%7===0?(j/7)+' semaines':j===30||j===31?'1 mois':j+' jours';
 const frmL=()=>{let pv=0;const t=CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]],d=cdur();return t.map((r,i)=>{const de=pv+1;pv=r[0];return{k:i+1,de,a:r[0],p:r[1],j:d[i]||30}})};
 const frmLab=f=>(f.a>=100?`${f.de} pages et plus`:f.de===f.a?`${f.a} page${f.a>1?'s':''}`:`${f.de} à ${f.a} pages`);
-Object.assign(CERR,{pct:'Choisissez une réduction entre 5 % et 100 %.',gratuit_deja:'Cette boutique a déjà un catalogue gratuit en plus, pas encore utilisé.',formule:'Formule introuvable.',formule_petite:'Ce catalogue a trop de pages pour cette formule.',gratuit:'Le catalogue gratuit ne change pas de formule : offrez-lui plutôt un catalogue.',durees:'Durées invalides : de 1 à 90 jours.'});
+Object.assign(CERR,{pct:'Choisissez une réduction entre 5 % et 100 %.',gratuit_deja:'Cette boutique a déjà un catalogue gratuit en plus, pas encore utilisé.',formule:'Formule introuvable.',formule_petite:'Ce catalogue a trop de pages pour cette formule.',gratuit:'Le catalogue gratuit ne change pas de formule : offrez-lui plutôt un catalogue.',durees:'Durées invalides : de 1 à 90 jours.',deja_payee:'Cette formule est déjà payée pour cette période : rien à encaisser. Choisissez « offert » (0 F) ou une autre formule.'});
 {const c0=cats;cats=async function(){try{CD=await rpc('admin_durees',{p_durees:null})}catch(e){}return c0.apply(this,arguments)}}
 /* formule d'un catalogue d'après ses pages payées (comme le serveur) */
 function frmDe(c){const F=frmL();if(c.gratuit||c.statut==='gratuit')return F.find(f=>!f.p)||null;const n=Math.max(1,+c.pages_ok||0,+c.pages||0);return F.find(f=>n<=f.a)||F[F.length-1]}
