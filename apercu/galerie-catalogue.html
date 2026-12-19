@@ -2812,7 +2812,7 @@ function vCat(){
  catMesIds();const L=catList(),all=D.produits.filter(p=>p.actif&&p.cata!==false),cats=[...new Set(all.map(p=>p.cat))].sort();
  [...CS].forEach(id=>{if(!L.some(p=>p.id===id))CS.delete(id)});
  const noPh=L.filter(p=>!p.photo&&!p.phr).length,ldPh=L.filter(p=>!p.photo&&p.phr).length,hid=D.produits.filter(p=>p.actif&&p.cata===false).length;
- if(!all.length)return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+`${ezSteps()}<div class="card ez-empty"><span aria-hidden="true">📷</span><p>Votre stock est vide. Ajoutez d'abord vos articles, avec leur photo et leur prix.</p><button class="btn ez-big" onclick="fLot()">${ico('img')}Ajouter des articles</button></div>`;
+ if(!all.length)return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+`${ezSteps()}<div class="card ez-empty"><span aria-hidden="true">📷</span><p>Votre stock est vide. Vous pouvez créer votre catalogue tout de suite avec les photos de votre galerie : vos articles iront aussi dans Mon stock.</p><button class="btn ez-big" onclick="fCatPick()">${ico('book')}Créer un catalogue</button></div>`;
  const st=studioCard();
  return head('Mes catalogues','Choisissez votre formule, puis vos articles : VIGIE fabrique le catalogue à envoyer sur WhatsApp.')+
  (!waNum()?`<div class="alert">Indiquez votre numéro WhatsApp dans <a href="#" onclick="event.preventDefault();fVitrine()">Ma vitrine</a> : vos clients pourront commander directement depuis le catalogue.</div>`:'')+
