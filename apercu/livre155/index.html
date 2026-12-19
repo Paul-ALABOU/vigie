@@ -504,7 +504,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   /* 1.30 : produits de la boutique hors catalogue (formule 5 000 F, décidé par le serveur) */
   if(btq&&Array.isArray(d.boutique))d.boutique.filter(q=>q&&/^REF-\d{3,5}$/.test(String(q.f))&&!by.has(q.f)&&Number.isFinite(+q.p)&&+q.p>=0&&(q.img===undefined||/^(?:[a-z0-9]{6,10}\/)?b\d{3}\.jpg$/.test(String(q.img)))).slice(0,200)
    .forEach(q=>{if(by.has(q.f))return;q.x=1;q.n=String(q.n||q.f).slice(0,60);items.push(q);by.set(q.f,q)});
-  tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
+  tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';/* aperçu 1.55 : le catalogue de démo n'a pas de numéro ; on envoie au numéro VIGIE de Paul pour voir le message reçu */if(!tel&&cpath==='demo')tel='2250711477531';
   on=!!(d.cart&&items.length&&d.pages.some(p=>(p.links||[]).some(l=>typeof l.f==='string'&&by.has(l.f))));
   key='vigie_panier_'+(src.id||'demo');if(!on)return;
   load();if(rdv){[...cart.keys()].forEach(f=>cart.set(f,1));$('cartb').setAttribute('aria-label','Mes modèles');const cl=$('cartb').querySelector('.cartl');if(cl)cl.textContent='Modèles';
