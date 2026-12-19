@@ -3799,6 +3799,7 @@ function wmPrev(){const cv=document.getElementById('wm_cv');if(!cv||!WMT)return;
  x.save();rRect(x,0,0,S,S,28);x.clip();wmDraw(x,0,0,S,S,WMT);x.restore()}
 function sWm(){D.entreprise.wm=WM_(WMT);WMT=null;save();toast(D.entreprise.wm.on?'Filigrane activé : vos photos portent votre nom':'Filigrane désactivé');if(WMback)fPdf();else{closeM();render()}}
 /* ================= MODE SIMPLE ================= */
+/* 1.54.0 : type de boutique « Bijoux et accessoires » ajouté (choix de Paul, 19 déc.) */
 /* 1.53.0 : mode simple supprimé, tout le monde a l'interface complète */
 const simple=()=>false;
 const VIEWS_S=[['accueil','Accueil'],['ventes','Ventes'],['catalogue','Catalogues'],['stocks','Mon stock'],['commandes','Commandes']];
@@ -3960,7 +3961,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.53.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.54.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4707,7 +4708,7 @@ async function fillDb(){const el=document.getElementById('dbinfo');if(!el)return
  ${persisted?'':`<button class="btn l" style="width:100%;justify-content:center;margin-bottom:8px" onclick="askPersist(this)">Protéger le stockage</button>`}
  <div class="srow"><div class="t">Copies automatiques (une par jour, ${KEEP_SNAP} derniers jours)</div>${snaps.length?snaps.map(x=>`<div class="snap"><span><b>${new Date(x.jour+'T00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</b> <span class="hint">· ${new Date(x.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${pl(x.nb,'vente')}</span></span><button class="btn l s" style="min-height:36px" onclick="restoreSnap('${x.jour}')">Restaurer</button></div>`).join(''):'<div class="hint">Aucune copie pour l\'instant.</div>'}</div>
  ${canFile()?`<div class="srow"><div class="t">Copie dans un fichier de l'ordinateur</div><p class="hint" style="margin-bottom:8px">Chaque modification est aussi écrite dans un fichier de votre choix, par exemple dans OneDrive.</p>${fileHandle?(fileOK?`<div class="snap"><span>Lié à <b>${esc(fileHandle.name)}</b></span><button class="btn l s" onclick="unlinkFile()">Délier</button></div>`:`<div class="snap"><span>Fichier <b>${esc(fileHandle.name)}</b> en pause</span><button class="btn s" onclick="reauthFile()">Réactiver</button></div>`):`<button class="btn l" style="width:100%;justify-content:center" onclick="linkFile()">Choisir le fichier de copie</button>`}</div>`:''}`}
-function SECT(){return[['cosmetiques','Vente de produits de beauté'],['vetements','Vente de vêtements'],['restaurant','Restaurant'],['coiffure_h','Coiffure homme'],['coiffure_f','Coiffure dame'],['couture_h','Couture homme'],['couture_f','Couture dame'],['couture_mixte','Couture mixte'],['divers','Vente d\'articles divers'],['services','Prestations de services']]}
+function SECT(){return[['cosmetiques','Vente de produits de beauté'],['vetements','Vente de vêtements'],['bijoux','Bijoux et accessoires'],['restaurant','Restaurant'],['coiffure_h','Coiffure homme'],['coiffure_f','Coiffure dame'],['couture_h','Couture homme'],['couture_f','Couture dame'],['couture_mixte','Couture mixte'],['divers','Vente d\'articles divers'],['services','Prestations de services']]}
 function SEC_(v){return SECT().some(a=>a[0]===v)?v:undefined}
 function secLbl(v){const a=SECT().find(a=>a[0]===v);return a?a[1]:''}
 function sParams(){D.entreprise=Object.assign({},D.entreprise,{nom:val('s_nom').trim()||'Mon entreprise',secteur:SEC_(val('s_sec')),activite:val('s_act').trim(),ville:val('s_ville').trim(),tel:val('s_tel').trim()});save();if(CUR){const a=ACC.list.find(x=>x.id===CUR.id);if(a){a.biz=D.entreprise.nom;CUR=a;regSave()}}drawNav();toast('Entreprise enregistrée')}
