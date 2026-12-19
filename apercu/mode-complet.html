@@ -1700,7 +1700,7 @@ const fd=s=>s?s.split('-').reverse().join('/'):'';
 const pl=(n,w)=>n+' '+w+(n>1?'s':'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ===== SÉCURITÉ : contrôle strict des données (sauvegardes, base, copies) ===== */
-if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display='none'}}
+/* aperçu : affichage dans un cadre téléphone permis */
 const S_=(v,n=120)=>v==null?'':String(v).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
 const N_=(v,def=0)=>{const x=Number(v);return Number.isFinite(x)?x:def};
 const NN_=v=>v==null||v===''?null:(Number.isFinite(+v)?+v:null);
