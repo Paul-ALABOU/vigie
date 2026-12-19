@@ -3799,7 +3799,8 @@ function wmPrev(){const cv=document.getElementById('wm_cv');if(!cv||!WMT)return;
  x.save();rRect(x,0,0,S,S,28);x.clip();wmDraw(x,0,0,S,S,WMT);x.restore()}
 function sWm(){D.entreprise.wm=WM_(WMT);WMT=null;save();toast(D.entreprise.wm.on?'Filigrane activé : vos photos portent votre nom':'Filigrane désactivé');if(WMback)fPdf();else{closeM();render()}}
 /* ================= MODE SIMPLE ================= */
-const simple=()=>!!(D&&D.prefs&&P().simple!==false);
+/* 1.53.0 : mode simple supprimé, tout le monde a l'interface complète */
+const simple=()=>false;
 const VIEWS_S=[['accueil','Accueil'],['ventes','Ventes'],['catalogue','Catalogues'],['stocks','Mon stock'],['commandes','Commandes']];
 const NV=()=>simple()?VIEWS_S:VIEWS;
 const NAVLBL={accueil:'Accueil',ventes:'Ventes',stocks:'Mon stock',catalogue:'Catalogues',plus:'Plus',commandes:'Commandes'};
@@ -3822,7 +3823,7 @@ function drawNav(){
  document.getElementById('sideCo').innerHTML='<b>'+esc(D.entreprise.nom)+'</b>'+esc(CUR?CUR.name:(D.entreprise.ville||''));
  const ab=document.getElementById('accBtn');if(ab)ab.innerHTML=avHtml('sm');
 }
-function setSimple(on){P().simple=!!on;save();go(on?'accueil':'dash');toast(on?'Mode simple activé':'Mode complet activé')}
+function setSimple(){if(D&&D.prefs){P().simple=false;save()}go('dash')}
 const tile=(e,t,s,fn,c='')=>`<button class="tile ${c}" onclick="${fn}"><span class="ti" aria-hidden="true">${e}</span><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`;
 function vAccueil(){const k=kpis(),e=D.entreprise;
  const low=D.produits.filter(p=>p.actif&&stock(p)<=p.seuil).sort((a,b)=>stock(a)-stock(b)),dus=D.clients.map(c=>[c,detteClient(c.id)]).filter(x=>x[1]>0),tot=dus.reduce((s,x)=>s+x[1],0);
@@ -3843,7 +3844,7 @@ function vAccueil(){const k=kpis(),e=D.entreprise;
  ${topCard(k)}
  </div></div>${stockFoot(low)}
  <div class="acc-foot"><span class="hint acc-off">${ico('wifioff')}VIGIE marche sans internet. Vos données restent sur ce téléphone.</span>
- <div class="acc-links"><button class="btn l s" onclick="setPref('texte','${big?'normal':'grand'}')">${big?'Texte normal':'Texte plus grand'}</button><button class="btn l s" onclick="go('aide')">Aide : comment faire ?</button><button class="btn l s" onclick="setSimple(false)">Mode complet</button></div></div>`}
+ <div class="acc-links"><button class="btn l s" onclick="setPref('texte','${big?'normal':'grand'}')">${big?'Texte normal':'Texte plus grand'}</button><button class="btn l s" onclick="go('aide')">Aide : comment faire ?</button></div></div>`}
 function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class="tiles">
  ${tile(si('clip'),'Commandes','Commandes des clients',"go('commandes')")}
  ${tile(si('wallet'),'Dépenses et caisse','Ce qui sort de la caisse',"go('depenses')")}
@@ -3853,7 +3854,6 @@ function vPlus(){return head('Plus','Les autres parties de VIGIE.')+`<div class=
  ${tile(si('mega'),'Faire connaître VIGIE','QR code à faire scanner','fPartageVigie()')}
  ${tile(si('gear'),'Paramètres','Boutique, sauvegarde, compte',"go('params')")}
  ${tile(si('help'),'Aide','Comment faire ?',"go('aide')")}
- ${tile(si('grid'),'Mode complet','Tous les menus',"setSimple(false)")}
  </div>`}
 const AIDE=[
  ['🛒','Enregistrer une vente','Touchez <b>Vendre</b>. Choisissez le produit, la quantité et le mode de paiement (espèces, Wave, Orange Money…), puis <b>Enregistrer</b>. Le stock baisse tout seul.','fVente()','Faire une vente'],
@@ -3960,7 +3960,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.52.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.53.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4657,7 +4657,7 @@ function vParams(){
  `<div class="set-grid" style="margin-bottom:16px"><div class="card pf">${avHtml()}<div class="pf-t"><b>${esc(e.nom||'Ma boutique')}</b><span>${esc(CUR?CUR.name:'')}${CUR&&CUR.cloud&&CUR.cloud.tel?' · '+esc(CUR.cloud.tel):''}</span><span>${esc([e.activite||secLbl(e.secteur),e.ville].filter(Boolean).join(' · '))}</span>${pfVerif()}</div><button class="btn l s" onclick="logoutAsk()">Déconnexion</button></div>
  <div class="card hl"><div class="hl-t"><small>Taux de marge du mois</small><b>${tx>=30?'Très bon':tx>=15?'Correct':kk.caM?'À surveiller':'Pas encore de vente'}</b><span>${kk.caM?'Marge '+num(kk.margeM)+' F sur '+num(kk.caM)+' F de ventes':'Il apparaîtra après la première vente du mois.'}</span></div><div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="7"/><circle cx="37" cy="37" r="30" fill="none" stroke="#86EFAC" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC*Math.max(0,Math.min(tx,100))/100} ${RC}"/></svg><b>${tx} %</b></div></div></div>
  <div class="set-grid"><div style="display:grid;gap:16px">
- ${scCarte()}${cloudCard()}${majCard()}<div class="card set-sec"><h3>Facilité d'utilisation</h3>${tg('Mode simple','Accueil avec de gros boutons et menu réduit, idéal pour démarrer',simple(),'setSimple(this.checked)')}</div><div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
+ ${scCarte()}${cloudCard()}${majCard()}<div class="card set-sec"><h3>Application</h3><span class="hint">${isStandalone()?'VIGIE est installée et ouverte comme une application.':'Installez VIGIE pour l\'ouvrir depuis l\'écran d\'accueil, en plein écran et sans internet.'}</span>
   ${isStandalone()?'<div class="snap"><span><b>Installée</b> sur cet appareil</span><span class="tag ok">Active</span></div>':`<button class="btn" style="width:100%;justify-content:center;min-height:46px" onclick="installApp()">Installer l'application</button>`}
  </div>
 ${matchMedia("(pointer:fine)").matches?`<div class="card set-sec"><h3>Installer sur un téléphone</h3><span class="hint">Scannez ce code avec l'appareil photo du téléphone, puis touchez « Installer ». Fonctionne sur Android et iPhone.</span><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="data:image/png;base64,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" width="140" height="140" alt="QR code du lien VIGIE" style="border-radius:12px;background:#fff;padding:6px"><div><b>paul-alabou.github.io/vigie</b><br><span class="hint">Ou ouvrez ce lien dans Chrome (Android) ou Safari (iPhone).</span></div></div></div>`:""}
@@ -5014,7 +5014,7 @@ async function bootAccount(){
   if(CUR&&!CUR.biz&&D.entreprise){CUR.biz=D.entreprise.nom;regSave()}
   try{const h=await reqP(idb.transaction('meta','readonly').objectStore('meta').get('fileHandle'));if(h){fileHandle=h;fileOK=(await h.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}
  }catch(e){console.warn(e);if(CK){dbOK=false;dropKeys();lockHTML('<h1>Données illisibles</h1><p class="s">Les données de ce compte n\'ont pas pu être déchiffrées. Rien n\'a été modifié. Rechargez la page ou restaurez une sauvegarde.</p>');return}D=load()||(CUR&&CUR.seed==='vide'?emptyData():demo());toast('Base interne indisponible : enregistrement simple dans le navigateur')}
- initPrefs();applyPrefs();catMesIds();view=P().accueil||'dash';if(simple()&&view==='dash')view='accueil';render(true);setStatus(dbOK?'ok':'err');
+ initPrefs();applyPrefs();catMesIds();if(D&&D.prefs&&P().simple!==false)P().simple=false;view=P().accueil||'dash';if(!VIEWS.some(v=>v[0]===view))view='dash';render(true);setStatus(dbOK?'ok':'err');
  autoInstallSheet();recupDone();
  const act=new URLSearchParams(location.search).get('action');if(act==='vente')fVente();else if(act==='depense')fDep();else if(act==='statut'){go('catalogue');setTimeout(studioGo,80)}if(act)history.replaceState(null,'',location.pathname);
  if(dbOK&&navigator.storage&&navigator.storage.persisted){persisted=await navigator.storage.persisted();if(!persisted)askPersist()}
@@ -5191,7 +5191,7 @@ function mnOpen(){const d=document.getElementById('mnDr'),p=document.getElementB
  ${mnIt('key','Mon compte','Gérer les comptes de cet appareil','accMenu()')}
  ${mnIt('dl','Récupérer mes données','Depuis l\'ancienne VIGIE','recupGo()')}
  ${mnIt('help','Aide','Comment faire ?',"go('aide')")}
- ${mnIt('grid',sm?'Mode complet':'Mode simple',sm?'Tous les menus':'Moins de menus',`setSimple(${sm?'false':'true'})`)}
+ 
  </nav>
  ${CUR?`<button class="mnOut" onclick="mnClose();logoutAsk()">${si('logout')}Déconnexion</button>`:''}`;
  d.hidden=false;requestAnimationFrame(()=>d.classList.add('in'));document.body.classList.add('mnOn');
