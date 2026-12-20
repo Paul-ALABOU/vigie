@@ -71,7 +71,7 @@ select.vse{width:100%}
 .xlt tbody tr:nth-child(even) td{background:#F4F5F2}.xlt tbody tr:hover td{background:#EAF1ED}
 .xlt td.n,.xlt th.n{text-align:right;font-variant-numeric:tabular-nums}
 .xlt tfoot td{background:#E7ECE9;font-weight:800;border-top:2px solid #121614}
-.xlt .xla{white-space:nowrap}.xlt .xla .sm{padding:4px 8px;font-size:12px;margin:1px 2px}
+.xlt .xla .sm{display:block;width:100%;padding:3px 8px;font-size:12px;margin:2px 0}
 .xlt .xlk{all:unset;cursor:pointer;font-weight:800;color:#0E4D3C;text-decoration:underline;text-underline-offset:2px}.xlt .xlk:focus-visible{outline:2px solid #C2A46B}
 .xlt .xlH th{min-width:0!important}
 .xlt .tx{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
@@ -512,8 +512,8 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
    <div class="tools prdt" id="prd" hidden><label>Du <input type="date" id="prdu"></label><label>Au <input type="date" id="prau"></label></div>
    <div class="tools"><input id="prq" placeholder="Rechercher : boutique, VC-, VG-, PR-, ID de transaction, numéro"><select id="pra"><option value="">Tous les agents</option></select><select id="prf"><option value="">Toutes les formules</option></select><button class="l" id="prx" type="button">Exporter (CSV)</button></div>
    <div id="prw"></div>
-   <div class="xlS"><table class="xlt prt"><thead><tr class="xlB"><th colspan="12" id="prtb">PAIEMENTS REÇUS</th></tr>
-    <tr class="xlH"><th>N° reçu</th><th>Date</th><th>Heure</th><th>Boutique</th><th>N° boutique</th><th>Catalogue</th><th>Formule</th><th class="n">Montant (F)</th><th>ID transaction Wave</th><th>Enregistré par</th><th>État</th><th></th></tr></thead>
+   <div class="xlS"><table class="xlt prt"><thead><tr class="xlB"><th colspan="10" id="prtb">PAIEMENTS REÇUS</th></tr>
+    <tr class="xlH"><th>N° reçu</th><th>Date et heure</th><th>Boutique et n° VG</th><th>Catalogue</th><th>Formule</th><th class="n">Montant (F)</th><th>ID transaction Wave</th><th>Enregistré par</th><th>État</th><th></th></tr></thead>
     <tbody id="prl"></tbody><tfoot id="prft"></tfoot></table></div>
    <div id="prrp"></div>
    <div class="xlS"><table class="xlt xlv"><thead><tr class="xlB"><th id="prvb" colspan="6">VENTILATION DES REVENUS PAR FORMULE</th></tr></thead><tbody id="prpf"></tbody></table></div>
@@ -1578,16 +1578,16 @@ function paintPaiements(){if(!$('prl'))return;const L=prListe(),tot=L.reduce((s,
  $('prw').innerHTML=W.map(t=>`<div class="prw"><span>⚠</span><span>${t}</span></div>`).join('');
  const bt=x=>{const k=C.find(c=>c.tel===x.tel);return k?k.id:''};
  $('prl').innerHTML=L.map((x,i)=>{const d=prDouble(x),id=bt(x),[e,ec]=prEtat(x),t=new Date(x.recu_le);return`<tr>
-  <td class="c1"><b>${esc(x.ref||'—')}</b></td><td>${esc(t.toLocaleDateString('fr-FR'))}</td><td>${esc(t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</td>
-  <td>${id?`<button type="button" class="xlk prfi" data-c="${esc(id)}" title="Ouvrir la fiche">${esc(x.boutique||'—')}</button>`:`<b>${esc(x.boutique||'—')}</b>`}<br><span class="mut">${esc(telA(x.tel))}</span></td><td>${esc(x.client||'—')}</td>
+  <td class="c1"><b>${esc(x.ref||'—')}</b></td><td>${esc(t.toLocaleDateString('fr-FR'))}<br><span class="mut">${esc(t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span></td>
+  <td>${id?`<button type="button" class="xlk prfi" data-c="${esc(id)}" title="Ouvrir la fiche">${esc(x.boutique||'—')}</button>`:`<b>${esc(x.boutique||'—')}</b>`}<br><span class="mut" title="${esc(telA(x.tel))}">${esc(x.client||telA(x.tel))}</span></td>
   <td><b>${esc(x.serie||'—')}</b>${x.supprime?'<br><span class="mut">supprimé</span>':''}</td>
   <td>${x.formule?'Formule '+x.formule:'—'}<br><span class="mut">${esc(x.formule?prFlib(x.formule).split(' · ')[1].replace(' pages',' p.').replace(' et plus','+')+' · '+prDur(x.formule):'')}</span></td>
   <td class="n"><b>${nf(x.montant)}</b>${x.remise_pct?`<br><span class="mut">−${esc(String(x.remise_pct))} %</span>`:x.remise_montant?`<br><span class="mut">−${esc(nf(x.remise_montant))} offerts</span>`:''}</td>
   <td>${x.wave_txn?`<span class="tx">${esc(x.wave_txn)}</span>`:'<span class="warn">non noté</span>'}${x.payeur?`<br><span class="mut">depuis le ${esc(telA(x.payeur))}</span>`:''}</td>
   <td><b>${esc(x.par||'—')}</b>${x.par_role?`<br><span class="mut">${esc(ROL[x.par_role]||x.par_role)}</span>`:''}</td>
-  <td><span class="st ${ec}"${d?` title="Même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})"`:''}>${e}</span>${d?`<br><span class="mut">déjà payée le ${esc(dFr(d.recu_le))}</span>`:''}</td>
-  <td class="xla"><button type="button" class="l sm prre" data-i="${i}">Reçu</button>${NIV>=3&&x.ref&&!PR.ancien?`<button type="button" class="l sm prtx" data-i="${i}" title="${x.wave_txn?'Corriger':'Noter'} l'ID de transaction">${x.wave_txn?'Corriger l\'ID':'Noter l\'ID'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" class="mut">Aucun paiement sur cette période.</td></tr>';
- $('prft').innerHTML=L.length?`<tr><td class="c1">TOTAL</td><td colspan="6">${nf(L.length)} paiement${L.length>1?'s':''} · ${nf(new Set(L.map(x=>x.tel)).size)} boutique${new Set(L.map(x=>x.tel)).size>1?'s':''} · moyenne ${fmF(Math.round(tot/L.length))}</td><td class="n">${nf(tot)}</td><td colspan="4">${sans?nf(sans)+' sans ID de transaction':'Tous les ID sont notés'}${dbl.length?' · '+nf(dbl.length)+' à vérifier':''}</td></tr>`:'';
+  <td><span class="st ${ec}"${d?` title="Même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})"`:''}>${e}</span></td>
+  <td class="xla"><button type="button" class="l sm prre" data-i="${i}">Reçu</button>${NIV>=3&&x.ref&&!PR.ancien?`<button type="button" class="l sm prtx" data-i="${i}" title="${x.wave_txn?'Corriger':'Noter'} l'ID de transaction">${x.wave_txn?'Corriger l\'ID':'Noter l\'ID'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="10" class="mut">Aucun paiement sur cette période.</td></tr>';
+ $('prft').innerHTML=L.length?`<tr><td class="c1">TOTAL</td><td colspan="4">${nf(L.length)} paiement${L.length>1?'s':''} · ${nf(new Set(L.map(x=>x.tel)).size)} boutique${new Set(L.map(x=>x.tel)).size>1?'s':''} · moyenne ${fmF(Math.round(tot/L.length))}</td><td class="n">${nf(tot)}</td><td colspan="4">${sans?nf(sans)+' sans ID de transaction':'Tous les ID sont notés'}${dbl.length?' · '+nf(dbl.length)+' à vérifier':''}</td></tr>`:'';
  $('prz').textContent=L.length?'Le plus ancien affiché : '+prHm(L[L.length-1].recu_le)+'.':'';
  /* ventilation : colonnes = formules (ou personnes), lignes = total, nombre, pourcentage, comme le modèle */
  const vent=(f,lib,el,hd)=>{const m={};L.forEach(x=>{const k=f(x);m[k]=m[k]||{n:0,s:0};m[k].n++;m[k].s+=+x.montant||0});const K=Object.keys(m).sort((a,b)=>m[b].s-m[a].s);
