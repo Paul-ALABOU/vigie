@@ -1,5 +1,5 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.56.0';
+const VERSION='vigie-v1.57.0';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./fonts/manrope-latin.woff2','./fonts/manrope-latin-ext.woff2'];
 const APP=new URL('./',location).pathname;
 // 1.13.0 : la nouvelle version prend la main tout de suite (mise à jour automatique)
@@ -30,3 +30,8 @@ self.addEventListener('fetch',e=>{
   // autres fichiers (icônes, bibliothèque Excel) : cache d'abord, puis réseau
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c))}return res})));
 });
+
+// 1.57 : un appui sur la notification d'une annonce ouvre VIGIE sur cette annonce (le point de l'icône part avec)
+self.addEventListener('notificationclick',e=>{const id=e.notification.data&&e.notification.data.ann;e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{const c=L.find(x=>new URL(x.url).pathname.startsWith(APP));
+    if(c){c.postMessage({ann:id});return c.focus()}return self.clients.openWindow(APP+(id!=null?'?ann='+encodeURIComponent(id):''))}))});

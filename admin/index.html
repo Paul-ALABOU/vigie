@@ -58,6 +58,48 @@ select.vse{width:100%}
 .vsb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .vsb:hover,.vsb:focus-visible{border-color:var(--em,#0E4D3C);background:#F3F7F5;color:inherit}.vsb small{color:var(--mut);font-size:12.5px}
 #fvd .row2{flex-wrap:wrap;gap:8px}
+/* 1.53 : paiements reçus et annonces */
+.xlw{padding-top:0;overflow:hidden}
+.xlTop{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0E4D3C;color:#fff;margin:0 -18px 14px;padding:12px 18px;font:700 15px var(--serif);letter-spacing:.08em}
+.xlTop span:last-child{font-weight:500;letter-spacing:0;font-size:13px;opacity:.85}
+.xlT{font:700 15px var(--serif)!important;letter-spacing:.06em;color:#3A3F3C;margin:4px 0 12px}.xlT span{font-weight:500;letter-spacing:0;color:var(--mut);font-size:13px}
+.xlS{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 18px;border:1px solid #2B302D;background:#fff}
+.xlt{border-collapse:collapse;border-style:hidden;width:100%;min-width:max-content;font-size:13px}
+.xlt th,.xlt td{border:1px solid #C9CDCA;padding:5px 7px;text-align:left;white-space:nowrap;vertical-align:middle}
+.xlt .xlB th,.xlB1{background:#121614;color:#fff;text-align:center;font:700 11.5px var(--serif);letter-spacing:.09em;text-transform:uppercase;padding:9px;border-color:#121614}
+.xlt .xlH th{background:#2E3532;color:#fff;font:700 10.5px var(--serif);letter-spacing:.06em;text-transform:uppercase;border-color:#4A524E;white-space:normal;min-width:70px;line-height:1.25}
+.xlt tbody tr:nth-child(even) td{background:#F4F5F2}.xlt tbody tr:hover td{background:#EAF1ED}
+.xlt td.n,.xlt th.n{text-align:right;font-variant-numeric:tabular-nums}
+.xlt tfoot td{background:#E7ECE9;font-weight:800;border-top:2px solid #121614}
+.xlt .xla{min-width:104px}.xlt .xla .st{display:block;text-align:center;margin-bottom:3px}.xlt .xla .sm{display:block;width:100%;padding:3px 8px;font-size:12px;margin:2px 0}
+.xlt .xlk{all:unset;cursor:pointer;font-weight:800;color:#0E4D3C;text-decoration:underline;text-underline-offset:2px}.xlt .xlk:focus-visible{outline:2px solid #C2A46B}
+.xlt .xlH th{min-width:0!important}
+.xlt .tx{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+.xlt .st{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:800;background:#E5EFEA;color:#0E4D3C}
+.xlt .st.r{background:#FBE9E7;color:#9A2B1E}.xlt .st.a{background:#FFF1D6;color:#7A5A12}.xlt .st.g{background:#EEE;color:#555}
+.xlt td.c1,.xlt th.c1{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #C9CDCA}.xlt tbody tr:nth-child(even) td.c1{background:#F4F5F2}
+.xlt .xlH th.c1{background:#2E3532}
+.xlv td:first-child{font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.05em;background:#EEF0EE!important}
+.xlv tr.xlH td{background:#2E3532!important;color:#fff;font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;text-align:right}
+.xlv tr.xlH td:first-child{text-align:left}
+.xlC{padding:0}.xlC svg{display:block;width:100%;height:auto}.xlC .ax{font:600 10.5px var(--serif);fill:#5E6460}.xlC .vl{font:700 10.5px var(--serif);fill:#121614}
+.prw{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1px solid #EAD9A8;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.45}
+.rpt td{white-space:normal;max-width:380px}.rpt td.m{color:#3A3F3C;font-size:12.5px;line-height:1.4}
+.rpb{background:#C2A46B!important;color:#121614!important}
+.rpd textarea{width:100%;box-sizing:border-box;font:14px/1.5 inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:220px;resize:vertical}
+.prdt label{display:flex;align-items:center;gap:6px;font-weight:600}
+.ang{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+.ang textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;resize:vertical}
+.anpv{background:#F7F6F2;border:1px solid var(--line);border-radius:18px;padding:14px}
+.anpv .ph{background:#fff;border-radius:14px;border:1px solid var(--line);padding:11px 12px;display:flex;gap:12px;align-items:center}
+.anpv .ic{flex:none;width:38px;height:38px;border-radius:12px;background:#F3EEDF;color:#8C7444;display:grid;place-items:center}.anpv .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.anpv .ph b{display:block;font-size:15px}.anpv .ph small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.anpv .po{background:#fff;border-radius:16px;border:1px solid var(--line);padding:14px 16px;margin-top:12px}.anpv .po h4{margin:0 0 4px;font-size:18px}.anpv .po p{margin:0;white-space:pre-wrap;line-height:1.5}
+.anpv .ur{border-color:#C2A46B}
+.anc{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.anc h3{margin:0 0 4px;font-size:16px}.anc p{margin:6px 0;white-space:pre-wrap;line-height:1.5}.anc .anm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--mut)}
+.anc.off{opacity:.62}
+@media(max-width:860px){.ang{grid-template-columns:1fr}.xlt .xlB th{text-align:left;padding-left:12px}.xlTop{font-size:13px}.xlt{font-size:12.5px}}
 </style>
 <style>
 :root{--p:#0E4D3C;--pd:#0A3A2D;--gold:#C2A46B;--onyx:#121614;--ink:#121614;--mut:#6A706C;--line:#E6E2D8;--bg:#F7F6F2;--ok:#0E7A55;--card:#fff;--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
@@ -301,6 +343,8 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   <a href="#tdb" data-pg="tdb" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
   <a href="#taches" data-pg="taches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span>Tâches</span><em id="tbadge" hidden></em></a>
   <a href="#argent" data-pg="argent" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Argent</span></a>
+  <a href="#paiements" data-pg="paiements" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Paiements reçus</span></a>
+  <a href="#annonces" data-pg="annonces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Annonces</span></a>
   <a href="#manuel" data-pg="manuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/></svg><span>Manuel d'assistance</span></a>
   <a href="#videos" data-pg="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Vidéos tutoriels</span></a>
   <p class="ng">Clients</p>
@@ -458,6 +502,48 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
    <p class="note" style="margin:0 0 10px">Seuls les paiements Wave confirmés comptent ici. Un catalogue offert ou gratuit n'y est pas. « Reçu » prépare un reçu de paiement à envoyer à la boutique par WhatsApp ; l'export donne un fichier à ouvrir dans Excel pour la comptabilité.</p>
    <div class="tools"><div class="tkt" id="agp" style="margin:0"><button type="button" data-p="mois">Ce mois-ci</button><button type="button" data-p="prec">Mois dernier</button><button type="button" data-p="j30">30 jours</button><button type="button" data-p="tout">Tout</button></div><button class="l" id="agx" type="button">Exporter (CSV)</button></div>
    <div class="tw"><table><thead><tr><th>Catalogue</th><th>Boutique</th><th class="n">Montant</th><th>Reçu le</th><th></th></tr></thead><tbody id="agl"></tbody></table></div>
+  </div>
+  </section>
+  <section class="pg" data-pg="paiements" data-min="2">
+  <div class="card sec xlw">
+   <div class="xlTop"><span>VIGIE BUSINESS</span><span id="prdh"></span></div>
+   <h2 class="xlT">SUIVI DES PAIEMENTS REÇUS <span id="prn"></span></h2>
+   <div class="tools"><div class="tkt" id="prp" style="margin:0"><button type="button" data-p="auj">Aujourd'hui</button><button type="button" data-p="j7">7 jours</button><button type="button" data-p="mois">Ce mois-ci</button><button type="button" data-p="prec">Mois dernier</button><button type="button" data-p="tout">Tout</button><button type="button" data-p="dates">Dates…</button></div></div>
+   <div class="tools prdt" id="prd" hidden><label>Du <input type="date" id="prdu"></label><label>Au <input type="date" id="prau"></label></div>
+   <div class="tools"><input id="prq" placeholder="Rechercher : boutique, VC-, VG-, PR-, ID de transaction, numéro"><select id="pra"><option value="">Tous les agents</option></select><select id="prf"><option value="">Toutes les formules</option></select><button class="l" id="prx" type="button">Exporter (CSV)</button></div>
+   <div id="prw"></div>
+   <div class="xlS"><table class="xlt prt"><thead><tr class="xlB"><th colspan="9" id="prtb">PAIEMENTS REÇUS</th></tr>
+    <tr class="xlH"><th>N° reçu</th><th>Date et heure</th><th>Boutique et n° VG</th><th>Catalogue</th><th>Formule</th><th class="n">Montant (F)</th><th>ID transaction Wave</th><th>Enregistré par</th><th>État et actions</th></tr></thead>
+    <tbody id="prl"></tbody><tfoot id="prft"></tfoot></table></div>
+   <div id="prrp"></div>
+   <div class="xlS"><table class="xlt xlv"><thead><tr class="xlB"><th id="prvb" colspan="6">VENTILATION DES REVENUS PAR FORMULE</th></tr></thead><tbody id="prpf"></tbody></table></div>
+   <div class="xlS"><table class="xlt xlv"><thead><tr class="xlB"><th id="prvb2" colspan="6">VENTILATION PAR PERSONNE QUI A ENREGISTRÉ</th></tr></thead><tbody id="prpa"></tbody></table></div>
+   <div class="xlS xlC"><div class="xlB1">CHIFFRE D'AFFAIRES PAR JOUR</div><div id="prch"></div></div>
+   <p class="mut" id="prz" style="margin-top:8px"></p>
+  </div>
+  </section>
+  <section class="pg" data-pg="annonces">
+  <div class="card sec" id="anew">
+   <h2>Écrire une annonce</h2>
+   <p class="note" style="margin:0 0 12px">Vous écrivez le message une fois. Chaque vendeur le trouve en tête de ses notifications (menu ☰ de l'appli) à sa prochaine ouverture de VIGIE avec internet. Rien ne part par WhatsApp ni par SMS.</p>
+   <div class="ang">
+    <div>
+     <label class="lbl" for="ant">Titre</label><input id="ant" maxlength="80" placeholder="Ex. : Nouveau : la commande arrive avec les photos">
+     <label class="lbl" for="anx">Message <span class="mut" id="anc"></span></label><textarea id="anx" maxlength="600" rows="5" placeholder="Écrivez simplement, comme à une cliente : ce qui change, et ce qu'elle doit faire."></textarea>
+     <p class="lbl" style="margin-top:12px">À qui</p>
+     <div class="mot"><label><input type="radio" name="anci" value="tous" checked> <span>Toutes les boutiques <span class="mut" id="ann1"></span></span></label><label><input type="radio" name="anci" value="testeurs"> <span>Seulement les comptes Testeur, pour l'essayer d'abord <span class="mut" id="ann2"></span></span></label></div>
+     <div class="tools" style="margin-top:12px"><label class="lbl" for="anj" style="margin:0">Visible pendant</label><select id="anj"><option value="3">3 jours</option><option value="7">7 jours</option><option value="14" selected>14 jours</option><option value="30">30 jours</option></select></div>
+     <label class="chk"><input type="checkbox" id="ani"> <span>Importante : elle s'ouvre toute seule une fois, à l'ouverture de l'appli</span></label>
+     <p class="warn" id="ane"></p>
+     <div class="row2"><button type="button" id="ano">Envoyer l'annonce</button></div>
+     <p class="mut lock">Seul le chef d'agence envoie ou retire une annonce. Toute l'équipe voit la liste.</p>
+    </div>
+    <div><p class="lbl" style="margin-top:0">Ce que verra le vendeur</p><div class="anpv" id="anpv"></div></div>
+   </div>
+  </div>
+  <div class="card sec">
+   <h2>Annonces envoyées <span class="mut" id="ann" style="font:500 14px var(--serif)"></span></h2>
+   <div id="anl"></div>
   </div>
   </section>
   <section class="pg" data-pg="relances">
@@ -813,10 +899,7 @@ function paintCat(k){if(PGC==='liste')setTimeout(liste,0);if(typeof tkPaint==='f
  $('cvb').innerHTML=CV.map(x=>`<tr><td><b>${esc(x.client||'')}</b></td><td>${esc(x.boutique||'')}${x.verifie?' <span class="ok">✓</span>':''}</td><td>${esc(telA(x.tel))}</td><td><b>${nf(x.catalogues)}</b></td><td>${nf(x.payes)}</td><td>${+x.en_attente?'<span class="warn">'+nf(x.en_attente)+'</span>':'0'}</td><td data-min="2">${fmF(x.encaisse)}</td><td>${x.dernier?rel(x.dernier):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aucun vendeur.</td></tr>';
  paintTar();
  $('cab').querySelectorAll('.ccmd').forEach(b=>b.onclick=()=>cmdDlg(b.dataset.s));
- document.querySelectorAll('.cok').forEach(b=>b.onclick=async()=>{const x=CP[+b.dataset.i],m=prompt('Montant reçu sur Wave pour '+x.serie+' (en F CFA, chiffres seulement).\nAttendu : '+nf(x.prix)+' F'+(x.wave_ref?'\nRéf. donnée par le vendeur : '+x.wave_ref:'')+'\nVérifiez dans Wave que le paiement correspond à cette référence et vient bien de ce vendeur.');if(m==null)return;const n=parseInt(String(m).replace(/\D/g,''),10);
-  if(n!==x.prix)return alert('Montant différent de '+nf(x.prix)+' F : rien n\'a été confirmé. Si le vendeur n\'a pas tout payé, refusez avec un motif.');
-  if(!confirm('Vous avez bien vu '+nf(n)+' F arriver sur le compte Wave pour '+x.serie+' ('+(x.boutique||telA(x.tel))+') ?\nLe catalogue sera débloqué chez le vendeur.'))return;b.disabled=true;
-  try{await rpc('admin_paiement_confirmer',{p_serie:x.serie,p_montant:n});alert('Paiement confirmé ✓ '+x.serie+' est débloqué.');cats()}catch(e){alert(e.message);b.disabled=false}});
+ document.querySelectorAll('.cok').forEach(b=>b.onclick=()=>payer(CP[+b.dataset.i]));
  document.querySelectorAll('.cno').forEach(b=>b.onclick=async()=>{const x=CP[+b.dataset.i],m=prompt('Pourquoi refuser le paiement de '+x.serie+' ? Le vendeur verra ce motif.','Aucun paiement reçu avec ce numéro');if(m==null)return;if(!m.trim())return alert('Indiquez un motif.');b.disabled=true;
   try{await rpc('admin_paiement_refuser',{p_serie:x.serie,p_motif:m.trim().slice(0,120)});alert('Paiement refusé. Le vendeur peut repayer ou déclarer à nouveau.');cats()}catch(e){alert(e.message);b.disabled=false}})}
 const FL={1:'1 grande photo par page',2:'2 photos par page',4:'4 photos par page'};
@@ -956,12 +1039,14 @@ function payer(x,apres){const w=$('cww').value||'',dec=x.statut==='declare';
  dlg((dec?'Confirmer le paiement de ':'Enregistrer un paiement pour ')+x.serie,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')}</dd><dt>Vendeur</dt><dd>${esc(telA(x.tel))}${x.client?' · '+esc(x.client):''}</dd><dt>Catalogue</dt><dd>${esc(x.titre||'—')} · ${nf(x.pages)} page(s) d'articles</dd><dt>Montant attendu</dt><dd style="font-size:20px">${fmF(x.prix)}</dd>${dec?`<dt>Réf. Wave donnée</dt><dd>${esc(x.wave_ref||'aucune')}</dd><dt>Déclaré</dt><dd>${x.declare_le?rel(x.declare_le):'—'}</dd>`:'<dt>État</dt><dd>Le vendeur n\'a pas encore déclaré son paiement dans l\'appli.</dd>'}</dl>
  <div class="fs"><h3>Avant de débloquer <a href="#manuel" class="mlk" data-f="paiement-catalogue" style="font:600 13px var(--sans,inherit);margin-left:6px">procédure</a></h3><p class="note" style="margin:0">Ouvrez Wave${w?' sur le '+esc(telA(w)):''} et retrouvez un paiement de <b>${fmF(x.prix)}</b> avec <b>${esc(x.serie)}</b> dans le motif${x.wave_ref?' (réf. '+esc(x.wave_ref)+')':''}.</p>
  <label class="lbl" for="pym">Montant reçu sur Wave, en F CFA</label><input id="pym" inputmode="numeric" autocomplete="off" placeholder="${esc(String(x.prix))}" autofocus>
+ <label class="lbl" for="pyt">ID de la transaction Wave <span class="mut">(sur le reçu Wave, ex. T_ABC123XYZ)</span></label><input id="pyt" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Copiez l'ID du reçu Wave">
+ <label class="lbl" for="pyn">Numéro Wave qui a payé <span class="mut">(facultatif, s'il est différent de la boutique)</span></label><input id="pyn" inputmode="tel" autocomplete="off" placeholder="${esc(telA(x.tel))}">
  <label class="chk"><input type="checkbox" id="pyk"> <span>J'ai vu cet argent arriver sur le compte Wave, avec le numéro ${esc(x.serie)}.</span></label>
  <p class="warn" id="pye"></p>
  <div class="row2"><button type="button" id="pyo" disabled>Débloquer le catalogue</button>${dec?'<button type="button" class="l" id="pyr">Refuser…</button>':''}<button type="button" class="l" id="pyx">Annuler</button></div></div>`);
- const chk=()=>{const v=$('pym').value,n=parseInt(v.replace(/\D/g,''),10),ok=n===x.prix;$('pye').textContent=v&&!ok?'Le montant doit être exactement '+fmF(x.prix)+'. S\'il manque de l\'argent, refusez avec un motif.':'';$('pyo').disabled=!(ok&&$('pyk').checked);return n};
- $('pym').oninput=chk;$('pyk').onchange=chk;$('pyx').onclick=apres?apres:fermer;if(dec)$('pyr').onclick=()=>refuser(x,apres);
- $('pyo').onclick=async()=>{const n=chk();if(n!==x.prix)return;$('pyo').disabled=true;try{await rpc('admin_paiement_confirmer',{p_serie:x.serie,p_montant:n});toast('✓ Paiement confirmé : '+x.serie+' est débloqué chez le vendeur.');if(apres)apres();else fermer();cats()}catch(e){$('pyo').disabled=false;$('pye').textContent=e.message}}}
+ const chk=()=>{const v=$('pym').value,n=parseInt(v.replace(/\D/g,''),10),ok=n===x.prix;$('pye').textContent=v&&!ok?'Le montant doit être exactement '+fmF(x.prix)+'. S\'il manque de l\'argent, refusez avec un motif.':'';const tx=prTxn($('pyt').value),tok=!!tx&&/^[A-Z0-9._/-]{4,40}$/.test(tx);if(ok&&$('pyt').value.trim()&&!tok)$('pye').textContent='ID de transaction invalide : lettres, chiffres, _ - . / seulement (4 à 40).';$('pyo').disabled=!(ok&&tok&&$('pyk').checked);return n};
+ $('pym').oninput=chk;$('pyk').onchange=chk;$('pyt').oninput=chk;$('pyx').onclick=apres?apres:fermer;if(dec)$('pyr').onclick=()=>refuser(x,apres);
+ $('pyo').onclick=async()=>{const n=chk();if(n!==x.prix)return;$('pyo').disabled=true;try{await prConfirmer(x.serie,n,prTxn($('pyt').value),telN($('pyn').value)||null);toast('✓ Paiement confirmé : '+x.serie+' est débloqué chez le vendeur.');if(apres)apres();else fermer();cats()}catch(e){$('pyo').disabled=false;$('pye').textContent=e.message}}}
 const MOT=['Aucun paiement reçu avec ce numéro','Montant incomplet','Le numéro du catalogue manque dans le motif Wave','Paiement venu d\'un autre numéro'];
 function refuser(x,apres){dlg('Refuser le paiement de '+x.serie,`<p class="note" style="margin:0 0 12px">${esc(x.boutique||'Le vendeur')} voit ce motif dans son appli et peut payer ou déclarer à nouveau.</p><div class="mot">${MOT.map((m,i)=>`<label><input type="radio" name="mot" value="${esc(m)}"${i?'':' checked'}> ${esc(m)}</label>`).join('')}<label><input type="radio" name="mot" value=""> Autre motif</label></div><input id="mta" maxlength="120" placeholder="Écrivez le motif" style="margin-top:8px" hidden><p class="warn" id="mte"></p><div class="row2"><button type="button" class="dg" id="mto">Refuser le paiement</button><button type="button" class="l" id="mtx">Retour</button></div>`);
  $('mdc').querySelectorAll('input[name=mot]').forEach(r=>r.onchange=()=>{const o=$('mdc').querySelector('input[name=mot]:checked').value==='';$('mta').hidden=!o;if(o)$('mta').focus()});
@@ -1161,7 +1246,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.51.2';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.53.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1445,6 +1530,156 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 
 
+/* 1.53 (Paul, 20 déc.) : rubrique « Paiements reçus » (registre du serveur : un paiement par ligne, ID de transaction Wave,
+   personne qui l'a enregistré) et rubrique « Annonces » (un message écrit une fois, lu par chaque vendeur dans ses notifications). */
+PG.paiements='Paiements reçus';PG.annonces='Annonces';
+const prTxn=v=>String(v||'').toUpperCase().replace(/\s+/g,'');
+const PRE={txn_deja:'Cet ID de transaction est déjà noté sur un autre paiement : vérifiez le reçu Wave.',txn:'ID de transaction invalide.',payeur:'Numéro Wave du payeur invalide.',montant:'Le montant ne correspond pas au prix du catalogue : rien n\'a été confirmé.',statut:'Ce catalogue n\'attend plus de paiement.',niveau:'Seul le chef d\'agence peut confirmer un paiement.'};
+const prErr=e=>{const m=String(e&&e.message||e||'');const k=Object.keys(PRE).find(z=>m===z||m.includes(z+' ')||m.endsWith(z));return k?PRE[k]:cErr(e)};
+const nouveauServeur=e=>/PGRST202|Could not find|does not exist|404/i.test(String(e&&(e.code||'')+' '+(e.message||e)));
+async function prConfirmer(serie,n,txn,payeur){try{return await rpc('admin_paiement_confirmer',{p_serie:serie,p_montant:n,p_txn:txn||null,p_payeur:payeur||null})}
+ catch(e){if(nouveauServeur(e))return rpc('admin_paiement_confirmer',{p_serie:serie,p_montant:n});throw new Error(prErr(e))}}
+let PR=[],PRV=0,PRP='mois';
+const PRPL={auj:"Aujourd'hui",j7:'7 derniers jours',mois:'Ce mois-ci',prec:'Mois dernier',tout:'Depuis le début',dates:'Entre deux dates'};
+const prDur=k=>{const d=(CD&&CD[k-1])||(CD0&&CD0[k-1])||30;return d===7?'1 semaine':d===14?'2 semaines':d===30?'1 mois':d+' jours'};
+const prTar=()=>(typeof CT!=='undefined'&&CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]]);
+const prFk=p=>{const T=prTar();for(let i=0;i<T.length;i++)if((+p||0)<=+T[i][0])return i+1;return null};
+function prFlib(k){const T=prTar();if(!k||!T[k-1])return'Formule inconnue';const a=k>1?+T[k-2][0]+1:1,b=+T[k-1][0],pg=k===T.length?a+' pages et plus':a===b?a+' page':a+' à '+b+' pages';return'Formule '+k+' · '+pg+' · '+prDur(k)}
+const prHm=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+const ROL={chef:"Chef d'agence",manager:'Manager',agent:'Agent'};
+function prDel(a,b){const m=Math.round((+new Date(b)-+new Date(a))/6e4);if(!(m>=0))return'';return m<1?"moins d'une minute":m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'}
+async function paiements(){if(NIV<2)return;const k=++PRV;$('prl').innerHTML='<tr><td colspan="8" class="mut">Chargement…</td></tr>';
+ try{const L=await rpc('admin_paiements',{p_du:null,p_au:null});if(k!==PRV)return;PR=(L||[]).map(x=>Object.assign({},x,{formule:x.formule||prFk(x.pages)}));PR.ancien=false}
+ catch(e){if(k!==PRV)return;if(!nouveauServeur(e)){$('prl').innerHTML='<tr><td colspan="8" class="warn">'+esc(e.message||String(e))+'</td></tr>';return}
+  /* serveur pas encore mis à jour : on montre ce que gardent les catalogues (un seul paiement par catalogue, sans ID de transaction) */
+  if(!CALL||!CALL.length)try{await cats()}catch(_){}
+  PR=(CALL||[]).filter(x=>+x.montant_paye>0&&x.paye_le).map(x=>({ref:'',serie:x.serie,titre:x.titre,client:x.client,boutique:x.boutique,tel:x.tel,montant:+x.montant_paye,pages:x.pages_ok||x.pages,formule:prFk(x.pages_ok||x.pages),genre:'wave',wave_txn:null,payeur:null,declare_le:x.declare_le,recu_le:x.paye_le,par:x.paye_par,par_role:null,supprime:!!(x.supprime_le||cSup(x))}));PR.ancien=true}
+ const ag=[...new Set(PR.map(x=>x.par||'—'))].sort(),fo=[...new Set(PR.map(x=>x.formule).filter(Boolean))].sort();
+ const sa=$('pra').value,sf=$('prf').value;$('pra').innerHTML='<option value="">Tous les agents</option>'+ag.map(a=>`<option${a===sa?' selected':''}>${esc(a)}</option>`).join('');
+ $('prf').innerHTML='<option value="">Toutes les formules</option>'+fo.map(f=>`<option value="${f}"${String(f)===sf?' selected':''}>${esc(prFlib(f).split(' · ').slice(0,2).join(' · '))}</option>`).join('');paintPaiements()}
+function prBornes(){const n=new Date(),j0=+new Date(n.getFullYear(),n.getMonth(),n.getDate()),m0=+new Date(n.getFullYear(),n.getMonth(),1);
+ if(PRP==='auj')return[j0,Infinity];if(PRP==='j7')return[j0-6*864e5,Infinity];if(PRP==='mois')return[m0,Infinity];if(PRP==='prec')return[+new Date(n.getFullYear(),n.getMonth()-1,1),m0];
+ if(PRP==='dates'){const a=$('prdu').value,b=$('prau').value;return[a?+new Date(a+'T00:00'):0,b?+new Date(b+'T00:00')+864e5:Infinity]}return[0,Infinity]}
+/* même boutique, même formule, encore dans la durée d'un paiement précédent : à vérifier (paiement en double ?) */
+function prDouble(x){if(x.genre!=='wave')return null;const t=+new Date(x.recu_le),d=((CD&&CD[x.formule-1])||30)*864e5;
+ return PR.filter(y=>y!==x&&y.genre==='wave'&&y.tel===x.tel&&y.formule===x.formule&&+new Date(y.recu_le)<t&&t-+new Date(y.recu_le)<d).sort((a,b)=>+new Date(b.recu_le)-+new Date(a.recu_le))[0]||null}
+function prListe(){const[a,b]=prBornes(),q=$('prq').value.trim().toLowerCase(),qd=q.replace(/\D/g,''),ag=$('pra').value,fo=+$('prf').value||0;
+ return PR.filter(x=>{const t=+new Date(x.recu_le);if(!(t>=a&&t<b))return false;if(ag&&(x.par||'—')!==ag)return false;if(fo&&x.formule!==fo)return false;
+  if(!q)return true;return[x.boutique,x.serie,x.client,x.ref,x.wave_txn,x.titre].some(v=>String(v||'').toLowerCase().includes(q))||(qd.length>=4&&[x.tel,x.payeur].some(v=>String(v||'').includes(qd)))})}
+function prEtat(x){if(prDouble(x))return['À vérifier','r'];if(x.genre==='formule')return['Formule changée','g'];if(!x.wave_txn&&!PR.ancien)return['Sans ID','a'];return['OK','']}
+function paintPaiements(){if(!$('prl'))return;const L=prListe(),tot=L.reduce((s,x)=>s+(+x.montant||0),0),sans=L.filter(x=>!x.wave_txn).length,dbl=L.filter(prDouble);
+ $('prp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===PRP));$('prd').hidden=PRP!=='dates';
+ const per=PRPL[PRP]+(PRP==='dates'&&($('prdu').value||$('prau').value)?' : '+[$('prdu').value,$('prau').value].map(v=>v?dFr(v+'T12:00'):'…').join(' au '):'');
+ $('prn').textContent='· '+per;$('prdh').textContent='Mis à jour le '+prHm(Date.now());
+ $('prtb').textContent='PAIEMENTS REÇUS · '+per.toUpperCase()+' · '+nf(L.length)+' PAIEMENT'+(L.length>1?'S':'')+' · '+fmF(tot);
+ const W=[];if(PR.ancien)W.push('Le serveur n\'est pas encore mis à jour : la liste vient des catalogues (un seul paiement par catalogue, sans ID de transaction).');
+ if(dbl.length)W.push(`<b>${nf(dbl.length)} paiement${dbl.length>1?'s':''} à vérifier</b> : la même boutique a payé la même formule alors qu'un paiement précédent était encore en cours. Comparez avec Wave avant de rendre l'argent ou de l'offrir en crédit.`);
+ if(sans&&!PR.ancien)W.push(`${nf(sans)} paiement${sans>1?'s':''} sans ID de transaction${NIV>=3?' : touchez « Noter l\'ID » et recopiez-le depuis le reçu Wave.':'.'}`);
+ $('prw').innerHTML=W.map(t=>`<div class="prw"><span>⚠</span><span>${t}</span></div>`).join('');
+ const bt=x=>{const k=C.find(c=>c.tel===x.tel);return k?k.id:''};
+ $('prl').innerHTML=L.map((x,i)=>{const d=prDouble(x),id=bt(x),[e,ec]=prEtat(x),t=new Date(x.recu_le);return`<tr>
+  <td class="c1"><b>${esc(x.ref||'—')}</b></td><td>${esc(t.toLocaleDateString('fr-FR'))}<br><span class="mut">${esc(t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span></td>
+  <td>${id?`<button type="button" class="xlk prfi" data-c="${esc(id)}" title="Ouvrir la fiche">${esc(x.boutique||'—')}</button>`:`<b>${esc(x.boutique||'—')}</b>`}<br><span class="mut" title="${esc(telA(x.tel))}">${esc(x.client||telA(x.tel))}</span></td>
+  <td><b>${esc(x.serie||'—')}</b>${x.supprime?'<br><span class="mut">supprimé</span>':''}</td>
+  <td>${x.formule?'Formule '+x.formule:'—'}<br><span class="mut">${esc(x.formule?prFlib(x.formule).split(' · ')[1].replace(' pages',' p.').replace(' et plus','+')+' · '+prDur(x.formule):'')}</span></td>
+  <td class="n"><b>${nf(x.montant)}</b>${x.remise_pct?`<br><span class="mut">−${esc(String(x.remise_pct))} %</span>`:x.remise_montant?`<br><span class="mut">−${esc(nf(x.remise_montant))} offerts</span>`:''}</td>
+  <td>${x.wave_txn?`<span class="tx">${esc(x.wave_txn)}</span>`:'<span class="warn">non noté</span>'}${x.payeur?`<br><span class="mut">depuis le ${esc(telA(x.payeur))}</span>`:''}</td>
+  <td><b>${esc(x.par||'—')}</b>${x.par_role?`<br><span class="mut">${esc(ROL[x.par_role]||x.par_role)}</span>`:''}</td>
+  <td class="xla"><span class="st ${ec}"${d?` title="Même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})"`:''}>${e}</span><button type="button" class="l sm prre" data-i="${i}">Reçu</button>${NIV>=3&&x.ref&&!PR.ancien?`<button type="button" class="l sm prtx" data-i="${i}" title="${x.wave_txn?'Corriger':'Noter'} l'ID de transaction">${x.wave_txn?'Corriger l\'ID':'Noter l\'ID'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Aucun paiement sur cette période.</td></tr>';
+ $('prft').innerHTML=L.length?`<tr><td class="c1">TOTAL</td><td colspan="4">${nf(L.length)} paiement${L.length>1?'s':''} · ${nf(new Set(L.map(x=>x.tel)).size)} boutique${new Set(L.map(x=>x.tel)).size>1?'s':''} · moyenne ${fmF(Math.round(tot/L.length))}</td><td class="n">${nf(tot)}</td><td colspan="3">${sans?nf(sans)+' sans ID de transaction':'Tous les ID sont notés'}${dbl.length?' · '+nf(dbl.length)+' à vérifier':''}</td></tr>`:'';
+ $('prz').textContent=L.length?'Le plus ancien affiché : '+prHm(L[L.length-1].recu_le)+'.':'';
+ /* ventilation : colonnes = formules (ou personnes), lignes = total, nombre, pourcentage, comme le modèle */
+ const vent=(f,lib,el,hd)=>{const m={};L.forEach(x=>{const k=f(x);m[k]=m[k]||{n:0,s:0};m[k].n++;m[k].s+=+x.montant||0});const K=Object.keys(m).sort((a,b)=>m[b].s-m[a].s);
+  $(hd).colSpan=K.length+2;if(!K.length){$(el).innerHTML='<tr><td>Aucun paiement</td></tr>';return}
+  $(el).innerHTML=`<tr class="xlH"><td></td>${K.map(k=>`<td>${esc(lib(k))}</td>`).join('')}<td>Tout</td></tr>
+   <tr><td>Total des revenus</td>${K.map(k=>`<td class="n">${nf(m[k].s)} F</td>`).join('')}<td class="n"><b>${nf(tot)} F</b></td></tr>
+   <tr><td>Nombre de paiements</td>${K.map(k=>`<td class="n">${nf(m[k].n)}</td>`).join('')}<td class="n"><b>${nf(L.length)}</b></td></tr>
+   <tr><td>Pourcentage</td>${K.map(k=>`<td class="n">${tot?(m[k].s*100/tot).toLocaleString('fr-FR',{maximumFractionDigits:1}):0} %</td>`).join('')}<td class="n"><b>100 %</b></td></tr>`};
+ vent(x=>x.formule||0,k=>prFlib(+k).split(' · ').slice(0,2).join(' · '),'prpf','prvb');vent(x=>x.par||'—',k=>k,'prpa','prvb2');
+ prGraph(L);paintReponses();
+ $('prl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('prfi'))return fiche(b.dataset.c);const x=L[+b.dataset.i];if(!x)return;if(b.classList.contains('prre'))return prRecu(x);if(b.classList.contains('prtx'))return prTxnDlg(x)}}
+/* graphique en barres : chiffre d'affaires par jour (au plus 31 jours affichés, les plus récents) */
+function prGraph(L){const el=$('prch');if(!el)return;const m={};L.forEach(x=>{const k=day(new Date(x.recu_le));m[k]=(m[k]||0)+(+x.montant||0)});
+ let K=Object.keys(m).sort();if(!K.length){el.innerHTML='<p class="mut" style="padding:12px">Aucun paiement sur cette période.</p>';return}
+ if(K.length>1){const a=new Date(K[0]+'T12:00'),b=new Date(K[K.length-1]+'T12:00'),T=[];for(let d=a;d<=b;d=new Date(+d+864e5))T.push(day(d));if(T.length<=31)K=T}K=K.slice(-31);
+ const W=Math.max(640,K.length*34+70),H=240,pl=56,pb=34,pt=22,mx=Math.max(...K.map(k=>m[k]||0)),st=mx<=10000?2000:mx<=30000?5000:10000,top=Math.max(st,Math.ceil(mx/st)*st),bw=Math.min(36,(W-pl-14)/K.length*.66),gx=(W-pl-14)/K.length;
+ let g='';for(let v=0;v<=top;v+=st){const y=pt+(H-pt-pb)*(1-v/top);g+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="#E2E5E2"/><text class="ax" x="${pl-8}" y="${y+4}" text-anchor="end">${nf(v)}</text>`}
+ K.forEach((k,i)=>{const v=m[k]||0,h=(H-pt-pb)*v/top,x=pl+i*gx+(gx-bw)/2,y=H-pb-h,d=new Date(k+'T12:00');
+  g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,v?2:0)}" fill="#0E4D3C"><title>${esc(dFr(k+'T12:00'))} : ${nf(v)} F</title></rect>${v?`<text class="vl" x="${x+bw/2}" y="${y-5}" text-anchor="middle">${v>=100000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:0})+' k':nf(v)}</text>`:''}<text class="ax" x="${x+bw/2}" y="${H-pb+15}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`});
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W,900)}px" role="img" aria-label="Chiffre d'affaires par jour en francs CFA">${g}<line x1="${pl}" x2="${W-8}" y1="${H-pb}" y2="${H-pb}" stroke="#121614"/><text class="ax" x="${pl}" y="13">F CFA</text></svg>`}
+/* ---------- Réponses prêtes (Paul, 20 déc.) : le back office écrit seul les messages aux boutiques ;
+   l'équipe les relit, peut les modifier, puis les envoie depuis son WhatsApp. Rien ne part tout seul. ---------- */
+const RPJ=14;let RPL=[];
+function rpEnv(x,g){return x.envois&&x.envois[g]||(PR.ancien?prLoc(x,g):null)}
+function prLoc(x,g){try{return JSON.parse(localStorage.getItem('vigie_bo_rp')||'{}')[(x.ref||x.serie)+':'+g]||null}catch(_){return null}}
+function prRecuTxt(x){const k=C.find(c=>c.tel===x.tel),pr=k&&k.nom?k.nom:'';
+ return`Bonjour${pr?' '+pr:''},\nVIGIE a bien reçu votre paiement. Voici votre reçu :\n\nVIGIE BUSINESS · Reçu ${x.ref||'R-'+x.serie}\nBoutique : ${x.boutique||''}${x.client?' ('+x.client+')':''}\nCatalogue : ${x.serie}${x.titre?' · '+x.titre:''}\n${prFlib(x.formule)}\nMontant reçu par Wave : ${nf(x.montant)} F CFA${x.wave_txn?'\nTransaction Wave : '+x.wave_txn:''}\nReçu le : ${prHm(x.recu_le)}\nEnregistré par : ${x.par||'VIGIE'}\n\nVotre catalogue est débloqué : vous pouvez l'envoyer à vos clients. Merci pour votre confiance !`}
+function prVerifTxt(G){const x=G[0],k=C.find(c=>c.tel===x.tel),pr=k&&k.nom?k.nom:'',d=prDouble(x);
+ return`Bonjour${pr?' '+pr:''},\nNous avons reçu plusieurs paiements Wave pour la même formule (${prFlib(x.formule).split(' · ').slice(0,2).join(' · ')}) :\n${G.concat(d&&!G.includes(d)?[d]:[]).sort((a,b)=>+new Date(a.recu_le)-+new Date(b.recu_le)).map(y=>'• '+prHm(y.recu_le)+' · '+y.serie+' · '+nf(y.montant)+' F').join('\n')}\n\nAvec VIGIE, une formule payée couvre aussi vos nouveaux catalogues de la même formule pendant sa durée. Nous vérifions ces paiements et nous revenons vers vous très vite.\nL'équipe VIGIE`}
+function rpListe(){const lim=Date.now()-RPJ*864e5,R=[];
+ PR.filter(x=>x.genre==='wave'&&+new Date(x.recu_le)>=lim&&!rpEnv(x,'recu')).forEach(x=>R.push({g:'recu',refs:[x],tel:x.tel,boutique:x.boutique,quoi:'Reçu de paiement',sur:(x.ref||x.serie)+' · '+nf(x.montant)+' F',txt:prRecuTxt(x)}));
+ const V={};PR.filter(x=>prDouble(x)&&!rpEnv(x,'verif')).forEach(x=>{const k=x.tel+'|'+x.formule;(V[k]=V[k]||[]).push(x)});
+ Object.values(V).forEach(G=>R.push({g:'verif',refs:G,tel:G[0].tel,boutique:G[0].boutique,quoi:'Paiement en double à vérifier',sur:nf(G.length)+' paiement'+(G.length>1?'s':'')+' · '+G.map(y=>y.ref||y.serie).join(', '),txt:prVerifTxt(G)}));
+ return R.sort((a,b)=>(a.g==='verif'?0:1)-(b.g==='verif'?0:1))}
+function paintReponses(){const el=$('prrp');if(!el)return;RPL=rpListe();
+ if(!RPL.length){el.innerHTML='';return}
+ el.innerHTML=`<div class="xlS"><table class="xlt rpt"><thead><tr class="xlB"><th colspan="5" class="rpb">RÉPONSES PRÊTES À ENVOYER · ${nf(RPL.length)} · relisez avant d'envoyer</th></tr>
+ <tr class="xlH"><th>Pour</th><th>Message</th><th>Paiement</th><th>Début du message</th><th></th></tr></thead><tbody>${RPL.map((r,i)=>`<tr>
+ <td><b>${esc(r.boutique||'—')}</b><br><span class="mut">${esc(telA(r.tel))}</span></td><td>${r.g==='verif'?'<span class="st r">'+esc(r.quoi)+'</span>':esc(r.quoi)}</td><td>${esc(r.sur)}</td>
+ <td class="m">${esc(r.txt.split('\n').filter(Boolean).slice(1,3).join(' ').slice(0,120))}…</td><td><button type="button" class="sm rpo" data-i="${i}">Relire et envoyer</button></td></tr>`).join('')}</tbody></table></div>`;
+ el.querySelectorAll('.rpo').forEach(b=>b.onclick=()=>rpOuvrir(RPL[+b.dataset.i]))}
+async function rpNoter(r,etat){const refs=r.refs.map(y=>y.ref).filter(Boolean);
+ if(!PR.ancien&&refs.length){await rpc('admin_paiement_envoi',{p_refs:refs,p_genre:r.g,p_etat:etat});return}
+ try{const o=JSON.parse(localStorage.getItem('vigie_bo_rp')||'{}');r.refs.forEach(y=>o[(y.ref||y.serie)+':'+r.g]={etat,le:new Date().toISOString()});localStorage.setItem('vigie_bo_rp',JSON.stringify(o))}catch(_){}}
+function rpOuvrir(r){if(!r)return;const ok=/^\d{8,15}$/.test(r.tel||'');
+ dlg(r.quoi+' · '+(r.boutique||''),`<div class="rpd"><p class="note" style="margin-top:0">Message préparé par VIGIE pour <b>${esc(r.boutique||'')}</b> (${esc(telA(r.tel))}). Modifiez-le si besoin : il part de <b>votre</b> WhatsApp, rien ne part tout seul.</p>
+ <textarea id="rpt" maxlength="1500">${esc(r.txt)}</textarea>
+ <p class="warn" id="rpe"></p><div class="row2">${ok?'<a class="rbt" id="rpw" href="#" target="_blank" rel="noopener">Envoyer par WhatsApp</a>':''}<button type="button" class="l" id="rpc">Copier</button><button type="button" class="l" id="rpx">Ne pas envoyer</button></div>
+ <div class="prw" id="rpk" hidden style="margin-top:12px;align-items:center;flex-wrap:wrap"><span>Avez-vous envoyé le message dans WhatsApp ?</span><button type="button" class="sm" id="rpok">Oui, je l'ai envoyé</button><button type="button" class="l sm" id="rpno">Pas encore</button></div>
+ <p class="mut" style="margin-top:10px">Après l'envoi, le message sort de la liste pour toute l'équipe. « Ne pas envoyer » le retire aussi, sans rien envoyer.</p></div>`,()=>{
+ const maj=()=>{if($('rpw'))$('rpw').href=waL(r.tel,$('rpt').value)};maj();$('rpt').oninput=maj;
+ $('rpc').onclick=async()=>{try{await navigator.clipboard.writeText($('rpt').value);$('rpc').textContent='Copié ✓'}catch(_){$('rpc').textContent='Copie impossible'}};
+ if($('rpw'))$('rpw').onclick=()=>{setTimeout(()=>{$('rpk').hidden=false;$('rpk').scrollIntoView({block:'nearest'})},400)};
+ $('rpok').onclick=async()=>{$('rpok').disabled=true;try{await rpNoter(r,'envoye');fermer();toast('✓ Message noté comme envoyé.');paiements()}catch(e){$('rpok').disabled=false;$('rpe').textContent=cErr(e)}};$('rpno').onclick=()=>{$('rpk').hidden=true};
+ $('rpx').onclick=async()=>{try{await rpNoter(r,'ecarte');fermer();toast('Message retiré de la liste, rien n\'a été envoyé.');paiements()}catch(e){$('rpe').textContent=cErr(e)}}})}
+function prRecu(x){const t=prRecuTxt(x);rpOuvrir({g:'recu',refs:[x],tel:x.tel,boutique:x.boutique,quoi:'Reçu de paiement',sur:x.ref,txt:t})}
+function prTxnDlg(x){dlg((x.wave_txn?'Corriger':'Noter')+' l\'ID de transaction · '+x.ref,`<dl class="kv"><dt>Boutique</dt><dd>${esc(x.boutique||'—')}</dd><dt>Catalogue</dt><dd>${esc(x.serie||'')}</dd><dt>Montant</dt><dd>${fmF(x.montant)}</dd><dt>Reçu le</dt><dd>${esc(prHm(x.recu_le))}</dd></dl>
+ <p class="note">Retrouvez ce paiement dans l'historique Wave (même montant, même jour) et recopiez l'ID écrit sur le reçu. Le changement est noté dans le journal de l'équipe.</p>
+ <label class="lbl" for="ptt">ID de la transaction Wave</label><input id="ptt" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(x.wave_txn||'')}" autofocus>
+ <label class="lbl" for="ptn">Numéro Wave qui a payé <span class="mut">(facultatif)</span></label><input id="ptn" inputmode="tel" value="${esc(x.payeur?telA(x.payeur):'')}" placeholder="${esc(telA(x.tel))}">
+ <p class="warn" id="pte"></p><div class="row2"><button type="button" id="pto">Enregistrer</button><button type="button" class="l" id="ptx">Annuler</button></div>`,()=>{$('ptx').onclick=fermer;
+ $('pto').onclick=async()=>{const t=prTxn($('ptt').value);if(!/^[A-Z0-9._/-]{4,40}$/.test(t))return $('pte').textContent='ID invalide : lettres, chiffres, _ - . / seulement (4 à 40).';
+  $('pto').disabled=true;try{await rpc('admin_paiement_txn',{p_ref:x.ref,p_txn:t,p_payeur:telN($('ptn').value)||null});fermer();toast('✓ ID de transaction noté pour '+x.ref+'.');paiements()}catch(e){$('pto').disabled=false;$('pte').textContent=prErr(e)}}})}
+function prInit(){if(!$('prp'))return;$('prp').querySelectorAll('button').forEach(b=>b.onclick=()=>{PRP=b.dataset.p;if(PRP==='dates'&&!$('prdu').value){const n=new Date();$('prdu').value=day(new Date(n.getFullYear(),n.getMonth(),1));$('prau').value=day(n)}paintPaiements()});
+ ['prq','pra','prf','prdu','prau'].forEach(i=>{$(i).oninput=paintPaiements;$(i).onchange=paintPaiements});
+ $('prx').onclick=()=>{const L=prListe();if(!L.length)return alert('Aucun paiement sur cette période.');
+  csvDl('paiements_recus_vigie',[['recu',x=>x.ref],['date',x=>dFr(x.recu_le)],['heure',x=>new Date(x.recu_le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})],['boutique',x=>x.boutique],['n_client',x=>x.client],['numero_boutique',x=>x.tel],['catalogue',x=>x.serie],['titre',x=>x.titre],['formule',x=>prFlib(x.formule)],['montant_F',x=>x.montant],['mode',x=>x.genre==='formule'?'changement de formule':'Wave'],['id_transaction_wave',x=>x.wave_txn||''],['numero_payeur',x=>x.payeur||''],['declare_le',x=>x.declare_le?prHm(x.declare_le):''],['enregistre_par',x=>x.par],['role',x=>ROL[x.par_role]||x.par_role||''],['catalogue_supprime',x=>x.supprime?'oui':'non'],['a_verifier',x=>prDouble(x)?'oui':'']],L)}}
+prInit();
+/* ---------- Annonces ---------- */
+let AN=[],ANV=0;
+function anCible(c){return(C||[]).filter(k=>stDe(k)!=='inactif'&&(c==='tous'||stDe(k)==='testeur')).length}
+function anPv(){if(!$('anpv'))return;const t=$('ant').value.trim()||'Titre de l\'annonce',x=$('anx').value.trim()||'Votre message apparaîtra ici.',imp=$('ani').checked,co=x.length>90?x.slice(0,88)+'…':x;
+ $('anc').textContent='· '+$('anx').value.length+' / 600';
+ $('anpv').innerHTML=`<div class="ph${imp?' ur':''}"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg></span><span><b>${esc(t)}</b><small>${esc(co)}</small></span></div><p class="mut" style="margin:6px 2px 0;font-size:12.5px">En tête des notifications, menu ☰</p><div class="po">${imp?'<span class="pr2" style="display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#F3EEDF;color:#6B4F1D">Important</span>':''}<h4>${esc(t)}</h4><p class="mut" style="font-size:12.5px;margin:0 0 8px">Message de VIGIE · ${esc(new Date().toLocaleDateString('fr-FR'))}</p><p>${esc(x)}</p></div><p class="mut" style="margin:6px 2px 0;font-size:12.5px">${imp?'S\'ouvre toute seule une fois, puis reste dans les notifications.':'Elle s\'ouvre quand le vendeur la touche.'}</p>`;
+ $('ann1').textContent='('+nf(anCible('tous'))+')';$('ann2').textContent='('+nf(anCible('testeurs'))+')'}
+async function annonces(){const k=++ANV;try{AN=await rpc('admin_annonces')||[];if(k!==ANV)return;AN.erreur=null}catch(e){if(k!==ANV)return;AN=[];AN.erreur=nouveauServeur(e)?'Pas encore disponible : le serveur doit d\'abord être mis à jour.':(e.message||String(e))}paintAnnonces()}
+function anEtat(a){if(a.retire_le)return['Retirée','le '+prHm(a.retire_le)+(a.retire_par?' par '+a.retire_par:'')];if(+new Date(a.fin)<=Date.now())return['Terminée','le '+dFr(a.fin)];return['En cours','jusqu\'au '+dFr(a.fin)]}
+function paintAnnonces(){if(!$('anl'))return;anPv();const L=AN||[],on=L.filter(a=>anEtat(a)[0]==='En cours').length;$('ann').textContent=L.length?'· '+nf(on)+' en cours · '+nf(L.length)+' en tout':'';
+ $('anl').innerHTML=AN.erreur?`<p class="warn">${esc(AN.erreur)}</p>`:L.map(a=>{const[e,ed]=anEtat(a);return`<div class="anc${e==='En cours'?'':' off'}"><div class="anm"><span class="pr2${e==='En cours'?' g':''}" style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:${e==='En cours'?'#E5EFEA;color:#0E4D3C':'#EEE;color:#555'}">${e}</span><span>${esc(ed)}</span><span>${a.cible==='testeurs'?'Comptes Testeur seulement':'Toutes les boutiques'}</span>${a.important?'<span>Importante</span>':''}</div>
+  <h3 style="margin-top:8px">${esc(a.titre)}</h3><p>${esc(a.texte)}</p>
+  <div class="anm"><span>Envoyée le ${esc(prHm(a.cree_le))}${a.par?' par '+esc(a.par):''}</span><span><b>Reçue par ${nf(a.recues)} boutique${a.recues>1?'s':''} sur ${nf(a.visees)}</b> · ouverte par ${nf(a.lues)}</span>${e==='En cours'&&NIV>=3?`<button type="button" class="l sm anr" data-i="${a.id}">Retirer</button>`:''}</div></div>`}).join('')||'<p class="mut">Aucune annonce envoyée pour le moment.</p>';
+ $('anl').querySelectorAll('.anr').forEach(b=>b.onclick=()=>{const a=L.find(z=>String(z.id)===b.dataset.i);if(!a)return;
+  dlg('Retirer l\'annonce',`<p>« ${esc(a.titre)} » disparaîtra des notifications des vendeurs à leur prochaine ouverture avec internet. Ceux qui l'ont déjà lue ne la perdent pas tant que leur appli n'a pas internet.</p><p class="warn" id="are"></p><div class="row2"><button type="button" class="dg" id="aro">Retirer l'annonce</button><button type="button" class="l" id="arx">Annuler</button></div>`,()=>{$('arx').onclick=fermer;
+   $('aro').onclick=async()=>{$('aro').disabled=true;try{await rpc('admin_annonce_retirer',{p_id:a.id});fermer();toast('✓ Annonce retirée.');annonces()}catch(e){$('aro').disabled=false;$('are').textContent=/niveau/.test(e.message)?'Seul le chef d\'agence retire une annonce.':cErr(e)}}})})}
+function anInit(){if(!$('ano'))return;['ant','anx','ani'].forEach(i=>{$(i).oninput=anPv;$(i).onchange=anPv});document.querySelectorAll('input[name="anci"]').forEach(r=>r.onchange=anPv);
+ $('ano').onclick=()=>{const t=$('ant').value.trim(),x=$('anx').value.trim(),c=(document.querySelector('input[name="anci"]:checked')||{}).value||'tous',j=+$('anj').value,imp=$('ani').checked;$('ane').textContent='';
+  if(NIV<3)return $('ane').textContent='Seul le chef d\'agence envoie une annonce.';if(t.length<2)return $('ane').textContent='Écrivez un titre.';if(x.length<2)return $('ane').textContent='Écrivez le message.';
+  const n=anCible(c);dlg('Envoyer l\'annonce ?',`<dl class="kv"><dt>Titre</dt><dd>${esc(t)}</dd><dt>À qui</dt><dd>${c==='testeurs'?'Seulement les comptes Testeur':'Toutes les boutiques'} : ${nf(n)} boutique${n>1?'s':''} aujourd'hui</dd><dt>Visible</dt><dd>${j} jours, jusqu'au ${esc(dFr(Date.now()+j*864e5))}</dd><dt>Importante</dt><dd>${imp?'Oui, elle s\'ouvre toute seule une fois':'Non'}</dd></dl><p class="note">Chaque vendeur la verra à sa prochaine ouverture de VIGIE avec internet. Vous pourrez la retirer, mais pas la modifier.</p><p class="warn" id="ase"></p><div class="row2"><button type="button" id="aso">Envoyer à ${nf(n)} boutique${n>1?'s':''}</button><button type="button" class="l" id="asx">Retour</button></div>`,()=>{$('asx').onclick=fermer;
+   $('aso').onclick=async()=>{$('aso').disabled=true;try{await rpc('admin_annonce_creer',{p_titre:t,p_texte:x,p_cible:c,p_jours:j,p_important:imp});fermer();toast('✓ Annonce envoyée. Les vendeurs la verront à leur prochaine ouverture avec internet.');$('ant').value='';$('anx').value='';$('ani').checked=false;annonces()}
+    catch(e){$('aso').disabled=false;$('ase').textContent=/niveau/.test(e.message)?'Seul le chef d\'agence envoie une annonce.':cErr(e)}}})}}
+anInit();
+{const a0=aller;aller=function(p,ecrire){a0(p,ecrire);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces()}}
+{const l0=load;load=async function(){const r=await l0.apply(this,arguments);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces();return r}}
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
