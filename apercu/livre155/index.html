@@ -419,7 +419,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  const telAff=t=>t.startsWith('225')&&t.length===13?'+225 '+t.slice(3).replace(/(\d{2})(?=\d)/g,'$1 '):'+'+t;
  const IWA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>';
  const ILK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
- function load(){try{const o=JSON.parse(localStorage.getItem(key)||'{}');Object.entries(o).forEach(([f,n])=>{n=Math.min(99,Math.max(0,Math.floor(+n)||0));if(n&&by.has(f))cart.set(f,n)})}catch(e){}}
+ function load(){/* aperçu seulement : ?panier=001.1-002.3 remplit le panier de démo */try{const pq=new URLSearchParams(location.search).get('panier');if(pq&&cpath==='demo'){cart.clear();pq.split('-').forEach(x=>{const m=/^(\d{3,5})\.(\d{1,2})$/.exec(x);if(m&&by.has('REF-'+m[1]))cart.set('REF-'+m[1],+m[2])});return}}catch(e){}try{const o=JSON.parse(localStorage.getItem(key)||'{}');Object.entries(o).forEach(([f,n])=>{n=Math.min(99,Math.max(0,Math.floor(+n)||0));if(n&&by.has(f))cart.set(f,n)})}catch(e){}}
  function store(){try{const o={};cart.forEach((n,f)=>o[f]=n);cart.size?localStorage.setItem(key,JSON.stringify(o)):localStorage.removeItem(key)}catch(e){}}
  function count(){let n=0;cart.forEach(k=>n+=k);return n}
  function total(){let t=0;cart.forEach((k,f)=>t+=k*by.get(f).p);return t}
