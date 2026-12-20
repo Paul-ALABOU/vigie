@@ -469,7 +469,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
     let im=null,sx=0,sy=0,sw=0,sh=0;
     if(!q.x){im=await page(q.g);if(im){const kk=im.naturalWidth/W0;[sx,sy,sw,sh]=q.r.map(v=>+v*kk)}}
     else if(/^(?:[a-z0-9]{6,10}\/)?b\d{3}\.jpg$/.test(String(q.img||''))){im=await ld(pbase+q.img);if(im){sw=im.naturalWidth;sh=im.naturalHeight}}
-    if(im&&sw>0&&sh>0){const z=Math.max(cw/sw,ph/sh),dw=sw*z,dh=sh*z;x.drawImage(im,sx,sy,sw,sh,cx+(cw-dw)/2,cy+(ph-dh)/2,dw,dh)}
+    if(im&&sw>0&&sh>0){const z=Math.min(cw/sw,ph/sh),dw=sw*z,dh=sh*z;x.drawImage(im,sx,sy,sw,sh,cx+(cw-dw)/2,cy+(ph-dh)/2,dw,dh)}
     else{x.fillStyle='#9A968A';x.font='700 120px '+F;x.textAlign='center';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase(),cx+cw/2,cy+ph/2+40);x.textAlign='left'}
     x.restore();
     x.fillStyle=A;rr(x,cx+cw-118,cy+16,102,52,26);x.fill();x.fillStyle='#fff';x.font='800 30px '+F;x.textAlign='center';x.fillText('× '+k,cx+cw-67,cy+53);x.textAlign='left';
