@@ -1312,6 +1312,7 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .ntR.an .ntIc{background:#F3EEDF;color:#8C7444}
 .an-m .an-d{color:var(--muted,#6C716D);font-size:13px;margin:-4px 0 12px}
 .an-m .an-t{font-size:16px;line-height:1.55;white-space:pre-wrap;margin:0 0 16px}
+.an-m .an-al{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F7F6F2;border:1px solid #E4E1D8;border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.4}.an-m .an-al span{flex:1 1 180px}
 .an-m .an-k{display:inline-flex;align-items:center;gap:6px;background:#F3EEDF;color:#6B4F1D;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;margin-bottom:10px}
 .ntR:focus-visible{outline:3px solid var(--focus,#C2A46B);outline-offset:1px}
 .ntR.nw{border-color:#C2A46B;background:#FFFCF4}
@@ -5117,12 +5118,31 @@ async function annCharger(force){if(ANN_BUSY||!CUR||!CUR.cloud||!SYN.tok||Date.n
  catch(e){if(e&&e.status===404)ANN_AT=Date.now()+864e5}finally{ANN_BUSY=false}}
 function annAuto(){const v=annVus(),x=annListe().find(a=>a.imp&&!v.has(String(a.id)));if(!x)return;const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on'))return;annOuvrir(x.id)}
 function annOuvrir(id){const x=annListe().find(a=>String(a.id)===String(id));if(!x)return;annMarquer(x.id);notifDot();
- modal(`<div class="an-m">${x.imp?`<span class="an-k">${si('bell')} Important</span>`:''}<h2>${esc(x.titre)}</h2><p class="an-d">Message de VIGIE${x.le?' · '+esc(new Date(x.le).toLocaleDateString('fr-FR')):''}</p><p class="an-t">${esc(x.texte)}</p><div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`);
+ modal(`<div class="an-m">${x.imp?`<span class="an-k">${si('bell')} Important</span>`:''}<h2>${esc(x.titre)}</h2><p class="an-d">Message de VIGIE${x.le?' · '+esc(new Date(x.le).toLocaleDateString('fr-FR')):''}</p><p class="an-t">${esc(x.texte)}</p>${annAlerteHtml()}<div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`);
  if(CUR&&CUR.cloud&&SYN.tok&&Date.now()<SYN.exp&&typeof x.id==='number')sbReq('/rest/v1/rpc/vigie_annonce_lue',{json:{p_id:x.id}},SYN.tok).catch(()=>{})}
 {const nl=notifList;notifList=function(){const L=nl.apply(this,arguments);if(!CUR)return L;
   try{const A=annListe().map(x=>({id:'ann:'+x.id,ic:'bell',t:x.titre,s:(x.texte.length>90?x.texte.slice(0,88)+'…':x.texte),a:'ann:'+x.id,w:x.imp?2:1,an:1}));return A.concat(L)}catch(e){return L}}}
 {const ng=notifGo;notifGo=function(i){const x=NT_CUR[i];if(x&&String(x.a||'').startsWith('ann:')){closeM();setTimeout(()=>annOuvrir(x.a.slice(4)),60);return}return ng.apply(this,arguments)}}
 {const no=notifOpen;notifOpen=function(){no.apply(this,arguments);try{document.querySelectorAll('.ntL .ntR').forEach((b,i)=>{if(NT_CUR[i]&&NT_CUR[i].an)b.classList.add('an')})}catch(e){}}}
+/* 1.57 (Paul, 20 déc. 9 h 04) : point rouge sur l'icône de VIGIE tant qu'une annonce n'est pas lue.
+   - pastille de l'icône (téléphones et ordinateurs qui la permettent : iPhone avec l'appli sur l'écran d'accueil, Windows, Mac) ;
+   - sur Android, le point de l'icône vient d'une notification du téléphone : on en montre une par annonce, si le vendeur l'a accepté.
+   Le point disparaît quand l'annonce est ouverte. Sans notifications « push », l'appli doit avoir lu l'annonce sur internet (ouverte, ou en arrière-plan récemment). */
+function annNonLues(){if(!CUR)return[];const v=annVus(),lu=ntLu();return annListe().filter(a=>!v.has(String(a.id))&&!lu.has('ann:'+a.id))}
+async function annIcone(){const L=annNonLues(),n=L.length;
+ try{if('setAppBadge' in navigator){if(n)await navigator.setAppBadge(n);else await navigator.clearAppBadge()}}catch(e){}
+ try{window.ANN_BADGE=n;document.dispatchEvent(new CustomEvent('vigie-badge',{detail:n}))}catch(e){}
+ try{if(!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;const r=await navigator.serviceWorker.getRegistration();if(!r||!r.showNotification)return;
+  const deja=new Set(JSON.parse(localStorage.getItem('vigie_ann_nt')||'[]').map(String));
+  for(const a of L)if(!deja.has(String(a.id))){await r.showNotification(a.titre,{body:a.texte.length>140?a.texte.slice(0,138)+'…':a.texte,tag:'vigie-ann-'+a.id,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{ann:a.id}});deja.add(String(a.id))}
+  localStorage.setItem('vigie_ann_nt',JSON.stringify([...deja].slice(-100)));
+  const ouv=await r.getNotifications();ouv.forEach(x=>{const id=x.data&&x.data.ann;if(id!=null&&!L.some(a=>String(a.id)===String(id)))x.close()})}catch(e){}}
+function annAlerteHtml(){if(!('Notification' in window)||Notification.permission!=='default')return'';
+ return`<div class="an-al"><span>Recevoir un point rouge sur l'icône de VIGIE quand une nouvelle annonce arrive ?</span><button class="btn ghost" onclick="annAlerte(this)">Activer</button></div>`}
+async function annAlerte(b){try{const r=await Notification.requestPermission();if(b){const d=b.closest('.an-al');if(d)d.innerHTML=r==='granted'?'<span>✓ Activé : un point rouge s\'affichera sur l\'icône.</span>':'<span>Pas activé. Vous pourrez le faire plus tard dans les réglages du téléphone.</span>'}annIcone()}catch(e){}}
+{const nd=notifDot;notifDot=function(){const r=nd.apply(this,arguments);clearTimeout(notifDot._ic);notifDot._ic=setTimeout(annIcone,200);return r}}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.ann!=null)setTimeout(()=>annOuvrir(d.ann),300)});
+try{const q=new URLSearchParams(location.search).get('ann');if(q)setTimeout(()=>annOuvrir(q),2500)}catch(e){}
 setInterval(()=>annCharger(false),3e4);setTimeout(()=>annCharger(false),5e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>annCharger(false),2e3)});
 
@@ -5278,6 +5298,11 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
   {id:11,titre:'Préparez vos ventes de fin d\'année',texte:'Créez votre catalogue de Noël avant le 24 décembre. Le catalogue gratuit suffit pour commencer à recevoir des commandes.',imp:false,le:new Date(t0-864e5).toISOString(),fin:new Date(t0+6*864e5).toISOString()}],v:new Set(q.get('lu')?['12']:[])};
  annListe=()=>AM.l.slice();annVus=()=>AM.v;annMarquer=id=>AM.v.add(String(id));notifDot();
  const b=document.createElement('div');b.style.cssText='text-align:center;background:#FEF3C7;color:#7C2D12;font-size:11.5px;font-weight:700;padding:4px 10px';b.textContent="Aperçu 1.57 · annonces d'exemple, rien n'est enregistré";document.body.prepend(b);
+ NT_ST=()=>sessionStorage;
+ const hs=document.createElement('div');hs.id='hs';hs.style.cssText='display:flex;align-items:center;gap:12px;justify-content:center;background:#1B2420;color:#E8ECEA;font-size:12px;padding:8px 10px';
+ hs.innerHTML='<span style="opacity:.8">Écran d\'accueil du téléphone (simulation) :</span><span style="position:relative;display:inline-block;width:42px;height:42px"><img src="../icons/icon-192.png" alt="" style="width:42px;height:42px;border-radius:11px;display:block"><i id="hsd" style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#E5372B;color:#fff;font:800 11px/18px system-ui;text-align:center;padding:0 4px;box-shadow:0 0 0 2px #1B2420;display:none"></i></span><span id="hst" style="opacity:.8"></span>';
+ b.after(hs);const hsm=n=>{const d=document.getElementById('hsd');d.style.display=n?'block':'none';d.textContent=n;document.getElementById('hst').textContent=n?n+' annonce'+(n>1?'s':'')+' non lue'+(n>1?'s':''):'rien de nouveau'};
+ document.addEventListener('vigie-badge',e=>hsm(e.detail));setTimeout(()=>hsm(annNonLues().length),50);
  if(q.get('ouvrir')==='notif')setTimeout(()=>{mnOpen&&mnOpen();},300);
  if(q.get('ouvrir')==='liste')setTimeout(()=>notifOpen(),300);
  if(!q.get('lu')&&q.get('ouvrir')!=='liste'&&q.get('ouvrir')!=='notif')setTimeout(annAuto,600)}
