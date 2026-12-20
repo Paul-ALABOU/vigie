@@ -461,7 +461,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
    x.fillStyle='#F7F6F2';x.fillRect(0,0,Wd,Hd);x.fillStyle=A;x.fillRect(0,0,Wd,190);
    x.fillStyle='rgba(255,255,255,.82)';x.font='700 26px '+F;x.textBaseline='alphabetic';x.fillText(('COMMANDE'+(N>1?'  ·  IMAGE '+(c+1)+' / '+N:'')).toUpperCase(),48,62);
    x.fillStyle='#fff';x.font='800 46px '+F;x.fillText(wrap(x,'Commande pour '+shop,Wd-96,1)[0],48,120);
-   x.fillStyle='rgba(255,255,255,.9)';x.font='500 28px '+F;x.fillText(`${nb} article${nb>1?'s':''}${code?' · catalogue '+code:''}`,48,165);
+   x.fillStyle='rgba(255,255,255,.9)';x.font='500 28px '+F;x.fillText(`${L.length} article${L.length>1?'s':''}${nb>L.length?' · '+nb+' pièces':''}${code?' · catalogue '+code:''}`,48,165);
    const part=L.slice(c*4,c*4+4),cols=part.length===1?1:2,rows=Math.ceil(part.length/cols),gx=40,gy=30,top=220,cw=cols===1?1000:480,ch=Math.floor((Hd-top-(c===N-1?190:70)-(rows-1)*gy)/rows);
    for(let i=0;i<part.length;i++){const {q,k}=part[i],cx=40+(i%cols)*(cw+gx),cy=top+Math.floor(i/cols)*(ch+gy);
     x.save();x.shadowColor='rgba(0,0,0,.10)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#fff';rr(x,cx,cy,cw,ch,26);x.fill();x.restore();
