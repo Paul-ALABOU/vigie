@@ -332,6 +332,67 @@ ol.ist{padding-left:20px;margin:8px 0;display:grid;gap:6px}
 }
 body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
 .ch.hc{flex-wrap:wrap;align-items:center}
+
+/* liste des boutiques au style de la maquette (back office 1.51) */
+.bqc{padding:0;overflow:hidden}.bqc>.note,.bqc>.tw,.bqc>.pgr,.bqc>div[data-min],.bqc>h3{margin-left:18px;margin-right:18px}.bqc>div[data-min]{padding-bottom:18px}
+.bqtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:12px 18px 0;background:#FBFAF6;border-bottom:1px solid var(--line)}
+.bqtabs{display:flex;gap:4px}.bqtabs>*{padding:11px 18px 12px;font:700 14px var(--serif);color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}.bqtabs .on{color:var(--p);border-bottom-color:var(--p);background:#fff;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:3px solid var(--p)}.bqtabs a:hover{color:var(--p)}
+.bqtot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-bottom:10px;color:var(--mut);font-size:12.5px}.bqtot b{color:var(--onyx);font-size:13.5px}
+.bqhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 18px 12px}.bqhd h2{margin:0 6px 0 0;font-size:24px;letter-spacing:-.01em}.bqhd h2 .mut{font:500 14px var(--serif)}
+.bqhd input{flex:1;min-width:190px;max-width:340px;margin:0}
+button.bqx{background:#fff;color:var(--onyx);border:1px solid var(--line);padding:10px 14px;font-size:13.5px}button.bqx:hover{border-color:var(--gold);background:#fff}
+button.bqfb{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:10px 16px;font-size:13.5px}button.bqfb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}button.bqfb b{background:var(--gold);color:var(--onyx);border-radius:99px;padding:1px 7px;font-size:11px}button.bqfb[aria-expanded="true"]{background:var(--pd)}
+.bqfp{margin:0 18px 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#FBFAF6;display:grid;gap:12px}.bqfp .tkt{margin:4px 0 0}.bql{display:block;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.bqsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.bqsel select{width:100%;margin-top:4px}.bqraz{justify-self:start;padding:8px 12px;font-size:13px}
+.bqt th{background:#fff;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;padding:12px 10px}.bqt td{padding:10px;vertical-align:middle;border-bottom:1px solid #F0EDE5}
+.bqt th.bqop,.bqt th.bqac{text-align:center;cursor:default}.bqt th.bqph{cursor:default;width:58px}
+.bqav{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:800 14px/1 var(--serif);letter-spacing:.02em;color:#fff;background:var(--p);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}.bqav.cl{color:var(--onyx)}
+.bqn b{display:block;font-size:14.5px}.bqn small,.bqt td small{display:block;color:var(--mut);font-size:12px;margin-top:2px;font-weight:500}
+.bqt .stb{padding:4px 12px;font-size:12px;min-width:62px;text-align:center}
+.bqops{display:flex;justify-content:center;gap:4px}
+.bqops a,.bqops button{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;background:none;border:0;color:var(--p);box-shadow:none;text-decoration:none}
+.bqops a:hover,.bqops button:hover{background:#EEF4F1}.bqops svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bqops .off{color:#B9BDB9}.bqops a.off{pointer-events:none}
+td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:700}button.bqgo:hover{background:var(--pd)}
+@media(max-width:760px){
+ .bqtop{padding:10px 12px 0}.bqtabs>*{padding:10px 14px 11px}.bqtot{align-items:flex-start;flex-direction:row;gap:12px;width:100%;padding:0 0 10px;order:-1}
+ .bqhd{padding:14px 12px 10px}.bqhd h2{font-size:21px;flex:1}.bqhd input{order:5;flex-basis:100%;max-width:none}button.bqfb{margin-left:0}
+ .bqfp{margin:0 12px 12px}.bqc>.note,.bqc>.tw,.bqc>.pgr,.bqc>div[data-min],.bqc>h3{margin-left:12px;margin-right:12px}
+ .bqw{border:0;overflow:visible}.bqt thead{display:none}.bqt,.bqt tbody{display:block}
+ .bqt tr.cl{display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;row-gap:6px;align-items:center;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:#fff}
+ .bqt tr.cl td{padding:0;border:0}.bqt tr[hidden]{display:none!important}.bqt td.bqph{grid-column:1;grid-row:1/3}.bqt td.bqnt{grid-column:2;grid-row:1;min-width:0}.bqt td.bqtel{grid-column:2/4;grid-row:2;font-size:13.5px}.bqt td.bqv,.bqt td.bqvu,.bqt td.bqnb{grid-column:1/4}
+ .bqt td.bqs{grid-column:3;grid-row:1;text-align:right}.bqt td.bqv,.bqt td.bqvu,.bqt td.bqnb{display:flex;gap:6px;align-items:baseline;font-size:13.5px}.bqt td.bqv small,.bqt td.bqvu small,.bqt td.bqnb small{display:inline;margin:0}
+ .bqt td[data-l]::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:700;min-width:96px}
+ .bqt td.bqo{grid-column:1/3;border-top:1px solid #F0EDE5;padding-top:8px}.bqt td.bqa{grid-column:3;border-top:1px solid #F0EDE5;padding-top:8px;text-align:right}.bqops{justify-content:flex-start}
+ .bqt tr:not(.cl) td{display:block;padding:12px}
+}
+
+/* 1.51 fiche vendeur */
+.mdb.fv{max-width:980px}
+.fvh{margin:-4px 0 6px}
+.fvid{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fvid .bqav{width:58px;height:58px;border-radius:16px;font-size:20px}
+.fvid .fvnm{flex:1;min-width:180px}.fvid h3{margin:0;font-size:21px;line-height:1.2}
+.fvid p{margin:3px 0 0;color:var(--mut,#5f6b66);font-size:13.5px}
+.fvid .stb{padding:5px 13px;font-size:12.5px}
+.fvid .waf{white-space:nowrap}
+.fvt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.fvt>div{border:1px solid var(--line,#e6e2d8);border-radius:14px;padding:11px 12px;background:#FBFAF7}
+.fvt b{display:block;font-size:19px;color:#0E4D3C;line-height:1.15}.fvt small{color:var(--mut,#5f6b66);font-size:12px}
+.fvn{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.fvn button{flex:none;background:#F3EEDF;color:#121614;border:0;border-radius:99px;padding:7px 13px;font:600 13px/1 inherit;cursor:pointer}
+.fvn button:hover{background:#C2A46B;color:#fff}
+.fvc{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.fvc .cli{display:flex;flex-direction:column;align-items:stretch;gap:5px;border:1px solid var(--line,#e6e2d8);border-radius:14px;padding:12px;margin:0;background:#fff}
+.fvc .cli>.sp{display:none}
+.fvc .fvch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fvc .fvcd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut,#5f6b66)}
+.fvc .fvca{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.fvc .fvca a{font-weight:700;font-size:13px;color:#0E4D3C}
+.fvc .fvca button{padding:7px 12px;font-size:13px}
+.fvc>.row2,.fvc>#fofl,.fvc>p{grid-column:1/-1}
+.fvc .cli.gone{opacity:.55}
+@media(max-width:760px){.mdb.fv{max-height:96vh}.fvt{grid-template-columns:repeat(2,minmax(0,1fr))}.fvid .waf{width:100%;text-align:center}.fvc{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="anon">
@@ -446,12 +507,19 @@ body.pwa header{padding-top:calc(14px + env(safe-area-inset-top))}
   </section>
   <section class="pg" data-pg="clients">
   <div class="r3"><div class="card" id="dnSt"></div><div class="card" id="dnPl"></div><div class="card rk" id="rkNew"></div></div>
-  <div class="card sec" id="comptes">
-   <h2>Clients <span class="mut" id="cln" style="font:500 14px var(--serif)"></span></h2>
-   <p class="note" style="margin:0 0 10px">Touchez un client pour ouvrir sa fiche : statut, catalogues et paiements, code de déblocage, historique.</p>
-   <div class="tkt" id="clf"></div>
-   <div class="tools"><input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville, type"><button class="l" id="csv" data-min="2">Exporter (CSV)</button></div>
-   <div class="tw"><table><thead><tr><th>Statut</th><th data-k="boutique">Boutique</th><th data-k="nom">Prénom</th><th data-k="tel">Numéro</th><th data-k="ville">Ville</th><th data-k="activite">Type</th><th data-k="plateforme">Appareil</th><th data-k="cree_le">Créé le</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_produits">Produits</th><th data-k="nb_catalogues">Catalogues</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="card sec bqc" id="comptes">
+   <div class="bqtop"><div class="bqtabs"><span class="on" aria-current="page">Boutiques</span><a href="#equipe" data-min="2">Équipe</a></div>
+    <div class="bqtot"><span>Total des boutiques : <b id="bqT">0</b></span><span>Actives ces 7 jours : <b id="bqA">0</b></span></div></div>
+   <div class="bqhd"><h2>Boutiques <span class="mut" id="cln"></span></h2>
+    <button type="button" class="bqx" id="csv" data-min="2" title="Fichier CSV qui s'ouvre dans Excel">Exporter (Excel)</button>
+    <input id="q" placeholder="Rechercher : boutique, prénom, numéro, ville" aria-label="Rechercher une boutique">
+    <button type="button" class="bqfb" id="bqfb" aria-expanded="false" aria-controls="bqfp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Filtre<b id="bqfn" hidden></b></button></div>
+   <div class="bqfp" id="bqfp" hidden>
+    <div><span class="bql">Statut</span><div class="tkt" id="clf"></div></div>
+    <div class="bqsel"><label><span class="bql">Ville</span><select id="bqv"><option value="">Toutes</option></select></label><label><span class="bql">Type</span><select id="bqty"><option value="">Tous</option></select></label><label><span class="bql">Activité</span><select id="bqac"><option value="">Toutes</option><option value="7">Venues ces 7 jours</option><option value="abs">Absentes depuis 14 jours ou plus</option></select></label><label><span class="bql">Numéro</span><select id="bqok"><option value="">Tous</option><option value="oui">Vérifié par VIGIE</option><option value="non">Pas encore vérifié</option></select></label></div>
+    <button type="button" class="l bqraz" id="bqraz">Effacer les filtres</button></div>
+   <p class="note" style="margin:0 0 10px;padding:0 18px">Touchez une boutique pour ouvrir sa fiche : statut, catalogues et paiements, code de déblocage, historique.</p>
+   <div class="tw bqw"><table class="bqt"><thead><tr><th class="bqph">Logo</th><th data-k="boutique">Boutique</th><th data-k="tel">Numéro</th><th data-k="ville">Ville · type</th><th data-k="vu_le">Dernière activité</th><th data-k="nb_catalogues">Articles · catalogues</th><th>Statut</th><th class="bqop">Opérations</th><th class="bqac">Action</th></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="note">Les ventes, clients et chiffres des commerçants sont chiffrés avec leur code : ils n'apparaissent pas ici. « Installations » compte les appareils qui ont ouvert VIGIE au moins une fois (sans compte nécessaire).</p>
    <p class="note"><b>Statut :</b> <span class="stb actif">Actif</span> client normal. <span class="stb testeur">Testeur</span> toutes les formules de catalogue sans payer : le bouton « Formule (test) » apparaît dans son appli, protégé par un mot de passe qu'il choisit lui-même. <span class="stb inactif">Inactif</span> boutique suspendue : plus de connexion, plus d'envoi de données ni de nouveau catalogue, ses catalogues en ligne sont bloqués. Rien n'est effacé : remettre Actif rend tout. Seul le chef d'agence change un statut.</p>
    <div data-min="2"><h3>Changements de statut</h3><div class="tw"><table><thead><tr><th>Date</th><th>N° client</th><th>Boutique</th><th>Avant</th><th>Après</th><th>Motif</th><th>Par</th></tr></thead><tbody id="sthb"></tbody></table></div></div>
@@ -1005,8 +1073,41 @@ function clChips(){const n={tous:C.length,actif:0,testeur:0,inactif:0};C.forEach
 table=function(){if(!$('tb'))return;const q=$('q').value.trim().toLowerCase();let L=C.filter(x=>(CLF==='tous'||stDe(x)===CLF)&&(!q||[x.boutique,x.nom,x.tel,x.ville,ACT[x.activite]||''].join(' ').toLowerCase().includes(q)));
  L.sort((a,b)=>{const x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
  const fd=d=>d?new Date(d).toLocaleDateString('fr-FR')+' '+new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
- $('tb').innerHTML=L.map(x=>{const s=stDe(x);return`<tr class="cl" data-id="${esc(x.id)}" tabindex="0"><td><span class="stb ${s}">${STL[s]}</span></td><td><b>${esc(x.boutique)}</b></td><td>${esc(x.nom)}</td><td>${esc(telA(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td><td>${esc(x.ville)}</td><td>${esc(ACT[x.activite]||'')}</td><td>${esc(x.plateforme)}</td><td>${fd(x.cree_le)}</td><td class="${new Date(x.vu_le)>ago(7)?'ok':'mut'}">${fd(x.vu_le)}</td><td class="n">${nf(x.nb_produits||0)}</td><td class="n">${nf(x.nb_catalogues||0)}</td><td><button type="button" class="ouv" tabindex="-1">Ouvrir</button></td></tr>`}).join('')||`<tr><td colspan="12" class="mut">${C.length?'Aucun client ne correspond.':'Aucun compte pour le moment.'}</td></tr>`;
- $('tb').querySelectorAll('tr.cl').forEach(r=>{r.onclick=()=>fiche(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fiche(r.dataset.id)}}});clChips();rac()};
+ L=L.filter(bqFiltre);bqTot(L.length);const dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+ $('tb').innerHTML=L.map(x=>{const s=stDe(x),w=waL(x.tel,'Bonjour, ici VIGIE, au sujet de votre boutique '+(x.boutique||'')+'.'),nb=+x.nb_catalogues||0,nm=x.boutique||'Sans nom',ap={android:'Android',iphone:'iPhone',ordinateur:'Ordinateur','pc-fichier':'PC (fichier)'}[x.plateforme]||x.plateforme||'';
+  return`<tr class="cl" data-id="${esc(x.id)}" tabindex="0"><td class="bqph">${bqAv(nm)}</td><td class="bqn bqnt"><b>${esc(nm)}</b><small>${esc(x.nom||'')}${x.nom&&ap?' · ':''}${esc(ap)}</small></td>`+
+  `<td class="bqtel">${esc(telA(x.tel))}${VOK[x.tel]?' <span class="ok" title="Numéro vérifié par VIGIE">✓</span>':''}</td>`+
+  `<td class="bqv" data-l="Ville">${esc(x.ville||'—')}<small>${esc(ACT[x.activite]||'')}</small></td>`+
+  `<td class="bqvu ${new Date(x.vu_le)>ago(7)?'ok':''}" data-l="Activité">${x.vu_le?esc(rel(x.vu_le)):'—'}<small>créée le ${dj(x.cree_le)}</small></td>`+
+  `<td class="bqnb" data-l="Articles">${nf(x.nb_produits||0)} article${(+x.nb_produits||0)>1?'s':''}<small>${nf(nb)} catalogue${nb>1?'s':''}</small></td>`+
+  `<td class="bqs"><span class="stb ${s}">${STL[s]}</span></td>`+
+  `<td class="bqo"><div class="bqops"><button type="button" class="bqfi" title="Ouvrir la fiche" aria-label="Ouvrir la fiche de ${esc(nm)}">${BQI.fiche}</button>`+
+  (w?`<a class="bqwa" href="${esc(w)}" target="_blank" rel="noopener noreferrer" title="Écrire sur WhatsApp" aria-label="Écrire à ${esc(nm)} sur WhatsApp">${BQI.wa}</a>`:`<span class="off" aria-hidden="true">${BQI.wa}</span>`)+
+  `<button type="button" class="bqca${nb?'':' off'}" data-t="${esc(x.tel||'')}" title="Voir ses catalogues" aria-label="Voir les catalogues de ${esc(nm)}">${BQI.cat}</button></div></td>`+
+  `<td class="bqa"><button type="button" class="bqgo" tabindex="-1">Ouvrir</button></td></tr>`}).join('')||`<tr><td colspan="9" class="mut">${C.length?'Aucune boutique ne correspond.':'Aucune boutique pour le moment.'}</td></tr>`;
+ $('tb').querySelectorAll('tr.cl').forEach(r=>{r.onclick=e=>{if(e.target.closest('a.bqwa,button.bqca'))return;fiche(r.dataset.id)};r.onkeydown=e=>{if(e.target!==r)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();fiche(r.dataset.id)}}});
+ $('tb').querySelectorAll('a.bqwa').forEach(a=>a.onclick=e=>e.stopPropagation());
+ $('tb').querySelectorAll('button.bqca').forEach(b=>b.onclick=e=>{e.stopPropagation();$('lsq').value=b.dataset.t;$('lsb').value='';$('lsv').value='';aller('liste',true)});
+ clChips();rac()};
+/* liste des boutiques (1.51) : logo à initiales, filtres, totaux */
+const BQI={fiche:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ wa:'<svg viewBox="0 0 24 24"><path d="M20 11.6a8 8 0 0 1-11.8 7l-4.2 1.2 1.2-4A8 8 0 1 1 20 11.6z"/><path d="M9 9.2c.2 2.6 3 5.4 5.6 5.6l1.1-1.3-1.8-1-.8.7c-.9-.4-1.9-1.4-2.3-2.3l.7-.8-1-1.8z"/></svg>',
+ cat:'<svg viewBox="0 0 24 24"><path d="M3 5.5C5.5 4.3 8.6 4.4 12 6.3v13c-3.4-1.9-6.5-2-9-.8zM21 5.5c-2.5-1.2-5.6-1.1-9 .8v13c3.4-1.9 6.5-2 9-.8z"/></svg>'};
+const BQC=[['#0E4D3C',0],['#C2A46B',1],['#3E7F69',0],['#121614',0],['#8A6D35',0],['#6FA58F',0],['#D9CFB4',1],['#5B615D',0]];
+function bqAv(n){const m=String(n||'').replace(/^(la |le |les |chez |boutique |l')/i,'').trim()||String(n||'?'),w=m.split(/\s+/).filter(Boolean),ini=((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:(w[0]||'')[1]||'')).toUpperCase();
+ let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))>>>0;const[c,l]=BQC[h%BQC.length];return`<span class="bqav${l?' cl':''}" style="background:${c}" aria-hidden="true">${esc(ini)}</span>`}
+function bqFiltre(x){const v=$('bqv').value,t=$('bqty').value,a=$('bqac').value,o=$('bqok').value;
+ if(v&&(x.ville||'').trim().toLowerCase()!==v)return false;if(t&&x.activite!==t)return false;
+ if(a==='7'&&!(x.vu_le&&new Date(x.vu_le)>ago(7)))return false;if(a==='abs'&&x.vu_le&&new Date(x.vu_le)>ago(14))return false;
+ if(o==='oui'&&!VOK[x.tel])return false;if(o==='non'&&VOK[x.tel])return false;return true}
+function bqTot(n){$('bqT').textContent=nf(C.length);$('bqA').textContent=nf(C.filter(x=>x.vu_le&&new Date(x.vu_le)>ago(7)).length);
+ const vs={};C.forEach(x=>{const k=(x.ville||'').trim();if(k)vs[k.toLowerCase()]=vs[k.toLowerCase()]||k});const sv=$('bqv'),cv=sv.value;sv.innerHTML='<option value="">Toutes</option>'+Object.keys(vs).sort((a,b)=>a.localeCompare(b,'fr')).map(k=>`<option value="${esc(k)}">${esc(vs[k])}</option>`).join('');if(vs[cv])sv.value=cv;
+ const ts=[...new Set(C.map(x=>x.activite).filter(Boolean))],st=$('bqty'),ct=st.value;st.innerHTML='<option value="">Tous</option>'+ts.map(k=>`<option value="${esc(k)}">${esc(ACT[k]||k)}</option>`).join('');if(ts.includes(ct))st.value=ct;
+ const f=(CLF!=='tous'?1:0)+['bqv','bqty','bqac','bqok'].filter(i=>$(i).value).length;$('bqfn').textContent=f;$('bqfn').hidden=!f;
+ setTimeout(()=>{$('cln').textContent=n===C.length?'':'· '+nf(n)+' affichée'+(n>1?'s':'')},0)}
+$('bqfb').onclick=()=>{const o=$('bqfp').hidden;$('bqfp').hidden=!o;$('bqfb').setAttribute('aria-expanded',String(o))};
+['bqv','bqty','bqac','bqok'].forEach(i=>$(i).onchange=()=>table());
+$('bqraz').onclick=()=>{CLF='tous';['bqv','bqty','bqac','bqok'].forEach(i=>$(i).value='');table()};
 function fiche(id){const x=C.find(c=>c.id===id);if(!x)return;const s=stDe(x),dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
  const w=waL(x.tel,'Bonjour, ici VIGIE, au sujet de votre boutique '+(x.boutique||'')+'.');
  const k=dlg(x.boutique||'Boutique',`<dl class="kv"><dt>Prénom</dt><dd>${esc(x.nom||'—')}</dd><dt>Numéro</dt><dd>${esc(telA(x.tel))} ${VOK[x.tel]?'<span class="ok">✓ vérifié</span>':'<span class="mut">non vérifié</span>'}</dd><dt>Ville</dt><dd>${esc(x.ville||'—')}</dd><dt>Type</dt><dd>${esc(ACT[x.activite]||'—')}</dd><dt>Créé le</dt><dd>${dj(x.cree_le)}</dd><dt>Dernière activité</dt><dd>${x.vu_le?rel(x.vu_le):'—'}</dd><dt>Produits · catalogues</dt><dd>${nf(x.nb_produits||0)} · ${nf(x.nb_catalogues||0)}</dd></dl>
@@ -1442,6 +1543,36 @@ function vidFiche(id,sel){const x=C.find(c=>c.id===id);if(!x||!$('mdc')||$('fvd'
  const ap=$('fec')||$('mdc').querySelector('.fs');if(ap)$('mdc').insertBefore(box,ap);else $('mdc').appendChild(box);
  vidForm($('fvdf'),x,sel,()=>{if(ECHL)ECHL()})}
 {const f2=fiche;fiche=function(id,sel){f2(id);vidFiche(id,sel)}}
+/* 1.51 : fiche vendeur complète (en-tête, chiffres, catalogues en premier) */
+function ficheV(id){const x=C.find(c=>c.id===id),m=$('mdc'),b=$('mdl')&&$('mdl').querySelector('.mdb');if(!x||!m||!b||m.querySelector('.fvh'))return;b.classList.add('fv');
+ const s=stDe(x),nm=x.boutique||'Sans nom',w=waL(x.tel,'Bonjour, ici VIGIE, au sujet de votre boutique '+(x.boutique||'')+'.'),dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+ $('mdt').textContent='Fiche vendeur';
+ const kv=m.querySelector(':scope > dl.kv'),wa=[...m.querySelectorAll(':scope > .row2')].find(r=>r.querySelector('a.waf')),ca=$('fca')&&$('fca').closest('.fs');
+ const h=document.createElement('div');h.className='fvh';
+ h.innerHTML=`<div class="fvid">${bqAv(nm)}<div class="fvnm"><h3>${esc(nm)}</h3><p>${esc([x.nom,x.ville,ACT[x.activite]].filter(Boolean).join(' · ')||'—')}</p><p>${esc(telA(x.tel))} ${VOK[x.tel]?'<span class="ok">✓ vérifié</span>':'<span class="mut">non vérifié</span>'}</p></div><span class="stb ${s}">${STL[s]}</span>${w?`<a class="waf" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a>`:''}</div>`+
+  `<div class="fvt"><div><b>${nf(x.nb_produits||0)}</b><small>articles en stock</small></div><div><b id="fvxnc">${nf(x.nb_catalogues||0)}</b><small>catalogues</small></div><div><b id="fvxcm">—</b><small>commandes validées</small></div><div><b>${dj(x.cree_le)}</b><small>boutique ouverte le · vue ${x.vu_le?esc(rel(x.vu_le)):'—'}</small></div></div><nav class="fvn" aria-label="Aller à"></nav>`;
+ if(!Object.keys(CMN).length){const k=DLGN;rpc('admin_cat_commandes_nb').then(N=>{(N||[]).forEach(r=>{if(r&&r.serie)CMN[r.serie]=+r.commandes||0});if(k===DLGN&&FVL&&FVL[0].id===id&&$('fca'))ficheCats(FVL[0],FVL[1])}).catch(()=>{})}
+ m.insertBefore(h,m.firstChild);if(wa)wa.remove();
+ if(ca){const t=ca.querySelector('h3');if(t)t.textContent='Catalogues générés';$('fca').classList.add('fvc');h.after(ca)}
+ if(kv){[...kv.querySelectorAll('dt')].forEach(t=>{if(/catalogues/i.test(t.textContent)){const d=t.nextElementSibling;t.remove();if(d)d.remove()}});const f=document.createElement('div');f.className='fs';f.id='fvxinf';f.innerHTML='<h3>Informations</h3>';(ca||h).after(f);f.appendChild(kv)}
+ const nv=h.querySelector('.fvn');m.querySelectorAll(':scope > .fs').forEach((z,i)=>{const t=z.querySelector('h3');if(!t)return;if(!z.id)z.id='fvxs'+i;const bt=document.createElement('button');bt.type='button';bt.textContent=t.textContent.replace(/^Historique des /,'').replace(/^./,c=>c.toUpperCase());bt.onclick=()=>z.scrollIntoView({block:'start',behavior:'smooth'});nv.appendChild(bt)})}
+{const d0=dlg;dlg=function(){const b=$('mdl')&&$('mdl').querySelector('.mdb');if(b)b.classList.remove('fv');return d0.apply(this,arguments)}}
+let FVL=null;
+{const c0=ficheCats;ficheCats=function(x,L){c0(x,L);FVL=[x,L];const el=$('fca');if(!el)return;el.classList.add('fvc');
+ const V=L.filter(c=>!cSup(c));if($('fvxnc'))$('fvxnc').textContent=nf(V.length);
+ if($('fvxcm')){const n=V.reduce((a,c)=>a+(CMN[c.serie]||0),0);$('fvxcm').textContent=Object.keys(CMN).length?nf(n):'—'}
+ const R=[...el.children].filter(z=>z.classList.contains('cli'));
+ R.forEach((r,i)=>{const c=L[i];if(!c)return;const sup=cSup(c),dj=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+  const se=r.querySelector(':scope > b'),ti=se&&se.nextElementSibling,top=document.createElement('div');top.className='fvch';if(se)top.appendChild(se);
+  const st=r.querySelector(':scope > .cst');if(st)top.appendChild(st);r.insertBefore(top,r.firstChild);
+  const d=document.createElement('div');d.className='fvcd';
+  d.innerHTML=[`Créé le ${dj(c.cree_le)}`,c.pages?`${nf(c.pages)} page${c.pages>1?'s':''}`:'',c.gratuit?'Gratuit':(c.prix||c.montant_paye)?'Formule '+fmF(c.prix||c.montant_paye):''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+  (ti||top).after(d);
+  const a=document.createElement('div');a.className='fvca';
+  if(/^[a-z0-9]{12}$/.test(c.id||'')&&!sup)a.insertAdjacentHTML('beforeend',`<a href="https://paul-alabou.github.io/vigie/livre/#c=eu6xveed/${esc(c.id)}" target="_blank" rel="noopener" title="S'ouvre si le vendeur a mis ce catalogue en ligne">Feuilleter</a>`);
+  r.querySelectorAll(':scope > button').forEach(bt=>a.appendChild(bt));if(a.children.length)r.appendChild(a)})}}
+{const f3=fiche;fiche=function(id,sel){f3(id,sel);ficheV(id)}}
+
 /* 1.51 (Paul, 18 déc. 20 h 43) : formules par durée (payée une fois, modifiable et régénérable pendant sa durée)
    et actions du chef d'agence sur le compte d'une boutique : offrir un catalogue, réduction, catalogue gratuit en plus,
    changer la formule d'un catalogue, supprimer (« Gérer »). Les pages des formules restent (Paul, 20 h 50). */
