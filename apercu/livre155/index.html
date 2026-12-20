@@ -433,7 +433,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   if(!$('sh').hidden)(T.v==='recap'?recap:T.v==='rdv'?rdvForm:view)()}
  function msg(nolien){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
   const ph=nolien?'':phUrl([...cart]);
-  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?'\nCatalogue : '+d0.code:''}${ph?'\n\n📷 Photos des articles commandés :\n'+ph:''}\n\n${nolien?'\n\n📷 Les photos des articles sont dans l\'image ci-jointe.':''}\n\nMerci de me confirmer la disponibilité.`}
+  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?'\nCatalogue : '+d0.code:''}${ph?'\n\n📷 Photos des articles commandés :\n'+ph:''}${nolien?'\n\n📷 Les photos des articles sont dans l\'image ci-jointe.':''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
  function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}
@@ -462,8 +462,8 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
    x.fillStyle='rgba(255,255,255,.82)';x.font='700 26px '+F;x.textBaseline='alphabetic';x.fillText(('COMMANDE'+(N>1?'  ·  IMAGE '+(c+1)+' / '+N:'')).toUpperCase(),48,62);
    x.fillStyle='#fff';x.font='800 46px '+F;x.fillText(wrap(x,'Commande pour '+shop,Wd-96,1)[0],48,120);
    x.fillStyle='rgba(255,255,255,.9)';x.font='500 28px '+F;x.fillText(`${nb} article${nb>1?'s':''}${code?' · catalogue '+code:''}`,48,165);
-   const part=L.slice(c*4,c*4+4),cw=480,ch=c===N-1?440:500,gx=40,gy=30,top=220;
-   for(let i=0;i<part.length;i++){const {q,k}=part[i],cx=40+(i%2)*(cw+gx),cy=top+Math.floor(i/2)*(ch+gy);
+   const part=L.slice(c*4,c*4+4),cols=part.length===1?1:2,rows=Math.ceil(part.length/cols),gx=40,gy=30,top=220,cw=cols===1?1000:480,ch=Math.floor((Hd-top-(c===N-1?190:70)-(rows-1)*gy)/rows);
+   for(let i=0;i<part.length;i++){const {q,k}=part[i],cx=40+(i%cols)*(cw+gx),cy=top+Math.floor(i/cols)*(ch+gy);
     x.save();x.shadowColor='rgba(0,0,0,.10)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#fff';rr(x,cx,cy,cw,ch,26);x.fill();x.restore();
     const ph=ch-200;x.save();rr(x,cx,cy,cw,ph,26);x.clip();x.fillStyle='#EFEDE6';x.fillRect(cx,cy,cw,ph);
     let im=null,sx=0,sy=0,sw=0,sh=0;
@@ -487,7 +487,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   BON.busy=(async()=>{let f=null;try{f=await bonFaire()}catch(e){f=null}if(BON.sig!==sg)return;BON.files=f&&f.length?f:null;BON.busy=null;bonPeindre()})();return BON.busy}
  function bonPeindre(){const z=$('bon');if(!z)return;const g=$('bon_go');
   if(!BON.files){if(!BON.busy){z.innerHTML='<p class="bon-w">Les photos n\'ont pas pu être préparées sur ce téléphone : utilisez le bouton ci-dessous.</p>';if(g)g.hidden=true;const v=$('valid');if(v){v.className='go';v.innerHTML=IWA+'Valider mon panier'}const m=$('ok_m');if(m)m.textContent='WhatsApp s\'ouvre avec votre commande écrite : touchez Envoyer.'}return}
-  BON.urls=BON.files.map(f=>URL.createObjectURL(f));z.innerHTML=`<p>Voici ce que <b>${esc(shop)}</b> va recevoir dans WhatsApp${BON.files.length>1?` (${BON.files.length} images)`:''} :</p><div class="bon-i">${BON.urls.map((u,i)=>`<img src="${u}" alt="Image ${i+1} de la commande">`).join('')}</div>`;if(g){g.hidden=false;g.disabled=false}}
+  BON.urls=BON.files.map(f=>URL.createObjectURL(f));z.innerHTML=`<p>Voici ce que <b>${esc(shop)}</b> va recevoir dans WhatsApp${BON.files.length>1?` (${BON.files.length} images)`:''} :</p><div class="bon-i">${BON.urls.map((u,i)=>`<img src="${u}" alt="Image ${i+1} de la commande">`).join('')}</div>`;z.querySelectorAll('.bon-i img').forEach((im,i)=>{im.style.cursor='zoom-in';im.onclick=()=>{const b=new Image();b.src=BON.urls[i];b.alt=im.alt;VZ.open(b,'Image '+(i+1)+' de la commande',shop)}});if(g){g.hidden=false;g.disabled=false}}
  async function bonEnvoyer(){if(!BON.files)return;const g=$('bon_go');try{noteCmd();await navigator.share({files:BON.files,text:msg(true)});const m=$('ok_m');if(m)m.innerHTML=`Dans WhatsApp, choisissez la discussion de <b>${esc(shop)}</b>, puis touchez <b>Envoyer</b>.`}
   catch(e){if(e&&e.name==='AbortError')return;toast('Le partage n\'a pas marché : utilisez « Envoyer sans les photos ».')}}
  function recap(){if(rdv)return rdvForm();T.v='recap';if(!count())return view();$('sh_t').textContent='Récapitulatif de ma commande';
