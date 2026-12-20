@@ -1807,6 +1807,7 @@ anInit();
   if(f==='admin_annonce_retirer'){if(lvl()<3)throw new Error('niveau');const x=A.find(z=>z.id===a.p_id);if(!x||x.retire_le)return false;x.retire_le=iso(Date.now());x.retire_par='Paul';return true}
   return r0(f,a)};
  const q=new URLSearchParams(location.search);if(q.get('p'))setTimeout(()=>{location.hash='#'+q.get('p')},300);
+ setTimeout(()=>{if(PGC==='paiements')paiements();if(PGC==='annonces')annonces()},60);
 })();
 if(0)fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
