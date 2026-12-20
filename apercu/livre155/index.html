@@ -459,7 +459,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   try{await Promise.all([document.fonts.load('700 40px "Manrope Vigie"'),document.fonts.load('500 30px "Manrope Vigie"')])}catch(e){}
   const pg={};const page=g=>{const nm=String((d0.pages[g]||{}).img||'');if(!/^(?:[a-z0-9]{6,10}\/)?p\d{2}\.jpg$/.test(nm))return Promise.resolve(null);return pg[g]||(pg[g]=ld(pbase+nm))};
   const code=/^VC-\d{6}$/.test(d0.code||'')?d0.code:'',nb=L.reduce((s,o)=>s+o.k,0),n=L.length,Wd=1080,M=40,gap=20,HH=190,IH=232,top=HH+IH+44,FH=70;
-  const dim=c=>{const w=Math.floor((Wd-2*M-(c-1)*gap)/c),fN=Math.round(Math.min(34,Math.max(19,w*.095))),fR=Math.round(Math.min(25,Math.max(15,w*.072))),fT=Math.round(Math.min(36,Math.max(20,w*.105))),pd=Math.round(Math.max(12,w*.065)),ph=Math.round(w*(c===1?.62:.9)),th=Math.round(pd*1.6+fN*2.5+fR*1.45*2+fT*1.3),h=ph+th,rows=Math.ceil(n/c);return{c,w,fN,fR,fT,pd,ph,th,h,rows,H:top+rows*h+(rows-1)*gap+FH}};
+  const dim=c=>{const w=Math.floor((Wd-2*M-(c-1)*gap)/c),fN=Math.round(Math.min(34,Math.max(19,w*.095))),fR=Math.round(Math.min(25,Math.max(15,w*.072))),fT=Math.round(Math.min(36,Math.max(20,w*.105))),pd=Math.round(Math.max(12,w*.065)),ph=Math.round(w*(c===1?.62:.9)),th=Math.round(pd*2.9+fN*2.5+fR*2.4+fT),h=ph+th,rows=Math.ceil(n/c);return{c,w,fN,fR,fT,pd,ph,th,h,rows,H:top+rows*h+(rows-1)*gap+FH}};
   let D=dim(n===1?1:2);for(let c=D.c+1;c<=6&&D.H>2000;c++)D=dim(c);
   const cv=document.createElement('canvas'),Hd=D.H;cv.width=Wd;cv.height=Hd;const x=cv.getContext('2d');x.textBaseline='alphabetic';
   x.fillStyle='#F7F6F2';x.fillRect(0,0,Wd,Hd);x.fillStyle=A;x.fillRect(0,0,Wd,HH);
@@ -482,7 +482,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
    x.restore();
    const bf=Math.round(Math.max(18,fT*.85)),bw=Math.round(bf*3.1),bh=Math.round(bf*1.7);x.fillStyle=A;rr(x,cx+w-bw-10,cy+10,bw,bh,bh/2);x.fill();x.fillStyle='#fff';x.font=`800 ${bf}px `+F;x.textAlign='center';x.fillText('× '+k,cx+w-bw/2-10,cy+10+bh*.7);x.textAlign='left';
    let ty=cy+ph+pd+fN;x.fillStyle='#121614';x.font=`800 ${fN}px `+F;wrap(x,q.n,w-2*pd,2).forEach(l=>{x.fillText(l,cx+pd,ty);ty+=Math.round(fN*1.2)});
-   let by1=cy+h-pd-Math.round(fT*1.3)-Math.round(fR*1.45);x.fillStyle='#5E5B52';x.font=`500 ${fR}px `+F;x.fillText(wrap(x,'Réf. '+q.f,w-2*pd,1)[0],cx+pd,by1-Math.round(fR*1.4));x.fillText(wrap(x,`${k} × ${num(q.p)} F`,w-2*pd,1)[0],cx+pd,by1);
+   let by1=Math.round(cy+ph+pd*1.5+fN*2.5+fR);x.fillStyle='#5E5B52';x.font=`500 ${fR}px `+F;x.fillText(wrap(x,'Réf. '+q.f,w-2*pd,1)[0],cx+pd,by1);x.fillText(wrap(x,`${k} × ${num(q.p)} F`,w-2*pd,1)[0],cx+pd,by1+Math.round(fR*1.4));
    x.fillStyle=A;x.font=`800 ${fT}px `+F;x.fillText(wrap(x,num(q.p*k)+' F',w-2*pd,1)[0],cx+pd,cy+h-pd)}
   x.fillStyle='#7A776C';x.font='500 22px '+F;x.textAlign='center';x.fillText('Commande préparée avec le catalogue VIGIE'+(code?' '+code:''),Wd/2,Hd-26);x.textAlign='left';
   const b=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.88)}catch(e){r(null)}});if(!b)return null;
