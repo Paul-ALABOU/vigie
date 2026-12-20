@@ -18,7 +18,7 @@ button,input,select,textarea{font-family:inherit}
 <meta property="og:description" content="Feuilletez-le comme un livre : glissez le doigt vers la gauche pour tourner les pages, puis commandez sur WhatsApp.">
 <meta property="og:image" content="https://paul-alabou.github.io/vigie/livre/vignette.jpg">
 <meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/ https://efuflqmlyeyfuwxzpcpq.supabase.co; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/ https://efuflqmlyeyfuwxzpcpq.supabase.co; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
 /* Livre numérique VIGIE : le client feuillette le catalogue comme un magazine,
@@ -155,6 +155,12 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .sell svg{width:18px;height:18px;flex:none;fill:none;stroke:#0E4D3C;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .empty{padding:22px 4px;text-align:center;color:#6C716D}
 .ok-m{margin-top:10px;font-size:13px;color:#3B403C;text-align:center}
+/* 1.56 : commande envoyée avec ses photos (image partagée dans WhatsApp) */
+.bon{margin-top:12px;border:1px solid #E4E1D8;border-radius:16px;padding:10px;background:#fff}
+.bon p{font-size:13.5px;line-height:1.45;color:#3B403C;margin:0 0 8px}
+.bon-i{display:flex;gap:8px;overflow-x:auto}
+.bon-i img{height:150px;border-radius:8px;border:1px solid #E4E1D8;flex:none}
+.bon-w{font-size:13px;color:#5E5B52;text-align:center;padding:14px 4px}
 .it .add{background:#0E4D3C}
 .it .q{background:#E9F0EC}.it .q button{background:#0E4D3C}
 .tabs button.on{color:#121614}
@@ -404,7 +410,7 @@ function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm
    « + » sous un article -> le panier (en haut à gauche) se remplit ; « Passer ma commande » ->
    récapitulatif (articles + montant) -> « Valider mon panier » ouvre WhatsApp au numéro du
    vendeur écrit dans le catalogue au moment de sa création (personne ne peut le changer ensuite). */
-const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[],verif='',rdv=false,cid='',cpath='';const T={};
+const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[],verif='',rdv=false,cid='',cpath='',pbase='';const T={};
  /* 1.55 (Paul, 19 déc.) : lien vers la page « Photos de la commande » (la boutique voit la photo de chaque article).
     WhatsApp ne joint pas d'image à un message préparé : la commande est écrite dans le lien, rien n'est enregistré. */
  function phUrl(L){const a=L.filter(([f,k])=>/^REF-\d{3,5}$/.test(f)&&k>0).slice(0,60).map(([f,k])=>f.slice(4)+'.'+Math.min(99,k)).join('-');if(!a||!cpath)return'';
@@ -425,9 +431,9 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function add(f,dn,say){const q=by.get(f);if(!q)return;if(rdv&&dn>0&&cart.get(f)){if(say)toast(`${q.n} : déjà choisi`);return}const n=Math.min(rdv?1:99,Math.max(0,(cart.get(f)||0)+dn));n?cart.set(f,n):cart.delete(f);store();paint(f);
   if(dn>0){const b=$('cartb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(say)toast(rdv?`${q.n} : modèle choisi`:`${q.n} ajouté au panier`)}
   if(!$('sh').hidden)(T.v==='recap'?recap:T.v==='rdv'?rdvForm:view)()}
- function msg(){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
-  const ph=phUrl([...cart]);
-  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?'\nCatalogue : '+d0.code:''}${ph?'\n\n📷 Photos des articles commandés :\n'+ph:''}\n\nMerci de me confirmer la disponibilité.`}
+ function msg(nolien){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
+  const ph=nolien?'':phUrl([...cart]);
+  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?'\nCatalogue : '+d0.code:''}${ph?'\n\n📷 Photos des articles commandés :\n'+ph:''}\n\n${nolien?'\n\n📷 Les photos des articles sont dans l\'image ci-jointe.':''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
  function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}
@@ -435,12 +441,62 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   $('sh_b').innerHTML=n?`<p class="sh-s">${n} article${n>1?'s':''} · touchez − ou + pour changer les quantités</p>${lines(true)}<div class="tot"><span>Total</span><b>${num(total())} F</b></div>
   <button type="button" class="go" data-act="recap">Passer ma commande</button><button type="button" class="lk" data-act="close">Continuer mes achats</button>`
   :`<div class="empty">Votre panier est vide.<br>Touchez <b>+</b> sous un article pour l'ajouter.</div><button type="button" class="go" data-act="close">Voir le catalogue</button>`;open()}
+
+ /* ===== 1.56 (Paul, 20 déc.) : la boutique reçoit la commande AVEC les photos, sans lien à toucher =====
+    Un message préparé par lien wa.me ne peut contenir que du texte. On fabrique donc, sur le téléphone du client,
+    une ou plusieurs images de la commande (4 articles par image : photo, nom, réf., quantité, prix ; total sur la dernière),
+    puis le partage du téléphone les envoie dans WhatsApp avec le texte de la commande en légende.
+    Le client choisit la discussion de la boutique. Repli : l'ancien bouton (texte + lien des photos). */
+ const BON={files:null,urls:[],sig:'',busy:null};let SHR=false;try{SHR=bonOk()||/(^|&)bon=1(&|$)/.test(location.search.slice(1))}catch(e){}
+ const ld=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u+(/^https:/.test(u)?(u.includes('?')?'&':'?')+'cors=1':'')});
+ function bonOk(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(8)],'t.jpg',{type:'image/jpeg'})]}))}catch(e){return false}}
+ function wrap(x,t,w,max){const W=String(t).split(/\s+/),L=[];let l='';for(const m of W){const k=l?l+' '+m:m;if(x.measureText(k).width<=w)l=k;else{if(l)L.push(l);l=m}if(L.length>=max)break}if(l&&L.length<max)L.push(l);if(L.length===max&&W.join(' ')!==L.join(' ')){let z=L[max-1];while(z&&x.measureText(z+'…').width>w)z=z.slice(0,-1);L[max-1]=z+'…'}return L}
+ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+ async function bonFaire(){const L=[...cart].map(([f,k])=>({q:by.get(f),k})).filter(o=>o.q).slice(0,40);if(!L.length)return[];
+  const A=(d0.col&&/^#[0-9A-Fa-f]{6}$/.test(d0.col.a||''))?d0.col.a:'#0E4D3C',W0=+d0.w||1080,F='"Manrope Vigie",Manrope,Arial,sans-serif';
+  try{await Promise.all([document.fonts.load('700 40px "Manrope Vigie"'),document.fonts.load('500 30px "Manrope Vigie"')])}catch(e){}
+  const pg={};const page=g=>{const nm=String((d0.pages[g]||{}).img||'');if(!/^(?:[a-z0-9]{6,10}\/)?p\d{2}\.jpg$/.test(nm))return Promise.resolve(null);return pg[g]||(pg[g]=ld(pbase+nm))};
+  const N=Math.ceil(L.length/4),out=[],code=/^VC-\d{6}$/.test(d0.code||'')?d0.code:'',nb=L.reduce((s,o)=>s+o.k,0);
+  for(let c=0;c<N;c++){const cv=document.createElement('canvas'),Wd=1080,Hd=1350;cv.width=Wd;cv.height=Hd;const x=cv.getContext('2d');
+   x.fillStyle='#F7F6F2';x.fillRect(0,0,Wd,Hd);x.fillStyle=A;x.fillRect(0,0,Wd,190);
+   x.fillStyle='rgba(255,255,255,.82)';x.font='700 26px '+F;x.textBaseline='alphabetic';x.fillText(('COMMANDE'+(N>1?'  ·  IMAGE '+(c+1)+' / '+N:'')).toUpperCase(),48,62);
+   x.fillStyle='#fff';x.font='800 46px '+F;x.fillText(wrap(x,'Commande pour '+shop,Wd-96,1)[0],48,120);
+   x.fillStyle='rgba(255,255,255,.9)';x.font='500 28px '+F;x.fillText(`${nb} article${nb>1?'s':''}${code?' · catalogue '+code:''}`,48,165);
+   const part=L.slice(c*4,c*4+4),cw=480,ch=c===N-1?440:500,gx=40,gy=30,top=220;
+   for(let i=0;i<part.length;i++){const {q,k}=part[i],cx=40+(i%2)*(cw+gx),cy=top+Math.floor(i/2)*(ch+gy);
+    x.save();x.shadowColor='rgba(0,0,0,.10)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#fff';rr(x,cx,cy,cw,ch,26);x.fill();x.restore();
+    const ph=ch-200;x.save();rr(x,cx,cy,cw,ph,26);x.clip();x.fillStyle='#EFEDE6';x.fillRect(cx,cy,cw,ph);
+    let im=null,sx=0,sy=0,sw=0,sh=0;
+    if(!q.x){im=await page(q.g);if(im){const kk=im.naturalWidth/W0;[sx,sy,sw,sh]=q.r.map(v=>+v*kk)}}
+    else if(/^(?:[a-z0-9]{6,10}\/)?b\d{3}\.jpg$/.test(String(q.img||''))){im=await ld(pbase+q.img);if(im){sw=im.naturalWidth;sh=im.naturalHeight}}
+    if(im&&sw>0&&sh>0){const z=Math.max(cw/sw,ph/sh),dw=sw*z,dh=sh*z;x.drawImage(im,sx,sy,sw,sh,cx+(cw-dw)/2,cy+(ph-dh)/2,dw,dh)}
+    else{x.fillStyle='#9A968A';x.font='700 120px '+F;x.textAlign='center';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase(),cx+cw/2,cy+ph/2+40);x.textAlign='left'}
+    x.restore();
+    x.fillStyle=A;rr(x,cx+cw-118,cy+16,102,52,26);x.fill();x.fillStyle='#fff';x.font='800 30px '+F;x.textAlign='center';x.fillText('× '+k,cx+cw-67,cy+53);x.textAlign='left';
+    let ty=cy+ph+46;x.fillStyle='#121614';x.font='800 32px '+F;wrap(x,q.n,cw-44,2).forEach(l=>{x.fillText(l,cx+22,ty);ty+=38});
+    x.fillStyle='#5E5B52';x.font='500 25px '+F;x.fillText(`Réf. ${q.f}  ·  ${k} × ${num(q.p)} F`,cx+22,cy+ch-62);
+    x.fillStyle=A;x.font='800 34px '+F;x.fillText(num(q.p*k)+' F',cx+22,cy+ch-20)}
+   if(c===N-1){const by0=Hd-150;x.fillStyle='#fff';x.strokeStyle=A;x.lineWidth=4;rr(x,40,by0,Wd-80,92,26);x.fill();x.stroke();
+    x.fillStyle='#121614';x.font='800 38px '+F;x.fillText('Total',76,by0+60);x.textAlign='right';x.fillText(num(total())+' F',Wd-76,by0+60);x.textAlign='left'}
+   x.fillStyle='#7A776C';x.font='500 22px '+F;x.textAlign='center';x.fillText('Commande préparée avec le catalogue VIGIE'+(code?' '+code:''),Wd/2,Hd-22);x.textAlign='left';
+   const b=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.86)}catch(e){r(null)}});if(!b)return null;
+   out.push(new File([b],`commande-${(code||'vigie').toLowerCase()}${N>1?'-'+(c+1):''}.jpg`,{type:'image/jpeg'}))}
+  return out}
+ function bonSig(){return[...cart].map(([f,k])=>f+'x'+k).join(',')}
+ async function bonPret(){const sg=bonSig();if(BON.sig===sg&&(BON.files||BON.busy))return BON.busy;BON.sig=sg;BON.files=null;BON.urls.forEach(u=>URL.revokeObjectURL(u));BON.urls=[];
+  BON.busy=(async()=>{let f=null;try{f=await bonFaire()}catch(e){f=null}if(BON.sig!==sg)return;BON.files=f&&f.length?f:null;BON.busy=null;bonPeindre()})();return BON.busy}
+ function bonPeindre(){const z=$('bon');if(!z)return;const g=$('bon_go');
+  if(!BON.files){if(!BON.busy){z.innerHTML='<p class="bon-w">Les photos n\'ont pas pu être préparées sur ce téléphone : utilisez le bouton ci-dessous.</p>';if(g)g.hidden=true;const v=$('valid');if(v){v.className='go';v.innerHTML=IWA+'Valider mon panier'}const m=$('ok_m');if(m)m.textContent='WhatsApp s\'ouvre avec votre commande écrite : touchez Envoyer.'}return}
+  BON.urls=BON.files.map(f=>URL.createObjectURL(f));z.innerHTML=`<p>Voici ce que <b>${esc(shop)}</b> va recevoir dans WhatsApp${BON.files.length>1?` (${BON.files.length} images)`:''} :</p><div class="bon-i">${BON.urls.map((u,i)=>`<img src="${u}" alt="Image ${i+1} de la commande">`).join('')}</div>`;if(g){g.hidden=false;g.disabled=false}}
+ async function bonEnvoyer(){if(!BON.files)return;const g=$('bon_go');try{noteCmd();await navigator.share({files:BON.files,text:msg(true)});const m=$('ok_m');if(m)m.innerHTML=`Dans WhatsApp, choisissez la discussion de <b>${esc(shop)}</b>, puis touchez <b>Envoyer</b>.`}
+  catch(e){if(e&&e.name==='AbortError')return;toast('Le partage n\'a pas marché : utilisez « Envoyer sans les photos ».')}}
  function recap(){if(rdv)return rdvForm();T.v='recap';if(!count())return view();$('sh_t').textContent='Récapitulatif de ma commande';
   const u=tel?`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`:'';
   $('sh_b').innerHTML=`<p class="sh-s">${AGC?`Commande pour <b>${esc(AGC.n)}</b>${AGC.t?' · '+esc(AGC.t):''} · réf. ${esc(AGC.r)}<br>`:''}Vérifiez votre commande avant de l'envoyer.</p>${lines(false)}<div class="tot"><span>Montant de la commande</span><b>${num(total())} F</b></div>
   ${tel?`<div class="sell${verif==='oui'?' ok':verif==='non'?' no':''}">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}${verif==='oui'?'<b class="vok">✓ Numéro vérifié par VIGIE</b>':verif==='non'?'<br><b>Numéro non vérifié par VIGIE.</b> Ne payez rien d\'avance.':''}</span></div>`:''}
-  ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
-  <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open()}
+  ${u&&SHR?`<div class="bon" id="bon"><p class="bon-w">Préparation des photos de votre commande…</p></div><button type="button" class="go" id="bon_go" disabled>${IWA}Valider et envoyer avec les photos</button><p class="ok-m" id="ok_m">WhatsApp s'ouvre : choisissez la discussion de <b>${esc(shop)}</b> (${esc(telAff(tel))}), puis touchez Envoyer.</p><a class="lk" id="valid" href="${esc(u)}" target="_blank" rel="noopener">Je ne trouve pas sa discussion : envoyer sans les photos</a>`:u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
+  <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open();
+  if(u&&SHR){const g=$('bon_go');if(g)g.onclick=bonEnvoyer;BON.sig='';bonPret()}}
 
  /* ===== 1.31 : rendez-vous (salons de coiffure et de couture) =====
     Le serveur dit si le catalogue prend des rendez-vous, donne les créneaux libres et enregistre la demande :
@@ -498,7 +554,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   const sig=(cid||'demo')+'|'+a.map(x=>x.f+'x'+x.q).join(',');
   try{if(sessionStorage.getItem('vigie_cmd_dernier')===sig)return;sessionStorage.setItem('vigie_cmd_dernier',sig)}catch(e){}
   try{rpcCmd({p_id:cid,p_articles:a,p_ref:AGC?AGC.r:null},d0)}catch(e){}}
- function init(d,src,wa,sh,vr,btq,rv){d0=d;shop=sh;verif=vr||'';rdv=!!rv;cid=String(src.id||'');cpath=/^eu6xveed\/[a-z0-9]{12}$/.test(src.c||'')?src.c:src.json==='../../livre/demo/catalogue.json'?'demo':'';const P=d.pages.length;
+ function init(d,src,wa,sh,vr,btq,rv){d0=d;shop=sh;verif=vr||'';rdv=!!rv;cid=String(src.id||'');pbase=String(src.base||'');cpath=/^eu6xveed\/[a-z0-9]{12}$/.test(src.c||'')?src.c:src.json==='../../livre/demo/catalogue.json'?'demo':'';const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
   items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
   /* 1.30 : produits de la boutique hors catalogue (formule 5 000 F, décidé par le serveur) */
