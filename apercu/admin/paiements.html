@@ -78,7 +78,7 @@ select.vse{width:100%}
 @media(max-width:860px){.ang{grid-template-columns:1fr}
  .prt thead{display:none}.prt,.prt tbody,.prt tr,.prt td{display:block;width:100%;box-sizing:border-box}
  .prt tr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff}
- .prt td{border:0;padding:5px 0;display:flex;gap:10px;justify-content:space-between;text-align:right}
+ .prt td{border:0;padding:5px 0;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;text-align:right}.prt td .pv{min-width:0;flex:1}
  .prt td::before{content:attr(data-l);font-weight:700;color:var(--mut);text-align:left;flex:none;max-width:42%}
  .prt td.n{text-align:right}.prt td:last-child{justify-content:flex-end}.prt td:last-child::before{content:none}}
 </style>
@@ -1556,13 +1556,13 @@ function paintPaiements(){if(!$('prl'))return;const L=prListe(),tot=L.reduce((s,
  $('prw').innerHTML=W.map(t=>`<div class="prw"><span>⚠</span><span>${t}</span></div>`).join('');
  const bt=x=>{const k=C.find(c=>c.tel===x.tel);return k?k.id:''};
  $('prl').innerHTML=L.map((x,i)=>{const d=prDouble(x),id=bt(x);return`<tr>
-  <td data-l="Reçu"><b>${esc(x.ref||'—')}</b><br><span class="mut">${x.genre==='formule'?'Changement de formule':'Wave'}</span></td>
-  <td data-l="Date et heure"><b>${esc(prHm(x.recu_le))}</b>${x.declare_le?`<br><span class="mut">déclaré par la boutique ${esc(prDel(x.declare_le,x.recu_le))} avant</span>`:''}</td>
-  <td data-l="Boutique"><b>${esc(x.boutique||'—')}</b><br><span class="mut">${esc([x.client,telA(x.tel)].filter(Boolean).join(' · '))}</span></td>
-  <td data-l="Catalogue"><b>${esc(x.serie||'—')}</b>${x.titre?' <span class="mut">'+esc(x.titre)+'</span>':''}<br><span class="mut">${esc(prFlib(x.formule))}</span>${x.supprime?'<br><span class="pr2">catalogue supprimé</span>':''}${d?`<br><span class="pr2 r">À vérifier : même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})</span>`:''}</td>
-  <td data-l="Montant" class="n"><b>${fmF(x.montant)}</b>${x.remise_pct?`<br><span class="mut">après ${esc(String(x.remise_pct))} % de réduction</span>`:x.remise_montant?`<br><span class="mut">${esc(fmF(x.remise_montant))} offerts déduits</span>`:''}</td>
-  <td data-l="ID de transaction">${x.wave_txn?`<span class="tx">${esc(x.wave_txn)}</span>`:'<span class="warn">non noté</span>'}${x.payeur?`<br><span class="mut">payé depuis le ${esc(telA(x.payeur))}</span>`:''}${x.txn_maj_par?`<br><span class="mut">ajouté par ${esc(x.txn_maj_par)}</span>`:''}${NIV>=3&&x.ref&&!PR.ancien?`<br><button type="button" class="l sm prtx" data-i="${i}">${x.wave_txn?'Corriger':'Noter l\'ID'}</button>`:''}</td>
-  <td data-l="Enregistré par"><b>${esc(x.par||'—')}</b>${x.par_role?`<br><span class="mut">${esc(ROL[x.par_role]||x.par_role)}</span>`:''}</td>
+  <td data-l="Reçu"><div class="pv"><b>${esc(x.ref||'—')}</b><br><span class="mut">${x.genre==='formule'?'Changement de formule':'Wave'}</span></div></td>
+  <td data-l="Date et heure"><div class="pv"><b>${esc(prHm(x.recu_le))}</b>${x.declare_le?`<br><span class="mut">déclaré par la boutique ${esc(prDel(x.declare_le,x.recu_le))} avant</span>`:''}</div></td>
+  <td data-l="Boutique"><div class="pv"><b>${esc(x.boutique||'—')}</b><br><span class="mut">${esc([x.client,telA(x.tel)].filter(Boolean).join(' · '))}</span></div></td>
+  <td data-l="Catalogue"><div class="pv"><b>${esc(x.serie||'—')}</b>${x.titre?' <span class="mut">'+esc(x.titre)+'</span>':''}<br><span class="mut">${esc(prFlib(x.formule))}</span>${x.supprime?'<br><span class="pr2">catalogue supprimé</span>':''}${d?`<br><span class="pr2 r">À vérifier : même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})</span>`:''}</div></td>
+  <td data-l="Montant" class="n"><div class="pv"><b>${fmF(x.montant)}</b>${x.remise_pct?`<br><span class="mut">après ${esc(String(x.remise_pct))} % de réduction</span>`:x.remise_montant?`<br><span class="mut">${esc(fmF(x.remise_montant))} offerts déduits</span>`:''}</div></td>
+  <td data-l="ID de transaction"><div class="pv">${x.wave_txn?`<span class="tx">${esc(x.wave_txn)}</span>`:'<span class="warn">non noté</span>'}${x.payeur?`<br><span class="mut">payé depuis le ${esc(telA(x.payeur))}</span>`:''}${x.txn_maj_par?`<br><span class="mut">ajouté par ${esc(x.txn_maj_par)}</span>`:''}${NIV>=3&&x.ref&&!PR.ancien?`<br><button type="button" class="l sm prtx" data-i="${i}">${x.wave_txn?'Corriger':'Noter l\'ID'}</button>`:''}</div></td>
+  <td data-l="Enregistré par"><div class="pv"><b>${esc(x.par||'—')}</b>${x.par_role?`<br><span class="mut">${esc(ROL[x.par_role]||x.par_role)}</span>`:''}</div></td>
   <td><button type="button" class="l sm prre" data-i="${i}">Reçu</button>${id?` <button type="button" class="l sm prfi" data-c="${esc(id)}">Fiche</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Aucun paiement sur cette période.</td></tr>';
  $('prz').textContent=L.length?'Le plus ancien affiché : '+prHm(L[L.length-1].recu_le)+'.':'';
  const grp=(f,lib)=>{const m={};L.forEach(x=>{const k=f(x);m[k]=m[k]||{n:0,s:0};m[k].n++;m[k].s+=+x.montant||0});return Object.keys(m).sort((a,b)=>m[b].s-m[a].s).map(k=>`<tr><td><b>${esc(lib(k))}</b></td><td class="n">${nf(m[k].n)}</td><td class="n"><b>${fmF(m[k].s)}</b></td></tr>`).join('')||'<tr><td colspan="3" class="mut">Aucun paiement sur cette période.</td></tr>'};
@@ -1791,7 +1791,7 @@ anInit();
  add('VC-000042','Boutique Awa','2250707070707','VG-00001','Nouveautés décembre',2000,5,2,T(10,12,0),6,'T_1XW7PE6DK','Paul','chef');
  add('VC-000049','Elegance Mode','2250102030405','VG-00003','Décembre',2000,1,2,T(2,10,33),1,'T_4NM2QS9VF','Paul','chef',{remise_montant:1000});
  add('VC-000050','Elegance Mode','2250102030405','VG-00003','Décembre bis',2000,5,2,T(1,16,8),1,null,'Paul','chef');
- add('VC-000034','Le Bon Pain','2250566000111','VG-00009','Menu de la semaine',2000,4,2,T(0,9,12),4,'T_7HR3CU1ZL','Paul','chef');
+ add('VC-000034','Le Bon Pain','2250566000111','VG-00009','Menu de la semaine',2000,4,2,T(0,7,12),4,'T_7HR3CU1ZL','Paul','chef');
  const A=[{id:2,titre:'Préparez vos ventes de fin d\'année',texte:'Créez votre catalogue de Noël avant le 24 décembre. Le catalogue gratuit suffit pour commencer à recevoir des commandes.',cible:'tous',important:false,debut:iso(now-Dd),fin:iso(now+6*Dd),cree_le:iso(now-Dd),par:'Paul',retire_le:null,retire_par:null,visees:12,recues:7,lues:3},
   {id:1,titre:'Essai : nouvelle page des commandes',texte:'Message d\'essai envoyé aux comptes Testeur.',cible:'testeurs',important:true,debut:iso(now-4*Dd),fin:iso(now-Dd),cree_le:iso(now-4*Dd),par:'Paul',retire_le:null,retire_par:null,visees:2,recues:2,lues:2}];
  const r0=window.rpc,lvl=()=>NIV,me=()=>{try{return $('who').textContent.includes('koffi')?'Koffi':'Paul'}catch(e){return'Paul'}};
