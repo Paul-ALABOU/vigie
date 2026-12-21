@@ -3512,7 +3512,7 @@ async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p
  shadowCard(x,X,Y,W,H,RCAT);pdfPhoto(x,img,p,PX,PY,PW,PH,Math.max(14,RCAT-m/2),softTile(img,i));pdfPhoto2(x,await photoImg2(p),PX,PY,PW,PH);pdfBadges(x,p,PX+16,PY+16,25);if(u)links.push({r:[PX,PY,PW,PH],uri:u,ph:1});pdfItem(p,[PX,PY,PW,PH]);
  const tx=X+pw+pad,tw=W-pw-pad*2;let y=Y+pad+44;
  const nl=bk(x,p.nom,tx,y,42,700,PK.ink,tw,'left',3,48,0);y+=nl*48+18;
- descDet(x,p,tx,y,Y+H-pad-84-24-56-14,30,40,tw,3);
+ descDet(x,p,tx,y,Y+H-pad-84-24-56-14,34,46,tw,3);
  priceRow(x,p,tx,Y+H-pad-84-24,56,tw);addBtn(x,tx,Y+H-pad-84,tw,84,u,links,p)}
 /* bandeau haut et pied de page, très épurés */
 function pageTop(x,logo,kicker,title,sub,n,N){const B=brandTh(),e=D.entreprise;let lx=56;
