@@ -5310,6 +5310,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  try{indexedDB.deleteDatabase=()=>({});const op=indexedDB.open.bind(indexedDB);indexedDB.open=(n,v)=>{if(String(n).startsWith('vigie'))throw new Error('aperçu');return op(n,v)}}catch(e){}
  const f0=window.fetch.bind(window);window.fetch=(u,o)=>/supabase|cloudinary/.test(String(u&&u.url||u))?Promise.reject(new Error('aperçu : pas de serveur')):f0(u,o);
  const q=new URLSearchParams(location.search);
+ catDevis=async()=>({id:'',serie:'VC-APERCU',etat:null});/* aperçu : pas de serveur */
  CUR={id:'apercu',name:'PAUL',biz:'Boutique de PAUL',color:'#0F766E'};D=demo();D.entreprise.nom='Boutique de PAUL';if(/essai=details/.test(location.search)){const z=[['38 à 44','Rouge, noir','2 jours'],['M, L, XL','Wax bleu','Livré le jour même'],['','Blanc','3 à 5 jours'],['Taille unique','','']];D.produits.slice(0,4).forEach((p,i)=>{const[a,b,c]=z[i];if(a)p.taille=a;if(b)p.coul=b;if(c)p.delai=c})}initPrefs();
  /* ancienne vendeuse en mode simple : D.prefs.simple=true ; ?ouv=accueil simule une page d'ouverture « Accueil » */
  if(q.get('ouv'))D.prefs.accueil=q.get('ouv');
