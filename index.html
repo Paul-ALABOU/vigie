@@ -1598,6 +1598,13 @@ body.fbon .ov{padding-top:calc(74px + env(safe-area-inset-top))}
 .lot-f{display:flex;flex-direction:column;gap:8px;min-width:0}
 .lot-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lot-f input{width:100%;box-sizing:border-box;min-width:0}
+/* 1.57.1 (Paul, 21 déc.) : taille, couleur et délai de livraison de l'article */
+.pdet{border:1px solid var(--line);border-radius:12px;padding:8px 12px 2px;margin:4px 0 12px;background:var(--bg2,transparent)}
+.pdet-h{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin:2px 0 6px}.pdet-h small{font-weight:500;color:var(--muted)}
+.pdet-g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.pdet-g .f:first-child{grid-column:1/-1}
+.pdet-n{margin:-4px 0 8px;font-size:12px}
+.lot-dt summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--primary);padding:2px 0}
+.lot-3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.lot-3 input:last-child{grid-column:1/-1}
 .lot-f input.bad{border-color:#B42318!important;box-shadow:0 0 0 2px rgba(180,35,24,.2)}
 .lot-x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:var(--muted);background:#F1EFE9}
 .cp-h{margin:2px 0 10px;font-size:15px;line-height:1.4}
@@ -1723,7 +1730,7 @@ function cleanRows(arr,fn){const out=[],seen=new Set();(Array.isArray(arr)?arr:[
 function sanitizeData(d){if(!d||typeof d!=='object'||!Array.isArray(d.produits)||!Array.isArray(d.ventes))throw new Error('format');
  const e=d.entreprise&&typeof d.entreprise==='object'?d.entreprise:{};
  const o={entreprise:{nom:S_(e.nom,80)||'Mon entreprise',activite:S_(e.activite,80),secteur:SEC_(e.secteur),ville:S_(e.ville,80),tel:S_(e.tel,40),wa:S_(e.wa,40),pay:S_(e.pay,120),slogan:S_(e.slogan,80),logo:PHOTO_(e.logo),logof:PHOTO_(e.logo)&&e.logof==='r'?'r':undefined,logor:PHOTO_(e.logo)?undefined:PHR_(e.logor),logox:!PHOTO_(e.logo)&&!PHR_(e.logor)&&e.logox===1?1:undefined,wm:WM_(e.wm),catCol:CATCOL_(e.catCol)}};
- o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),photo:PHOTO_(p.photo),phr:PHOTO_(p.photo)?undefined:PHR_(p.phr),phx:!PHOTO_(p.photo)&&!PHR_(p.phr)&&p.phx===1?1:undefined,photo2:PHOTO_(p.photo2),ph2r:PHOTO_(p.photo2)?undefined:PHR_(p.ph2r),ph2x:!PHOTO_(p.photo2)&&!PHR_(p.ph2r)&&p.ph2x===1?1:undefined,promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
+ o.produits=cleanRows(d.produits,p=>({id:ID_(p.id),nom:S_(p.nom,100)||'Produit',cat:S_(p.cat,60)||'Divers',unite:S_(p.unite,30)||'pièce',achat:N_(p.achat),vente:N_(p.vente),init:N_(p.init),seuil:N_(p.seuil),actif:p.actif!==false,ref:REF_(p.ref),desc:S_(p.desc,160),taille:S_(p.taille,40)||undefined,coul:S_(p.coul,40)||undefined,delai:S_(p.delai,40)||undefined,photo:PHOTO_(p.photo),phr:PHOTO_(p.photo)?undefined:PHR_(p.phr),phx:!PHOTO_(p.photo)&&!PHR_(p.phr)&&p.phx===1?1:undefined,photo2:PHOTO_(p.photo2),ph2r:PHOTO_(p.photo2)?undefined:PHR_(p.ph2r),ph2x:!PHOTO_(p.photo2)&&!PHR_(p.ph2r)&&p.ph2x===1?1:undefined,promo:(x=>x>0?x:null)(NN_(p.promo)),cata:p.cata!==false}));
  o.clients=cleanRows(d.clients,c=>({id:ID_(c.id),nom:S_(c.nom,100)||'Client',tel:S_(c.tel,40),quartier:S_(c.quartier,80),rappel:DT_(c.rappel)||undefined}));
  o.credits=cleanRows(d.credits,x=>({id:ID_(x.id),date:DT_(x.date)||today(),client:ID_(x.client),montant:N_(x.montant),quoi:S_(x.quoi,120),promis:DT_(x.promis)})).filter(x=>x.client&&x.montant>0);
  o.ventes=cleanRows(d.ventes,v=>({id:ID_(v.id),date:DT_(v.date)||today(),produit:ID_(v.produit),qte:N_(v.qte,1),prix:NN_(v.prix),client:ID_(v.client),mode:S_(v.mode,40)||'Espèces',avance:NN_(v.avance),cmd:ID_(v.cmd)}));
@@ -2503,9 +2510,12 @@ function fProd(id){
  <div class="f ez-ph"><div class="ph-row"><div class="ph-box" id="p_phb"></div><div class="ph-btns"><label class="btn ez-cam" for="p_phf" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('p_phf').click()">${ico('cam')}${p.photo?'Changer la photo':'Prendre la photo'}</label><input type="file" id="p_phf" accept="image/*" style="display:none" onchange="phPick(this)"><button type="button" class="btn l s" id="p_phe" onclick="phEd()">✂ Retoucher la photo</button><button type="button" class="btn d s" id="p_phd" onclick="phDel()">Retirer la photo</button></div></div><div class="ph2" id="p_ph2"><div class="ph2-box" id="p_ph2b"></div><div class="ph2-t"><b>2<sup>e</sup> photo <small>(facultatif)</small></b><div class="ph2-btns"><label class="btn l s" for="p_ph2f" id="p_ph2a" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('p_ph2f').click()">${ico('cam')}Ajouter</label><input type="file" id="p_ph2f" accept="image/*" style="display:none" onchange="ph2Pick(this)"><button type="button" class="btn l s" id="p_ph2e" onclick="ph2Ed()">✂ Retoucher</button><button type="button" class="btn d s" id="p_ph2d" onclick="ph2Del()">Retirer</button></div></div></div><p class="hint ph-tip">Conseil : fond clair, lumière du jour, produit en entier.</p></div>
  <div class="f"><label for="p_nom">${ico('pen')}Nom de l'article</label><input id="p_nom" value="${esc(p.nom)}" placeholder="Ex. Riz parfumé 5 kg"></div>
  <div class="row2"><div class="f"><label for="p_ven">${ico('coin')}Prix de vente (F)</label><input type="number" min="0" inputmode="numeric" id="p_ven" value="${p.vente}" placeholder="Ex. 4200"></div><div class="f"><label for="p_ini">${ico('box')}${id?'Stock de départ':'Quantité'}</label><input type="number" min="0" inputmode="numeric" id="p_ini" value="${p.init}"></div></div>
+ <div class="pdet"><p class="pdet-h">${ico('tag')}Pour le catalogue <small>(facultatif)</small></p>
+ <div class="pdet-g"><div class="f"><label for="p_tai">Taille</label><input id="p_tai" maxlength="40" value="${esc(p.taille||'')}" placeholder="Ex. 38 à 44"></div><div class="f"><label for="p_cou">Couleur</label><input id="p_cou" maxlength="40" value="${esc(p.coul||'')}" placeholder="Ex. Rouge, noir"></div><div class="f"><label for="p_del">Délai de livraison</label><input id="p_del" maxlength="40" value="${esc(p.delai||'')}" placeholder="Ex. 2 jours"></div></div>
+ <p class="hint pdet-n">Écrit sous l'article dans vos prochains catalogues.</p></div>
  <details class="more" ${simple()?'':'open'}><summary>Plus d'options : prix d'achat, promo, description…</summary>
  <div class="f"><label for="p_ach">Prix d'achat (F) : pour calculer votre bénéfice</label><input type="number" min="0" inputmode="numeric" id="p_ach" value="${p.achat}" placeholder="Facultatif"></div>
- <div class="f"><label for="p_desc">Description courte (facultatif)</label><input id="p_desc" maxlength="160" value="${esc(p.desc||'')}" placeholder="Ex. Taille 38 à 44, 3 couleurs"></div>
+ <div class="f"><label for="p_desc">Description courte (facultatif)</label><input id="p_desc" maxlength="160" value="${esc(p.desc||'')}" placeholder="Ex. Tissu wax, 100 % coton"></div>
  <div class="row2"><div class="f"><label for="p_cat">Catégorie</label><input id="p_cat" value="${esc(p.cat)}" list="cats" placeholder="Ex. Alimentation"><datalist id="cats">${[...new Set(D.produits.map(x=>x.cat))].map(c=>`<option>${esc(c)}</option>`).join('')}</datalist></div><div class="f"><label for="p_un">Unité</label><input id="p_un" value="${esc(p.unite)}"></div></div>
  <div class="row2"><div class="f"><label for="p_promo">Prix promo (facultatif)</label><input type="number" min="0" id="p_promo" value="${p.promo>0?p.promo:''}" placeholder="Vide si pas de promo"></div><div class="f"><label for="p_cata">Catalogue</label><select id="p_cata"><option value="1" ${p.cata!==false?'selected':''}>Proposé quand je crée un catalogue</option><option value="0" ${p.cata===false?'selected':''}>Jamais dans un catalogue</option></select></div></div>
  <div class="row2"><div class="f"><label for="p_seu">Alerte quand il reste</label><input type="number" min="0" id="p_seu" value="${p.seuil}"></div><div class="f"><label for="p_act">Statut</label><select id="p_act"><option value="1" ${p.actif?'selected':''}>En vente</option><option value="0" ${p.actif?'':'selected'}>Plus vendu</option></select></div></div>
@@ -2517,7 +2527,7 @@ function fProd(id){
 function sProd(id){
  const pr=val('p_promo').trim();
  const r={nom:val('p_nom').trim(),cat:val('p_cat').trim()||'Divers',unite:val('p_un').trim()||'pièce',achat:+val('p_ach'),vente:+val('p_ven'),init:+val('p_ini')||0,seuil:+val('p_seu')||0,actif:val('p_act')==='1',
-  desc:S_(val('p_desc').trim(),160),promo:pr===''?null:+pr,cata:val('p_cata')==='1',photo:PHOTO_(PH),photo2:PHOTO_(PH2)};if(r.photo)r.phx=undefined;else if(PHD){r.phr=undefined;r.phx=1}if(r.photo2){r.ph2x=undefined;r.ph2r=undefined}else if(PH2D){r.ph2r=undefined;r.ph2x=1}else delete r.photo2
+  desc:S_(val('p_desc').trim(),160),taille:S_(val('p_tai').trim(),40),coul:S_(val('p_cou').trim(),40),delai:S_(val('p_del').trim(),40),promo:pr===''?null:+pr,cata:val('p_cata')==='1',photo:PHOTO_(PH),photo2:PHOTO_(PH2)};if(r.photo)r.phx=undefined;else if(PHD){r.phr=undefined;r.phx=1}if(r.photo2){r.ph2x=undefined;r.ph2r=undefined}else if(PH2D){r.ph2r=undefined;r.ph2x=1}else delete r.photo2
  const e=m=>{document.getElementById('p_err').textContent=m};
  if(!r.nom)return e('Indiquez le nom.');if(!(r.vente>0))return e('Indiquez le prix de vente.');if(r.achat<0)return e("Prix d'achat invalide.");
  if(r.promo!=null&&!(r.promo>0&&r.promo<r.vente))return e('Le prix promo doit être inférieur au prix de vente (ou laissez-le vide).');
@@ -2614,7 +2624,7 @@ function lotShow(){const n=LOT.length;modal(`<h2>${pl(n,'photo')} ${vx('Sous cha
  <p class="hint">Écrivez le nom et le prix de chaque article. La quantité est facultative.</p>
  ${LOT_CP?frmBan():''}
  ${(b=>b?`<p class="lot-bd" role="note"><span aria-hidden="true">✂</span><span>${b>1?b+' photos ont':'Une photo a'} des bords à couper (capture d'écran, bandes noires). Touchez <b>Retoucher</b> sous la photo.</span></p>`:'')(LOT.filter(x=>x.bd).length)}
- <div class="lot-l">${LOT.map((x,i)=>`<div class="lot-r" id="lot_r${i}"><div class="lot-ph"><img src="${x.ph}" alt="Photo ${i+1} : toucher pour la retoucher" onclick="lotEd(${i})"><button type="button" class="btn l s${x.bd?' bd':''}" onclick="lotEd(${i})" aria-label="Retoucher la photo ${i+1}">✂ Retoucher</button></div><div class="lot-f"><input id="lot_n${i}" maxlength="80" placeholder="Nom de l'article" aria-label="Nom de l'article ${i+1}" value="${esc(x.nom)}" oninput="LOT[${i}].nom=this.value;this.classList.remove('bad')"><div class="lot-2"><input id="lot_p${i}" type="number" min="0" inputmode="numeric" placeholder="Prix (F)" aria-label="Prix de l'article ${i+1}" value="${esc(x.prix)}" oninput="LOT[${i}].prix=this.value;this.classList.remove('bad')"><input id="lot_q${i}" type="number" min="0" inputmode="numeric" placeholder="Quantité" aria-label="Quantité de l'article ${i+1}" value="${esc(x.q)}" oninput="LOT[${i}].q=this.value"></div></div><button type="button" class="lot-x" aria-label="Retirer la photo ${i+1}" onclick="lotDel(${i})">×</button></div>`).join('')}</div>
+ <div class="lot-l">${LOT.map((x,i)=>`<div class="lot-r" id="lot_r${i}"><div class="lot-ph"><img src="${x.ph}" alt="Photo ${i+1} : toucher pour la retoucher" onclick="lotEd(${i})"><button type="button" class="btn l s${x.bd?' bd':''}" onclick="lotEd(${i})" aria-label="Retoucher la photo ${i+1}">✂ Retoucher</button></div><div class="lot-f"><input id="lot_n${i}" maxlength="80" placeholder="Nom de l'article" aria-label="Nom de l'article ${i+1}" value="${esc(x.nom)}" oninput="LOT[${i}].nom=this.value;this.classList.remove('bad')"><div class="lot-2"><input id="lot_p${i}" type="number" min="0" inputmode="numeric" placeholder="Prix (F)" aria-label="Prix de l'article ${i+1}" value="${esc(x.prix)}" oninput="LOT[${i}].prix=this.value;this.classList.remove('bad')"><input id="lot_q${i}" type="number" min="0" inputmode="numeric" placeholder="Quantité" aria-label="Quantité de l'article ${i+1}" value="${esc(x.q)}" oninput="LOT[${i}].q=this.value"></div><details class="lot-dt"${x.ta||x.co||x.de?' open':''}><summary>+ Taille, couleur, livraison</summary><div class="lot-3"><input maxlength="40" placeholder="Taille" aria-label="Taille de l'article ${i+1}" value="${esc(x.ta||'')}" oninput="LOT[${i}].ta=this.value"><input maxlength="40" placeholder="Couleur" aria-label="Couleur de l'article ${i+1}" value="${esc(x.co||'')}" oninput="LOT[${i}].co=this.value"><input maxlength="40" placeholder="Délai de livraison" aria-label="Délai de livraison de l'article ${i+1}" value="${esc(x.de||'')}" oninput="LOT[${i}].de=this.value"></div></details></div><button type="button" class="lot-x" aria-label="Retirer la photo ${i+1}" onclick="lotDel(${i})">×</button></div>`).join('')}</div>
  ${n<lotMax()?`<div id="lot_w" class="lot-2b"><label class="btn l s" for="lot_f2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_f2').click()">${ico('img')}Autres photos de la galerie</label><input type="file" id="lot_f2" accept="image/*" multiple style="display:none" onchange="lotPick(this,1)"><label class="btn l s" for="lot_c2" tabindex="0" onkeydown="if(event.key==='Enter')document.getElementById('lot_c2').click()">${ico('cam')}Prendre une photo</label><input type="file" id="lot_c2" accept="image/*" capture="environment" style="display:none" onchange="lotPick(this,1)"></div>`:''}
  <div class="err" id="lot_err"></div>
  <div class="actions"><button class="btn l" onclick="${lotRetour()}">Annuler</button><button class="btn" onclick="lotSave()">${LOT_CP?(n>1?'Mettre les '+n+' articles dans mon catalogue':'Mettre l\'article dans mon catalogue'):'Enregistrer '+(n>1?'les '+n+' articles':'l\'article')}</button></div>`)}
@@ -2622,7 +2632,7 @@ function lotEd(i){const x=LOT[i];if(!x)return;pheOpen(x.f||x.ph,(d,st)=>{if(!LOT
 function lotDel(i){LOT.splice(i,1);if(!LOT.length)return fLot(LOT_CP);lotShow()}
 function lotSave(){let miss=0,first=null;LOT.forEach((x,i)=>{const okN=!!String(x.nom).trim(),okP=+x.prix>0;[['lot_n'+i,okN],['lot_p'+i,okP]].forEach(([id,ok])=>{const e=document.getElementById(id);if(e)e.classList.toggle('bad',!ok);if(!ok&&!first)first=e});if(!okN||!okP)miss++});
  if(miss){const e=document.getElementById('lot_err');if(e)e.textContent=`Il manque le nom ou le prix de ${pl(miss,'article')} (en rouge).`;if(first)first.focus();return}
- const n=LOT.length,nv=[];LOT.forEach(x=>{const id=uid('P');nv.push(id);D.produits.push({id,ref:nextRef(),nom:S_(String(x.nom).trim(),80),cat:'Divers',unite:'pièce',achat:0,vente:+x.prix,init:Math.max(0,+x.q||0),seuil:P().seuil,actif:true,desc:'',promo:null,cata:true,photo:x.ph})});
+ const n=LOT.length,nv=[];LOT.forEach(x=>{const id=uid('P');nv.push(id);D.produits.push({id,ref:nextRef(),nom:S_(String(x.nom).trim(),80),cat:'Divers',unite:'pièce',achat:0,vente:+x.prix,init:Math.max(0,+x.q||0),seuil:P().seuil,actif:true,desc:'',taille:S_(String(x.ta||'').trim(),40),coul:S_(String(x.co||'').trim(),40),delai:S_(String(x.de||'').trim(),40),promo:null,cata:true,photo:x.ph})});
  /* 1.55 : depuis « Créer un catalogue », les nouveaux articles sont aussi cochés dans le catalogue (dans la limite de la formule) */
  if(LOT_CP){const r=cpReste(),k=Math.min(n,r);CPK=CPK||new Set();nv.slice(0,r).forEach(id=>CPK.add(id));LOT=[];LOT_CP=0;save();closeM();cpArticles(CPE,1);return toast(`${pl(k,'article')} ajouté${k>1?'s':''} au catalogue et à Mon stock`)}
  LOT=[];save();closeM();go('stocks');toast(`${pl(n,'article')} ajouté${n>1?'s':''} à votre stock`)}
@@ -3308,7 +3318,7 @@ const stockSuivi=p=>+p.init>0||D.entrees.some(x=>x.produit===p.id)||D.ventes.som
 function pdfBase(){return D.produits.filter(p=>p.actif&&p.cata!==false&&(stock(p)>0||!stockSuivi(p)))}
 /* 1.14 : fiches des articles (page, cadre de la photo, prix) pour la vue « Boutique » du livre en ligne */
 let PDF_IT=[],PDF_PG=0,PDF_L=[];
-function pdfItem(p,r){if(!p||!p.ref||PDF_IT.some(q=>q.f===p.ref))return;PDF_IT.push({g:PDF_PG,r:r.map(Math.round),n:S_(p.nom,60),f:p.ref,p:pdfPx(p),o:pdfPromo(p)?+p.vente:0,c:S_(p.cat,40),d:S_(p.desc||'',90),k:PDF_L.indexOf(p)})}
+function pdfItem(p,r){if(!p||!p.ref||PDF_IT.some(q=>q.f===p.ref))return;PDF_IT.push({g:PDF_PG,r:r.map(Math.round),n:S_(p.nom,60),f:p.ref,p:pdfPx(p),o:pdfPromo(p)?+p.vente:0,c:S_(p.cat,40),d:S_(p.desc||'',90),...livDet(p),k:PDF_L.indexOf(p)})}
 /* produits les plus vendus sur 90 jours */
 function pdfSold(){const lim=new Date(Date.now()-90*864e5).toISOString().slice(0,10),m={};D.ventes.forEach(v=>{if(v.date>=lim)m[v.produit]=(m[v.produit]||0)+(+v.qte||0)});return m}
 function pdfStar(L){const sold=pdfSold(),sc=p=>(pPromo(p)?1e6:0)+(pNew(p)?5e5:0)+(p.photo?1e4:0)+(sold[p.id]||0);return L.slice().sort((a,b)=>sc(b)-sc(a)).filter(p=>pPromo(p)||pNew(p)||sold[p.id]).slice(0,4)}
@@ -3479,6 +3489,14 @@ function addBtn(x,X,Y,W,H,u,links,p){if(!u)return;x.save();x.shadowColor='rgba(0
  x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,sx+2*a+gap,cy+2);x.textBaseline='alphabetic';links.push({r:[X-8,Y-8,W+16,H+16],uri:u,f:p&&p.ref||''})}
 function priceRow(x,p,X,Y,size,maxW){const promo=pdfPromo(p);x.font=`800 ${size}px ${FONT}`;x.fillStyle=promo?PK.red:PK.ink;const pt=num(pdfPx(p))+' F';x.fillText(pt,X,Y);
  if(promo){const w=x.measureText(pt).width,fs=Math.max(28,Math.round(size*.55));x.font=`500 ${fs}px ${FONT}`;x.fillStyle=PK.mut;const ot=num(p.vente)+' F';if(w+16+x.measureText(ot).width<=maxW){x.fillText(ot,X+w+14,Y);x.fillRect(X+w+12,Y-fs*.34,x.measureText(ot).width+4,2.5)}}}
+/* 1.57.1 (Paul, 21 déc.) : taille, couleur et délai de livraison sous la description de l'article */
+const pDet=p=>[['Taille',p&&p.taille],['Couleur',p&&p.coul],['Livraison',p&&p.delai]].map(([k,v])=>[k,String(v||'').replace(/\s+/g,' ').trim()]).filter(a=>a[1]);
+function detLine(x,k,v,X,Y,fs,maxW){x.font=`700 ${fs}px ${FONT}`;x.fillStyle=PK.ink;x.textAlign='left';const lb=k+' : ';x.fillText(lb,X,Y);const w=x.measureText(lb).width;x.font=`500 ${fs}px ${FONT}`;x.fillStyle=PK.mut;x.fillText(wrap(x,v,Math.max(20,maxW-w),1)[0]||'',X+w,Y)}
+/* description + détails dans les lignes libres : chaque détail sur sa ligne s'il y a la place, sinon réunis ; la description passe après les détails */
+function descDet(x,p,X,y,lim,fs,lh,maxW,dMax){const dt=pDet(p),dsc=p.desc||'';let L=y<lim?Math.floor((lim-y)/lh)+1:0;if(!L)return;
+ if(!dt.length){if(dsc)bk(x,dsc,X,y,fs,500,PK.mut,maxW,'left',Math.max(1,Math.min(dMax,L)),lh);return}
+ const dl=dsc?Math.max(0,Math.min(dMax,L-dt.length)):0;if(dl){bk(x,dsc,X,y,fs,500,PK.mut,maxW,'left',dl,lh);y+=dl*lh;L-=dl}
+ if(L>=dt.length)dt.forEach(([k,v],i)=>detLine(x,k,v,X,y+i*lh,fs,maxW));else bk(x,dt.map(a=>a[0]+' : '+a[1]).join(' · '),X,y,fs,500,PK.mut,maxW,'left',L,lh)}
 /* carte verticale : aplat + photo en haut, bloc blanc épuré en bas (1.12 : textes de 28 px au moins, catégorie retirée) */
 async function cardB(x,p,X,Y,W,H,ph,links,i){const u=waLink(p),img=await photoImg(p),wide=W>700,pad=wide?40:28,m=wide?22:16,PX=X+m,PY=Y+m,PW=W-2*m,PH=ph-m;
  shadowCard(x,X,Y,W,H,RCAT);pdfPhoto(x,img,p,PX,PY,PW,PH,Math.max(14,RCAT-m/2),softTile(img,i));pdfPhoto2(x,await photoImg2(p),PX,PY,PW,PH);
@@ -3486,7 +3504,7 @@ async function cardB(x,p,X,Y,W,H,ph,links,i){const u=waLink(p),img=await photoIm
  const ns=wide?44:32,bh=wide?80:66,pz=wide?60:44;let y=Y+ph+pad+ns*.85;
  const nl=bk(x,p.nom,X+pad,y,ns,700,PK.ink,W-pad*2,'left',2,ns*1.16,0);y+=(nl-1)*ns*1.16+(wide?48:40);
  /* audit 18 déc. : la référence n'est plus écrite sur la carte (elle reste dans le message WhatsApp) */
- const ab=wide?92:68,aw=wide?300:W-pad*2,sub=p.desc||'',lim=wide?Y+H-pad-ab-10:Y+H-pad-ab-18-pz-6;if(sub&&y<lim)bk(x,sub,X+pad,y,wide?30:28,500,PK.mut,W-pad*2,'left',wide?Math.max(1,Math.min(2,Math.floor((lim-y)/38)+1)):1,38);
+ const ab=wide?92:68,aw=wide?300:W-pad*2,lim=wide?Y+H-pad-ab-10:Y+H-pad-ab-18-pz-6;descDet(x,p,X+pad,y,lim,wide?30:28,38,W-pad*2,wide?2:1);
  if(wide){priceRow(x,p,X+pad,Y+H-pad-18,62,W-pad*2-aw-24);addBtn(x,X+W-pad-aw,Y+H-pad-ab,aw,ab,u,links,p)}
  else{priceRow(x,p,X+pad,Y+H-pad-ab-18,pz,W-pad*2);addBtn(x,X+pad,Y+H-pad-ab,aw,ab,u,links,p)}}
 /* carte horizontale (pages de 2 articles) : grande photo à gauche, texte à droite */
@@ -3494,7 +3512,7 @@ async function cardH(x,p,X,Y,W,H,links,i){const u=waLink(p),img=await photoImg(p
  shadowCard(x,X,Y,W,H,RCAT);pdfPhoto(x,img,p,PX,PY,PW,PH,Math.max(14,RCAT-m/2),softTile(img,i));pdfPhoto2(x,await photoImg2(p),PX,PY,PW,PH);pdfBadges(x,p,PX+16,PY+16,25);if(u)links.push({r:[PX,PY,PW,PH],uri:u,ph:1});pdfItem(p,[PX,PY,PW,PH]);
  const tx=X+pw+pad,tw=W-pw-pad*2;let y=Y+pad+44;
  const nl=bk(x,p.nom,tx,y,42,700,PK.ink,tw,'left',3,48,0);y+=nl*48+18;
- if(p.desc)bk(x,p.desc,tx,y,30,500,PK.mut,tw,'left',3,40);
+ descDet(x,p,tx,y,Y+H-pad-84-24-56-14,34,46,tw,3);
  priceRow(x,p,tx,Y+H-pad-84-24,56,tw);addBtn(x,tx,Y+H-pad-84,tw,84,u,links,p)}
 /* bandeau haut et pied de page, très épurés */
 function pageTop(x,logo,kicker,title,sub,n,N){const B=brandTh(),e=D.entreprise;let lx=56;
@@ -3946,7 +3964,8 @@ async function livreUp(kind,blob,pid){const f=new FormData(),nm=pid.split('/').p
 function livreAutres(){const inC=new Set((PDFD&&PDFD.items||[]).map(q=>q.f));
  return D.produits.filter(p=>p.actif&&p.cata!==false&&REF_(p.ref)&&!inC.has(p.ref)&&stock(p)>0).sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||a.nom.localeCompare(b.nom)).slice(0,200)}
 function livreVig(src){return new Promise(res=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=480;const x=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle='#fff';x.fillRect(0,0,480,480);x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,480,480);c.toBlob(b=>res(b),'image/jpeg',.8)}catch(e){res(null)}};i.onerror=()=>res(null);i.src=src})}
-async function livreBoutique(A,up,pre=''){const out=[];let k=0;for(const p of A){const q={f:p.ref,n:S_(p.nom,60),p:pdfPx(p),o:pdfPromo(p)?+p.vente:0,c:S_(p.cat,40),d:S_(p.desc||'',90)};
+const livDet=p=>{const o={},t=S_(p.taille||'',40),c=S_(p.coul||'',40),l=S_(p.delai||'',40);if(t)o.ta=t;if(c)o.co=c;if(l)o.de=l;return o};
+async function livreBoutique(A,up,pre=''){const out=[];let k=0;for(const p of A){const q={f:p.ref,n:S_(p.nom,60),p:pdfPx(p),o:pdfPromo(p)?+p.vente:0,c:S_(p.cat,40),d:S_(p.desc||'',90),...livDet(p)};
   if(p.photo&&k<200){const b=await livreVig(p.photo);if(b){const nm='b'+String(k+1).padStart(3,'0');try{await up(b,nm);q.img=pre+nm+'.jpg';k++}catch(e){console.warn(e)}}}out.push(q)}return out}
 async function livreGo(){if(!PDFD)return;if(PDFD.lock)return toast(PLAY?'Gardez d\'abord les pages gratuites de votre catalogue':'Débloquez d\'abord votre catalogue');if(!livreOn())return livreSoon();
  if(LIVRE&&LIVRE.key===PDFD.url)return livreShare();
@@ -3983,7 +4002,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.57.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.57.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';

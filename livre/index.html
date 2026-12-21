@@ -208,6 +208,9 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .it .n{font:600 15px/1.25 "Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;text-transform:none;letter-spacing:-.1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .it .d{font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .it .pl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px}
+/* 1.57.1 (Paul, 21 déc.) : taille, couleur et délai de livraison de l'article */
+.it .dt{display:block;font-size:12px;line-height:1.35;color:#5D6360;overflow-wrap:anywhere}.it .dt b{font-weight:700;color:#121614}
+.vz-t small.vz-d{color:#fff;opacity:.92}
 .it .p{font-size:15px;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .p s{font-size:12px;margin-left:4px}
 .it .add{flex:none;margin:0;width:36px;height:36px;padding:0;border-radius:11px;background:#121614;color:#fff;font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
@@ -388,14 +391,14 @@ function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm
  function draw(cv,q){if(q.x){cv.width=cv.height=360;const x=cv.getContext('2d');x.fillStyle='#EFEDE6';x.fillRect(0,0,360,360);x.fillStyle='#9A968A';x.font='700 120px "Manrope Vigie",Manrope,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase()||'?',180,190);
   if(q.img)ph(q.img).then(im=>{if(!im)return;const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,360,360)});return}
   pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r,s=Math.min(w,h);cv.width=cv.height=360;cv.getContext('2d').drawImage(im,(x+(w-s)/2)*k,(y+(h-s)/2)*k,s*k,s*k,0,0,360,360)})}
- function card(q,i){const n=CART.qty(q.f);return`<div class="it" data-i="${i}"><div class="ph"><canvas aria-hidden="true"></canvas><button class="zm" data-z="1" aria-label="Agrandir la photo de ${esc(q.n)}" title="Agrandir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="b"><span class="n">${nbU(esc(q.n))}</span>${q.d?`<span class="d">${esc(q.d)}</span>`:''}<div class="pl"><span class="p ${q.o>0?'pr':''}">${CART.num(q.p)} F${q.o>0?`<s>${CART.num(q.o)} F</s>`:''}</span>
+ function card(q,i){const n=CART.qty(q.f);return`<div class="it" data-i="${i}"><div class="ph"><canvas aria-hidden="true"></canvas><button class="zm" data-z="1" aria-label="Agrandir la photo de ${esc(q.n)}" title="Agrandir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="b"><span class="n">${nbU(esc(q.n))}</span>${q.d?`<span class="d">${esc(q.d)}</span>`:''}${dets(q).map(([k,v])=>`<span class="dt"><b>${k} :</b> ${esc(v)}</span>`).join('')}<div class="pl"><span class="p ${q.o>0?'pr':''}">${CART.num(q.p)} F${q.o>0?`<s>${CART.num(q.o)} F</s>`:''}</span>
   ${CART.rdv?(n?`<button class="add on" data-a="-" aria-label="Retirer ${esc(q.n)}">✓</button>`:`<button class="add" data-a="+" aria-label="Choisir ${esc(q.n)}">+</button>`):n?`<div class="q"><button data-a="-" aria-label="Retirer un">−</button><b>${n}</b><button data-a="+" aria-label="Ajouter un">+</button></div>`:`<button class="add" data-a="+" aria-label="Ajouter ${esc(q.n)} au panier">+</button>`}</div></div></div>`}
  /* 1.33 : photo d'un article en grand, à sa meilleure résolution, avec le zoom */
  function big(q){const cv=document.createElement('canvas');cv.width=cv.height=600;cv.getContext('2d').fillStyle='#F3F2EE';
   if(q.x){if(q.img)ph(q.img).then(im=>{if(!im)return;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0)});else draw(cv,q)}
   else pg(q.g).then(im=>{if(!im)return;const k=im.naturalWidth/W,[x,y,w,h]=q.r;cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));cv.getContext('2d').drawImage(im,x*k,y*k,w*k,h*k,0,0,cv.width,cv.height)});
   return cv}
- function zoom(q){VZ.open(big(q),q.n,CART.num(q.p)+' F'+(q.f?'  ·  '+q.f:''))}
+ function zoom(q){const o=VZ.open(big(q),q.n,CART.num(q.p)+' F'+(q.f?'  ·  '+q.f:''));const L=dets(q);if(o&&L.length){const sm=document.createElement('small');sm.className='vz-d';sm.textContent=L.map(a=>a[0]+' : '+a[1]).join('  ·  ');o.querySelector('.vz-t').appendChild(sm)}}
  function grid(){const L=items.map((q,i)=>[q,i]).filter(([q])=>!cat||q.c===cat);let hx=false;$('grid').innerHTML=L.map(([q,i])=>{let h='';if(q.x&&!hx){hx=true;h=L.some(([z])=>!z.x)?'<h3 class="btq-h">Aussi dans la boutique</h3>':''}return h+card(q,i)}).join('');$('grid').querySelectorAll('.it').forEach(el=>draw(el.querySelector('canvas'),items[+el.dataset.i]))}
  function chips(){$('chips').innerHTML=cats.length>1?['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'Tout'}</button>`).join(''):''}
  CART.onChange(f=>{if(!built)return;$('grid').querySelectorAll('.it').forEach(el=>{const q=items[+el.dataset.i];if(f&&q.f!==f)return;const tmp=document.createElement('div');tmp.innerHTML=card(q,+el.dataset.i);const nw=tmp.firstElementChild;nw.querySelector('canvas').replaceWith(el.querySelector('canvas'));el.replaceWith(nw)})});
@@ -410,6 +413,9 @@ function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm
    « + » sous un article -> le panier (en haut à gauche) se remplit ; « Passer ma commande » ->
    récapitulatif (articles + montant) -> « Valider mon panier » ouvre WhatsApp au numéro du
    vendeur écrit dans le catalogue au moment de sa création (personne ne peut le changer ensuite). */
+/* 1.57.1 : taille (ta), couleur (co), délai de livraison (de) */
+function detOk(q){['ta','co','de'].forEach(k=>{const v=typeof q[k]==='string'?q[k].replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,40):'';if(v)q[k]=v;else delete q[k]})}
+function dets(q){return[['Taille',q.ta],['Couleur',q.co],['Livraison',q.de]].filter(a=>a[1])}
 const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',d0=null,on=false,subs=[],verif='',rdv=false,cid='',cpath='',pbase='';const T={};
  /* 1.55 (Paul, 19 déc.) : lien vers la page « Photos de la commande » (la boutique voit la photo de chaque article).
     WhatsApp ne joint pas d'image à un message préparé : la commande est écrite dans le lien, rien n'est enregistré. */
@@ -561,10 +567,10 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   try{rpcCmd({p_id:cid,p_articles:a,p_ref:AGC?AGC.r:null},d0)}catch(e){}}
  function init(d,src,wa,sh,vr,btq,rv){d0=d;shop=sh;verif=vr||'';rdv=!!rv;cid=String(src.id||'');pbase=String(src.base||'');cpath=/^eu6xveed\/[a-z0-9]{12}$/.test(src.c||'')?src.c:src.json==='demo/catalogue.json'?'demo':'';const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
-  items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);by.set(q.f,q)});
+  items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);detOk(q);by.set(q.f,q)});
   /* 1.30 : produits de la boutique hors catalogue (formule 5 000 F, décidé par le serveur) */
   if(btq&&Array.isArray(d.boutique))d.boutique.filter(q=>q&&/^REF-\d{3,5}$/.test(String(q.f))&&!by.has(q.f)&&Number.isFinite(+q.p)&&+q.p>=0&&(q.img===undefined||/^(?:[a-z0-9]{6,10}\/)?b\d{3}\.jpg$/.test(String(q.img)))).slice(0,200)
-   .forEach(q=>{if(by.has(q.f))return;q.x=1;q.n=String(q.n||q.f).slice(0,60);items.push(q);by.set(q.f,q)});
+   .forEach(q=>{if(by.has(q.f))return;q.x=1;q.n=String(q.n||q.f).slice(0,60);detOk(q);items.push(q);by.set(q.f,q)});
   tel=(String(wa).match(/^https:\/\/wa\.me\/(\d{8,15})/)||[])[1]||'';
   on=!!(d.cart&&items.length&&d.pages.some(p=>(p.links||[]).some(l=>typeof l.f==='string'&&by.has(l.f))));
   key='vigie_panier_'+(src.id||'demo');if(!on)return;
