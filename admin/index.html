@@ -426,6 +426,19 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
 .fvc>.row2,.fvc>#fofl,.fvc>p{grid-column:1/-1}
 .fvc .cli.gone{opacity:.55}
 @media(max-width:760px){.mdb.fv{max-height:96vh}.fvt{grid-template-columns:repeat(2,minmax(0,1fr))}.fvid .waf{width:100%;text-align:center}.fvc{grid-template-columns:1fr}}
+
+/* 1.57 (Paul) : bouton « Retour » */
+.rtb{display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff;color:var(--p);border:1px solid var(--line);border-radius:12px;padding:0 14px 0 9px;height:42px;font:700 14.5px/1 var(--serif);box-shadow:0 1px 0 rgba(18,22,20,.03)}
+.rtb svg,.mdr svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rtb:hover,.rtb:focus-visible{background:#FBF8F0;border-color:var(--gold);color:var(--p)}
+.rtb:disabled{opacity:.42;cursor:default;background:#fff;border-color:var(--line)}
+header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{position:sticky;top:0;z-index:4;background:var(--bg)}
+.mdr{display:inline-flex;align-items:center;gap:4px;background:#F3F7F5;color:var(--p);border:1px solid #D5E3DC;border-radius:99px;padding:7px 13px 7px 7px;margin:0 0 12px;font:700 13.5px/1 var(--serif)}
+.mdr:hover,.mdr:focus-visible{background:#FBF8F0;border-color:var(--gold);color:var(--p)}
+.mdr svg{width:18px;height:18px}
+@media (max-width:860px){.rtb{height:44px;padding:0 12px 0 8px;font-size:14px}header{gap:8px}}
+@media (max-width:380px){.rtb{padding:0 10px 0 6px}.rtb span{font-size:13px}}
 </style>
 </head>
 <body class="anon">
@@ -470,7 +483,7 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
 </nav>
 <div class="wrap">
 <div class="horsl" id="horsl" hidden>Hors connexion : le back office a besoin d'internet pour afficher et changer les données.</div>
-<header><button class="mnb" id="mnb" type="button" aria-label="Ouvrir le menu" aria-controls="side" aria-expanded="false">☰</button><h1 id="ht">Tableau de bord</h1><div class="sp"></div><span class="mut" id="upd"></span><button class="l" id="rf">Actualiser</button></header>
+<header><button class="mnb" id="mnb" type="button" aria-label="Ouvrir le menu" aria-controls="side" aria-expanded="false">☰</button><button class="rtb" id="rtb" type="button" title="Revenir à l'écran précédent" aria-label="Revenir à l'écran précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span></button><h1 id="ht">Tableau de bord</h1><div class="sp"></div><span class="mut" id="upd"></span><button class="l" id="rf">Actualiser</button></header>
 <main>
  <div class="card login" id="login">
   <h1>Connexion administrateur</h1><p>Réservé à l'équipe VIGIE.</p>
@@ -755,7 +768,7 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
   </section>
  </div>
 </main>
-<div class="mdl" id="mdl" hidden><div class="mdb" role="dialog" aria-modal="true" aria-labelledby="mdt"><button class="mdx" id="mdx" type="button" aria-label="Fermer">×</button><h2 id="mdt"></h2><div id="mdc"></div></div></div>
+<div class="mdl" id="mdl" hidden><div class="mdb" role="dialog" aria-modal="true" aria-labelledby="mdt"><button class="mdx" id="mdx" type="button" aria-label="Fermer">×</button><button class="mdr" id="mdr" type="button" title="Revenir à l'écran précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span></button><h2 id="mdt"></h2><div id="mdc"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
@@ -1381,7 +1394,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.56.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.57.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1894,6 +1907,31 @@ document.querySelectorAll('input[name="anci"]').forEach(r=>r.addEventListener('c
 
 {const a0=aller;aller=function(p,ecrire){a0(p,ecrire);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces()}}
 {const l0=load;load=async function(){const r=await l0.apply(this,arguments);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces();return r}}
+
+/* 1.57 (Paul) : bouton « Retour » sur chaque page et dans chaque fiche.
+   Pages : le back office garde la liste des pages ouvertes (RH) ; Retour ramène à la précédente, sinon au tableau de bord.
+   Fiches : une fiche ouverte depuis une autre fiche garde la précédente (DS) ; Retour y revient, sinon ferme la fiche.
+   Une page ouverte depuis une fiche (manuel, vidéos) rouvre la fiche au retour. */
+let RH=[],RBK=0,DS=[],DCUR=null,DOP=null,DBK=0,DLAST=null;
+const RTW=['fiche','catGerer','cmdDlg','vidChoisir','rpOuvrir','agRecu','garDlg'];
+function rtCle(x){return x&&typeof x==='object'?(x.id||x.serie||x.ref||x.k||x.fichier||''):x}
+function rtMeme(a,b){return!!(a&&b&&a.n===b.n&&rtCle(a.a[0])===rtCle(b.a[0]))}
+function rtMaj(){const b=$('rtb');if(!b)return;while(RH.length&&RH[RH.length-1].p===PGC&&!RH[RH.length-1].d)RH.pop();
+ const e=RH[RH.length-1],v=e?e.p:(PGC!=='tdb'?'tdb':'');b.disabled=!v;const t=v?'Revenir à : '+(PG[v]||'la page précédente')+(e&&e.d&&e.d.c?' (fiche « '+(e.d.c.t||'')+' »)':''):'Vous êtes sur la première page';b.title=t;b.setAttribute('aria-label',t)}
+function rdMaj(){const b=$('mdr');if(!b)return;const e=DS[DS.length-1],t=e?'Revenir à : '+(e.t||'la fiche précédente'):'Fermer et revenir à : '+(PG[PGC]||'la page');b.title=t;b.setAttribute('aria-label',t)}
+function rtOuvrir(c){const k=DLGN;DBK=1;try{const f=window[c.n];if(typeof f==='function')f.apply(null,c.a)}catch(_){}finally{DBK=0}return DLGN!==k}
+function dRetour(){const e=DS.pop();if(!e){fermer();return}if(!rtOuvrir(e))fermer();rdMaj()}
+function retour(){if(!$('mdl').hidden){dRetour();return}rtMaj();const e=RH.pop(),p=e?e.p:(PGC!=='tdb'?'tdb':'');if(!p)return;
+ RBK=1;try{aller(p)}finally{RBK=0}if(e&&e.d&&e.d.c&&rtOuvrir(e.d.c)){DS=(e.d.s||[]).slice();rdMaj()}rtMaj()}
+RTW.forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){DOP={n,a:[...arguments]};try{return f.apply(this,arguments)}finally{DOP=null}}});
+{const d0=dlg;dlg=function(t){const ouvert=!$('mdl').hidden,op=DOP;DOP=null;
+ if(!DBK){if(!ouvert)DS=[];else if(DCUR&&!rtMeme(op,DCUR)){DS.push(DCUR);if(DS.length>20)DS.shift()}}
+ if(op)op.t=String(t||'');DCUR=op;const r=d0.apply(this,arguments);rdMaj();return r}}
+{const f0=fermer;fermer=function(){if(!$('mdl').hidden)DLAST={c:DCUR,s:DS.slice(),t:Date.now()};DS=[];DCUR=null;return f0.apply(this,arguments)}}
+$('mdx').onclick=()=>fermer();
+{const a0=aller;aller=function(p,ecrire){const av=PGC;a0(p,ecrire);if(!RBK&&PGC!==av){const d=DLAST&&DLAST.c&&Date.now()-DLAST.t<400?DLAST:null;RH.push({p:av,d});if(RH.length>40)RH.shift()}DLAST=null;rtMaj()}}
+{const s1=show;show=function(){RH=[];DS=[];DCUR=null;RBK=1;try{return s1.apply(this,arguments)}finally{RBK=0;rtMaj()}}}
+$('rtb').onclick=retour;$('mdr').onclick=dRetour;rtMaj();
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
