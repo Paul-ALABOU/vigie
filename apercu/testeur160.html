@@ -5276,14 +5276,15 @@ function pushPrefsCarte(){if(pushEtat()!=='actif'||!pushTok())return'';
 let PUSH_TST_VU=false;
 async function pushTesteurVoir(){try{if(PUSH_TST_VU||typeof D==='undefined'||!D||!CUR||!pushTok())return;const e=pushEtat();if(e!=='propose'&&e!=='refuse')return;
  if(document.querySelector('#ov.on')||(document.getElementById('lock')||{}).innerHTML)return;
- const j=await pushPrefsLire();if(!j||j.testeur!==true)return;if(document.querySelector('#ov.on'))return;PUSH_TST_VU=true;
+ const j=await pushPrefsLire();if(!j||j.testeur!==true)return;pushTesteurCarte();if(document.querySelector('#ov.on'))return;PUSH_TST_VU=true;
  const ic=typeof si==='function'?si('bell'):'🔔';
  if(e==='refuse'){modal(`<div class="pt-m"><div class="pt-i">${ic}</div><h2>Notifications bloquées</h2><p>Votre compte test doit recevoir les messages de VIGIE : commandes, fin de catalogue, bilan du dimanche.</p><p>Le téléphone les bloque. Ouvrez les réglages du téléphone, puis Applications, VIGIE (ou Chrome), Notifications, et touchez Autoriser.</p><div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`);return}
  modal(`<div class="pt-m" data-push><div class="pt-i">${ic}</div><h2>Notifications de votre compte test</h2><p>Votre compte test reçoit les messages de VIGIE : nouvelles commandes, fin de vos catalogues, bilan du dimanche.</p><p>Le téléphone va vous demander votre accord une seule fois. Touchez « Autoriser ».</p><div class="actions"><button class="btn" onclick="pushTesteurOk(this)">Continuer</button></div><button class="pt-x" onclick="closeM()">Pas maintenant</button></div>`)}catch(err){}}
 async function pushTesteurOk(b){if(b)b.disabled=true;try{localStorage.removeItem('vigie_push_off');const r=await Notification.requestPermission();closeM();
- if(r==='granted'){const ok=await pushAbonner(true);toast(ok?'✓ Notifications activées':'✓ Accepté. L\'inscription se fera dès que le téléphone aura internet.');if(view==='params')render()}
+ if(r==='granted'){const ok=await pushAbonner(true);if(!document.querySelector('#ov.on'))render();toast(ok?'✓ Notifications activées':'✓ Accepté. L\'inscription se fera dès que le téléphone aura internet.')}
  else toast('Pas activé. VIGIE vous le redemandera à la prochaine ouverture.')}catch(e){closeM();toast('Ce téléphone n\'a pas pu activer les notifications.')}}
-setTimeout(pushTesteurVoir,4500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){PUSH_TST_VU=false;setTimeout(pushTesteurVoir,3500)}});
+function pushTesteurCarte(){try{if(PUSH_PR&&PUSH_PR.testeur===true)document.querySelectorAll('main [data-push]:not(.pu-pa)').forEach(x=>x.remove())}catch(e){}}
+setTimeout(()=>{if(typeof D!=='undefined'&&D&&CUR&&pushTok())pushPrefsLire().then(pushTesteurCarte)},1200);setTimeout(pushTesteurVoir,4500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){PUSH_TST_VU=false;setTimeout(pushTesteurVoir,3500)}});
 /* la carte « Recevoir les nouvelles » ne s'affiche pas en plus pour un Testeur : la fenêtre la remplace */
 {const pb=pushBanner;pushBanner=function(){if(PUSH_PR&&PUSH_PR.testeur===true)return'';return pb.apply(this,arguments)}}
 
