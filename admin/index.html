@@ -84,7 +84,38 @@ select.vse{width:100%}
 .xlv tr.xlH td:first-child{text-align:left}
 .xlC{padding:0}.xlC svg{display:block;width:100%;height:auto}.xlC .ax{font:600 10.5px var(--serif);fill:#5E6460}.xlC .vl{font:700 10.5px var(--serif);fill:#121614}
 .prw{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1px solid #EAD9A8;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.45}
-.rpt td{white-space:normal;max-width:380px}.rpt td.m{color:#3A3F3C;font-size:12.5px;line-height:1.4}
+.rpt td{white-space:normal;max-width:380px}
+/* 1.55 (Paul, 22 déc.) : Paiements reçus sur toute la largeur de l'écran, lignes basses, boutons côte à côte */
+body[data-pg=paiements] main{max-width:none}
+.xlt.prt .xla .prb{display:flex;gap:4px}
+.xlt.prt .xla .prb .sm{display:inline-block;width:auto;flex:1 1 auto;margin:0;padding:4px 9px;white-space:nowrap}
+.xlt.prt .xla .st{display:block;margin:0 0 3px}
+@media(min-width:861px){
+ .xlt.prt{min-width:0}
+ .xlt.prt{font-size:12.5px}
+ .xlt.prt th,.xlt.prt td{padding:4px 6px;line-height:1.3}
+ .xlt.prt tbody td{white-space:normal}
+ .xlt.prt tbody td b,.xlt.prt .xlk,.xlt.prt .tx,.xlt.prt td .mut{white-space:nowrap}
+ .xlt.prt td .mut{font-size:12px}
+ .xlt.prt td.prem{max-width:150px}
+ .xlt.prt .xla .prb .sm{padding:3px 7px;font-size:11.5px}
+ .xlt.prt td.prem b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+ .xlt.prt .xla{min-width:0;width:1%}
+ .xlt.rpt{min-width:0}
+}
+/* grand écran : chaque paiement tient sur une seule ligne */
+@media(min-width:1500px){
+ .xlt.prt tbody td br{display:none}
+ .xlt.prt tbody td .mut::before{content:' · '}
+ .xlt.prt tbody td{white-space:nowrap}
+ .xlt.prt{font-size:13px}
+ .xlt.prt th,.xlt.prt td{padding:5px 7px}
+ .xlt.prt .xla .prb .sm{padding:4px 9px;font-size:12px}
+ .xlt.prt td.prem{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+ .xlt.prt td.prem b{display:inline;max-width:none}
+ .xlt.prt .xla .st{display:inline-block;min-width:76px;margin:0 6px 0 0;vertical-align:middle}
+ .xlt.prt .xla .prb{display:inline-flex;vertical-align:middle}
+}.rpt td.m{color:#3A3F3C;font-size:12.5px;line-height:1.4}
 .rpb{background:#C2A46B!important;color:#121614!important}
 .rpd textarea{width:100%;box-sizing:border-box;font:14px/1.5 inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:220px;resize:vertical}
 .prdt label{display:flex;align-items:center;gap:6px;font-weight:600}
@@ -1012,7 +1043,7 @@ const PGA={comptes:'clients',vcard:'ouvertures'};let PGC='tdb';
 function pgDe(h){h=String(h||'').replace(/^#\/?/,'');if(!h||h.includes('='))return null;h=PGA[h]||h;return PG[h]?h:null}
 function menu(o){document.body.classList.toggle('mnu',!!o);$('mnb').setAttribute('aria-expanded',o?'true':'false')}
 function aller(p,ecrire){p=pgDe(p)||'tdb';let x=document.querySelector('#app .pg[data-pg="'+p+'"]');if(!x||(x.dataset.min&&NIV<+x.dataset.min))p='tdb';
- PGC=p;document.querySelectorAll('#app .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===p));document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.pg===p);if(a.dataset.pg===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ PGC=p;document.body.dataset.pg=p;document.querySelectorAll('#app .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===p));document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.pg===p);if(a.dataset.pg===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('ht').textContent=PG[p];document.title='VIGIE — '+PG[p];menu(false);if(ecrire!==false&&location.hash!=='#'+p)history.replaceState(null,'','#'+p);window.scrollTo(0,0);if(p==='acces')oublis();if(p==='liste')liste()}
 $('mnb').onclick=()=>menu(!document.body.classList.contains('mnu'));$('ovl').onclick=()=>menu(false);
 addEventListener('hashchange',()=>{const p=pgDe(location.hash);if(p){if(!$('mdl').hidden)fermer();aller(p,false)}});
@@ -1347,7 +1378,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.53.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.55.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1715,8 +1746,8 @@ function paintPaiements(){if(!$('prl'))return;const L=prListe(),tot=L.reduce((s,
   <td>${x.formule?'Formule '+x.formule:'—'}<br><span class="mut">${esc(x.formule?prFlib(x.formule).split(' · ')[1].replace(' pages',' p.').replace(' et plus','+')+' · '+prDur(x.formule):'')}</span></td>
   <td class="n"><b>${nf(x.montant)}</b>${x.remise_pct?`<br><span class="mut">−${esc(String(x.remise_pct))} %</span>`:x.remise_montant?`<br><span class="mut">−${esc(nf(x.remise_montant))} offerts</span>`:''}</td>
   <td>${x.wave_txn?`<span class="tx">${esc(x.wave_txn)}</span>`:'<span class="warn">non noté</span>'}${x.payeur?`<br><span class="mut">depuis le ${esc(telA(x.payeur))}</span>`:''}</td>
-  <td><b>${esc(x.par||'—')}</b>${x.par_role?`<br><span class="mut">${esc(ROL[x.par_role]||x.par_role)}</span>`:''}</td>
-  <td class="xla"><span class="st ${ec}"${d?` title="Même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})"`:''}>${e}</span><button type="button" class="l sm prre" data-i="${i}">Reçu</button>${NIV>=3&&x.ref&&!PR.ancien?`<button type="button" class="l sm prtx" data-i="${i}" title="${x.wave_txn?'Corriger':'Noter'} l'ID de transaction">${x.wave_txn?'Corriger l\'ID':'Noter l\'ID'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Aucun paiement sur cette période.</td></tr>';
+  <td class="prem" title="${esc(x.par||'')}"><b>${esc(x.par||'—')}</b>${x.par_role?`<br><span class="mut">${esc(ROL[x.par_role]||x.par_role)}</span>`:''}</td>
+  <td class="xla"><span class="st ${ec}"${d?` title="Même formule payée le ${esc(dFr(d.recu_le))} (${esc(d.serie)})"`:''}>${e}</span><span class="prb"><button type="button" class="l sm prre" data-i="${i}">Reçu</button>${NIV>=3&&x.ref&&!PR.ancien?`<button type="button" class="l sm prtx" data-i="${i}" title="${x.wave_txn?'Corriger':'Noter'} l'ID de transaction">${x.wave_txn?'Corriger l\'ID':'Noter l\'ID'}</button>`:''}</span></td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Aucun paiement sur cette période.</td></tr>';
  $('prft').innerHTML=L.length?`<tr><td class="c1">TOTAL</td><td colspan="4">${nf(L.length)} paiement${L.length>1?'s':''} · ${nf(new Set(L.map(x=>x.tel)).size)} boutique${new Set(L.map(x=>x.tel)).size>1?'s':''} · moyenne ${fmF(Math.round(tot/L.length))}</td><td class="n">${nf(tot)}</td><td colspan="3">${sans?nf(sans)+' sans ID de transaction':'Tous les ID sont notés'}${dbl.length?' · '+nf(dbl.length)+' à vérifier':''}</td></tr>`:'';
  $('prz').textContent=L.length?'Le plus ancien affiché : '+prHm(L[L.length-1].recu_le)+'.':'';
  /* ventilation : colonnes = formules (ou personnes), lignes = total, nombre, pourcentage, comme le modèle */
