@@ -1378,7 +1378,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.55.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.55.1';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1701,7 +1701,7 @@ const prErr=e=>{const m=String(e&&e.message||e||'');const k=Object.keys(PRE).fin
 const nouveauServeur=e=>/PGRST202|Could not find|does not exist|404/i.test(String(e&&(e.code||'')+' '+(e.message||e)));
 async function prConfirmer(serie,n,txn,payeur){try{return await rpc('admin_paiement_confirmer',{p_serie:serie,p_montant:n,p_txn:txn||null,p_payeur:payeur||null})}
  catch(e){if(nouveauServeur(e))return rpc('admin_paiement_confirmer',{p_serie:serie,p_montant:n});throw new Error(prErr(e))}}
-let PR=[],PRV=0,PRP='mois';
+let PR=[],PRV=0,PRP='tout';/* 1.55.1 (Paul) : s'ouvre sur « Tout » */
 const PRPL={auj:"Aujourd'hui",j7:'7 derniers jours',mois:'Ce mois-ci',prec:'Mois dernier',tout:'Depuis le début',dates:'Entre deux dates'};
 const prDur=k=>{const d=(CD&&CD[k-1])||(CD0&&CD0[k-1])||30;return d===7?'1 semaine':d===14?'2 semaines':d===30?'1 mois':d+' jours'};
 const prTar=()=>(typeof CT!=='undefined'&&CT&&CT.length?CT:[[3,0],[8,2000],[15,3000],[120,5000]]);
@@ -1764,11 +1764,14 @@ function paintPaiements(){if(!$('prl'))return;const L=prListe(),tot=L.reduce((s,
 function prGraph(L){const el=$('prch');if(!el)return;const m={};L.forEach(x=>{const k=day(new Date(x.recu_le));m[k]=(m[k]||0)+(+x.montant||0)});
  let K=Object.keys(m).sort();if(!K.length){el.innerHTML='<p class="mut" style="padding:12px">Aucun paiement sur cette période.</p>';return}
  if(K.length>1){const a=new Date(K[0]+'T12:00'),b=new Date(K[K.length-1]+'T12:00'),T=[];for(let d=a;d<=b;d=new Date(+d+864e5))T.push(day(d));if(T.length<=31)K=T}K=K.slice(-31);
- const W=Math.max(640,K.length*34+70),H=240,pl=56,pb=34,pt=22,mx=Math.max(...K.map(k=>m[k]||0)),st=mx<=10000?2000:mx<=30000?5000:10000,top=Math.max(st,Math.ceil(mx/st)*st),bw=Math.min(36,(W-pl-14)/K.length*.66),gx=(W-pl-14)/K.length;
+ const W=Math.max(640,K.length*34+70,Math.round(el.clientWidth||0)),H=240,pl=56,pb=34,pt=22,mx=Math.max(...K.map(k=>m[k]||0)),st=mx<=10000?2000:mx<=30000?5000:10000,top=Math.max(st,Math.ceil(mx/st)*st),bw=Math.min(36,(W-pl-14)/K.length*.66),gx=(W-pl-14)/K.length;
  let g='';for(let v=0;v<=top;v+=st){const y=pt+(H-pt-pb)*(1-v/top);g+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="#E2E5E2"/><text class="ax" x="${pl-8}" y="${y+4}" text-anchor="end">${nf(v)}</text>`}
  K.forEach((k,i)=>{const v=m[k]||0,h=(H-pt-pb)*v/top,x=pl+i*gx+(gx-bw)/2,y=H-pb-h,d=new Date(k+'T12:00');
   g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,v?2:0)}" fill="#0E4D3C"><title>${esc(dFr(k+'T12:00'))} : ${nf(v)} F</title></rect>${v?`<text class="vl" x="${x+bw/2}" y="${y-5}" text-anchor="middle">${v>=100000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:0})+' k':nf(v)}</text>`:''}<text class="ax" x="${x+bw/2}" y="${H-pb+15}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`});
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W,900)}px" role="img" aria-label="Chiffre d'affaires par jour en francs CFA">${g}<line x1="${pl}" x2="${W-8}" y1="${H-pb}" y2="${H-pb}" stroke="#121614"/><text class="ax" x="${pl}" y="13">F CFA</text></svg>`}
+/* 1.55.1 : le graphique suit la largeur de la page (redessiné à l'ouverture de la page et quand la fenêtre change de taille), sinon il grossit avec la page élargie */
+{const a1=aller;aller=function(){const r=a1.apply(this,arguments);try{if(PGC==='paiements'&&PR.length)prGraph(prListe())}catch(e){}return r};
+ let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(PGC==='paiements'&&PR.length)prGraph(prListe())},200)})}
 /* ---------- Réponses prêtes (Paul, 20 déc.) : le back office écrit seul les messages aux boutiques ;
    l'équipe les relit, peut les modifier, puis les envoie depuis son WhatsApp. Rien ne part tout seul. ---------- */
 const RPJ=14;let RPL=[];
