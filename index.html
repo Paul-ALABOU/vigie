@@ -34,6 +34,12 @@ button,input,select,textarea{font-family:inherit}
 .pu-pa{border-color:var(--line,#E4E1D8);background:var(--card,#fff)}
 @media (max-width:520px){.pu .pu-b{width:100%}.pu .pu-b .btn{flex:1}}
 .pu-msg{text-align:left;margin:0 0 16px;border:1px solid #C2A46B;background:#FFFCF4}
+.pa-card{display:flex;flex-direction:column;gap:4px}.pa-h{font-size:15px}.pa-s{font-size:12.5px;color:var(--muted,#6C716D);margin-bottom:6px;line-height:1.4}
+.pa-l{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line,#E4E1D8);cursor:pointer}
+.pa-l span{display:flex;flex-direction:column;gap:2px}.pa-l b{font-size:14px}.pa-l small{font-size:12px;color:var(--muted,#6C716D);line-height:1.35}
+.pa-c{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:#C9CDCB;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.pa-c::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.pa-c:checked{background:var(--primary,#0E4D3C)}.pa-c:checked::after{left:23px}.pa-c:disabled{opacity:.5}
 </style>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
@@ -4013,7 +4019,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.58.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.59.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5069,6 +5075,7 @@ async function bootAccount(){
  }catch(e){console.warn(e);if(CK){dbOK=false;dropKeys();lockHTML('<h1>Données illisibles</h1><p class="s">Les données de ce compte n\'ont pas pu être déchiffrées. Rien n\'a été modifié. Rechargez la page ou restaurez une sauvegarde.</p>');return}D=load()||(CUR&&CUR.seed==='vide'?emptyData():demo());toast('Base interne indisponible : enregistrement simple dans le navigateur')}
  initPrefs();applyPrefs();catMesIds();if(D&&D.prefs&&P().simple!==false)P().simple=false;view=P().accueil||'dash';if(!VIEWS.some(v=>v[0]===view))view='dash';render(true);setStatus(dbOK?'ok':'err');
  autoInstallSheet();recupDone();
+ {const ec=typeof pushEcranOk==='function'?pushEcranOk(new URLSearchParams(location.search).get('ecran')):null;if(ec){go(ec);history.replaceState(null,'',location.pathname)}}
  const act=new URLSearchParams(location.search).get('action');if(act==='vente')fVente();else if(act==='depense')fDep();else if(act==='statut'){go('catalogue');setTimeout(studioGo,80)}if(act)history.replaceState(null,'',location.pathname);
  if(dbOK&&navigator.storage&&navigator.storage.persisted){persisted=await navigator.storage.persisted();if(!persisted)askPersist()}
 }
@@ -5205,7 +5212,7 @@ async function pushActiver(b){const z=b&&b.closest('[data-push]');
   else if(z)z.innerHTML='<p class="pu-ok">Pas activé. Vous pourrez le faire plus tard dans Paramètres.</p>'}catch(e){if(z)z.innerHTML='<p class="pu-ok">Ce téléphone n\'a pas pu activer les notifications.</p>'}}
 function pushPlusTard(b){try{localStorage.setItem('vigie_push_pt',String(Date.now()))}catch(e){}const z=b&&b.closest('[data-push]');if(z)z.remove()}
 function pushPropose(){if(pushEtat()!=='propose')return false;const t=+localStorage.getItem('vigie_push_pt')||0;return Date.now()-t>7*864e5}
-const PUSH_TXT='Nouveautés, conseils et offres de VIGIE, directement sur votre téléphone, même quand l\'appli est fermée.';
+const PUSH_TXT='VIGIE vous prévient quand une cliente commande, avant la fin de vos catalogues, et vous envoie votre bilan du dimanche, même appli fermée.';
 /* carte sur le tableau de bord */
 function pushBanner(){if(!pushPropose())return'';
  return`<div class="card pu" data-push><div class="pu-i">${typeof si==='function'?si('bell'):'🔔'}</div><div class="pu-t"><b>Recevoir les nouvelles de VIGIE</b><span>${PUSH_TXT}</span></div><div class="pu-b"><button class="btn" onclick="pushActiver(this)">Oui, je veux</button><button class="btn l" onclick="pushPlusTard(this)">Plus tard</button></div></div>`}
@@ -5239,6 +5246,27 @@ async function pushRecus(){try{const c=await caches.open('vigie-push'),K=await c
 /* l'appareil qui a déjà accepté (par exemple avec « Activer » d'une annonce 1.57) s'abonne tout seul ; rafraîchi une fois par jour */
 setTimeout(()=>pushAbonner(false),7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>pushAbonner(false),3000)});
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.push==='change'){try{localStorage.removeItem('vigie_push_abo')}catch(_){}pushAbonner(true)}});
+/* 1.59.0 : messages automatiques de la boutique (Paul, 22 déc.) : commande reçue, fin de catalogue, gratuit de nouveau possible,
+   bilan du dimanche, conseils de fêtes. Le serveur décide (jamais la nuit, au plus 1 par jour et 3 par semaine hors commandes) ;
+   la vendeuse coupe ce qu'elle veut ici. Un appui sur la notification ouvre VIGIE sur le bon écran. */
+const PUSH_ECRANS=['catalogue','bilan','commandes','credits','dash'];
+function pushEcranOk(v){return PUSH_ECRANS.includes(String(v||''))?String(v):null}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const v=pushEcranOk(e.data&&e.data.ecran);if(v&&typeof D!=='undefined'&&D&&typeof CUR!=='undefined'&&CUR)setTimeout(()=>{try{closeM()}catch(_){}go(v)},200)});
+const PUSH_PREFS=[['commandes','Commandes reçues','Quand une cliente valide un panier sur votre catalogue.'],['fins','Fin de mes catalogues','Deux jours avant qu\'un catalogue s\'arrête.'],['gratuit','Catalogue gratuit de nouveau possible','Quand vous pouvez en créer un nouveau, gratuit.'],['bilan','Bilan du dimanche','Le dimanche à 18 h, pour voir votre semaine.'],['conseils','Conseils de VIGIE','Par exemple avant les fêtes. Rarement.']];
+let PUSH_PR=null,PUSH_PR_T=0;
+function pushTok(){return(typeof CUR!=='undefined'&&CUR&&CUR.cloud&&typeof SYN!=='undefined'&&SYN.tok&&Date.now()<SYN.exp)?SYN.tok:null}
+async function pushPrefsLire(force){const tok=pushTok();if(!tok)return null;if(PUSH_PR&&!force&&Date.now()-PUSH_PR_T<6e5)return PUSH_PR;
+ try{const j=await sbReq('/rest/v1/rpc/vigie_push_prefs',{json:{p:null}},tok);if(j&&typeof j==='object'){PUSH_PR=j;PUSH_PR_T=Date.now()}}catch(e){}return PUSH_PR}
+async function pushPrefMettre(k,el){const tok=pushTok();if(!tok){if(el)el.checked=!el.checked;toast('Connectez votre boutique à internet pour changer ce réglage');return}
+ const v=!!el.checked;el.disabled=true;try{const j=await sbReq('/rest/v1/rpc/vigie_push_prefs',{json:{p:{[k]:v}}},tok);if(j&&typeof j==='object'){PUSH_PR=j;PUSH_PR_T=Date.now()}toast(v?'✓ Activé':'Coupé')}
+ catch(e){el.checked=!v;toast('Pas de connexion : réglage non changé')}finally{el.disabled=false}}
+function pushPrefsCarte(){if(pushEtat()!=='actif'||!pushTok())return'';
+ const P_=PUSH_PR||{};const L=PUSH_PREFS.map(([k,t,s])=>`<label class="pa-l"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="pa-c" ${P_[k]===false?'':'checked'} ${PUSH_PR?'':'disabled'} onchange="pushPrefMettre('${k}',this)"></label>`).join('');
+ return`<div class="card pa-card" id="pa_card" style="margin-bottom:16px"><b class="pa-h">Messages de ma boutique</b><span class="pa-s">VIGIE vous écrit seulement pour un vrai fait de votre boutique, jamais la nuit, au plus un par jour en dehors des commandes.</span>${L}</div>`}
+{const vp2=vParams;vParams=function(){const h=vp2.apply(this,arguments);const c=pushPrefsCarte();if(!c)return h;
+  if(!PUSH_PR)pushPrefsLire().then(j=>{if(j&&view==='params'&&!document.querySelector('#ov.on')){const o=document.getElementById('pa_card');if(o)o.outerHTML=pushPrefsCarte()}});
+  return h.replace('<div class="set-grid" style="margin-bottom:16px">',c+'<div class="set-grid" style="margin-bottom:16px">')}}
+
 
 
 /* 1.23 : menu à trois traits. Les parties moins utilisées, le compte et la déconnexion sont regroupés ici. */

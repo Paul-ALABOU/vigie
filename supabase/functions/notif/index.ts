@@ -1,6 +1,7 @@
 // VIGIE : fonction serveur « notif » (Paul, 22 déc.) : envoie une annonce en notification sur les téléphones abonnés.
 // Gratuit : passe par les services de notifications des navigateurs (Google, Apple, Mozilla). Aucun SMS.
-// Seul le chef d'agence connecté avec son code (aal2) peut envoyer. Une annonce ne part jamais deux fois au même appareil.
+// Seul le chef d'agence connecté avec son code (aal2) peut envoyer une annonce. Une annonce ne part jamais deux fois au même appareil.
+// 1.59 : action « auto » = messages automatiques de la boutique (commande, fin de catalogue, gratuit, bilan, fêtes).
 // Clés de notification de VIGIE (VAPID) : dans la base (prive.push_cles, lue par push_cles, clé de service seulement),
 // ou à défaut dans les secrets VAPID_PUBLIC et VAPID_PRIVATE.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -44,6 +45,29 @@ Deno.serve(async (req) => {
     if (!VPUB || !VPRIV) return rep({ err: 'cles' }, 500);
     // clé publique (la même pour tous) : l'appli s'en sert pour s'abonner
     if (b.action === 'cle') return rep({ cle: VPUB });
+    // 1.59 : messages automatiques de la boutique, réveillés par pg_cron (secret partagé, jamais dans l'appli)
+    if (b.action === 'auto') {
+      const sec = req.headers.get('x-vigie-auto') || '';
+      const { data: okSec } = await admin.rpc('push_auto_verifier', { p_secret: sec });
+      if (okSec !== true) return rep({ err: 'secret' }, 403);
+      const { data: M, error: me } = await admin.rpc('push_auto_preparer');
+      if (me) return rep({ err: 'preparer', detail: (me.message || '').slice(0, 120) }, 500);
+      const key = await vapidKey(VPUB, VPRIV);
+      let nOk = 0, nKo = 0;
+      for (const m of (M || []) as { id: number; genre: string; t: string; b: string; v: string; liste: Abo[] }[]) {
+        const charge = { t: String(m.t).slice(0, 80), b: String(m.b).slice(0, 600), v: m.v, au: m.id, g: m.genre };
+        const ok: string[] = [], echec: string[] = [], morts: string[] = [];
+        await Promise.all((m.liste || []).map(async (a) => {
+          try {
+            const s = await envoyer(a, charge, VPUB, key, SUJET, 'auto' + m.id);
+            if (s >= 200 && s < 300) ok.push(a.endpoint); else if (s === 404 || s === 410) morts.push(a.endpoint); else echec.push(a.endpoint);
+          } catch (_) { echec.push(a.endpoint); }
+        }));
+        nOk += ok.length; nKo += echec.length + morts.length;
+        await admin.rpc('push_auto_resultat', { p_id: m.id, p_ok: ok, p_echec: echec, p_morts: morts });
+      }
+      return rep({ messages: (M || []).length, ok: nOk, echecs: nKo });
+    }
     const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!tok) return rep({ err: 'connexion' }, 401);
     // qui appelle : le chef d'agence, connecté avec son code (le niveau est lu avec SON jeton)
