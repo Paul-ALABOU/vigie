@@ -1,0 +1,3 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Clé publique des notifications VIGIE</title>
+<body style="font:15px system-ui;padding:20px"><h1>Clé publique des notifications</h1><p>Page de contrôle : lit la clé publique (non secrète) sur la fonction serveur « notif ».</p><pre id="r">…</pre>
+<script>fetch('https://efuflqmlyeyfuwxzpcpq.supabase.co/functions/v1/notif',{method:'POST',headers:{apikey:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN','Content-Type':'application/json'},body:'{"action":"cle"}'}).then(r=>r.text().then(t=>document.getElementById('r').textContent=r.status+' '+t)).catch(e=>document.getElementById('r').textContent='erreur '+e)</script></body></html>
