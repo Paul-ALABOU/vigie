@@ -23,6 +23,17 @@
 :root,body.th-a,body.th-b{--serif:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
+/* notifications push */
+.pu{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;border:1px solid #E4D7B5;background:#FFFCF4}
+.pu .pu-i{width:44px;height:44px;border-radius:50%;background:#F3EEDF;color:#8C7444;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.pu .pu-i svg{width:22px;height:22px}
+.pu .pu-t{flex:1 1 220px;display:flex;flex-direction:column;gap:3px}.pu .pu-t b{font-size:16px}.pu .pu-t span{font-size:14px;line-height:1.45;color:var(--muted,#6C716D)}
+.pu .pu-b{display:flex;gap:8px;flex-wrap:wrap}.pu .pu-b .btn{min-height:46px}
+.pu .pu-ok{margin:0;font-size:15px;line-height:1.45;font-weight:600;color:#0E4D3C}
+.pu-ld{border-radius:18px;padding:14px;margin:16px 0 0;text-align:left}
+.pu-pa{border-color:var(--line,#E4E1D8);background:var(--card,#fff)}
+@media (max-width:520px){.pu .pu-b{width:100%}.pu .pu-b .btn{flex:1}}
+.pu-msg{text-align:left;margin:0 0 16px;border:1px solid #C2A46B;background:#FFFCF4}
 </style>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
@@ -4002,7 +4013,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.57.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.58.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5164,6 +5175,71 @@ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=
 try{const q=new URLSearchParams(location.search).get('ann');if(q)setTimeout(()=>annOuvrir(q),2500)}catch(e){}
 setInterval(()=>annCharger(false),3e4);setTimeout(()=>annCharger(false),5e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>annCharger(false),2e3)});
+/* 1.58.0 : notifications « push » (Paul, 22 déc.) : faire revenir les vendeuses. Les annonces envoyées du back office arrivent sur le téléphone,
+   même appli fermée, si la vendeuse a accepté. Gratuit : passe par le service de notifications du navigateur (Google, Apple, Mozilla).
+   Marche aussi sur un appareil sans boutique créée (lié au numéro d'installation). iPhone : seulement avec VIGIE sur l'écran d'accueil (iOS 16.4 et plus). */
+let PUSH_KEY=(()=>{try{return localStorage.getItem('vigie_push_cle')||'BFvd6Jgyiu1aeFiwHrpV6GvbtWuN7FqsiEXBOIDWwifo6BSUo4vdn7yrfCY8D2S-KENLrw6Y51iw31PGiWmfx7E'}catch(e){return'BFvd6Jgyiu1aeFiwHrpV6GvbtWuN7FqsiEXBOIDWwifo6BSUo4vdn7yrfCY8D2S-KENLrw6Y51iw31PGiWmfx7E'}})();
+/* la clé publique est relue sur le serveur (fonction « notif ») une fois par jour : si elle change, l'appareil se réabonne */
+async function pushCle(){try{const t=+localStorage.getItem('vigie_push_cle_t')||0;if(PUSH_KEY.length>60&&Date.now()-t<864e5)return PUSH_KEY;
+ const j=await sbReq('/functions/v1/notif',{json:{action:'cle'}});if(j&&typeof j.cle==='string'&&/^[A-Za-z0-9_-]{80,100}$/.test(j.cle)){PUSH_KEY=j.cle;localStorage.setItem('vigie_push_cle',j.cle);localStorage.setItem('vigie_push_cle_t',String(Date.now()))}}catch(e){}return PUSH_KEY.length>60?PUSH_KEY:null}
+function pushPossible(){return!!(window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)}
+function pushIphoneNav(){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);return ios&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)}
+function pushEtat(){if(pushIphoneNav())return'iphone';if(!pushPossible())return'non';const p=Notification.permission;return p==='granted'?(localStorage.getItem('vigie_push_off')==='1'?'coupe':'actif'):p==='denied'?'refuse':'propose'}
+function pushB64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function pushInstall(){let id=null;try{id=localStorage.getItem('vigie_install');if(!id){id=crypto.randomUUID?crypto.randomUUID():String(Date.now());localStorage.setItem('vigie_install',id)}}catch(e){}return id}
+let PUSH_BUSY=false;
+/* enregistre (ou rafraîchit, une fois par jour ou quand la boutique change) l'adresse de notification de cet appareil */
+async function pushAbonner(force){if(PUSH_BUSY||pushEtat()!=='actif'||navigator.onLine===false||typeof SB_ON==='function'&&!SB_ON())return false;PUSH_BUSY=true;
+ try{const CLE=await pushCle();if(!CLE)return false;const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey){const k=new Uint8Array(s.options.applicationServerKey),w=pushB64(CLE);if(k.length!==w.length||k.some((x,i)=>x!==w[i])){try{await s.unsubscribe()}catch(e){}s=null}}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(CLE)});
+  const j=s.toJSON(),tok=(typeof CUR!=='undefined'&&CUR&&CUR.cloud&&SYN.tok&&Date.now()<SYN.exp)?SYN.tok:null,qui=(tok?String(SYN.uid||''):'')+'|'+j.endpoint;
+  const der=JSON.parse(localStorage.getItem('vigie_push_abo')||'{}');if(!force&&der.q===qui&&Date.now()-(der.t||0)<864e5)return true;
+  await sbReq('/rest/v1/rpc/vigie_push_abo',{json:{p_install:pushInstall(),p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_plat:typeof cloudPlat==='function'?cloudPlat():'',p_ver:typeof APP_VER!=='undefined'?APP_VER:''}},tok);
+  localStorage.setItem('vigie_push_abo',JSON.stringify({q:qui,t:Date.now()}));return true}
+ catch(e){return false}finally{PUSH_BUSY=false}}
+/* « Oui » de la vendeuse : le téléphone demande l'autorisation, puis l'appareil s'abonne */
+async function pushActiver(b){const z=b&&b.closest('[data-push]');
+ try{localStorage.removeItem('vigie_push_off');const r=await Notification.requestPermission();
+  if(r==='granted'){const ok=await pushAbonner(true);if(z)z.innerHTML=`<p class="pu-ok">${ok?'✓ C\'est fait. Vous recevrez les nouvelles de VIGIE sur ce téléphone, même appli fermée.':'✓ Notifications acceptées. L\'inscription se fera dès que le téléphone aura internet.'}</p>`;if(typeof toast==='function')toast('✓ Notifications activées')}
+  else if(z)z.innerHTML='<p class="pu-ok">Pas activé. Vous pourrez le faire plus tard dans Paramètres.</p>'}catch(e){if(z)z.innerHTML='<p class="pu-ok">Ce téléphone n\'a pas pu activer les notifications.</p>'}}
+function pushPlusTard(b){try{localStorage.setItem('vigie_push_pt',String(Date.now()))}catch(e){}const z=b&&b.closest('[data-push]');if(z)z.remove()}
+function pushPropose(){if(pushEtat()!=='propose')return false;const t=+localStorage.getItem('vigie_push_pt')||0;return Date.now()-t>7*864e5}
+const PUSH_TXT='Nouveautés, conseils et offres de VIGIE, directement sur votre téléphone, même quand l\'appli est fermée.';
+/* carte sur le tableau de bord */
+function pushBanner(){if(!pushPropose())return'';
+ return`<div class="card pu" data-push><div class="pu-i">${typeof si==='function'?si('bell'):'🔔'}</div><div class="pu-t"><b>Recevoir les nouvelles de VIGIE</b><span>${PUSH_TXT}</span></div><div class="pu-b"><button class="btn" onclick="pushActiver(this)">Oui, je veux</button><button class="btn l" onclick="pushPlusTard(this)">Plus tard</button></div></div>`}
+/* bloc sur la page d'accueil (appareil sans boutique ouverte) */
+function pushLand(){if(!pushPropose())return'';
+ return`<div class="pu pu-ld" data-push><div class="pu-t"><b>Recevoir les nouvelles de VIGIE</b><span>${PUSH_TXT}</span></div><div class="pu-b"><button class="btn" onclick="pushActiver(this)">Oui, je veux</button><button class="btn l" onclick="pushPlusTard(this)">Plus tard</button></div></div>`}
+/* Paramètres : état et interrupteur */
+function pushParams(){const e=pushEtat();if(e==='non')return'';
+ const txt={actif:'Activées sur ce téléphone. Vous recevez les nouvelles de VIGIE, même appli fermée.',coupe:'Coupées sur ce téléphone.',propose:'Pas encore activées sur ce téléphone.',refuse:'Bloquées par le téléphone. Pour les recevoir : réglages du téléphone > Applications > VIGIE (ou Chrome) > Notifications > Autoriser.',iphone:'Sur iPhone, ajoutez d\'abord VIGIE à l\'écran d\'accueil (bouton Partager, puis « Sur l\'écran d\'accueil »), ouvrez-la depuis l\'icône, puis revenez ici.'}[e];
+ const btn=e==='actif'?`<button class="btn l s" onclick="pushCouper()">Couper</button>`:(e==='propose'||e==='coupe')?`<button class="btn s" onclick="pushActiver(this)">Activer</button>`:'';
+ return`<div class="card pu pu-pa" data-push style="margin-bottom:16px"><div class="pu-i">${typeof si==='function'?si('bell'):'🔔'}</div><div class="pu-t"><b>Notifications de VIGIE</b><span>${txt}</span></div><div class="pu-b">${btn}</div></div>`}
+async function pushCouper(){try{localStorage.setItem('vigie_push_off','1');const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+ if(s){const ep=s.endpoint;try{await s.unsubscribe()}catch(e){}sbReq('/rest/v1/rpc/vigie_push_retirer',{json:{p_endpoint:ep}}).catch(()=>{})}localStorage.removeItem('vigie_push_abo')}catch(e){}
+ if(typeof toast==='function')toast('Notifications coupées sur ce téléphone');if(typeof render==='function'&&typeof view!=='undefined'&&view==='params')render()}
+/* une notification touchée sur un appareil sans boutique (ou pas encore relue) : le message est gardé par le moteur hors ligne */
+async function pushMessage(id){try{const c=await caches.open('vigie-push'),r=await c.match(new URL('./',location).pathname+'__push/'+id);return r?await r.json():null}catch(e){return null}}
+async function pushRecus(){try{const c=await caches.open('vigie-push'),K=await c.keys();return new Set(K.map(r=>decodeURIComponent(r.url.split('__push/')[1]||'')))}catch(e){return new Set()}}
+{const ao=annOuvrir;annOuvrir=async function(id){if(annListe().some(a=>String(a.id)===String(id)))return ao.apply(this,arguments);
+  const m=await pushMessage(id);if(!m)return;annMarquer(id);
+  const corps=`<h2>${esc(m.titre||'VIGIE')}</h2><p class="an-d">Message de VIGIE${m.le?' · '+esc(new Date(m.le).toLocaleDateString('fr-FR')):''}</p><p class="an-t">${esc(m.texte||'')}</p>`;
+  const lk=document.getElementById('lock');
+  if(lk&&lk.innerHTML){const o=lk.querySelector('.pu-msg');if(o)o.remove();(lk.querySelector('.lk')||lk).insertAdjacentHTML('afterbegin',`<div class="card an-m pu-msg">${corps}<div class="actions"><button class="btn" onclick="this.closest('.pu-msg').remove()">J'ai compris</button></div></div>`);try{lk.querySelector('.pu-msg').scrollIntoView({block:'start'})}catch(e){}return}
+  modal(`<div class="an-m">${corps}<div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`)}}
+{const ai=annIcone;annIcone=async function(){try{const R=await pushRecus();if(R.size){const d=new Set(JSON.parse(localStorage.getItem('vigie_ann_nt')||'[]').map(String));R.forEach(x=>x&&d.add(x));localStorage.setItem('vigie_ann_nt',JSON.stringify([...d].slice(-100)))}}catch(e){}return ai.apply(this,arguments)}}
+/* les annonces 1.57 : « Activer » abonne aussi le téléphone aux notifications push */
+{const aa=annAlerte;annAlerte=async function(){const r=await aa.apply(this,arguments);try{if(Notification.permission==='granted'){localStorage.removeItem('vigie_push_off');pushAbonner(true)}}catch(e){}return r}}
+/* la carte se place juste sous la vitrine de la boutique, en haut du tableau de bord */
+{const vb=volatileBanner;volatileBanner=function(){return vb.apply(this,arguments)+pushBanner()}}
+{const vp=vParams;vParams=function(){const h=vp.apply(this,arguments);return h.replace('<div class="set-grid" style="margin-bottom:16px">',pushParams()+'<div class="set-grid" style="margin-bottom:16px">')}}
+{const sl=showLanding;showLanding=function(){const r=sl.apply(this,arguments);try{const b=pushLand(),x=document.querySelector('#lock .ld-alt');if(b&&x&&!document.querySelector('#lock [data-push]'))x.insertAdjacentHTML('afterend',b)}catch(e){}return r}}
+/* l'appareil qui a déjà accepté (par exemple avec « Activer » d'une annonce 1.57) s'abonne tout seul ; rafraîchi une fois par jour */
+setTimeout(()=>pushAbonner(false),7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>pushAbonner(false),3000)});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.push==='change'){try{localStorage.removeItem('vigie_push_abo')}catch(_){}pushAbonner(true)}});
+
 
 /* 1.23 : menu à trois traits. Les parties moins utilisées, le compte et la déconnexion sont regroupés ici. */
 /* ===== 1.31 : numéro vérifié, salons (coiffure, couture) et rendez-vous =====

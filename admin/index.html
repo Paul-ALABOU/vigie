@@ -128,6 +128,8 @@ body[data-pg=paiements] main{max-width:none}
 .anpv .po{background:#fff;border-radius:16px;border:1px solid var(--line);padding:14px 16px;margin-top:12px}.anpv .po h4{margin:0 0 4px;font-size:18px}.anpv .po p{margin:0;white-space:pre-wrap;line-height:1.5}
 .anpv .ur{border-color:#C2A46B}
 .anc{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.psm{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.psm b{color:var(--p)}
+#psz select,#psd{max-width:100%}
 .anc h3{margin:0 0 4px;font-size:16px}.anc p{margin:6px 0;white-space:pre-wrap;line-height:1.5}.anc .anm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--mut)}
 .anc.off{opacity:.62}
 @media(max-width:860px){.ang{grid-template-columns:1fr}.xlt .xlB th{text-align:left;padding-left:12px}.xlTop{font-size:13px}.xlt{font-size:12.5px}}
@@ -624,7 +626,7 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
   <section class="pg" data-pg="annonces">
   <div class="card sec" id="anew">
    <h2>Écrire une annonce</h2>
-   <p class="note" style="margin:0 0 12px">Vous écrivez le message une fois. Chaque vendeur le trouve en tête de ses notifications (menu ☰ de l'appli) à sa prochaine ouverture de VIGIE avec internet. Rien ne part par WhatsApp ni par SMS.</p>
+   <p class="note" style="margin:0 0 12px">Vous écrivez le message une fois. Chaque vendeur le trouve en tête de ses notifications (menu ☰ de l'appli) à sa prochaine ouverture de VIGIE avec internet. Rien ne part par WhatsApp ni par SMS. Vous pouvez aussi l'envoyer en notification : elle s'affiche alors sur le téléphone, même appli fermée.</p>
    <div class="ang">
     <div>
      <label class="lbl" for="ant">Titre</label><input id="ant" maxlength="80" placeholder="Ex. : Nouveau : la commande arrive avec les photos">
@@ -633,6 +635,7 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
      <div class="mot"><label><input type="radio" name="anci" value="tous" checked> <span>Toutes les boutiques <span class="mut" id="ann1"></span></span></label><label><input type="radio" name="anci" value="testeurs"> <span>Seulement les comptes Testeur, pour l'essayer d'abord <span class="mut" id="ann2"></span></span></label></div>
      <div class="tools" style="margin-top:12px"><label class="lbl" for="anj" style="margin:0">Visible pendant</label><select id="anj"><option value="3">3 jours</option><option value="7">7 jours</option><option value="14" selected>14 jours</option><option value="30">30 jours</option></select></div>
      <label class="chk"><input type="checkbox" id="ani"> <span>Importante : elle s'ouvre toute seule une fois, à l'ouverture de l'appli</span></label>
+     <div id="psz"></div>
      <p class="warn" id="ane"></p>
      <div class="row2"><button type="button" id="ano">Envoyer l'annonce</button></div>
      <p class="mut lock">Seul le chef d'agence envoie ou retire une annonce. Toute l'équipe voit la liste.</p>
@@ -1378,7 +1381,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.55.1';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.56.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1830,7 +1833,7 @@ function anPv(){if(!$('anpv'))return;const t=$('ant').value.trim()||'Titre de l\
 async function annonces(){const k=++ANV;try{AN=await rpc('admin_annonces')||[];if(k!==ANV)return;AN.erreur=null}catch(e){if(k!==ANV)return;AN=[];AN.erreur=nouveauServeur(e)?'Pas encore disponible : le serveur doit d\'abord être mis à jour.':(e.message||String(e))}paintAnnonces()}
 function anEtat(a){if(a.retire_le)return['Retirée','le '+prHm(a.retire_le)+(a.retire_par?' par '+a.retire_par:'')];if(+new Date(a.fin)<=Date.now())return['Terminée','le '+dFr(a.fin)];return['En cours','jusqu\'au '+dFr(a.fin)]}
 function paintAnnonces(){if(!$('anl'))return;anPv();const L=AN||[],on=L.filter(a=>anEtat(a)[0]==='En cours').length;$('ann').textContent=L.length?'· '+nf(on)+' en cours · '+nf(L.length)+' en tout':'';
- $('anl').innerHTML=AN.erreur?`<p class="warn">${esc(AN.erreur)}</p>`:L.map(a=>{const[e,ed]=anEtat(a);return`<div class="anc${e==='En cours'?'':' off'}"><div class="anm"><span class="pr2${e==='En cours'?' g':''}" style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:${e==='En cours'?'#E5EFEA;color:#0E4D3C':'#EEE;color:#555'}">${e}</span><span>${esc(ed)}</span><span>${a.cible==='testeurs'?'Comptes Testeur seulement':'Toutes les boutiques'}</span>${a.important?'<span>Importante</span>':''}</div>
+ $('anl').innerHTML=AN.erreur?`<p class="warn">${esc(AN.erreur)}</p>`:L.map(a=>{const[e,ed]=anEtat(a);return`<div class="anc${e==='En cours'?'':' off'}" data-a="${a.id}"><div class="anm"><span class="pr2${e==='En cours'?' g':''}" style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:${e==='En cours'?'#E5EFEA;color:#0E4D3C':'#EEE;color:#555'}">${e}</span><span>${esc(ed)}</span><span>${a.cible==='testeurs'?'Comptes Testeur seulement':'Toutes les boutiques'}</span>${a.important?'<span>Importante</span>':''}</div>
   <h3 style="margin-top:8px">${esc(a.titre)}</h3><p>${esc(a.texte)}</p>
   <div class="anm"><span>Envoyée le ${esc(prHm(a.cree_le))}${a.par?' par '+esc(a.par):''}</span><span><b>Reçue par ${nf(a.recues)} boutique${a.recues>1?'s':''} sur ${nf(a.visees)}</b> · ouverte par ${nf(a.lues)}</span>${e==='En cours'&&NIV>=3?`<button type="button" class="l sm anr" data-i="${a.id}">Retirer</button>`:''}</div></div>`}).join('')||'<p class="mut">Aucune annonce envoyée pour le moment.</p>';
  $('anl').querySelectorAll('.anr').forEach(b=>b.onclick=()=>{const a=L.find(z=>String(z.id)===b.dataset.i);if(!a)return;
@@ -1843,6 +1846,52 @@ function anInit(){if(!$('ano'))return;['ant','anx','ani'].forEach(i=>{$(i).oninp
    $('aso').onclick=async()=>{$('aso').disabled=true;try{await rpc('admin_annonce_creer',{p_titre:t,p_texte:x,p_cible:c,p_jours:j,p_important:imp});fermer();toast('✓ Annonce envoyée. Les vendeurs la verront à leur prochaine ouverture avec internet.');$('ant').value='';$('anx').value='';$('ani').checked=false;annonces()}
     catch(e){$('aso').disabled=false;$('ase').textContent=/niveau/.test(e.message)?'Seul le chef d\'agence envoie une annonce.':cErr(e)}}})}}
 anInit();
+/* ---------- Notifications sur les téléphones (Paul, 22 déc.) ----------
+   Une annonce peut aussi partir en notification : elle s'affiche sur le téléphone même appli fermée, chez les appareils
+   qui ont accepté les notifications de VIGIE (avec ou sans boutique). Gratuit. Chef d'agence seulement. Jamais deux fois au même téléphone. */
+let PSC=null,PSE=[];
+const PS_OPT=[['','Non, seulement dans l\'appli'],['tous','Tous les téléphones abonnés','tous'],['sans_boutique','Appareils où aucune boutique n\'a été créée','sans_boutique'],
+ ['inactives:3','VIGIE pas ouverte depuis 3 jours','inactives_3'],['inactives:7','VIGIE pas ouverte depuis 7 jours','inactives_7'],['inactives:14','VIGIE pas ouverte depuis 14 jours','inactives_14'],['inactives:30','VIGIE pas ouverte depuis 30 jours','inactives_30'],
+ ['testeurs','Comptes Testeur seulement, pour l\'essayer d\'abord','testeurs']];
+const psN=k=>PSC&&k?(+PSC[k]||0):0;
+const psLib=(c,j)=>c==='tous'?'tous les téléphones abonnés':c==='sans_boutique'?'appareils sans boutique':c==='testeurs'?'comptes Testeur':c==='inactives'?'VIGIE pas ouverte depuis '+j+' jours':c;
+function psSelect(id,cibleAnn,sansNon){return`<select id="${id}">${PS_OPT.filter(o=>(!sansNon||o[0])&&(cibleAnn!=='testeurs'||!o[0]||o[0]==='testeurs')).map(o=>`<option value="${o[0]}">${esc(o[1])}${o[2]?' ('+nf(psN(o[2]))+')':''}</option>`).join('')}</select>`}
+async function psCharger(){try{const[c,e]=await Promise.all([rpc('admin_push_compter'),rpc('admin_push_envois')]);PSC=c||{};PSE=e||[];PSC.erreur=null}catch(e){PSC={erreur:nouveauServeur(e)?'Pas encore disponible : le serveur doit d\'abord être mis à jour.':cErr(e)};PSE=[]}psPeindre()}
+function psPeindre(){const z=$('psz');if(z){if(PSC&&PSC.erreur){z.innerHTML=`<p class="warn">${esc(PSC.erreur)}</p>`}else{const v=($('psc')||{}).value||'';const tp=(document.querySelector('input[name="anci"]:checked')||{}).value||'tous';
+  z.innerHTML=`<label class="lbl" for="psc" style="margin-top:12px">Aussi en notification sur le téléphone <span class="mut">(s'affiche même appli fermée)</span></label>${psSelect('psc',tp)}<p class="mut" style="font-size:12.5px;margin:6px 2px 0">${PSC?nf(psN('tous'))+' téléphone'+(psN('tous')>1?'s':'')+' abonné'+(psN('tous')>1?'s':'')+' sur '+nf(+PSC.appareils||0)+' appareils connus. Seuls les appareils qui ont accepté les notifications les reçoivent.':'Chargement…'}</p>`;
+  if($('psc')&&[...$('psc').options].some(o=>o.value===v))$('psc').value=v}}
+ if(typeof paintAnnonces==='function'&&$('anl'))psListe()}
+function psListe(){$('anl').querySelectorAll('.psm').forEach(x=>x.remove());(AN||[]).forEach(a=>{const c=$('anl').querySelector(`.anc[data-a="${a.id}"]`);if(!c)return;const E=PSE.filter(e=>String(e.annonce)===String(a.id));
+  const L=E.map(e=>`<span>Notification le ${esc(prHm(e.le))} · ${esc(psLib(e.cible,e.jours))} : <b>reçue par ${nf(e.ok)} téléphone${e.ok>1?'s':''}</b>${e.echecs?' · '+nf(e.echecs)+' échec'+(e.echecs>1?'s':''):''} · ouverte par ${nf(e.ouverts)}${e.fini?'':' · envoi en cours'}</span>`).join('');
+  const b=anEtat(a)[0]==='En cours'&&NIV>=3&&!(PSC&&PSC.erreur)?`<button type="button" class="l sm psb" data-i="${a.id}">Envoyer en notification</button>`:'';
+  if(L||b)c.insertAdjacentHTML('beforeend',`<div class="anm psm">${L}${b}</div>`)});
+ $('anl').querySelectorAll('.psb').forEach(b=>b.onclick=()=>{const a=(AN||[]).find(z=>String(z.id)===b.dataset.i);if(a)psDemander(a,null)})}
+/* confirmation, puis envoi par la fonction serveur « notif » */
+function psDemander(a,v){dlg('Envoyer en notification ?',`<dl class="kv"><dt>Annonce</dt><dd>${esc(a.titre)}</dd><dt>À qui</dt><dd>${psSelect('psd',a.cible,1)}</dd></dl><p class="note" id="psdn"></p><p class="warn" id="pse"></p><div class="row2"><button type="button" id="pso">Envoyer</button><button type="button" class="l" id="psx">Annuler</button></div>`,()=>{
+  if(v&&[...$('psd').options].some(o=>o.value===v))$('psd').value=v;
+  const maj=()=>{const o=PS_OPT.find(x=>x[0]===$('psd').value),n=o?psN(o[2]):0;$('psdn').textContent=`Jusqu'à ${nf(n)} téléphone${n>1?'s':''} : ceux qui l'ont déjà reçue ne la reçoivent pas une 2e fois. La notification ne peut pas être reprise une fois partie.`;$('pso').textContent='Envoyer';$('pso').disabled=!$('psd').value||!n};
+  $('psd').onchange=maj;maj();$('psx').onclick=fermer;
+  $('pso').onclick=async()=>{$('pso').disabled=true;$('pse').textContent='';try{const r=await psEnvoyer(a.id,$('psd').value);fermer();toast(`✓ Notification envoyée : ${nf(r.ok)} téléphone${r.ok>1?'s':''}${r.echecs?' · '+nf(r.echecs)+' échec'+(r.echecs>1?'s':''):''}.`);psCharger()}catch(e){$('pso').disabled=false;$('pse').textContent=e.message}}})}
+const PS_ERR={niveau:'Seul le chef d\'agence envoie une notification.',personne:'Personne à prévenir dans ce groupe : ces téléphones l\'ont déjà reçue, ou aucun n\'est abonné.',en_cours:'Un envoi est en cours : réessayez dans quelques minutes.',terminee:'Cette annonce est terminée ou retirée.',cles:'Le serveur n\'a pas encore ses clés de notification.',connexion:'Reconnectez-vous puis réessayez.'};
+async function psEnvoyer(id,v){const[c,j]=String(v).split(':');let r;
+ try{r=await req('/functions/v1/notif',{json:{action:'envoyer',annonce:id,cible:c,jours:j?+j:null}})}catch(e){const k=Object.keys(PS_ERR).find(z=>String(e.message).includes(z));throw new Error(k?PS_ERR[k]:'Envoi impossible : '+e.message)}
+ if(r&&r.err){throw new Error(PS_ERR[r.err]||'Envoi impossible ('+r.err+')')}return r}
+/* formulaire « Écrire une annonce » : choix de la notification, puis envoi juste après l'annonce */
+{const pv=anPv;anPv=function(){pv.apply(this,arguments);if(PSC&&!PSC.erreur&&$('psc')){const tp=(document.querySelector('input[name="anci"]:checked')||{}).value||'tous',v=$('psc').value;if(tp==='testeurs'&&v&&v!=='testeurs'){$('psc').value='testeurs'}}}}
+{const pa=paintAnnonces;paintAnnonces=function(){pa.apply(this,arguments);psPeindre()}}
+if($('ano')){const o0=$('ano').onclick;$('ano').onclick=()=>{const v=($('psc')||{}).value||'';if(!v)return o0();
+  const t=$('ant').value.trim(),x=$('anx').value.trim(),c=(document.querySelector('input[name="anci"]:checked')||{}).value||'tous',j=+$('anj').value,imp=$('ani').checked;$('ane').textContent='';
+  if(NIV<3)return $('ane').textContent='Seul le chef d\'agence envoie une annonce.';if(t.length<2)return $('ane').textContent='Écrivez un titre.';if(x.length<2)return $('ane').textContent='Écrivez le message.';
+  const n=anCible(c),o=PS_OPT.find(z=>z[0]===v),np=o?psN(o[2]):0;
+  dlg('Envoyer l\'annonce et la notification ?',`<dl class="kv"><dt>Titre</dt><dd>${esc(t)}</dd><dt>Dans l'appli</dt><dd>${c==='testeurs'?'Seulement les comptes Testeur':'Toutes les boutiques'} : ${nf(n)} boutique${n>1?'s':''}, pendant ${j} jours</dd><dt>Notification</dt><dd>${esc(o?o[1]:'')} : ${nf(np)} téléphone${np>1?'s':''} aujourd'hui</dd><dt>Importante</dt><dd>${imp?'Oui':'Non'}</dd></dl><p class="note">La notification s'affiche tout de suite sur les téléphones abonnés, même appli fermée. Vous pourrez retirer l'annonce de l'appli, mais pas reprendre la notification.</p><p class="warn" id="ase"></p><div class="row2"><button type="button" id="aso">Envoyer</button><button type="button" class="l" id="asx">Retour</button></div>`,()=>{$('asx').onclick=fermer;
+   $('aso').onclick=async()=>{$('aso').disabled=true;let id=null;try{const r=await rpc('admin_annonce_creer',{p_titre:t,p_texte:x,p_cible:c,p_jours:j,p_important:imp});id=r&&r.id}catch(e){$('aso').disabled=false;$('ase').textContent=/niveau/.test(e.message)?'Seul le chef d\'agence envoie une annonce.':cErr(e);return}
+    $('ant').value='';$('anx').value='';$('ani').checked=false;if($('psc'))$('psc').value='';
+    try{const p=await psEnvoyer(id,v);fermer();toast(`✓ Annonce envoyée, et notification reçue par ${nf(p.ok)} téléphone${p.ok>1?'s':''}.`)}
+    catch(e){fermer();toast('Annonce envoyée dans l\'appli, mais pas la notification : '+e.message+' Utilisez « Envoyer en notification » sur l\'annonce.',true)}
+    annonces();psCharger()}})}}
+{const a1=annonces;annonces=async function(){const r=await a1.apply(this,arguments);psCharger();return r}}
+document.querySelectorAll('input[name="anci"]').forEach(r=>r.addEventListener('change',psPeindre));
+
 {const a0=aller;aller=function(p,ecrire){a0(p,ecrire);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces()}}
 {const l0=load;load=async function(){const r=await l0.apply(this,arguments);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces();return r}}
 fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});

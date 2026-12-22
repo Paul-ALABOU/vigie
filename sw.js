@@ -1,10 +1,10 @@
 /* VIGIE – moteur hors ligne */
-const VERSION='vigie-v1.57.1';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./fonts/manrope-latin.woff2','./fonts/manrope-latin-ext.woff2'];
+const VERSION='vigie-v1.58.0';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./icons/badge-96.png','./fonts/manrope-latin.woff2','./fonts/manrope-latin-ext.woff2'];
 const APP=new URL('./',location).pathname;
 // 1.13.0 : la nouvelle version prend la main tout de suite (mise à jour automatique)
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!=='vigie-push').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
@@ -35,3 +35,19 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('notificationclick',e=>{const id=e.notification.data&&e.notification.data.ann;e.notification.close();
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{const c=L.find(x=>new URL(x.url).pathname.startsWith(APP));
     if(c){c.postMessage({ann:id});return c.focus()}return self.clients.openWindow(APP+(id!=null?'?ann='+encodeURIComponent(id):''))}))});
+
+/* Notifications « push » (Paul, 22 déc.) : une annonce envoyée du back office arrive même appli fermée.
+   Le message est gardé ici (cache « vigie-push ») pour que l'appli puisse l'ouvrir, même sur un appareil sans boutique. */
+const PUSH_SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={b:e.data?e.data.text():''}}
+  const t=String(d.t||'VIGIE').slice(0,80),b=String(d.b||'').slice(0,600),id=d.ann!=null?String(d.ann):'x';
+  e.waitUntil(Promise.all([
+    caches.open('vigie-push').then(c=>c.put(APP+'__push/'+encodeURIComponent(id),new Response(JSON.stringify({id:d.ann,titre:t,texte:b,imp:!!d.imp,e:d.e,le:new Date().toISOString()}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{}),
+    self.registration.showNotification(t,{body:b.length>180?b.slice(0,178)+'…':b,tag:'vigie-ann-'+id,icon:'icons/icon-192.png',badge:'icons/badge-96.png',data:{ann:d.ann,e:d.e}}),
+    (self.navigator&&self.navigator.setAppBadge?self.navigator.setAppBadge(1).catch(()=>{}):Promise.resolve())
+  ]))});
+/* appui sur la notification : comptée « ouverte » au back office */
+self.addEventListener('notificationclick',e=>{const d=e.notification.data||{};if(d.e==null)return;
+  e.waitUntil(self.registration.pushManager.getSubscription().then(s=>s&&fetch(PUSH_SB.url+'/rest/v1/rpc/vigie_push_ouvert',{method:'POST',headers:{apikey:PUSH_SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_envoi:d.e,p_endpoint:s.endpoint})})).catch(()=>{}))});
+/* le navigateur a changé l'adresse de notification : l'appli la renverra à sa prochaine ouverture */
+self.addEventListener('pushsubscriptionchange',e=>{e.waitUntil(self.clients.matchAll({type:'window'}).then(L=>L.forEach(c=>c.postMessage({push:'change'}))))});
