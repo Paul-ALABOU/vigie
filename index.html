@@ -40,6 +40,10 @@ button,input,select,textarea{font-family:inherit}
 .pa-c{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:#C9CDCB;position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pa-c::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
 .pa-c:checked{background:var(--primary,#0E4D3C)}.pa-c:checked::after{left:23px}.pa-c:disabled{opacity:.5}
+.pt-m{text-align:center;padding:6px 4px}.pt-m h2{margin:10px 0 8px;font-size:19px}.pt-m p{font-size:14.5px;line-height:1.45;color:var(--muted,#6C716D);margin:0 0 10px}
+.pt-i{width:54px;height:54px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--primary-soft,#E3EEEA);color:var(--primary,#0E4D3C)}
+.pt-i svg{width:26px;height:26px}.pt-m .actions{justify-content:center;margin-top:14px}.pt-m .actions .btn{min-width:200px}
+.pt-x{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted,#6C716D);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
 </style>
 <style>
 :root{--prgb:80,70,229;--primary-2:#7C6CF6;--bg1:#F1EEFF;--bg2:#E9E5FF;--ink:#1E1B3A;--navy:#1E1B3A;--primary:#5046E5;--primary-h:#4338CA;--primary-soft:#EEF0FF;--green:#16A34A;--green-d:#15803D;--orange:#F97316;--orange-d:#C2410C;--red:#DC2626;--focus:#5046E5;
@@ -4019,7 +4023,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.59.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.60.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5266,6 +5270,23 @@ function pushPrefsCarte(){if(pushEtat()!=='actif'||!pushTok())return'';
 {const vp2=vParams;vParams=function(){const h=vp2.apply(this,arguments);const c=pushPrefsCarte();if(!c)return h;
   if(!PUSH_PR)pushPrefsLire().then(j=>{if(j&&view==='params'&&!document.querySelector('#ov.on')){const o=document.getElementById('pa_card');if(o)o.outerHTML=pushPrefsCarte()}});
   return h.replace('<div class="set-grid" style="margin-bottom:16px">',c+'<div class="set-grid" style="margin-bottom:16px">')}}
+/* 1.60.0 : comptes Testeur (Paul, 22 déc. : « oui tacite ») : pas de carte « Plus tard » ; dès l'ouverture, VIGIE demande
+   au téléphone d'autoriser les notifications (le téléphone exige ce seul geste), puis abonne à tous les messages.
+   Revient à chaque ouverture tant que ce n'est pas autorisé. Un Testeur qui a touché « Couper » n'est pas relancé. */
+let PUSH_TST_VU=false;
+async function pushTesteurVoir(){try{if(PUSH_TST_VU||typeof D==='undefined'||!D||!CUR||!pushTok())return;const e=pushEtat();if(e!=='propose'&&e!=='refuse')return;
+ if(document.querySelector('#ov.on')||(document.getElementById('lock')||{}).innerHTML)return;
+ const j=await pushPrefsLire();if(!j||j.testeur!==true)return;pushTesteurCarte();if(document.querySelector('#ov.on'))return;PUSH_TST_VU=true;
+ const ic=typeof si==='function'?si('bell'):'🔔';
+ if(e==='refuse'){modal(`<div class="pt-m"><div class="pt-i">${ic}</div><h2>Notifications bloquées</h2><p>Votre compte test doit recevoir les messages de VIGIE : commandes, fin de catalogue, bilan du dimanche.</p><p>Le téléphone les bloque. Ouvrez les réglages du téléphone, puis Applications, VIGIE (ou Chrome), Notifications, et touchez Autoriser.</p><div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`);return}
+ modal(`<div class="pt-m" data-push><div class="pt-i">${ic}</div><h2>Notifications de votre compte test</h2><p>Votre compte test reçoit les messages de VIGIE : nouvelles commandes, fin de vos catalogues, bilan du dimanche.</p><p>Le téléphone va vous demander votre accord une seule fois. Touchez « Autoriser ».</p><div class="actions"><button class="btn" onclick="pushTesteurOk(this)">Continuer</button></div><button class="pt-x" onclick="closeM()">Pas maintenant</button></div>`)}catch(err){}}
+async function pushTesteurOk(b){if(b)b.disabled=true;try{localStorage.removeItem('vigie_push_off');const r=await Notification.requestPermission();closeM();
+ if(r==='granted'){const ok=await pushAbonner(true);if(!document.querySelector('#ov.on'))render();toast(ok?'✓ Notifications activées':'✓ Accepté. L\'inscription se fera dès que le téléphone aura internet.')}
+ else toast('Pas activé. VIGIE vous le redemandera à la prochaine ouverture.')}catch(e){closeM();toast('Ce téléphone n\'a pas pu activer les notifications.')}}
+function pushTesteurCarte(){try{if(PUSH_PR&&PUSH_PR.testeur===true)document.querySelectorAll('main [data-push]:not(.pu-pa)').forEach(x=>x.remove())}catch(e){}}
+setTimeout(()=>{if(typeof D!=='undefined'&&D&&CUR&&pushTok())pushPrefsLire().then(pushTesteurCarte)},1200);setTimeout(pushTesteurVoir,4500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){PUSH_TST_VU=false;setTimeout(pushTesteurVoir,3500)}});
+/* la carte « Recevoir les nouvelles » ne s'affiche pas en plus pour un Testeur : la fenêtre la remplace */
+{const pb=pushBanner;pushBanner=function(){if(PUSH_PR&&PUSH_PR.testeur===true)return'';return pb.apply(this,arguments)}}
 
 
 
