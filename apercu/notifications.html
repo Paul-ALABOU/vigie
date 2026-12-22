@@ -5229,7 +5229,8 @@ async function pushRecus(){try{const c=await caches.open('vigie-push'),K=await c
 {const ai=annIcone;annIcone=async function(){try{const R=await pushRecus();if(R.size){const d=new Set(JSON.parse(localStorage.getItem('vigie_ann_nt')||'[]').map(String));R.forEach(x=>x&&d.add(x));localStorage.setItem('vigie_ann_nt',JSON.stringify([...d].slice(-100)))}}catch(e){}return ai.apply(this,arguments)}}
 /* les annonces 1.57 : « Activer » abonne aussi le téléphone aux notifications push */
 {const aa=annAlerte;annAlerte=async function(){const r=await aa.apply(this,arguments);try{if(Notification.permission==='granted'){localStorage.removeItem('vigie_push_off');pushAbonner(true)}}catch(e){}return r}}
-{const vd=vDash;vDash=function(){const h=vd.apply(this,arguments);const b=pushBanner();return b?h.replace('<div class="dgrid">',b+'<div class="dgrid">'):h}}
+/* la carte se place juste sous la vitrine de la boutique, en haut du tableau de bord */
+{const vb=volatileBanner;volatileBanner=function(){return vb.apply(this,arguments)+pushBanner()}}
 {const vp=vParams;vParams=function(){const h=vp.apply(this,arguments);return h.replace('<div class="set-grid" style="margin-bottom:16px">',pushParams()+'<div class="set-grid" style="margin-bottom:16px">')}}
 {const sl=showLanding;showLanding=function(){const r=sl.apply(this,arguments);try{const b=pushLand(),x=document.querySelector('#lock .ld-alt');if(b&&x&&!document.querySelector('#lock [data-push]'))x.insertAdjacentHTML('afterend',b)}catch(e){}return r}}
 /* l'appareil qui a déjà accepté (par exemple avec « Activer » d'une annonce 1.57) s'abonne tout seul ; rafraîchi une fois par jour */
