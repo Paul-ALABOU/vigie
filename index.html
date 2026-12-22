@@ -4023,7 +4023,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.60.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.61.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4235,7 +4235,8 @@ function secAff(){if(!_secQ)return;if(document.getElementById('vf')){setTimeout(
  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="vf_n" style="width:20px;height:20px">J'ai noté ma clé</label>
  <div class="actions"><button class="btn l" id="vf_cp">Copier</button><button class="btn" id="vf_ok" disabled>Terminé</button></div>`);
  const g=id=>document.getElementById(id);g('vf_n').onchange=()=>{g('vf_ok').disabled=!g('vf_n').checked};
- g('vf_cp').onclick=()=>{try{navigator.clipboard.writeText(q.k).then(()=>toast('Clé copiée : collez-la dans un endroit sûr'))}catch(e){}};g('vf_ok').onclick=()=>{vfClose();if(q.neuf)setTimeout(verifEtape,350)}}
+ g('vf_cp').onclick=()=>{try{navigator.clipboard.writeText(q.k).then(()=>toast('Clé copiée : collez-la dans un endroit sûr'))}catch(e){}};g('vf_ok').onclick=()=>{vfClose()}}
+/* 22 déc. (Paul) : plus aucune démarche de vérification du numéro pour la vendeuse ; verifEtape n'est plus appelée */
 async function secNouvelle(){if(!confirm('Créer une nouvelle clé de secours ? L\'ancienne ne marchera plus.'))return;try{const j=await sbFn('compte',{action:'secours_nouvelle'},await sbTok(true));secMontrer(j.secours)}catch(e){if(e.code!=='annule')toast(e.message)}}
 /* 1.43 (Paul, 17 déc. 20 h 09) : à la fin de la création de la boutique, une seule étape, légère et jamais bloquante.
    Le bouton vert ouvre WhatsApp avec le code déjà écrit : il ne reste qu'à appuyer sur Envoyer. « Plus tard » laisse
@@ -4264,7 +4265,7 @@ async function verifEtape(){if(SYN.verifie===true)return;
   <div class="actions"><button class="btn" id="ve_ok" style="flex:1;justify-content:center;min-height:50px">C'est fait</button></div>`);
   document.getElementById('ve_ok').onclick=()=>{vfClose();toast('Merci ! VIGIE vérifie votre numéro')}},400)}
 /* vérification gratuite du numéro : message WhatsApp envoyé depuis le numéro de la boutique, validé par VIGIE */
-async function verifOuvrir(){modal(`<h2>Numéro vérifié par VIGIE</h2><p class="hint">Chargement…</p>`);
+async function verifOuvrir(){if(SYN.verifie!==true)return;modal(`<h2>Numéro vérifié par VIGIE</h2><p class="hint">Chargement…</p>`);
  try{const j=await sbFn('compte',{action:'verif_demande'},await sbTok(true));
   if(j.verifie){SYN.verifie=true;return modal(`<h2>✓ Numéro vérifié</h2><p class="hint" style="margin-bottom:12px">VIGIE a vérifié que le numéro ${esc(telAff(CUR.cloud.tel))} est bien le vôtre. Vos clients voient « Numéro vérifié par VIGIE » sur vos catalogues.</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`)}
   const w=/^\d{8,15}$/.test(j.whatsapp||'')?j.whatsapp:'',code=String(j.code||'').replace(/[^A-Z0-9-]/gi,''),txt=encodeURIComponent('Vérification VIGIE : '+code);
@@ -4340,8 +4341,7 @@ async function telChangerGo(){const e=m=>{const x=document.getElementById('tc_e'
    if(j.secours)secMontrer(j.secours);if(typeof notifDot==='function')notifDot();
    modal(`<h2>✓ Numéro changé</h2><p class="hint" style="margin-bottom:10px">Votre boutique s'ouvre maintenant avec le <b>${esc(telAff(nv))}</b> et votre code habituel. Vos clients commanderont sur ce numéro.</p>
    <p class="hint" style="margin-bottom:10px">Sur vos autres téléphones ou ordinateurs, VIGIE demandera votre code une fois. Les catalogues déjà envoyés gardent l'ancien numéro WhatsApp : remettez-les en ligne pour qu'ils affichent le nouveau.</p>
-   <p class="hint" style="margin-bottom:12px">Faites vérifier ce nouveau numéro : c'est gratuit et vos clients verront « Numéro vérifié par VIGIE ».</p>
-   <div class="actions"><button class="btn l" onclick="closeM();render()">Plus tard</button><button class="btn" onclick="verifOuvrir()">Vérifier mon nouveau numéro</button></div>`);
+   <div class="actions"><button class="btn" onclick="closeM();render()">OK</button></div>`);
    if(view==='params')setTimeout(()=>{try{const c=document.getElementById('cl_card');if(c&&!document.querySelector('#ov.on'))render()}catch(_){}},0);
    cloudLater(800);return}
   throw new Error('trop d\'étapes')}
@@ -4364,7 +4364,7 @@ async function telAdopte(nv,pw){if(!CUR||!CUR.cloud)return;CUR.cloud.tel=nv;SYN.
  if(typeof notifDot==='function')notifDot();toast('Numéro de la boutique mis à jour : '+telAff(nv));try{if(view==='params')render()}catch(e){}}
 function secSection(){return`<div class="srow" style="margin-top:12px"><div><div class="t">${ico('mobile')}Numéro de la boutique : <b>${esc(telAff(CUR.cloud.tel))}</b></div><div class="hint">Nouveau numéro ? Changez-le sans perdre la boutique, ses données ni ses catalogues.</div></div><button class="btn l s" onclick="telChanger()">Changer</button></div>
  <div class="srow" style="margin-top:12px"><div><div class="t">${ico('lock')}Clé de secours</div><div class="hint">Elle prouve que la boutique est à vous sur un nouvel appareil. Clé perdue : créez-en une nouvelle.</div></div><button class="btn l s" onclick="secNouvelle()">Nouvelle clé</button></div>
- <div class="srow" style="margin-top:12px"><div><div class="t">${ico('check')}Numéro vérifié par VIGIE</div><div class="hint">${SYN.verifie?'✓ Votre numéro est vérifié.':'Gratuit : un message WhatsApp suffit. Vos clients voient un badge de confiance.'}</div></div><button class="btn l s" onclick="verifOuvrir()">${SYN.verifie?'Voir':'Vérifier'}</button></div>`}
+ ${SYN.verifie===true?`<div class="srow" style="margin-top:12px"><div><div class="t">${ico('check')}Numéro vérifié par VIGIE</div><div class="hint">✓ Votre numéro est vérifié.</div></div></div>`:''}`}
 /* empreinte : clés d'accès WebAuthn. Le doigt reste dans le téléphone ; VIGIE ne reçoit qu'une clé publique. */
 const pkOK=()=>!!(typeof window!=='undefined'&&window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
 const u8b64u=b=>{const u=new Uint8Array(b);let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -5123,7 +5123,6 @@ function notifList(){const L=[];if(!CUR)return L;
  try{const td=today();
   if(CUR.cloud&&SYN.tn)L.push({id:'tel:'+SYN.tn,ic:'lock',t:'Votre numéro VIGIE a changé',s:'Entrez votre code une fois pour continuer avec le '+telAff(SYN.tn),a:'verif',w:2});
   if(CUR.cloud&&SYN.nv)L.push({id:'verif:'+td,ic:'lock',t:'Confirmez que c\'est bien vous',s:'Cet appareil attend votre confirmation pour envoyer vos données',a:'verif',w:2});
-  if(CUR.cloud&&SYN.uid&&SYN.verifie===false)L.push({id:'tel',ic:'check',t:'Faites vérifier votre numéro',s:'Gratuit : vos clients verront « Numéro vérifié par VIGIE »',a:'tel',w:0});
   if(CUR.cloud&&SYN.verifie===true)L.push({id:'tel_ok',ic:'check',t:'Votre numéro est vérifié par VIGIE',s:'Vos clients voient « Numéro vérifié par VIGIE » sur vos catalogues',a:'tel',w:0});
   if(D&&D.entreprise&&!SEC_(D.entreprise.secteur))L.push({id:'sec',ic:'shop',t:'Choisissez le type de votre boutique',s:'Il est obligatoire : il adapte VIGIE à votre activité',a:'sec',w:1});
   if(rdvMode()&&RDV.n)L.push({id:'rdv:'+RDV.k,ic:'cal',t:RDV.n>1?RDV.n+' demandes de rendez-vous':'1 demande de rendez-vous',s:'À confirmer : vous fixez la durée',a:'rdv',w:2});
@@ -5304,7 +5303,7 @@ const RDV_DUR=[15,20,30,45,60,90,120,150,180,240,300,360,480];
 const rdvRef=r=>String(r||'').replace(/[^A-Z0-9-]/g,'');
 function rdvJour(d){const x=new Date(String(d)+'T12:00:00');return isNaN(x)?String(d):x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
 function rdvDur(m){m=+m||0;return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')}
-function pfVerif(){if(!CUR||!CUR.cloud)return'';return SYN.verifie?'<span class="pfV ok">✓ Numéro vérifié par VIGIE</span>':'<span class="pfV">Numéro pas encore vérifié · <a href="#" onclick="verifOuvrir();return false">Faire vérifier</a></span>'}
+function pfVerif(){if(!CUR||!CUR.cloud)return'';return SYN.verifie?'<span class="pfV ok">✓ Numéro vérifié par VIGIE</span>':''}
 /* état du compte relu sur le serveur : numéro vérifié (validé au back office), demandes de rendez-vous, horaires */
 async function etatMaj(){try{if(!CUR||!CUR.cloud||!SYN.uid||document.hidden)return;
  const j=await sbFn('compte',{action:'etat'},await sbTok(false)),was=SYN.verifie;

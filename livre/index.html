@@ -295,7 +295,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
   e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
  const book=$('book');
- const BTQ=!!(vf&&vf.ok&&vf.btq);CART.init(d,src,wa,shop,vf?(vf.ok&&vf.verifie?'oui':'non'):'',BTQ,!!(vf&&vf.ok&&vf.rdv));try{deepFreeze(d)}catch(e){}if(BTQ&&CART.items.length)$('tabs').hidden=false;
+ const BTQ=!!(vf&&vf.ok&&vf.btq);CART.init(d,src,wa,shop,vf&&vf.ok&&vf.verifie?'oui':'',BTQ,!!(vf&&vf.ok&&vf.rdv));try{deepFreeze(d)}catch(e){}if(BTQ&&CART.items.length)$('tabs').hidden=false;
  const PSRC=[];book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^(?:[a-z0-9]{6,10}\/)?p\d{2}\.jpg$/.test(nm))return'';const img=src.base+nm;
   const hs=(p.links||[]).map(l=>{const[x,y,w,h]=(l.r||[]).map(Number);if(![x,y,w,h].every(Number.isFinite))return'';const st=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
    if(l.vb)return vf&&vf.ok&&vf.verifie===true?`<span class="vb" style="${st}" role="img" aria-label="Numéro vérifié par VIGIE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:'';
