@@ -2157,5 +2157,35 @@ $('rtb').onclick=retour;$('mdr').onclick=dRetour;rtMaj();
 if(0)fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
-</body>
+<script>/* ?auto=1 : essai automatique du bouton Retour dans l'aperçu ; résultat écrit en haut de la page */
+if(/auto=1/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),L=[],ok=(c,t)=>L.push((c?'OK ':'ÉCHEC ')+t);
+ const out=document.createElement('pre');out.id='rtest';out.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;max-height:45vh;overflow:auto;background:#fff;border:2px solid #0E4D3C;border-radius:10px;padding:8px;font:12px/1.35 monospace;white-space:pre-wrap';document.body.appendChild(out);
+ const rt=$('rtb'),vis=e=>{const b=e.getBoundingClientRect();return b.width>20&&b.height>20&&b.left>=0&&b.right<=innerWidth&&b.top>=0&&getComputedStyle(e).visibility!=='hidden'};
+ try{
+ location.hash='#tdb';await W(300);ok(rt.disabled,'tableau de bord au départ : Retour grisé');
+ const P=[...document.querySelectorAll('#nav a')].map(a=>a.dataset.pg).filter(p=>p&&p!=='tdb');
+ let seq=['tdb'];
+ for(const p of P){location.hash='#'+p;await W(260);const s=PGC===p;ok(s&&vis(rt)&&!rt.disabled,'page '+p+' ('+(PG[p]||'')+') : bouton visible et actif');seq.push(p)}
+ for(let i=seq.length-2;i>=0;i--){rt.click();await W(200);if(PGC!==seq[i]){ok(0,'retour attendu '+seq[i]+', obtenu '+PGC);break}}
+ ok(PGC==='tdb'&&rt.disabled,'Retour '+(seq.length-1)+' fois : revenu au tableau de bord, bouton grisé');
+ /* aller-retour simple et page sans historique */
+ location.hash='#paiements';await W(250);location.hash='#annonces';await W(250);rt.click();await W(200);ok(PGC==='paiements','Annonces > Retour > Paiements reçus');rt.click();await W(200);ok(PGC==='tdb','Paiements reçus > Retour > tableau de bord');
+ /* fiche boutique */
+ location.hash='#clients';await W(300);document.querySelector('#tb tr.cl').click();await W(500);
+ const md=$('mdl'),mr=$('mdr');ok(!md.hidden&&vis(mr),'fiche « '+$('mdt').textContent+' » ouverte : Retour visible dans la fiche');
+ const t1=$('mdt').textContent;
+ /* fiche > un catalogue (Gérer) si présent */
+ const g=[...document.querySelectorAll('#mdc button')].find(b=>/Gérer/.test(b.textContent));
+ if(g){g.click();await W(400);const t2=$('mdt').textContent;ok(t2!==t1,'fiche > '+t2);mr.click();await W(400);ok(!md.hidden&&$('mdt').textContent===t1,'Retour dans « '+t2+' » : revenu à la fiche '+t1)}else L.push('(pas de bouton Gérer dans cette fiche)');
+ /* fiche > page Manuel (comme un lien de la fiche) puis Retour : la fiche se rouvre */
+ fermer();aller('manuel');await W(400);ok(PGC==='manuel'&&md.hidden,'fiche > Manuel : page Manuel ouverte');rt.click();await W(500);ok(PGC==='clients'&&!md.hidden&&$('mdt').textContent===t1,'Retour depuis Manuel : page Clients et fiche '+t1+' rouverte');
+ mr.click();await W(300);ok(md.hidden&&PGC==='clients','Retour dans la fiche (sans fiche avant) : fiche fermée, page Clients');
+ /* fiche ouverte depuis Tous les catalogues */
+ location.hash='#liste';await W(500);const r=document.querySelector('.pg[data-pg="liste"] tbody tr');if(r){r.click();await W(500);ok(!md.hidden,'Tous les catalogues > fiche « '+$('mdt').textContent+' »');mr.click();await W(300);ok(md.hidden&&PGC==='liste','Retour : fiche fermée, page Tous les catalogues')}else L.push('(aucune ligne dans Tous les catalogues)');
+ /* × et Échap ferment comme avant */
+ location.hash='#clients';await W(300);document.querySelector('#tb tr.cl').click();await W(400);$('mdx').click();await W(200);ok(md.hidden,'× ferme la fiche comme avant');
+ document.querySelector('#tb tr.cl').click();await W(400);dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));await W(200);ok(md.hidden,'Échap ferme la fiche comme avant');
+ }catch(e){L.push('ERREUR '+e.message)}
+ const n=L.filter(x=>x.startsWith('ÉCHEC')).length;out.textContent=(n?n+' ÉCHEC(S)':'TOUT OK')+' · fenêtre '+innerWidth+' px\n'+L.join('\n');document.title=(n?'ECHEC ':'OK ')+document.title},2500);
+</script></body>
 </html>
