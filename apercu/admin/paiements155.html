@@ -97,12 +97,17 @@ body[data-pg=paiements] main{max-width:none}
  .xlt.prt tbody td b,.xlt.prt .xlk,.xlt.prt .tx,.xlt.prt td .mut{white-space:nowrap}
  .xlt.prt td .mut{font-size:12px}
  .xlt.prt td.prem{max-width:200px}
- .xlt.prt td.prem b{display:block;overflow:hidden;text-overflow:ellipsis}
+ .xlt.prt td.prem b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
  .xlt.prt .xla{min-width:0;width:1%}
 }
+/* grand écran : chaque paiement tient sur une seule ligne */
 @media(min-width:1500px){
- .xlt.prt .xla{white-space:nowrap}
- .xlt.prt .xla .st{display:inline-block;margin:0 6px 0 0;vertical-align:middle}
+ .xlt.prt tbody td br{display:none}
+ .xlt.prt tbody td .mut::before{content:' · '}
+ .xlt.prt tbody td{white-space:nowrap}
+ .xlt.prt td.prem{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+ .xlt.prt td.prem b{display:inline;max-width:none}
+ .xlt.prt .xla .st{display:inline-block;min-width:76px;margin:0 6px 0 0;vertical-align:middle}
  .xlt.prt .xla .prb{display:inline-flex;vertical-align:middle}
 }.rpt td.m{color:#3A3F3C;font-size:12.5px;line-height:1.4}
 .rpb{background:#C2A46B!important;color:#121614!important}
