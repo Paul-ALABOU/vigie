@@ -5224,7 +5224,7 @@ async function pushRecus(){try{const c=await caches.open('vigie-push'),K=await c
   const m=await pushMessage(id);if(!m)return;annMarquer(id);
   const corps=`<h2>${esc(m.titre||'VIGIE')}</h2><p class="an-d">Message de VIGIE${m.le?' · '+esc(new Date(m.le).toLocaleDateString('fr-FR')):''}</p><p class="an-t">${esc(m.texte||'')}</p>`;
   const lk=document.getElementById('lock');
-  if(lk&&lk.innerHTML){const o=lk.querySelector('.pu-msg');if(o)o.remove();(lk.querySelector('.lk')||lk).insertAdjacentHTML('afterbegin',`<div class="card an-m pu-msg">${corps}<div class="actions"><button class="btn" onclick="this.closest('.pu-msg').remove()">J'ai compris</button></div></div>`);return}
+  if(lk&&lk.innerHTML){const o=lk.querySelector('.pu-msg');if(o)o.remove();(lk.querySelector('.lk')||lk).insertAdjacentHTML('afterbegin',`<div class="card an-m pu-msg">${corps}<div class="actions"><button class="btn" onclick="this.closest('.pu-msg').remove()">J'ai compris</button></div></div>`);try{lk.querySelector('.pu-msg').scrollIntoView({block:'start'})}catch(e){}return}
   modal(`<div class="an-m">${corps}<div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`)}}
 {const ai=annIcone;annIcone=async function(){try{const R=await pushRecus();if(R.size){const d=new Set(JSON.parse(localStorage.getItem('vigie_ann_nt')||'[]').map(String));R.forEach(x=>x&&d.add(x));localStorage.setItem('vigie_ann_nt',JSON.stringify([...d].slice(-100)))}}catch(e){}return ai.apply(this,arguments)}}
 /* les annonces 1.57 : « Activer » abonne aussi le téléphone aux notifications push */
