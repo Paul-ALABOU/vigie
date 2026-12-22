@@ -2192,5 +2192,8 @@ if(/auto=1/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r
  document.querySelector('#tb tr.cl').click();await W(400);dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));await W(200);ok(md.hidden,'Échap ferme la fiche comme avant');
  }catch(e){L.push('ERREUR '+e.message)}
  const n=L.filter(x=>x.startsWith('ÉCHEC')).length;out.textContent=(n?n+' ÉCHEC(S)':'TOUT OK')+' · fenêtre '+innerWidth+' px\n'+L.filter(x=>!x.startsWith('OK')).concat(L.filter(x=>x.startsWith('OK'))).join('\n');document.title=(n?'ECHEC ':'OK ')+document.title},2500);
+/* ?vue=fiche : ouvre Clients puis une fiche (pour une capture) ; ?vue=gerer : fiche puis Gérer un catalogue */
+if(/vue=(fiche|gerer)/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));location.hash='#clients';await W(400);document.querySelector('#tb tr.cl').click();await W(600);
+ if(/vue=gerer/.test(location.search)){const g=[...document.querySelectorAll('#mdc button')].find(b=>/Gérer/.test(b.textContent));if(g)g.click()}},2500);
 </script></body>
 </html>
