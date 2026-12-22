@@ -433,6 +433,7 @@ td.bqa{text-align:center}button.bqgo{background:var(--p);color:#fff;padding:7px 
 .rtb:hover,.rtb:focus-visible{background:#FBF8F0;border-color:var(--gold);color:var(--p)}
 .rtb:disabled{opacity:.42;cursor:default;background:#fff;border-color:var(--line)}
 header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{position:sticky;top:0;z-index:4;background:var(--bg)}
 .mdr{display:inline-flex;align-items:center;gap:4px;background:#F3F7F5;color:var(--p);border:1px solid #D5E3DC;border-radius:99px;padding:7px 13px 7px 7px;margin:0 0 12px;font:700 13.5px/1 var(--serif)}
 .mdr:hover,.mdr:focus-visible{background:#FBF8F0;border-color:var(--gold);color:var(--p)}
 .mdr svg{width:18px;height:18px}
@@ -2162,7 +2163,7 @@ if(/auto=1/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r
  const out=document.createElement('pre');out.id='rtest';out.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;max-height:45vh;overflow:auto;background:#fff;border:2px solid #0E4D3C;border-radius:10px;padding:8px;font:12px/1.35 monospace;white-space:pre-wrap';document.body.appendChild(out);
  const rt=$('rtb'),vis=e=>{const b=e.getBoundingClientRect();return b.width>20&&b.height>20&&b.left>=0&&b.right<=innerWidth&&b.top>=0&&getComputedStyle(e).visibility!=='hidden'};
  try{
- location.hash='#tdb';await W(300);ok(rt.disabled,'tableau de bord au départ : Retour grisé');
+ location.hash='#tdb';await W(300);RH.length=0;rtMaj();ok(rt.disabled,'tableau de bord au départ : Retour grisé');
  const P=[...document.querySelectorAll('#nav a')].map(a=>a.dataset.pg).filter(p=>p&&p!=='tdb');
  let seq=['tdb'];
  for(const p of P){location.hash='#'+p;await W(260);const s=PGC===p;{const b=rt.getBoundingClientRect();ok(s&&vis(rt)&&!rt.disabled,'page '+p+' ('+(PG[p]||'')+') : bouton visible et actif'+(vis(rt)?'':' [haut '+Math.round(b.top)+', défilé '+Math.round(scrollY)+', focus '+(document.activeElement&&document.activeElement.id)+']'))};seq.push(p)}
@@ -2180,8 +2181,12 @@ if(/auto=1/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r
  /* fiche > page Manuel (comme un lien de la fiche) puis Retour : la fiche se rouvre */
  fermer();aller('manuel');await W(400);ok(PGC==='manuel'&&md.hidden,'fiche > Manuel : page Manuel ouverte');rt.click();await W(500);ok(PGC==='clients'&&!md.hidden&&$('mdt').textContent===t1,'Retour depuis Manuel : page Clients et fiche '+t1+' rouverte');
  mr.click();await W(300);ok(md.hidden&&PGC==='clients','Retour dans la fiche (sans fiche avant) : fiche fermée, page Clients');
- /* fiche ouverte depuis Tous les catalogues */
- location.hash='#liste';await W(500);const r=document.querySelector('.pg[data-pg="liste"] tbody tr');if(r){r.click();await W(500);ok(!md.hidden,'Tous les catalogues > fiche « '+$('mdt').textContent+' »');mr.click();await W(300);ok(md.hidden&&PGC==='liste','Retour : fiche fermée, page Tous les catalogues')}else L.push('(aucune ligne dans Tous les catalogues)');
+ /* Tous les catalogues > Commandes d'un catalogue */
+ location.hash='#liste';await W(600);const cc=document.querySelector('.pg[data-pg="liste"] .ccmd');if(cc){cc.click();await W(500);ok(!md.hidden,'Tous les catalogues > « '+$('mdt').textContent+' »');mr.click();await W(300);ok(md.hidden&&PGC==='liste','Retour : fenêtre fermée, page Tous les catalogues')}else L.push('(pas de bouton Commandes dans Tous les catalogues)');
+ /* Catalogues et paiements > Gérer */
+ location.hash='#catalogues';await W(500);const gg=[...document.querySelectorAll('.pg[data-pg="catalogues"] button')].find(b=>/Gérer/.test(b.textContent));if(gg){gg.click();await W(500);ok(!md.hidden,'Catalogues et paiements > « '+$('mdt').textContent+' »');mr.click();await W(300);ok(md.hidden&&PGC==='catalogues','Retour : fenêtre fermée, page Catalogues et paiements')}else L.push('(pas de bouton Gérer dans Catalogues et paiements)');
+ /* page longue défilée : le bouton reste visible en haut */
+ location.hash='#paiements';await W(500);scrollTo(0,document.body.scrollHeight);await W(200);ok(vis(rt),'Paiements reçus défilé en bas : Retour toujours visible en haut (défilé '+Math.round(scrollY)+')');
  /* × et Échap ferment comme avant */
  location.hash='#clients';await W(300);document.querySelector('#tb tr.cl').click();await W(400);$('mdx').click();await W(200);ok(md.hidden,'× ferme la fiche comme avant');
  document.querySelector('#tb tr.cl').click();await W(400);dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));await W(200);ok(md.hidden,'Échap ferme la fiche comme avant');
