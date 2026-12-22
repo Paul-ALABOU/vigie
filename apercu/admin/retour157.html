@@ -2165,7 +2165,7 @@ if(/auto=1/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r
  location.hash='#tdb';await W(300);ok(rt.disabled,'tableau de bord au départ : Retour grisé');
  const P=[...document.querySelectorAll('#nav a')].map(a=>a.dataset.pg).filter(p=>p&&p!=='tdb');
  let seq=['tdb'];
- for(const p of P){location.hash='#'+p;await W(260);const s=PGC===p;ok(s&&vis(rt)&&!rt.disabled,'page '+p+' ('+(PG[p]||'')+') : bouton visible et actif');seq.push(p)}
+ for(const p of P){location.hash='#'+p;await W(260);const s=PGC===p;{const b=rt.getBoundingClientRect();ok(s&&vis(rt)&&!rt.disabled,'page '+p+' ('+(PG[p]||'')+') : bouton visible et actif'+(vis(rt)?'':' [haut '+Math.round(b.top)+', défilé '+Math.round(scrollY)+', focus '+(document.activeElement&&document.activeElement.id)+']'))};seq.push(p)}
  for(let i=seq.length-2;i>=0;i--){rt.click();await W(200);if(PGC!==seq[i]){ok(0,'retour attendu '+seq[i]+', obtenu '+PGC);break}}
  ok(PGC==='tdb'&&rt.disabled,'Retour '+(seq.length-1)+' fois : revenu au tableau de bord, bouton grisé');
  /* aller-retour simple et page sans historique */
@@ -2186,6 +2186,6 @@ if(/auto=1/.test(location.search))setTimeout(async()=>{const W=ms=>new Promise(r
  location.hash='#clients';await W(300);document.querySelector('#tb tr.cl').click();await W(400);$('mdx').click();await W(200);ok(md.hidden,'× ferme la fiche comme avant');
  document.querySelector('#tb tr.cl').click();await W(400);dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));await W(200);ok(md.hidden,'Échap ferme la fiche comme avant');
  }catch(e){L.push('ERREUR '+e.message)}
- const n=L.filter(x=>x.startsWith('ÉCHEC')).length;out.textContent=(n?n+' ÉCHEC(S)':'TOUT OK')+' · fenêtre '+innerWidth+' px\n'+L.join('\n');document.title=(n?'ECHEC ':'OK ')+document.title},2500);
+ const n=L.filter(x=>x.startsWith('ÉCHEC')).length;out.textContent=(n?n+' ÉCHEC(S)':'TOUT OK')+' · fenêtre '+innerWidth+' px\n'+L.filter(x=>!x.startsWith('OK')).concat(L.filter(x=>x.startsWith('OK'))).join('\n');document.title=(n?'ECHEC ':'OK ')+document.title},2500);
 </script></body>
 </html>
