@@ -1223,7 +1223,7 @@ function catGerer(c,apres){const v=cVie(c),sup=cSup(c),dec=c.statut==='declare',
  <div class="fs"><h3>Supprimer</h3>
   <p class="note" style="margin:0">Le catalogue disparaît pour les clientes et dans l'appli du vendeur, et ses pages en ligne sont effacées. On ne peut pas revenir en arrière.</p>
   ${c.gratuit?`<label class="chk"><input type="checkbox" id="ggr" checked> <span>Rendre le catalogue gratuit à ${esc(bq)} : elle pourra en créer un nouveau gratuit (1 à 3 pages).</span></label>`:''}
-  ${paye>=500?`<label class="chk"><input type="checkbox" id="gof" checked> <span>Lui offrir les <b>${fmF(paye)}</b> déjà payés : ils seront déduits de son prochain catalogue payant.</span></label>`:''}
+  ${paye>=500?`<label class="chk"><input type="checkbox" id="gof"> <span>Lui offrir les <b>${fmF(paye)}</b> déjà payés : ils seront déduits de son prochain catalogue payant.</span></label><p class="note" id="gofn" style="margin:2px 0 0">Rien n'est offert si la case reste vide. Cochez seulement si Wave a bien reçu ce paiement.</p>`:''}
   <label class="lbl" for="gmo">Motif (facultatif)</label><input id="gmo" maxlength="120" placeholder="Ex. catalogue d'un seul article, elle en refait un">
   <label class="chk"><input type="checkbox" id="gok"> <span>Je supprime ${esc(c.serie)} de ${esc(bq)}.</span></label>
   <p class="warn" id="ge"></p>
@@ -1232,6 +1232,7 @@ function catGerer(c,apres){const v=cVie(c),sup=cSup(c),dec=c.statut==='declare',
  if(dec){$('gpy').onclick=()=>payer(c,apres);return}
  const er=m=>{$('ge').textContent=m;toast(m,true)};
  $('gx').onclick=apres?apres:fermer;$('gok').onchange=()=>$('gsu').disabled=!$('gok').checked;
+ if($('gof')){const gm=()=>{const o=$('gof').checked;$('gofn').textContent=o?'Validé : '+fmF(paye)+' seront offerts à '+bq+' sur son prochain catalogue payant.':'Rien n\'est offert si la case reste vide. Cochez seulement si Wave a bien reçu ce paiement.';$('gofn').className=o?'warn':'note';$('gsu').textContent=o?'Supprimer et offrir '+fmF(paye):'Supprimer le catalogue'};$('gof').onchange=gm;gm()}
  $('gjo').onclick=async()=>{const j=+$('gj').value;$('gjo').disabled=true;try{const r=await rpc('admin_catalogue_modifier',{p_serie:c.serie,p_jours:j,p_bloque:null});toast('✓ '+c.serie+' prolongé de '+j+' jours'+(r&&r.fin?', jusqu\'au '+new Date(r.fin).toLocaleDateString('fr-FR'):'')+'.');cRendu(apres)}catch(e){$('gjo').disabled=false;er(cErr(e))}};
  $('gpa').onclick=async()=>{const b=!c.bloque;$('gpa').disabled=true;try{await rpc('admin_catalogue_modifier',{p_serie:c.serie,p_jours:0,p_bloque:b});toast(b?'✓ '+c.serie+' est en pause.':'✓ '+c.serie+' est de nouveau en ligne.');cRendu(apres)}catch(e){$('gpa').disabled=false;er(cErr(e))}};
  $('gsu').onclick=async()=>{if(!$('gok').checked)return;$('gsu').disabled=true;const gr=!!($('ggr')&&$('ggr').checked),of=!!($('gof')&&$('gof').checked);
@@ -1394,7 +1395,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.57.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.58.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
