@@ -5224,7 +5224,7 @@ async function pushRecus(){try{const c=await caches.open('vigie-push'),K=await c
   const m=await pushMessage(id);if(!m)return;annMarquer(id);
   const corps=`<h2>${esc(m.titre||'VIGIE')}</h2><p class="an-d">Message de VIGIE${m.le?' · '+esc(new Date(m.le).toLocaleDateString('fr-FR')):''}</p><p class="an-t">${esc(m.texte||'')}</p>`;
   const lk=document.getElementById('lock');
-  if(lk&&lk.offsetParent!==null&&lk.innerHTML){const o=lk.querySelector('.pu-msg');if(o)o.remove();(lk.querySelector('.lk')||lk).insertAdjacentHTML('afterbegin',`<div class="card an-m pu-msg">${corps}<div class="actions"><button class="btn" onclick="this.closest('.pu-msg').remove()">J'ai compris</button></div></div>`);return}
+  if(lk&&lk.innerHTML){const o=lk.querySelector('.pu-msg');if(o)o.remove();(lk.querySelector('.lk')||lk).insertAdjacentHTML('afterbegin',`<div class="card an-m pu-msg">${corps}<div class="actions"><button class="btn" onclick="this.closest('.pu-msg').remove()">J'ai compris</button></div></div>`);return}
   modal(`<div class="an-m">${corps}<div class="actions"><button class="btn" onclick="closeM()">J'ai compris</button></div></div>`)}}
 {const ai=annIcone;annIcone=async function(){try{const R=await pushRecus();if(R.size){const d=new Set(JSON.parse(localStorage.getItem('vigie_ann_nt')||'[]').map(String));R.forEach(x=>x&&d.add(x));localStorage.setItem('vigie_ann_nt',JSON.stringify([...d].slice(-100)))}}catch(e){}return ai.apply(this,arguments)}}
 /* les annonces 1.57 : « Activer » abonne aussi le téléphone aux notifications push */
@@ -5385,7 +5385,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  const f0=window.fetch.bind(window);window.fetch=(u,o)=>/supabase|cloudinary/.test(String(u&&u.url||u))?Promise.reject(new Error('aperçu : pas de serveur')):f0(u,o);
  const q=new URLSearchParams(location.search),ecran=q.get('ecran')||'dash';
  /* autorisation du téléphone : simulée */
- let PERM=q.get('perm')||'default';try{Object.defineProperty(Notification,'permission',{get:()=>PERM,configurable:true})}catch(e){}
+ let PERM=q.get('perm')||(q.get('recu')?'granted':'default');try{Object.defineProperty(Notification,'permission',{get:()=>PERM,configurable:true})}catch(e){}
  Notification.requestPermission=()=>new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,sans-serif';
   o.innerHTML='<div style="background:#2B2F2D;color:#fff;border-radius:22px 22px 0 0;padding:20px 18px 18px;width:100%;max-width:440px"><div style="font-size:11px;opacity:.6;margin-bottom:10px">SIMULATION : fenêtre du téléphone</div><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><img src="../icons/icon-192.png" style="width:36px;height:36px;border-radius:9px"><b style="font-size:16px;line-height:1.35">Autoriser VIGIE à vous envoyer des notifications ?</b></div><button id="sp_ok" style="width:100%;padding:14px;border:0;border-radius:99px;background:#A8C7FA;color:#062E6F;font-weight:700;font-size:15px;margin-bottom:8px">Autoriser</button><button id="sp_no" style="width:100%;padding:14px;border:0;border-radius:99px;background:transparent;color:#A8C7FA;font-weight:700;font-size:15px">Ne pas autoriser</button></div>';
   document.body.appendChild(o);o.querySelector('#sp_ok').onclick=()=>{o.remove();PERM='granted';res('granted')};o.querySelector('#sp_no').onclick=()=>{o.remove();PERM='denied';res('denied')}});
