@@ -2248,15 +2248,18 @@ function pdfPlan(L,star,per){per=DSP.includes(+per)?+per:PER;const groups=[];L.f
  plan.forEach(pl=>{if(pl.t==='p'&&pl.cats){pl.kicker=pl.cats.length>1?'Sélection':'Rayon';pl.title=pl.cats.length>2?pl.cats.slice(0,-1).join(', ')+' et '+pl.cats.at(-1):pl.cats.join(' et ');pl.sub=(pl.suite&&pl.cats.length===1?'Suite · ':'')+pl.items.length+' article'+(pl.items.length>1?'s':'')}});plan.push({t:'back'});
  return{plan,toc,pp:plan.filter(q=>q.t==='p'&&q.cats).length}}
 /* devis : numéro de série et prix donnés par le serveur (gratuit et sans internet de 1 à 3 pages d'articles) */
+/* 1.62 : catalogue payant créé ici, encore à payer et sans page débloquée : repris au lieu d'en créer un autre (30 min, même mise en page) */
+let CAT_BR=null,CAT_CLE='';
+function catBrId(pp,dsp){const b=CAT_BR;if(!b||Date.now()-b.at>1800000||b.d!==(dsp||4)||b.k!==CAT_CLE||!(catPrix(pp)>0))return'';const k=(P().cats||[]).find(x=>x.id===b.id);if(k&&(k.st&&k.st!=='a_payer'||k.po>0))return'';return b.id}
 async function catDevis(re,pp,title,dsp){const local=()=>({id:'',serie:(re&&/^CAT-/.test(re.c||'')?re.c:catNewCode()),etat:null});
  /* 1.34 : un catalogue déjà créé sur cet appareil sans internet se rouvre tel quel ; tout nouveau catalogue passe par le serveur (1.41 : un gratuit tous les 30 jours, Testeur sans limite) */
  if(re&&re.px&&!re.id)return local();
  if(PLAY&&catGrPris()&&!(re&&re.id)){modal(`<h2>Catalogue gratuit déjà créé</h2><p class="hint" style="margin-bottom:14px">Dans cette version de l'application, chaque boutique a un catalogue gratuit ${CAT_GR_TXT}. ${catGrProch()} En attendant, vous pouvez feuilleter, partager et mettre en ligne vos catalogues déjà créés (Mon catalogue).</p><div class="actions"><button class="btn" onclick="closeM()">Compris</button></div>`);return null}
  if(!catOnline()){
   modal(`<h2>Connexion nécessaire</h2><p style="margin-bottom:10px">Pour créer un catalogue, VIGIE vérifie votre formule en ligne : le catalogue gratuit est offert <b>${CAT_GR_TXT}</b>.</p><p class="hint" style="margin-bottom:14px">Allumez internet${CUR&&CUR.cloud?'':' et reliez votre boutique à votre numéro (Paramètres)'}, puis réessayez.</p><div class="actions"><button class="btn" onclick="closeM()">Compris</button></div>`);return null}
- const id=(re&&re.id)||livreId();modal(`<h2>Préparation du catalogue…</h2><p class="hint">Numéro de série${PLAY?'':' et prix'}</p>`);
- try{const e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true));catTarSet(e.tarifs);catDurSet(e.durees);catCouvSet(e.couverture);/* 1.41 : l'état du gratuit suit tout de suite la réponse du serveur */if(e&&typeof e.gratuit_libre==='boolean')catGrSet(e.gratuit_libre,e.gratuit_libre?'':(e.gratuit?e.serie:catGr().s),e.gratuit_le,catGr().t);return{id,serie:e.serie,etat:e}}
- catch(err){const e=err&&err.info&&err.info.etat;if(err&&err.code==='en_attente'&&e)return{id,serie:e.serie,etat:e};
+ const neuf=!(re&&re.id),br=neuf?catBrId(pp,dsp):'';let id=(re&&re.id)||br||livreId();if(neuf&&!br&&catPrix(pp)>0)CAT_BR={id,d:dsp||4,k:CAT_CLE,at:Date.now()};modal(`<h2>Préparation du catalogue…</h2><p class="hint">Numéro de série${PLAY?'':' et prix'}</p>`);
+ try{let e;try{e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true))}catch(e1){if(!(br&&e1&&/^(expire|bloque|disposition|identifiant|gratuit_fige|en_attente)$/.test(e1.code)))throw e1;/* le catalogue repris n'est plus libre : on en crée un nouveau */id=livreId();CAT_BR=catPrix(pp)>0?{id,d:dsp||4,k:CAT_CLE,at:Date.now()}:null;e=await sbFn('catalogue',{action:'devis',id,pages:pp,titre:title,disposition:dsp||4},await sbTok(true))}if(neuf&&CAT_BR&&CAT_BR.id===id&&!(e&&e.statut==='a_payer'&&!(e.pages_ok>0)&&!(e.montant_paye>0)))CAT_BR=null;catTarSet(e.tarifs);catDurSet(e.durees);catCouvSet(e.couverture);/* 1.41 : l'état du gratuit suit tout de suite la réponse du serveur */if(e&&typeof e.gratuit_libre==='boolean')catGrSet(e.gratuit_libre,e.gratuit_libre?'':(e.gratuit?e.serie:catGr().s),e.gratuit_le,catGr().t);return{id,serie:e.serie,etat:e}}
+ catch(err){const e=err&&err.info&&err.info.etat;if(neuf&&err&&err.code&&!/^(HTTP|serveur)/.test(err.code)&&err.code!=='horsligne'&&!(err instanceof TypeError))CAT_BR=null;if(err&&err.code==='en_attente'&&e)return{id,serie:e.serie,etat:e};
   if(err&&err.code==='limite'){closeM();toast('Beaucoup de catalogues créés aujourd\'hui : réessayez demain.');return null}
   if(err&&err.code==='pages'){closeM();toast(`${catMax()} pages d'articles au plus : choisissez moins d'articles.`);return null}
   if(err&&err.code==='bloque'){closeM();toast('Ce catalogue a été retiré par VIGIE.');return null}
@@ -2293,7 +2296,7 @@ function payPanel(){const e=PDFD.lock.etat,w=e.wave,st=e.statut,free=catFree();i
  ${TST.test&&PDFD.id?`<p class="hint pay-s"><button class="btn l s tst-b" onclick="tstOuvrir('${esc(PDFD.id)}')">Compte test : choisir la formule</button></p>`:''}
  <p class="hint pay-s">Votre catalogue reste dans « Mon catalogue ». Vous pouvez fermer VIGIE : il se débloque dès la confirmation.</p></div>`}
 function payRedraw(){const b=document.getElementById('pay_box');if(b&&PDFD&&PDFD.lock)b.outerHTML=payPanel()}
-async function payDeclare(){const bt=document.getElementById('pay_go');if(bt)bt.disabled=true;
+async function payDeclare(){if(CAT_BR&&PDFD&&CAT_BR.id===PDFD.id)CAT_BR=null;const bt=document.getElementById('pay_go');if(bt)bt.disabled=true;
  try{const e=await sbFn('catalogue',{action:'declarer',id:PDFD.id,ref:val('pay_ref').trim()},await sbTok(true));PDFD.lock.etat=e;catEtat(e);payRedraw();toast('Merci ! VIGIE vérifie votre paiement.')}
  catch(err){if(bt)bt.disabled=false;toast(err&&err.code==='limite'?'Trop de paiements en attente : patientez qu\'ils soient vérifiés.':err&&err.code==='ref_utilisee'?'Cette référence Wave a déjà servi pour un autre catalogue : vérifiez-la dans votre reçu Wave.':'Envoi impossible : vérifiez internet et réessayez.')}}
 async function payCheck(){try{const r=await sbFn('catalogue',{action:'etat',ids:[PDFD.id]},await sbTok(true)),e=r.etats&&r.etats[PDFD.id];if(!e||e.err)throw new Error('etat');PDFD.lock.etat=e;catEtat(e);
@@ -3661,7 +3664,10 @@ function buildPdf(pages,title){const en=new TextEncoder(),parts=[],off=[];let le
  const xr=len;let t=`xref\n0 ${infoN+1}\n0000000000 65535 f \n`;for(let k=1;k<=infoN;k++)t+=String(off[k]).padStart(10,'0')+' 00000 n \n';
  put(t+`trailer\n<< /Size ${infoN+1} /Root 1 0 R /Info ${infoN} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})}
-async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp,fo=null;
+/* 1.62 (tâche « catalogues vides en double », 22 déc.) : une seule création à la fois ; la fenêtre de préparation ne se ferme pas d'un toucher */
+let CAT_EN_COURS=0;
+async function pdfGo(re){if(CAT_EN_COURS){toast('Votre catalogue est en préparation : patientez un instant.');return}CAT_EN_COURS=1;try{return await pdfGo_(re)}finally{CAT_EN_COURS=0}}
+async function pdfGo_(re){let title,withStar,withWm,L,kick,vd,dsp,fo=null;
  if(re&&re.px&&catLocked(re)){const v=catVie(re);return toast(v.e==='supprime'?'Ce catalogue a été supprimé : créez-en un nouveau avec Modifier.':`Ce catalogue est verrouillé depuis le ${fd(v.fin)} : touchez Modifier pour en faire une nouvelle version.`)}
  if(re&&re.px){title=S_(re.t,40)||'Catalogue';withStar=!!re.s;withWm=!!re.w;kick=S_(re.k,30)||'Catalogue';vd=Math.min(30,Math.max(1,+re.vd||7));dsp=dspOf(re);
   const B=pdfBase();L=re.px.map(a=>B.find(p=>p.id===a[0])).filter(Boolean);if(!L.length)return toast('Les articles de ce catalogue ne sont plus disponibles : créez-en un nouveau.');
@@ -3677,7 +3683,7 @@ async function pdfGo(re){let title,withStar,withWm,L,kick,vd,dsp,fo=null;
  const{plan,toc,pp}=pdfPlan(L,star,dsp);if(pp>catMax())return toast(`${catMax()} pages d'articles au plus : avec ${DSP_LBL[dsp].replace(' par page','')} par page, ce choix en fait ${pp}. Choisissez moins d'articles${dsp<4?' ou plus de photos par page':''}.`);
  if(fo&&(pp<fo.de||pp>fo.a))return toast(`Ce catalogue fait ${pl(pp,'page')} d'articles : il ne tient plus dans la formule ${fo.i+1}. Choisissez une autre formule.`);
  const md=!re&&CMOD?CMOD:null,up=!!(md&&cmUp());if(md&&fo&&pp>fo.a)return toast('Trop d\'articles pour la formule de ce catalogue : retirez-en.');
- const q=await catDevis(md?{id:md.id,c:md.c}:re,pp,title,dsp);if(!q)return;
+ CAT_CLE=L.map(p=>p.id).sort().join(',');const q=await catDevis(md?{id:md.id,c:md.c}:re,pp,title,dsp);if(!q)return;
  if(md&&!(q.etat&&q.etat.statut==='paye'&&q.etat.pages_ok>=pp)&&!(up&&q.etat&&q.etat.statut==='a_payer'&&q.etat.prix>0)){closeM();if(q.etat)catEtat(q.etat);CMOD=null;return toast('La modification sans payer n\'est pas encore ouverte pour ce catalogue. Rien n\'a changé.')}
  /* 1.35 (Paul) : la page des formules seulement dans un catalogue gratuit, jamais dans un payant, jamais dans la version Play Store */
  if(frmOn(q.etat))plan.push({t:'frm'});
@@ -4023,7 +4029,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.61.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.63.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4805,8 +4811,8 @@ function val(id){const e=document.getElementById(id);return e?e.value:''}
 let _ret=null;function modal(h){fbBarOff();document.getElementById('modal').style.maxWidth='';setTimeout(mobEnhance,0);_ret=_ret||document.activeElement;document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on');const f=document.querySelector('#modal input,#modal select');if(f&&innerWidth>900)f.focus()}
 let _mustLink=false;
 function closeM(){if(_mustLink&&CUR&&!CUR.cloud&&document.getElementById('cl_go'))return;_mustLink=false;fbBarOff();document.getElementById('ov').classList.remove('on');if(_ret&&_ret.focus&&document.body.contains(_ret))_ret.focus();_ret=null}
-document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!(typeof CAT_EN_COURS!=='undefined'&&CAT_EN_COURS))closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!(typeof CAT_EN_COURS!=='undefined'&&CAT_EN_COURS))closeM()});
 function del(col,id){
  if(col==='produits'&&(D.ventes.some(v=>v.produit===id)||D.entrees.some(x=>x.produit===id)||D.commandes.some(c=>c.lignes.some(l=>l.produit===id)))){P_(id).actif=false;save();closeM();render();toast('Produit utilisé dans des ventes : il est désactivé plutôt que supprimé');return}
  if(col==='clients'&&(D.ventes.some(v=>v.client===id)||D.reglements.some(r=>r.client===id)||D.commandes.some(c=>c.client===id)||CRD().some(k=>k.client===id))){closeM();toast('Ce client a des ventes, des crédits, des règlements ou des commandes : suppression impossible');return}
