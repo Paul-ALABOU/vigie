@@ -92,11 +92,13 @@ body[data-pg=paiements] main{max-width:none}
 .xlt.prt .xla .st{display:block;margin:0 0 3px}
 @media(min-width:861px){
  .xlt.prt{min-width:0}
- .xlt.prt th,.xlt.prt td{padding:4px 7px;line-height:1.3}
+ .xlt.prt{font-size:12.5px}
+ .xlt.prt th,.xlt.prt td{padding:4px 6px;line-height:1.3}
  .xlt.prt tbody td{white-space:normal}
  .xlt.prt tbody td b,.xlt.prt .xlk,.xlt.prt .tx,.xlt.prt td .mut{white-space:nowrap}
  .xlt.prt td .mut{font-size:12px}
- .xlt.prt td.prem{max-width:200px}
+ .xlt.prt td.prem{max-width:150px}
+ .xlt.prt .xla .prb .sm{padding:3px 7px;font-size:11.5px}
  .xlt.prt td.prem b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
  .xlt.prt .xla{min-width:0;width:1%}
 }
@@ -105,6 +107,9 @@ body[data-pg=paiements] main{max-width:none}
  .xlt.prt tbody td br{display:none}
  .xlt.prt tbody td .mut::before{content:' · '}
  .xlt.prt tbody td{white-space:nowrap}
+ .xlt.prt{font-size:13px}
+ .xlt.prt th,.xlt.prt td{padding:5px 7px}
+ .xlt.prt .xla .prb .sm{padding:4px 9px;font-size:12px}
  .xlt.prt td.prem{max-width:300px;overflow:hidden;text-overflow:ellipsis}
  .xlt.prt td.prem b{display:inline;max-width:none}
  .xlt.prt .xla .st{display:inline-block;min-width:76px;margin:0 6px 0 0;vertical-align:middle}
@@ -2044,5 +2049,5 @@ anInit();
 if(0)fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
-</body>
+<script>if(/mesure=1/.test(location.search))setInterval(()=>{const t=document.querySelector('.prt');if(!t)return;const S=t.closest('.xlS'),r=t.querySelector('#prl tr');document.querySelector('body>div').textContent='fenêtre '+innerWidth+' · boîte '+S.clientWidth+' · tableau '+t.scrollWidth+(S.scrollWidth>S.clientWidth+1?' · DÉFILE':' · sans défilement')+' · ligne '+(r?Math.round(r.getBoundingClientRect().height):0)+' px · colonnes '+[...t.querySelectorAll('.xlH th')].map(x=>Math.round(x.getBoundingClientRect().width)).join('/')},800)</script></body>
 </html>
