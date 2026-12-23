@@ -4029,7 +4029,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.64.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.64.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5169,26 +5169,37 @@ function annOuvrir(id){const x=annListe().find(a=>String(a.id)===String(id));if(
 {const nl=notifList;notifList=function(){const L=nl.apply(this,arguments);if(!CUR)return L;
   try{const A=annListe().map(x=>({id:'ann:'+x.id,ic:'bell',t:x.titre,s:(x.texte.length>90?x.texte.slice(0,88)+'…':x.texte),a:'ann:'+x.id,w:x.imp?2:1,an:1}));return A.concat(L)}catch(e){return L}}}
 {const ng=notifGo;notifGo=function(i){const x=NT_CUR[i];if(x&&String(x.a||'').startsWith('ann:')){closeM();setTimeout(()=>annOuvrir(x.a.slice(4)),60);return}return ng.apply(this,arguments)}}
-{const no=notifOpen;notifOpen=function(){no.apply(this,arguments);try{document.querySelectorAll('.ntL .ntR').forEach((b,i)=>{if(NT_CUR[i]&&NT_CUR[i].an)b.classList.add('an')})}catch(e){}}}
+{const no=notifOpen;notifOpen=function(){no.apply(this,arguments);try{document.querySelectorAll('.ntL .ntR').forEach((b,i)=>{if(NT_CUR[i]&&NT_CUR[i].an)b.classList.add('an')})}catch(e){}
+  // la commande est vue dans la liste : sa notification quitte le téléphone (et le point de l'icône avec elle, sur Android)
+  if(NT_CUR.some(x=>String(x.id).startsWith('cmd:'))&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications({tag:'vigie-auto-cmd'})).then(L=>(L||[]).forEach(x=>x.close())).catch(()=>{})}}
 /* 1.57 (Paul, 20 déc. 9 h 04) : point rouge sur l'icône de VIGIE tant qu'une annonce n'est pas lue.
    - pastille de l'icône (téléphones et ordinateurs qui la permettent : iPhone avec l'appli sur l'écran d'accueil, Windows, Mac) ;
    - sur Android, le point de l'icône vient d'une notification du téléphone : on en montre une par annonce, si le vendeur l'a accepté.
    Le point disparaît quand l'annonce est ouverte. Sans notifications « push », l'appli doit avoir lu l'annonce sur internet (ouverte, ou en arrière-plan récemment). */
+/* 1.64.1 (Paul, 23 déc.) : l'icône compte TOUTES les notifications non lues (même nombre que dans le menu ☰), plus seulement les annonces.
+   - une annonce déjà ouverte est « lue » partout ;
+   - boutique verrouillée (code pas encore entré) : la pastille et les notifications du téléphone restent, rien n'est effacé avant lecture ;
+   - le nombre est gardé pour le moteur hors ligne, qui ajoute 1 à chaque message reçu appli fermée. */
+{const l0=ntLu;ntLu=function(){const s=l0.apply(this,arguments);try{annVus().forEach(id=>s.add('ann:'+id))}catch(e){}return s}}
+function iconeVerrou(){if(CUR)return false;try{return ACC.list.length>0||((JSON.parse(localStorage.getItem('vigie_accounts')||'null')||{}).list||[]).length>0}catch(e){return false}}
+async function iconeGarder(n){try{const c=await caches.open('vigie-push');await c.put(new URL('./',location).pathname+'__nb',new Response(String(n)))}catch(e){}}
 function annNonLues(){if(!CUR)return[];const v=annVus(),lu=ntLu();return annListe().filter(a=>!v.has(String(a.id))&&!lu.has('ann:'+a.id))}
-async function annIcone(){const L=annNonLues(),n=L.length;
+async function annIcone(){if(iconeVerrou())return;const L=annNonLues(),n=CUR?notifNb():0;await iconeGarder(n);
  try{if('setAppBadge' in navigator){if(n)await navigator.setAppBadge(n);else await navigator.clearAppBadge()}}catch(e){}
  try{window.ANN_BADGE=n;document.dispatchEvent(new CustomEvent('vigie-badge',{detail:n}))}catch(e){}
  try{if(!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;const r=await navigator.serviceWorker.getRegistration();if(!r||!r.showNotification)return;
   const deja=new Set(JSON.parse(localStorage.getItem('vigie_ann_nt')||'[]').map(String));
   for(const a of L)if(!deja.has(String(a.id))){await r.showNotification(a.titre,{body:a.texte.length>140?a.texte.slice(0,138)+'…':a.texte,tag:'vigie-ann-'+a.id,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{ann:a.id}});deja.add(String(a.id))}
   localStorage.setItem('vigie_ann_nt',JSON.stringify([...deja].slice(-100)));
-  const ouv=await r.getNotifications();ouv.forEach(x=>{const id=x.data&&x.data.ann;if(id!=null&&!L.some(a=>String(a.id)===String(id)))x.close()})}catch(e){}}
+  const ouv=await r.getNotifications();ouv.forEach(x=>{const id=x.data&&x.data.ann;if(id!=null&&(annVus().has(String(id))||ntLu().has('ann:'+id)||(ANN_AT&&!annListe().some(a=>String(a.id)===String(id)))))x.close()})}catch(e){}}
 function annAlerteHtml(){if(!('Notification' in window)||Notification.permission!=='default')return'';
  return`<div class="an-al"><span>Recevoir un point rouge sur l'icône de VIGIE quand une nouvelle annonce arrive ?</span><button class="btn ghost" onclick="annAlerte(this)">Activer</button></div>`}
 async function annAlerte(b){try{const r=await Notification.requestPermission();if(b){const d=b.closest('.an-al');if(d)d.innerHTML=r==='granted'?'<span>✓ Activé : un point rouge s\'affichera sur l\'icône.</span>':'<span>Pas activé. Vous pourrez le faire plus tard dans les réglages du téléphone.</span>'}annIcone()}catch(e){}}
 {const nd=notifDot;notifDot=function(){const r=nd.apply(this,arguments);clearTimeout(notifDot._ic);notifDot._ic=setTimeout(annIcone,200);return r}}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.ann!=null)setTimeout(()=>annOuvrir(d.ann),300)});
 try{const q=new URLSearchParams(location.search).get('ann');if(q)setTimeout(()=>annOuvrir(q),2500)}catch(e){}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.push==='recu'){notifDot();annCharger(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(notifDot,1000)});
 setInterval(()=>annCharger(false),3e4);setTimeout(()=>annCharger(false),5e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>annCharger(false),2e3)});
 /* 1.58.0 : notifications « push » (Paul, 22 déc.) : faire revenir les vendeuses. Les annonces envoyées du back office arrivent sur le téléphone,
