@@ -17,25 +17,25 @@
   ],
   "icons": [
     {
-      "src": "icons/app-192.png?v=sac2",
+      "src": "icons/app-192-maskable.png?v=sac3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/app-512.png?v=sac2",
+      "src": "icons/app-512-maskable.png?v=sac3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/app-192-maskable.png?v=sac2",
+      "src": "icons/app-192-maskable.png?v=sac3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/app-512-maskable.png?v=sac2",
+      "src": "icons/app-512-maskable.png?v=sac3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
