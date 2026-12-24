@@ -255,8 +255,8 @@ const safeUrl=u=>/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(String(u||''))?
 const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
 /* APERÇU : état et pages lus dans la page de l'essai (offre166.html), rien d'autre */
 const AP=(()=>{try{return window.parent!==window&&window.parent.APERCU_LIVRES?window.parent:null}catch(e){return null}})();
-async function registre(id){const c=AP&&AP.APERCU_SV.client(id);return c?{ok:true,tel:'2250700000000',bloque:false,shop:'Boutique Awa',verifie:true,serie:c.serie,max:c.max,vl:c.validite,fin:c.fin.slice(0,10),sup:c.suppr.slice(0,10),btq:c.btq,rdv:false}:{ok:false}}
-function fail(t,d,a,v){$('load').remove();$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p>${a?`<a class="msg-a" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.t)}</a>`:''}${v?`<div class="msg-v"><b>${esc(v.t)}</b><span>${esc(v.d)}</span><a href="${esc(v.u)}">${esc(v.b)}</a></div>`:''}</div>`}
+async function registre(id){if(AP&&AP.APERCU_PANNE)return null;const c=AP&&AP.APERCU_SV.client(id);return c?{ok:true,tel:'2250700000000',bloque:false,shop:'Boutique Awa',verifie:true,serie:c.serie,max:c.max,vl:c.validite,fin:c.fin.slice(0,10),finT:c.fin,sup:c.suppr.slice(0,10),btq:c.btq,rdv:false}:{ok:false}}
+function fail(t,d,a,v){{const l=$('load');if(l)l.remove()}$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p>${a?`<a class="msg-a" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.t)}</a>`:''}${v?`<div class="msg-v"><b>${esc(v.t)}</b><span>${esc(v.d)}</span><a href="${esc(v.u)}">${esc(v.b)}</a></div>`:''}</div>`}
 /* 1.66 : un catalogue est valable 30 jours, puis fermé 30 jours (la vendeuse le réactive avec le même lien), puis supprimé (état donné par le serveur VIGIE, jamais par le fichier) */
 const fdj=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?`${+m[3]}/${m[2]}/${m[1]}`:''};
 function finVie(vf){const shop=vf.shop||'cette boutique',a={u:`https://wa.me/${vf.tel}?text=${encodeURIComponent('Bonjour, votre catalogue VIGIE'+(vf.serie?' n° '+vf.serie:'')+' est fermé. Est-ce que je peux encore commander ?')}`,t:'Écrire à la boutique'};
@@ -270,17 +270,41 @@ function pourClient(){const h=new URLSearchParams(location.hash.slice(1)),r=(h.g
 const AGC=pourClient();
 function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c');
  /* sécurité : seuls les catalogues hébergés sur le compte VIGIE sont affichés */
- if(c&&/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');return{id,c,json:`https://res.cloudinary.com/${cloud}/raw/upload/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/vigie/${id}/`}}
+ if(c&&/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');return{id,c,json:`https://res.cloudinary.com/${cloud}/raw/upload/v1/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/v1/vigie/${id}/`}}
  if(c)return null;
  return{json:'demo/catalogue.json',base:'demo/'}}
+const retire=()=>fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.');
+/* 1.66 (Paul, 24 déc.) : page laissée ouverte. Le statut est redemandé au serveur quand on revient sur la page, chaque minute, à l'heure exacte
+   de la fin et au moment de commander. Catalogue fermé : pages, fiches, photos agrandies, panier et boutons WhatsApp sont retirés de l'écran. */
+const GARDE=(()=>{let id='',fin=0,vu=0,t=0,ferme=false,enCours=null,passe=false;const FRAIS=90000,TOUR=2000,now=()=>AP?AP.Date.now():Date.now();
+ function regler(){clearTimeout(t);if(ferme||!id)return;const r=fin?fin-now()+400:TOUR;t=setTimeout(()=>voir().then(regler),Math.max(1000,Math.min(TOUR,r>0?r:TOUR)))}
+ function fermer(vf){ferme=true;clearTimeout(t);try{VZ.close()}catch(e){}
+  [...document.body.children].forEach(e=>{if(!/^(SCRIPT|STYLE)$/.test(e.tagName)&&e.id!=='stage'&&e.id!=='foot')e.remove()});document.body.style.overflow='';document.querySelectorAll('.vz,.sheet').forEach(e=>e.remove());
+  if(vf&&vf.ok&&vf.bloque)retire();else if(vf&&vf.ok)finVie(vf);else if(vf)fail('Catalogue introuvable','Ce catalogue n\'existe plus.');else fail('Catalogue fermé','La durée de ce catalogue est terminée. Vérifiez votre connexion internet, puis rouvrez le lien.')}
+ /* vrai : ouvert ; faux : fermé ; null : pas de réponse */
+ function voir(){if(!id)return Promise.resolve(true);if(enCours)return enCours;
+  enCours=(async()=>{const vf=await Promise.race([registre(id),new Promise(r=>setTimeout(()=>r(null),8000))]);
+   if(ferme){if(vf&&vf.ok&&!vf.bloque&&vf.vl==='valable')location.reload();return false}
+   if(vf===null){if(fin&&now()>=fin){fermer(null);return false}return null}
+   if(!vf.ok||vf.bloque||vf.vl!=='valable'){fermer(vf);return false}
+   vu=now();fin=Date.parse(vf.finT)||0;return true})().catch(()=>null).finally(()=>{enCours=null});return enCours}
+ const retour=()=>{if(id&&document.visibilityState!=='hidden')voir().then(regler)};
+ document.addEventListener('visibilitychange',retour);addEventListener('pageshow',e=>{if(e.persisted)retour()});addEventListener('focus',()=>{if(now()-vu>3000)retour()});addEventListener('online',retour);
+ /* commander : le statut doit avoir été vérifié à l'instant, sinon on le redemande avant d'ouvrir WhatsApp */
+ const CMD='a[href*="wa.me/"],a[href*="api.whatsapp.com/"],#bon_go,#rv_go,[data-act="recap"],[data-rdv]';
+ addEventListener('click',e=>{if(!id||ferme)return;const b=e.target.closest&&e.target.closest(CMD);if(!b)return;if(passe){passe=false;return}if(now()-vu<FRAIS&&!(fin&&now()>=fin))return;
+  e.preventDefault();e.stopImmediatePropagation();dire('Vérification du catalogue…');
+  voir().then(o=>{regler();if(o===null)return dire('Connexion impossible. Vérifiez internet, puis réessayez.');if(!o)return;const ua=navigator.userActivation;if(ua&&!ua.isActive){passe=true;return dire('C\'est bon : touchez encore une fois.')}passe=true;b.click();passe=false})},true);
+ function dire(x){const e=$('toast');if(!e)return;e.textContent=x;e.classList.add('on');clearTimeout(dire.t);dire.t=setTimeout(()=>e.classList.remove('on'),2600)}
+ return{debut(i,vf,f){id=i;vu=now();fin=Date.parse(vf.finT)||0;ferme=!!f;regler()},voir,clos:()=>ferme}})();
 async function start(){const src=source();let d;if(!src)return fail('Lien non reconnu','Ce lien ne vient pas de VIGIE. Demandez au vendeur de vous renvoyer son catalogue.');
  /* registre VIGIE d'abord : un catalogue verrouillé ou supprimé ne s'ouvre plus, même si ses fichiers sont encore en ligne */
 
  let vf=null;if(src.id){vf=await registre(src.id);
   /* 1.32 : sans réponse du registre, on n'ouvre pas le catalogue (il pourrait être retiré ou expiré) */
   if(vf===null){await new Promise(r=>setTimeout(r,1500));vf=await registre(src.id)}
-  if(vf===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(vf&&vf.ok&&vf.bloque)return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.');if(vf&&vf.ok&&vf.vl!=='valable')return finVie(vf)}
- try{d=AP&&AP.APERCU_LIVRES[src.id]&&JSON.parse(JSON.stringify(AP.APERCU_LIVRES[src.id].data));if(!d)throw 0}catch(e){return fail('Catalogue introuvable','Le lien est peut-être incomplet. Demandez au vendeur de vous le renvoyer.')}
+  if(vf===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(!vf.ok)return fail('Catalogue introuvable','Ce catalogue n\'existe plus. Demandez au vendeur de vous envoyer son nouveau lien.');if(vf.bloque)return retire();if(vf.vl!=='valable'){GARDE.debut(src.id,vf,1);return finVie(vf)}}
+ try{d=AP&&AP.APERCU_LIVRES[src.id]&&JSON.parse(JSON.stringify(AP.APERCU_LIVRES[src.id].data));if(!d)throw 0}catch(e){return vf&&vf.ok?fail('Catalogue pas encore en ligne','La boutique le met en ligne. Rouvrez ce lien dans quelques minutes.'):fail('Catalogue introuvable','Le lien est peut-être incomplet. Demandez au vendeur de vous le renvoyer.')}
  if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
  /* sécurité : catalogues retirés après signalement (liste tenue à jour sur le site) */
  if(src.id){try{const b=await fetch('../livre/bloques.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{});if(Array.isArray(b.ids)&&b.ids.includes(src.id))return fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.')}catch(e){}}
@@ -300,6 +324,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  if(vf&&vf.ok&&/^\d{4}-\d{2}-\d{2}$/.test(vf.fin||'')&&vf.fin>String(d.exp||''))d.exp=vf.fin;
  if(/^\d{4}-\d{2}-\d{2}$/.test(d.exp||'')&&td>d.exp){const e=$('exp'),fr=d.exp.split('-').reverse().join('/'),ask=wa?wa.replace(/([?&]text=)[^&]*/,'$1'+encodeURIComponent(`Bonjour ${shop}, votre catalogue « ${d.title||''} » a expiré le ${fr}. Pouvez-vous m'envoyer la version à jour ?`)):'';
   e.innerHTML=`<span>Catalogue expiré le ${esc(fr)} : les prix ont pu changer.</span>${ask?`<a href="${esc(ask)}" target="_blank" rel="noopener">Version à jour</a>`:''}`;e.hidden=false}
+ if(vf&&vf.ok)GARDE.debut(src.id,vf);
  const book=$('book');
  const BTQ=!!(vf&&vf.ok&&vf.btq);CART.init(d,src,wa,shop,vf&&vf.ok&&vf.verifie?'oui':'',BTQ,!!(vf&&vf.ok&&vf.rdv));try{deepFreeze(d)}catch(e){}if(BTQ&&CART.items.length)$('tabs').hidden=false;
  const PSRC=[];book.innerHTML=d.pages.map((p,i)=>{const nm=String(p.img||'');if(!/^(?:[a-z0-9]{6,10}\/)?p\d{2}\.jpg$/.test(nm))return'';const img=(AP&&AP.APERCU_LIVRES[src.id].img[nm])||'';
@@ -328,7 +353,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
   let i=pf.getCurrentPageIndex(),x0=r.left,w=r.width;if(two&&r.width>sz.w*1.5){w=r.width/2;if(mx>r.left+w){x0=r.left+w;if(i>0)i=Math.min(N-1,i+1)}}
   pageZoom(i,{s:2.2,rx:Math.max(0,Math.min(1,(mx-x0)/w)),ry:Math.max(0,Math.min(1,(my-r.top)/r.height))})},{capture:true,passive:false});
  ['touchmove','touchend'].forEach(ty=>book.addEventListener(ty,e=>{if(Date.now()-pz<1500)e.stopPropagation()},{capture:true,passive:true}));
- addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
+ addEventListener('keydown',e=>{if(GARDE.clos())return;if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
  ['pointerdown','mousedown','touchstart'].forEach(t=>book.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('a[data-f]'))e.stopPropagation()},{capture:true,passive:true}));
  book.addEventListener('click',e=>{const f=e.target.closest('a[data-f]');if(f){e.preventDefault();e.stopPropagation();CART.add(f.dataset.f,1,true);return}const r=e.target.closest('a[data-rdv]');if(r){e.preventDefault();e.stopPropagation();if(CART.count())$('cartgo').click();else CART.toast('Touchez + sous un modèle pour le choisir, puis prenez rendez-vous.');return}const a=e.target.closest('a[data-go]');if(a){e.preventDefault();pf.flip(+a.dataset.go)}});
  CART.paint();
@@ -598,5 +623,5 @@ function deepFreeze(o){if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.fr
 start();
 }
 </script>
-<script>document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.msg-v a');if(a){e.preventDefault();try{parent.document.querySelector('#apc button').click()}catch(_){}return}const w=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(w)e.preventDefault()},true)</script></body>
+<script>document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.msg-v a');if(a){e.preventDefault();try{parent.document.querySelector('#apc .x').click()}catch(_){}return}const w=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(w)e.preventDefault()},true)</script></body>
 </html>
