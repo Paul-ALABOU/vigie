@@ -78,7 +78,7 @@
     "**Catalogue encore valable, gratuit ou payant** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article, « Suivant », puis « Enregistrer les modifications ».",
     "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin, dans la limite de sa formule (12, 32, 60 ou 120 articles).",
     "Si elle veut plus d'articles : « Plus d'articles ». Avec un catalogue payé, elle paie seulement la différence. Avec un catalogue gratuit, le prix de la formule, pour 30 jours.",
-    "Chez la cliente, tous les catalogues ont deux onglets : **Feuilleter** et **Boutique**. Boutique montre les articles du catalogue ; à 5 000 F, aussi les autres articles en stock."
+    "Chez la cliente, tous les catalogues ont deux onglets : **Feuilleter** et **Boutique**. Boutique montre les articles du catalogue, dans la limite de la formule (12, 32, 60 ou 120)."
    ],
    "garde": [
     "Son numéro VC-, son lien et sa date de fin."
