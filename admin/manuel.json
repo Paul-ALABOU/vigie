@@ -743,6 +743,40 @@
     }
    ],
    "ajoute": "2026-12-24"
+  },
+  {
+   "id": "relancer-boutiques",
+   "theme": "catalogues",
+   "titre": "Relancer une boutique (fin proche, en attente, archivé, gratuit fini)",
+   "mots": "relance relancer renouveler expiré archivé gratuit fini message whatsapp suivi offre",
+   "symptome": [
+    "Un catalogue finit bientôt, est fini, ou un gratuit s'est terminé sans achat."
+   ],
+   "qui": "Toute l'équipe.",
+   "verifier": [
+    "« À relancer » dans le menu : chaque groupe dit combien de boutiques attendent.",
+    "La fiche de la boutique, « Son offre » : formule, date de fin, bon, commandes du mois."
+   ],
+   "etapes": [
+    "Ouvrez « À relancer » et choisissez un groupe : **Fin bientôt**, **En attente**, **Archivés** ou **Gratuits finis**.",
+    "Touchez « Voir le message » et relisez-le.",
+    "Touchez « WhatsApp » : le message s'ouvre dans votre WhatsApp. Changez-le si besoin, puis envoyez-le vous-même.",
+    "Revenez et touchez « Relancée ✓ » : toute l'équipe voit que c'est fait."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [
+    "Rien ne part tout seul.",
+    "Un catalogue **archivé** se rouvre seulement par le chef d'agence, avec le même lien : « Gérer » dans sa fiche.",
+    "Ne promettez pas de bon : seul le chef d'agence en donne un."
+   ],
+   "page": "relances",
+   "voir": [
+    "renouveler-catalogue",
+    "catalogue-verrouille"
+   ],
+   "reponse": [],
+   "ajoute": "2026-12-24"
   }
  ]
 }
