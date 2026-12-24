@@ -9,7 +9,7 @@
 <meta property="og:description" content="Touchez pour voir la photo de chaque article commandé dans le catalogue VIGIE.">
 <meta property="og:image" content="https://paul-alabou.github.io/vigie/livre/vignette.jpg">
 <meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com/eu6xveed/; connect-src 'self' https://res.cloudinary.com/eu6xveed/ https://efuflqmlyeyfuwxzpcpq.supabase.co; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'">
 <meta name="referrer" content="no-referrer">
 <style>
 /* 1.55 (Paul, 19 déc.) : la boutique reçoit la commande WhatsApp avec un lien vers cette page,
@@ -58,13 +58,21 @@ const num=n=>Math.round(+n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' 
 function fail(t,d){$('m').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p></div>`}
 /* lien : #c=<nuage>/<identifiant>&a=010.2-009.1   (REF-010 × 2, REF-009 × 1) ; ou #demo&a=… */
 function lire(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c')||'',a=String(h.get('a')||'');let src=null;
- if(/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');src={json:`https://res.cloudinary.com/${cloud}/raw/upload/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/vigie/${id}/`}}
+ if(/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');src={id,json:`https://res.cloudinary.com/${cloud}/raw/upload/v1/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/v1/vigie/${id}/`}}
  else if(!c&&h.has('demo'))src={json:'../demo/catalogue.json',base:'../demo/'};
  const L=[];a.split('-').slice(0,60).forEach(x=>{const m=/^(\d{3,5})\.(\d{1,2})$/.exec(x);if(m&&+m[2]>0&&!L.some(y=>y.f==='REF-'+m[1]))L.push({f:'REF-'+m[1],k:+m[2]})});
  return{src,L}}
+/* 1.66 (Paul, 24 déc.) : catalogue fermé, retiré ou supprimé : ses photos et ses prix ne s'affichent plus, et la page restée ouverte se vide */
+const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
+async function registre(id){try{const r=await fetch(SB.url+'/rest/v1/rpc/catalogue_info',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:id}),cache:'no-store'});if(!r.ok)return null;const j=await r.json();return Array.isArray(j)?j[0]||{}:null}catch(e){return null}}
+const ouvert=x=>!!(x&&x.validite==='valable'&&!x.bloque);
+function clos(x){document.querySelectorAll('.zm').forEach(e=>e.remove());$('sub').textContent='';const ex=x&&(x.validite==='verrouille'||x.validite==='archive');fail(ex?'Ce catalogue n\'est momentanément plus disponible':x&&x.bloque&&x.validite==='valable'?'Ce catalogue est suspendu':'Ce catalogue n\'existe plus',(ex?'La période de publication de ce catalogue est arrivée à expiration. ':'')+'Ses photos et ses prix ne sont plus en ligne. Les articles commandés restent écrits dans le message WhatsApp.')}
+function garder(id){let fin=false;const voir=async()=>{if(fin)return;const x=await registre(id);if(x&&!ouvert(x)&&!fin){fin=true;clos(x)}};setInterval(voir,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')voir()});addEventListener('pageshow',e=>{if(e.persisted)voir()})}
 async function start(){const{src,L}=lire();
  if(!src)return fail('Lien non reconnu','Ce lien ne vient pas d\'un catalogue VIGIE.');
  if(!L.length)return fail('Commande vide','Ce lien ne contient aucun article.');
+ if(src.id){let x=await registre(src.id);if(x===null){await new Promise(r=>setTimeout(r,1500));x=await registre(src.id)}
+  if(x===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(!ouvert(x))return clos(x);garder(src.id)}
  let d;try{const r=await fetch(src.json,{cache:'no-cache'});if(!r.ok)throw 0;d=await r.json()}catch(e){return fail('Photos plus disponibles','Ce catalogue a été retiré ou supprimé : ses photos ne sont plus en ligne. Les articles et les références restent dans le message WhatsApp.')}
  if(!d||!Array.isArray(d.pages))return fail('Photos plus disponibles','Ce catalogue ne peut pas être lu.');
  try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){document.documentElement.style.setProperty('--a',d.col.a);document.querySelector('meta[name=theme-color]').content=d.col.a}}catch(e){}

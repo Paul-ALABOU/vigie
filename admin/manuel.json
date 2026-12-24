@@ -1,7 +1,7 @@
 {
  "version": 1,
- "maj": "2026-12-18",
- "vigie": "1.50.0",
+ "maj": "2026-12-24",
+ "vigie": "1.66.0",
  "regles": [
   "Un code de déblocage part seulement vers le numéro de la boutique, sur WhatsApp. Jamais vers un autre numéro, même si la personne dit avoir changé de téléphone.",
   "Ne demandez jamais au client son code personnel ni sa clé de secours. VIGIE n'en a pas besoin et ne les voit pas.",
@@ -28,27 +28,24 @@
    ],
    "qui": "La vendeuse corrige elle-même dans l'appli. Le chef d'agence intervient seulement pour un geste (gratuit rendu, montant offert).",
    "verifier": [
-    "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez s'il est gratuit ou payant, et son état (valable, verrouillé)."
+    "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez son état (actif, en attente ou archivé)."
    ],
    "etapes": [
     "D'abord, le prix se corrige dans le stock : « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
-    "**Catalogue payant encore valable** (pendant sa durée : 1 semaine, 2 semaines ou 1 mois selon la formule) : « Mes catalogues » › « Modifier » sur ce catalogue. Elle arrive directement sur ses articles, déjà cochés, avec « Formule déjà payée ». « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
-    "Elle **ne paie rien**. Le catalogue garde **son numéro, son lien et sa date de fin** : pas besoin de renvoyer le lien, ses clientes voient les nouveaux prix en le rouvrant (parfois après quelques minutes).",
-    "Elle peut aussi ajouter ou retirer des articles, dans la limite de sa formule (par exemple 32 articles pour la formule à 2 000 F).",
-    "S'il lui faut plus d'articles que sa formule n'en permet : toucher « Plus d'articles » à côté de « Formule déjà payée », puis choisir la formule. Elle paie **le prix complet de la nouvelle formule** par Wave (pas la différence). Le catalogue garde son numéro et son lien, et la même mise en page (photos par page). Jusqu'au paiement, ses clientes voient la version actuelle ; après le paiement, il est valable pendant la durée de la nouvelle formule (1 semaine, 2 semaines ou 1 mois).",
-    "**Catalogue payant verrouillé** (sa durée est passée) : il ne se modifie plus. Elle crée un nouveau catalogue, qui se paie selon sa formule.",
-    "**Catalogue gratuit** : il ne se modifie pas (le bouton Modifier n'apparaît pas). Elle peut créer un catalogue payant avec le bon prix, ou attendre la date de son prochain gratuit, affichée sur la formule gratuite.",
-    "Si un geste est justifié pour un gratuit, le chef d'agence ouvre Catalogues et paiements › « Gérer » sur ce catalogue › Supprimer, en cochant « Rendre le catalogue gratuit à … »."
+    "**Catalogue actif, gratuit ou payant** : « Mes catalogues » › « Modifier » sous ce catalogue. Ses articles sont déjà cochés. « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
+    "Elle **ne paie rien**. Le catalogue garde **son numéro, son lien et sa date de fin** : ses clientes voient les nouveaux prix en rouvrant le lien (parfois après quelques minutes).",
+    "Elle peut aussi ajouter ou retirer des articles, dans la limite de sa formule : 12 articles en Découverte (gratuit), 32 en Essentiel, 100 en Pro.",
+    "S'il lui faut plus d'articles : « Plus d'articles », puis choisir la formule. Avec un catalogue payé, elle paie **seulement la différence** pour passer à Pro et la date de fin ne change pas. Avec un catalogue gratuit, elle paie le prix de la formule, pour 30 jours.",
+    "**Catalogue expiré** : elle paie d'abord pour le réactiver, puis elle modifie. Voir la fiche « Les clientes ne peuvent plus ouvrir le catalogue »."
    ],
    "garde": [
-    "Son numéro VC-, son lien et sa date de fin (catalogue payant modifié).",
+    "Son numéro VC-, son lien et sa date de fin.",
     "Ses articles et son stock dans l'appli."
    ],
    "perd": [],
    "attention": [
-    "La modification sans payer existe depuis VIGIE 1.50.0 : si elle ne voit pas « Formule déjà payée » après « Modifier », son appli n'est pas à jour.",
-    "La date de fin ne bouge pas : modifier ne rallonge pas sa durée.",
-    "Supprimer efface les pages en ligne : l'ancien lien ne s'ouvre plus. On ne peut pas revenir en arrière."
+    "« Modifier » sous le catalogue gratuit existe depuis VIGIE 1.66.0 : si elle ne le voit pas, son appli n'est pas à jour.",
+    "La date de fin ne bouge pas : modifier ne rallonge pas la durée."
    ],
    "page": "catalogues",
    "voir": [
@@ -56,15 +53,12 @@
    ],
    "reponse": [
     {
-     "si": "Catalogue payant",
-     "t": "Bonjour, vous pouvez corriger votre catalogue sans payer, tant qu'il est valable.\n1. Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Mes catalogues : touchez « Modifier » sur ce catalogue, puis « Suivant » et le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : vos clientes verront le bon prix en le rouvrant, inutile de le renvoyer."
-    },
-    {
-     "si": "Catalogue gratuit",
-     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé.\n1. Mon stock : touchez l'article, corrigez le prix, touchez « Enregistrer ».\n2. Ensuite, créez un nouveau catalogue : le bon prix y sera. Le gratuit est possible une fois tous les 30 jours ; VIGIE vous montre la date du prochain.\nSi vous ne voulez pas attendre, dites-le-nous : nous regardons ce que nous pouvons faire."
+     "si": "",
+     "t": "Bonjour, pour corriger un prix sans payer :\n1. Mon stock : touchez l'article, changez « Prix de vente », puis « Enregistrer ».\n2. Mes catalogues : touchez « Modifier » sous votre catalogue, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
     }
    ],
-   "ajoute": "2026-12-18"
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
   },
   {
    "id": "article-oublie",
@@ -77,23 +71,22 @@
    ],
    "qui": "La vendeuse le fait seule. L'équipe guide.",
    "verifier": [
-    "Demandez le numéro du catalogue (VC-…) pour savoir s'il est gratuit ou payant, et s'il est encore valable."
+    "Demandez le numéro du catalogue (VC-…) pour savoir s'il est encore actif."
    ],
    "etapes": [
     "Si l'article n'est pas encore dans l'appli : « Mon stock » › « Ajouter des articles » › photo, nom et prix › « Enregistrer ».",
-    "**Catalogue payant encore valable** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article pour le cocher, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
-    "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin. Le nombre d'articles reste limité par sa formule : si l'appli dit qu'il y en a trop, elle en retire un.",
-    "Si elle veut plus d'articles que sa formule n'en permet : « Plus d'articles » à côté de « Formule déjà payée ». Elle paie le prix complet de la nouvelle formule par Wave, garde le même numéro, le même lien et la même mise en page ; le catalogue est valable pendant la durée de la nouvelle formule, à partir du paiement.",
-    "Si le catalogue est verrouillé (sa durée est passée), elle crée un nouveau catalogue, qui se paie selon sa formule.",
-    "**Catalogue gratuit** : il ne se modifie pas. Même réponse que pour un mauvais prix : catalogue payant, ou prochain gratuit à la date affichée (12 articles au plus)."
+    "**Catalogue actif, gratuit ou payant** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article, « Suivant », puis « Enregistrer les modifications ».",
+    "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin, dans la limite de sa formule (12, 32 ou 100 articles).",
+    "Si elle veut plus d'articles : « Plus d'articles ». Avec un catalogue payé, elle paie seulement la différence. Avec un catalogue gratuit, le prix de la formule, pour 30 jours.",
+    "Chez la cliente, tous les catalogues ont deux onglets : **Feuilleter** et **Boutique**. Boutique montre les articles du catalogue, dans la limite de la formule (12, 32 ou 100)."
    ],
    "garde": [
-    "Son numéro VC-, son lien et sa date de fin (catalogue payant modifié)."
+    "Son numéro VC-, son lien et sa date de fin."
    ],
    "perd": [],
    "attention": [
     "Un article épuisé n'est pas proposé dans la liste à cocher : voir la fiche « Un article n'apparaît pas dans la liste ».",
-    "La modification sans payer existe depuis VIGIE 1.50.0."
+    "« Modifier » sous le catalogue gratuit existe depuis VIGIE 1.66.0."
    ],
    "page": "catalogues",
    "voir": [
@@ -102,15 +95,12 @@
    ],
    "reponse": [
     {
-     "si": "Catalogue payant",
-     "t": "Bonjour, pour ajouter un article sans payer :\n1. S'il n'est pas encore dans l'appli : Mon stock › « Ajouter des articles », avec sa photo et son prix.\n2. Mes catalogues : touchez « Modifier » sur votre catalogue, cochez le nouvel article, touchez « Suivant » puis le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
-    },
-    {
-     "si": "Catalogue gratuit",
-     "t": "Bonjour, votre catalogue gratuit ne se modifie pas une fois créé. Ajoutez l'article dans Mon stock › « Ajouter des articles », puis créez un nouveau catalogue : un payant tout de suite, ou le gratuit à la date que VIGIE vous montre (une fois tous les 30 jours)."
+     "si": "",
+     "t": "Bonjour, pour ajouter un article sans payer :\n1. S'il n'est pas encore dans l'appli : Mon stock › « Ajouter des articles », avec sa photo et son prix.\n2. Mes catalogues : touchez « Modifier » sous votre catalogue, cochez le nouvel article, touchez « Suivant » puis « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
     }
    ],
-   "ajoute": "2026-12-18"
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
   },
   {
    "id": "photo-a-retoucher",
@@ -126,7 +116,7 @@
     "Menu ☰ › « Mon stock » › toucher l'article.",
     "Toucher « ✂ Retoucher la photo » : couper les bords, Tourner, Plus clair, Améliorer ou Carré. Ou « Changer la photo » pour en prendre une autre.",
     "Toucher « Enregistrer ».",
-    "Le catalogue déjà envoyé garde l'ancienne photo. Catalogue payant encore valable : « Mes catalogues » › « Modifier » › « Suivant » › « Enregistrer les modifications », sans payer et avec le même lien. Catalogue gratuit : un nouveau catalogue (même chemin que pour un mauvais prix)."
+    "Le catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif : « Mes catalogues » › « Modifier » › « Suivant » › « Enregistrer les modifications », sans payer et avec le même lien."
    ],
    "garde": [
     "L'ancienne version reste en ligne avec l'ancienne photo jusqu'à sa fin."
@@ -142,10 +132,11 @@
    "reponse": [
     {
      "si": "",
-     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo. S'il est payant et encore valable, touchez « Modifier » dans Mes catalogues, puis « Enregistrer les modifications » : c'est gratuit et le lien reste le même."
+     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif, touchez « Modifier » dans Mes catalogues, puis « Enregistrer les modifications » : c'est gratuit et le lien reste le même."
     }
    ],
-   "ajoute": "2026-12-18"
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
   },
   {
    "id": "article-absent-liste",
@@ -182,31 +173,38 @@
   {
    "id": "catalogue-verrouille",
    "theme": "cas",
-   "titre": "Les clientes ne peuvent plus ouvrir le catalogue",
-   "mots": "catalogue verrouillé catalogue expiré plus valable plus disponible supprimé lien ne marche plus prolonger catalogue en pause",
+   "titre": "Les clientes ne peuvent plus ouvrir le catalogue (expiré, archivé, suspendu)",
+   "mots": "catalogue expiré en attente archivé suspendu réactiver rouvrir règle expiration catalogue verrouillé catalogue expiré plus valable plus disponible supprimé lien ne marche plus prolonger catalogue en pause",
    "symptome": [
-    "Les clientes voient « Catalogue verrouillé » ou « Catalogue supprimé » en ouvrant le lien.",
-    "La vendeuse voit « Votre catalogue … est verrouillé depuis le … »."
+    "Les clientes voient « Ce catalogue n'est momentanément plus disponible », « Ce catalogue est suspendu » ou « Ce catalogue n'existe plus ».",
+    "La vendeuse voit « Expiré », « En attente », « Archivé » ou « Suspendu par VIGIE » dans « Mes catalogues »."
    ],
-   "qui": "La vendeuse refait une version. Prolonger ou remettre en ligne : chef d'agence seulement.",
+   "qui": "Pendant 7 jours, la vendeuse le réactive seule. Archivé, suspendu ou à prolonger : chef d'agence seulement.",
    "verifier": [
-    "Clients › sa boutique : regardez l'état du catalogue (valable, verrouillé, en pause) et le statut de la boutique."
+    "Clients › sa boutique : regardez l'état du catalogue (actif, en attente, archivé, suspendu) et le statut de la boutique."
    ],
    "etapes": [
-    "Rappel : un catalogue est valable **1 semaine** (2 000 F), **2 semaines** (3 000 F) ou **1 mois** (5 000 F et gratuit), puis verrouillé **3 jours**, puis supprimé.",
-    "**Verrouillé, catalogue payant** : Menu ☰ › « Mon catalogue » › « Modifier » › nouvelle version (nouveau numéro, se paie selon sa formule), puis envoyer le nouveau lien.",
-    "**Geste du chef d'agence** : « Gérer » sur le catalogue › Prolonger 7, 15 ou 30 jours. Marche sur un catalogue verrouillé, pas sur un catalogue supprimé.",
-    "**En pause** : « Gérer » › « Remettre en ligne » (chef d'agence).",
-    "**Boutique Inactive** : ses catalogues sont bloqués tant qu'elle est suspendue : voir la fiche « Changer le statut d'un client »."
+    "**Règle d'expiration et de réactivation des catalogues** : À l'expiration de la période de validité d'un catalogue, celui-ci devient automatiquement inaccessible au public. Les visiteurs ne peuvent plus consulter les produits, les prix, les photos ni utiliser les fonctionnalités de commande depuis le catalogue. Le lien partagé affiche une page indiquant que le catalogue a expiré.",
+    "Le vendeur conserve un accès privé à son catalogue pendant une période de récupération de 7 jours, durant laquelle il peut souscrire à une formule payante pour réactiver sa vitrine, sans perdre ses données ni changer son lien. Passé ce délai, le catalogue est archivé conformément à la politique de conservation des données.",
+    "**Actif** : 30 jours à partir de la première mise en ligne (90 jours avec le pack 3 mois), dans toutes les formules. Les clientes consultent et commandent.",
+    "**Expiré, en attente** : 7 jours. « Mes catalogues » › « Voir » pour le consulter en privé, « Réactiver, même lien » pour choisir une formule et payer par Wave. Elle paie d'abord, elle modifie ensuite. Dès que le paiement est confirmé, il rouvre pour 30 jours (ou 3 mois) avec **le même numéro et le même lien** (parfois après quelques minutes).",
+    "**Archivé** : 30 jours de plus, en privé. La vendeuse voit seulement « Archivé » et « Écrire à VIGIE ». Le chef d'agence rouvre après paiement : « Gérer » sur le catalogue › « Rouvrir après paiement ».",
+    "**Suspendu** : décision de VIGIE. Les clientes ne voient plus rien. « Gérer » › « Remettre en ligne » (chef d'agence).",
+    "**Supprimé** : après l'archive, ou supprimé à la main. Il ne revient pas.",
+    "**Pas encore en ligne** : ses 30 jours ne sont pas partis. « Mes catalogues » › « Mettre en ligne ». Ils partent ce jour-là, au plus tard 30 jours après le paiement (ou la création du gratuit).",
+    "**Geste du chef d'agence** : « Gérer » › Prolonger. S'il a déjà expiré, les jours comptent à partir d'aujourd'hui.",
+    "**Boutique Inactive** : voir la fiche « Changer le statut d'un client »."
    ],
    "garde": [
-    "Ses articles et son stock dans l'appli."
+    "Réactivé ou rouvert : son numéro, son lien et ses articles."
    ],
    "perd": [
-    "Supprimé : les pages en ligne sont effacées, l'ancien lien ne s'ouvrira plus."
+    "30 jours après l'archivage : les pages en ligne sont effacées, l'ancien lien ne s'ouvrira plus."
    ],
    "attention": [
-    "Prolonger garde les anciens prix en ligne : si les prix ont changé, conseillez plutôt une nouvelle version."
+    "Catalogue expiré : ses pages, ses photos et ses anciens liens ne s'ouvrent plus. Un fichier PDF ou une capture déjà envoyés restent chez la cliente.",
+    "La différence (formule plus grande) se paie seulement pendant que le catalogue est actif. Expiré, elle paie le prix de la formule.",
+    "Pour réactiver, elle ne peut pas choisir une formule trop petite pour ses articles."
    ],
    "page": "catalogues",
    "voir": [
@@ -215,39 +213,123 @@
    ],
    "reponse": [
     {
-     "si": "Catalogue payant",
-     "t": "Bonjour, un catalogue VIGIE payant reste ouvert pendant la durée de sa formule (1 semaine, 2 semaines ou 1 mois), puis il est verrouillé 3 jours avant d'être supprimé. Pour continuer à vendre : Menu ☰ › Mon catalogue, touchez « Modifier » sur votre catalogue, puis le gros bouton vert « Créer la nouvelle version ». Envoyez ensuite le nouveau lien à vos clientes. La nouvelle version se paie comme un nouveau catalogue."
+     "si": "Expiré depuis 7 jours au plus",
+     "t": "Bonjour, votre catalogue a expiré parce que ses 30 jours sont finis. Pour le rouvrir avec le même lien : Mes catalogues, touchez « Réactiver », choisissez la formule, puis payez par Wave. Dès que nous confirmons le paiement, vos clientes peuvent le rouvrir et vous pouvez le modifier. Vous avez 7 jours pour le faire, ensuite il est archivé."
     },
     {
-     "si": "Catalogue gratuit",
-     "t": "Bonjour, un catalogue VIGIE reste ouvert 30 jours, puis il est verrouillé 3 jours avant d'être supprimé. Votre catalogue gratuit ne se modifie pas : créez un nouveau catalogue (le gratuit est possible une fois tous les 30 jours, VIGIE vous montre la date du prochain), puis envoyez le nouveau lien à vos clientes."
+     "si": "Archivé",
+     "t": "Bonjour, votre catalogue est archivé : il a expiré depuis plus de 7 jours. Nous pouvons encore le rouvrir avec le même lien, pendant 30 jours. Payez la formule par Wave avec le numéro de votre catalogue (VC-…) dans le motif, puis écrivez-nous ici : nous le rouvrons."
+    },
+    {
+     "si": "Suspendu",
+     "t": "Bonjour, votre catalogue est suspendu par VIGIE. Rien n'est effacé. Écrivez-nous ici pour savoir pourquoi et le remettre en ligne."
     }
    ],
-   "ajoute": "2026-12-18"
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "renouveler-catalogue",
+   "theme": "cas",
+   "titre": "La vendeuse veut garder son catalogue après les 30 jours",
+   "mots": "renouveler prolonger continuer 3 mois pack fin bientôt jours restants avant la fin renouvellement",
+   "symptome": [
+    "Son catalogue finit bientôt et elle veut le garder en ligne.",
+    "Elle voit « Renouveler » ou « Renouvellement à payer » dans « Mes catalogues »."
+   ],
+   "qui": "La vendeuse le fait seule. Le chef d'agence confirme le paiement.",
+   "verifier": [
+    "Tous les catalogues : regardez la date de fin. Le renouvellement est possible dès **7 jours avant la fin**."
+   ],
+   "etapes": [
+    "« Mes catalogues » › « Renouveler », puis choisir 30 jours ou 3 mois.",
+    "**Essentiel** : 2 000 F les 30 jours, 5 000 F les 3 mois. **Pro** : 4 000 F les 30 jours, 10 000 F les 3 mois.",
+    "Elle paie par Wave avec son numéro VC-… dans le motif, puis « J'ai payé ».",
+    "Quand le paiement est confirmé, **ses jours restants sont gardés** : la nouvelle durée s'ajoute à la date de fin.",
+    "En attendant la confirmation, son catalogue reste ouvert jusqu'à sa date de fin.",
+    "Un catalogue gratuit ne se renouvelle pas gratuitement : elle choisit Essentiel ou Pro."
+   ],
+   "garde": [
+    "Son numéro VC-, son lien, ses articles et ses jours restants."
+   ],
+   "perd": [],
+   "attention": [
+    "Plus de 7 jours avant la fin, le bouton n'apparaît pas encore : elle peut attendre, rien n'est perdu."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "catalogue-verrouille",
+    "paiement-catalogue"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, pour garder votre catalogue en ligne : Mes catalogues, touchez « Renouveler », choisissez 30 jours ou 3 mois, puis payez par Wave. Vous gardez le même lien et vos jours restants."
+    }
+   ],
+   "ajoute": "2026-12-24"
+  },
+  {
+   "id": "catalogues-actifs",
+   "theme": "cas",
+   "titre": "Elle ne peut pas créer un autre catalogue (déjà un catalogue actif)",
+   "mots": "limite catalogues actifs deuxième catalogue impossible créer un autre pro deux catalogues",
+   "symptome": [
+    "Elle voit « Vous avez déjà un catalogue actif » en voulant créer ou réactiver un catalogue."
+   ],
+   "qui": "Toute l'équipe peut répondre.",
+   "verifier": [
+    "Clients › sa boutique : combien de catalogues sont « Actifs », et dans quelle formule ?"
+   ],
+   "etapes": [
+    "**Découverte et Essentiel** : 1 catalogue actif à la fois. **Pro** : 2 catalogues actifs, avec un seul paiement.",
+    "Pour changer ses articles, elle n'a pas besoin d'un autre catalogue : « Modifier », sans payer, dans la limite de sa formule.",
+    "Pour en avoir deux en même temps : passer à **Pro**. Elle paie la différence, puis crée le deuxième sans payer.",
+    "Sinon, elle attend la fin du catalogue actif."
+   ],
+   "garde": [
+    "Tous ses catalogues déjà créés."
+   ],
+   "perd": [],
+   "attention": [],
+   "page": "catalogues",
+   "voir": [
+    "article-oublie",
+    "limites-gratuit"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, avec votre formule vous pouvez avoir un catalogue actif à la fois. Pour changer vos articles, touchez « Modifier » : c'est sans payer. Pour avoir deux catalogues en même temps, passez à la formule Pro, 4 000 F pour 30 jours."
+    }
+   ],
+   "ajoute": "2026-12-24"
   },
   {
    "id": "deuxieme-gratuit",
    "theme": "cas",
-   "titre": "La vendeuse veut un deuxième catalogue gratuit avant 30 jours",
-   "mots": "deuxième gratuit autre gratuit gratuit déjà utilisé refaire le gratuit catalogue gratuit 30 jours",
+   "titre": "La vendeuse veut un deuxième catalogue gratuit",
+   "mots": "deuxième gratuit autre gratuit gratuit déjà utilisé refaire le gratuit catalogue gratuit exception justification un seul gratuit une seule fois",
    "symptome": [
-    "Sur la formule gratuite, elle voit « Déjà utilisé : un catalogue gratuit une fois tous les 30 jours. Le prochain catalogue gratuit sera possible le … »."
+    "Sur la formule gratuite, elle voit « Déjà utilisé : le catalogue gratuit est offert une seule fois »."
    ],
-   "qui": "La vendeuse choisit. Rendre le gratuit : chef d'agence seulement.",
+   "qui": "Règle fixe. Exception : chef d'agence seulement, avec une justification.",
    "verifier": [
-    "Clients › sa boutique : regardez son catalogue gratuit, la date de création et ce qui ne va pas dedans."
+    "Clients › sa boutique › « Catalogue gratuit : historique » : VIGIE compte par numéro de téléphone, anciens comptes compris.",
+    "Même fiche, « Comptes à comparer » : un autre compte avec le même téléphone, le même numéro Wave ou le même nom."
    ],
    "etapes": [
-    "Règle : un catalogue gratuit une fois tous les 30 jours (3 pages, 12 articles au plus). Les comptes Testeur n'ont pas de limite.",
-    "Elle peut attendre la date affichée, ou créer un catalogue payant tout de suite.",
-    "Si son gratuit est raté (erreur de prix, un seul article…), le chef d'agence peut ouvrir « Gérer » › Supprimer en cochant « Rendre le catalogue gratuit à … » : elle en crée un nouveau gratuit tout de suite."
+    "Règle : **un seul catalogue gratuit par compte vendeur**. Il est actif 30 jours, avec 12 articles au plus et une photo par article. Les comptes Testeur n'ont pas de limite.",
+    "Supprimer le catalogue, ou refaire un compte avec le même numéro, ne redonne pas le gratuit.",
+    "S'il est encore actif et qu'il y a une erreur dedans : « Modifier », sans payer. Prix, descriptions, photos, articles à retirer ou à ajouter, jusqu'à 12.",
+    "S'il a expiré : elle le réactive avec une formule payante (même lien), dans les 7 jours.",
+    "**Première fois qu'elle paie** : le chef d'agence peut donner le bon « premier mois à 1 000 F » (fiche de la boutique › « Bon 1er mois à 1 000 F »).",
+    "**Exception du chef d'agence** : fiche de la boutique › « Accorder un autre gratuit ». La justification est obligatoire et reste dans l'historique."
    ],
    "garde": [
     "Ses articles et son stock dans l'appli."
    ],
-   "perd": [
-    "Si on supprime le gratuit : son lien ne s'ouvre plus pour les clientes."
-   ],
+   "perd": [],
    "attention": [
     "Ne passez pas une boutique en Testeur pour lui donner un gratuit : Testeur est réservé aux comptes de test."
    ],
@@ -259,10 +341,47 @@
    "reponse": [
     {
      "si": "",
-     "t": "Bonjour, le catalogue gratuit est possible une fois tous les 30 jours. VIGIE vous montre la date du prochain sur la formule gratuite. En attendant, vous pouvez créer un catalogue payant, ou nous dire ce qui ne va pas dans votre gratuit : nous regardons ce que nous pouvons faire."
+     "t": "Bonjour, le catalogue gratuit est offert une seule fois par boutique. S'il est encore actif, vous pouvez le modifier quand vous voulez, sans payer. S'il a expiré, touchez « Réactiver » dans Mes catalogues : vous gardez le même lien et vos articles, à partir de 2 000 F."
     }
    ],
-   "ajoute": "2026-12-18"
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "limites-gratuit",
+   "theme": "cas",
+   "titre": "Les trois formules : Découverte, Essentiel et Pro",
+   "mots": "limite gratuite 12 articles deuxième photo troisième photo couleur filigrane bilan statistiques découverte essentiel pro prix formules offre passer payant",
+   "symptome": [
+    "Elle voit « Votre catalogue atteint sa limite gratuite ».",
+    "Elle ne voit pas la 2e ou la 3e photo de ses articles dans son catalogue."
+   ],
+   "qui": "Toute l'équipe peut répondre.",
+   "verifier": [
+    "Clients › sa boutique : le catalogue est-il gratuit ou payant ?"
+   ],
+   "etapes": [
+    "**Découverte, gratuit** : un catalogue, 30 jours, 12 articles, une photo par article, toutes les couleurs (« Ma couleur » aussi), le filigrane, les onglets Feuilleter et Boutique, la commande sur WhatsApp et le bilan des commandes.",
+    "**Essentiel**, 2 000 F les 30 jours ou 5 000 F les 3 mois : 32 articles et 2 photos par article.",
+    "**Pro**, 4 000 F les 30 jours ou 10 000 F les 3 mois : 100 articles, 3 photos par article, 2 catalogues actifs en même temps et les statistiques détaillées.",
+    "**À 12 articles** : elle peut retirer un article pour en mettre un autre, sans payer, ou choisir Essentiel ou Pro.",
+    "**Un article a déjà plusieurs photos** : la formule gratuite montre la première. Les autres restent gardées dans « Mon stock » et s'affichent dès qu'elle passe à une formule payante."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [],
+   "page": "catalogues",
+   "voir": [
+    "deuxieme-gratuit",
+    "article-oublie"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, le catalogue gratuit contient 12 articles, avec une photo par article. Vous pouvez remplacer un article par un autre quand vous voulez, sans payer. Pour plus d'articles et plus de photos, choisissez une formule dans l'appli : Essentiel, 32 articles, 2 000 F pour 30 jours, ou Pro, 100 articles, 4 000 F pour 30 jours."
+    }
+   ],
+   "ajoute": "2026-12-24"
   },
   {
    "id": "code-oublie-avec-cle",
@@ -544,7 +663,9 @@
     "Ouvrir Wave et retrouver le paiement : montant attendu et numéro VC- dans le motif (et la référence donnée par le vendeur, s'il l'a donnée).",
     "Écrire le montant reçu (exactement le montant attendu) et cocher « J'ai vu cet argent arriver sur le compte Wave ».",
     "Toucher « Débloquer le catalogue ». Le vendeur voit son catalogue débloqué dans l'appli.",
-    "Argent absent, incomplet ou venu d'un autre numéro : « Refuser… », choisir le motif. Le vendeur voit le motif et peut payer ou déclarer à nouveau."
+    "Argent absent, incomplet ou venu d'un autre numéro : « Refuser… », choisir le motif. Le vendeur voit le motif et peut payer ou déclarer à nouveau.",
+    "Le back office dit **de quoi il s'agit** sous le montant : « Renouvellement » (la durée s'ajoute, jours restants gardés), « Différence » (passage à Pro, la date de fin ne change pas), « Réouverture » (même lien) ou « Bon VIGIE » (Essentiel à 1 000 F au lieu de 2 000 F). Il dit aussi la durée achetée, 1 mois ou 3 mois.",
+    "Les paiements reçus avant le 24 décembre 2026 gardent leur ancien nom : « Ancienne formule à 3 000 F » ou « à 5 000 F »."
    ],
    "garde": [],
    "perd": [],
@@ -553,7 +674,8 @@
     "Un vendeur qui a payé sans toucher « J'ai payé » : « Enregistrer un paiement » sur la ligne, mêmes vérifications."
    ],
    "page": "catalogues",
-   "ajoute": "2026-12-14"
+   "ajoute": "2026-12-14",
+   "maj": "2026-12-24"
   },
   {
    "id": "statut-client",
@@ -584,6 +706,43 @@
    ],
    "page": "clients",
    "ajoute": "2026-12-14"
+  },
+  {
+   "id": "comptes-a-comparer",
+   "theme": "comptes",
+   "titre": "Des comptes se ressemblent (créations répétées)",
+   "mots": "compte double plusieurs comptes même téléphone fraude deuxième compte gratuit répété",
+   "symptome": [
+    "Une boutique semble avoir ouvert plusieurs comptes, par exemple pour avoir un autre gratuit."
+   ],
+   "qui": "Toute l'équipe regarde. Le chef d'agence décide.",
+   "verifier": [
+    "Clients, en bas de page, « Comptes à comparer » : même téléphone, même numéro Wave, même nom de boutique ou ancien numéro.",
+    "La fiche de chaque boutique dit si son gratuit est déjà utilisé."
+   ],
+   "etapes": [
+    "Ouvrez les deux fiches et comparez : nom, ville, date de création, articles, gratuit utilisé ou non.",
+    "Un téléphone partagé (famille, employée, deux boutiques) est **normal** : VIGIE ne bloque rien toute seule.",
+    "En cas de doute, écrivez à la boutique sur son numéro. Demandez si les deux comptes sont à elle.",
+    "Si c'est un abus, le chef d'agence peut suspendre le catalogue (« Gérer » › « Suspendre ce catalogue ») ou passer la boutique en Inactif, avec un motif."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [
+    "VIGIE garde seulement le dernier compte ouvert sur chaque téléphone. Deux comptes ouverts l'un après l'autre sur le même téléphone peuvent donc ne pas apparaître ici."
+   ],
+   "page": "clients",
+   "voir": [
+    "deuxieme-gratuit",
+    "statut-client"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, nous voyons deux boutiques qui se ressemblent sur VIGIE. Est-ce que les deux sont à vous ? Répondez-nous ici, nous vous aidons à garder la bonne."
+    }
+   ],
+   "ajoute": "2026-12-24"
   }
  ]
 }
