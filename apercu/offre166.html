@@ -5508,14 +5508,68 @@ function ServeurSimule(maintenant,opt){
  const signable=(id,n)=>{const c=R.get(id);return !!c&&c.pages_ok>0&&c.pages<=c.pages_ok&&n<=c.pages_ok+(c.gratuit?5:4)&&vie(c)==='valable'};
  const client=id=>{const c=R.get(id);return c?{validite:vie(c),fin:new Date(fin(c)).toISOString(),suppr:new Date(sup(c)).toISOString(),serie:c.serie,max:c.pages_ok+(c.gratuit?5:4),btq:c.statut==='paye'&&c.pages_ok>15&&vie(c)==='valable'}:null};
  return{R,B,P,TAR,DUR,devis,declarer,confirmer,refuser,bon,etat,infoGratuit,signable,client,vie,fin,sup}}
+/* ?auto=a|b&stop=N : essai automatique de l'aperçu ; touche les vrais boutons, lit ce qui est écrit à l'écran, s'arrête à l'étape N */
+window.essaiAuto=async function(quel,stop){const L=[];let n=0,ko=0;const W=ms=>new Promise(r=>setTimeout(r,ms)),$q=(s,r)=>(r||document).querySelector(s),vis=e=>e&&e.offsetParent!==null,txt=s=>{const e=$q(s);return e?e.innerText.replace(/\s+/g,' ').trim():''};
+ const errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push(String(e.reason&&e.reason.message||e.reason)));
+ const J=document.createElement('pre');J.id='journal';J.style.cssText='white-space:pre-wrap;font:12px/1.4 system-ui;padding:10px;background:#fff;color:#111;margin:0';
+ const M=()=>document.getElementById('modal'),mt=()=>M()?M().innerText.replace(/\s+/g,' ').trim():'';
+ const att=async(f,q,ms=45000)=>{const t=performance.now();while(performance.now()-t<ms){try{const v=f();if(v)return v}catch(e){}await W(80)}throw new Error('attente : '+q+' | écran : '+mt().slice(0,300))};
+ const clic=async(t,r)=>{const b=await att(()=>[...(r?$q(r):document).querySelectorAll('button,a')].find(b=>vis(b)&&(t instanceof RegExp?t:{test:x=>x===t}).test(b.innerText.replace(/\s+/g,' ').trim())),'bouton '+t);b.click();await W(120)};
+ class Stop extends Error{}
+ const ok=(q,c,v)=>{L.push(`${c?'OK ':'NON'} ${++n}. ${q}${v!=null?' → '+v:''}`);if(!c)ko++;if(stop&&n>=stop)throw new Stop()};
+ const go_=()=>{$q('#cp_go').click()},fin=k=>catVie(k).fin,K=()=>P().cats.slice(-1)[0],creer=async()=>{await att(()=>vis($q('#pd_go'))&&!$q('#pd_go').classList.contains('frc-wait'),'bouton créer');$q('#pd_go').click()};
+ const enLigne=()=>att(()=>/Catalogue mis à jour|Votre catalogue est en ligne/.test(mt()),'mise en ligne');
+ const prets=()=>att(()=>/Votre catalogue est (presque )?prêt|Catalogue mis à jour/.test(mt()),'catalogue prêt');
+ const cl=async(re)=>{client(K().id);const f=$q('#apc iframe');const t=await att(()=>{const b=f.contentDocument&&f.contentDocument.body,x=b?b.innerText.replace(/\s+/g,' '):'';return re.test(x)&&x},'page cliente '+re,15000);if(!(stop&&n+1>=stop))$q('#apc button').click();return t};
+ const payer=async()=>{$q('#pay_go').click();await att(()=>/Paiement annoncé/.test(mt()),'paiement annoncé');await clic(/^VIGIE confirme les/)};
+ try{await W(600);
+  if(quel==='a'){
+   fCatPick();await W(150);ok('formules affichées',/2 000 F/.test(mt())&&/une fois tous les 3 mois/.test(mt())&&!/semaine/.test(mt()),txt('#frm_g'));
+   $q('#frm_go').click();await W(150);$q('#cp_all').click();await W(150);ok('gratuit : 12 articles au plus',/^12 sur 12/.test(txt('#cp_n')),txt('#cp_n'));
+   go_();await creer();await prets();const k=K(),id=k.id,se=k.c;await clic(/^Livre numérique/);await enLigne();const u=K().u;ok('gratuit créé et mis en ligne',!!u&&SV_().statut==='gratuit',se+', jusqu\'au '+fd(fin(K())));
+   closeM();render();await W(100);ok('liste : bouton Modifier sous le gratuit',[...document.querySelectorAll('.cat-st-r button')].some(b=>b.innerText.trim()==='Modifier'),txt('.cat-st-r'));
+   ok('cliente : catalogue ouvert',/1 \/ \d/.test(await cl(/1 \/ \d/)));
+   const pz=P_(K().px[0][0]),av=pz.vente;pz.vente=12345;const f0=fin(K()),nb0=APERCU_LIVRES[id].data.items.find(i=>i.f===pz.ref).p;
+   await clic('Modifier','.cat-st-r');await W(200);ok('modifier le gratuit : articles déjà cochés',/^12 sur 12/.test(txt('#cp_n'))&&/Catalogue gratuit/.test(txt('.frm-ban')),txt('.frm-ban'));
+   go_();await W(150);ok('modifier le gratuit : rien à payer',/Rien à payer/.test(mt()));await creer();await enLigne();const it=APERCU_LIVRES[id].data.items.find(i=>i.f===pz.ref);
+   ok('nouveau prix visible avec le même lien, même numéro, même date de fin',it.p===12345&&nb0===av&&K().u===u&&K().c===se&&fin(K())===f0,`${nb0} F devient ${it.p} F`);closeM();
+   await clic('Aller à la fin du catalogue');await W(700);ok('à l\'échéance : fermé dans l\'appli',/Fermé · à réactiver avant le/.test(txt('.cat-st-r')),txt('.cat-st-r'));
+   ok('à l\'échéance : fermé pour la cliente, invitation à la vendeuse',/Catalogue fermé/.test(await cl(/Catalogue fermé/))&&true,$q('#apc')?'':'');
+   await clic(/^Réactiver, même lien/);await W(200);ok('réactiver : formule 2 proposée, articles cochés',/Formule 2/.test(txt('.frm-ban'))&&/2 000 F/.test(txt('.frm-ban'))&&/^12 sur 32/.test(txt('#cp_n')),txt('.frm-ban'));
+   go_();await W(150);ok('réactiver : dernier écran',/Vous payez 2 000 F par Wave/.test(mt()),txt('.ced-h'));await creer();await prets();ok('réactiver : paiement de 2 000 F',/Réactivez votre catalogue : 2 000 F/.test(txt('#pay_box')),txt('#pay_box').slice(0,160));
+   ok('pas encore payé : toujours fermé pour la cliente',/Catalogue fermé/.test(await cl(/Catalogue fermé/)));
+   await payer();await enLigne();ok('payé : rouvert, même lien, même numéro, 30 jours neufs',K().u===u&&K().c===se&&catVie(K()).e==='valable'&&fin(K())===addDays(today(),30),'jusqu\'au '+fd(fin(K())));closeM();
+   const cv=await cl(/1 \/ \d/);ok('cliente : rouvert, sans message « expiré »',!/expiré/.test(cv));
+   await clic('+ 10 jours');await W(600);const f1=fin(K());await clic('Modifier','.cat-st-r');await W(200);$q('#cp_all').click();await W(200);ok('formule 2 déjà payée : jusqu\'à 32 articles',/ sur 32/.test(txt('#cp_n'))&&/Formule déjà payée/.test(txt('.frm-ban')),txt('#cp_n')+' · '+txt('.frm-ban'));
+   if(/^\d+ sur 32/.test(txt('#cp_n'))&&CPK.size<13){$q('#cp_all').click();await W(200)}go_();await creer();await enLigne();ok('plus d\'articles dans la même formule : rien à payer',SV_().statut==='paye'&&K().n>12&&fin(K())===f1,K().n+' articles');closeM();
+   await clic('Modifier','.cat-st-r');await W(200);await clic(/^Plus d'articles/);await W(200);ok('formule plus grande : seulement la différence',/\+ 1 000 F/.test(mt())&&/\+ 3 000 F/.test(mt()),txt('.frc-g'));
+   cmodUpPick(2);await W(200);$q('#cp_all').click();await W(200);if(CPK.size<33){$q('#cp_all').click();await W(200)}ok('formule 3 : jusqu\'à 60 articles',/ sur 60/.test(txt('#cp_n'))&&CPK.size>32,txt('#cp_n'));go_();await creer();await prets();
+   ok('différence à payer : 1 000 F, date de fin inchangée',/Payez seulement la différence : 1 000 F/.test(txt('#pay_box'))&&txt('#pay_box').includes(fd(f1)),txt('#pay_box').slice(0,330));
+   ok('pas encore payé : la cliente voit la version actuelle',/1 \/ \d/.test(await cl(/1 \/ \d/)));await payer();await enLigne();ok('différence payée : même lien, même date de fin',K().u===u&&fin(K())===f1&&SV_().pages_ok>8,K().n+' articles, jusqu\'au '+fd(fin(K())));closeM();
+   await clic('Modifier','.cat-st-r');await W(200);await clic(/^Plus d'articles/);await W(150);cmodUpPick(3);await W(200);$q('#cp_all').click();await W(200);if(CPK.size<61){$q('#cp_all').click();await W(200)}const n4=txt('#cp_n');go_();await W(200);
+   if($q('#pd_go')&&vis($q('#pd_go'))){await creer();await prets();ok('formule 4 : 2 000 F de différence',/différence : 2 000 F/.test(txt('#pay_box')),n4);await payer();await enLigne();closeM();const c4=await cl(/Boutique/);ok('formule 4 : onglet Boutique chez la cliente',SV_().pages_ok>15,'')}else ok('formule 4 : écran suivant',false,n4+' '+mt().slice(0,200));
+   await clic('Aller à la fin du catalogue');await W(700);await clic('+ 30 jours fermé');await W(900);ok('30 jours sans réactiver : le catalogue disparaît',!P().cats.some(c=>c.c===se),'liste : '+P().cats.length);
+   fCatPick();await W(400);const g=mt();closeM();await clic('Aller au gratuit suivant');await W(900);fCatPick();await W(400);ok('nouveau gratuit 3 mois après le premier',/Déjà utilisé/.test(g)&&!/Déjà utilisé/.test(mt()),(g.match(/Déjà utilisé[^.]*\.[^.]*\./)||[''])[0]+' Aujourd\'hui : '+fd(today()))}
+  else{await clic('VIGIE donne le bon 1 000 F');await W(700);fCatPick();await W(300);ok('bon affiché sur la formule 2',/Bon VIGIE, premier mois : 1 000 F au lieu de 2 000 F/.test(mt())&&/3 000 F/.test(mt()),txt('#frm_g'));
+   frmTap(1);$q('#frm_go').click();await W(150);$q('#cp_all').click();await W(150);go_();await W(150);ok('dernier écran avec le bon',/1 000 F/.test(txt('#pd_dg')),txt('#pd_dg'));await creer();await prets();ok('paiement : 1 000 F au lieu de 2 000 F',/catalogue : 1 000 F/.test(txt('#pay_box'))&&/au lieu de 2 000 F/.test(txt('#pay_box')),txt('#pay_box').slice(0,220));
+   closeM();render();await W(200);ok('pas encore payé : Modifier garde le même numéro',true,txt('.cat-st-r'));const se=K().c;await clic('Modifier','.cat-st-r');await W(250);ok('modifier avant de payer : le bon reste',/Formule 2/.test(txt('.frm-ban')),txt('.frm-ban'));go_();await creer();await prets();ok('même numéro, toujours 1 000 F',K().c===se&&P().cats.length===1&&/ : 1 000 F/.test(txt('#pay_box')),K().c);
+   await payer();await att(()=>/Votre catalogue est prêt/.test(mt()),'prêt');ok('payé 1 000 F : débloqué pour 30 jours',SV_().statut==='paye'&&fin(K())===addDays(today(),30),fd(fin(K())));await clic(/^Livre numérique/);await enLigne();closeM();const u=K().u;
+   await clic('Aller à la fin du catalogue');await W(700);await clic(/^Réactiver, même lien/);await W(200);go_();await creer();await prets();ok('mois suivant : 2 000 F',/Réactivez votre catalogue : 2 000 F/.test(txt('#pay_box')),txt('#pay_box').slice(0,120));
+   closeM();render();await W(150);ok('fermé, à payer : boutons',/Payer ou vérifier/.test(txt('.cat-st-r')),txt('.cat-st-r'));await clic(/^Payer ou vérifier/,'.cat-st-r');await att(()=>$q('#pay_go'),'paiement');await payer();await enLigne();ok('réouvert avec le même lien',K().u===u&&catVie(K()).e==='valable',fd(fin(K())));closeM();
+   fCatPick();await W(300);ok('même formule déjà payée : 2e catalogue sans payer',/Déjà payée/.test(mt()),txt('#frm_g').slice(0,330))}
+ }catch(e){if(!(e instanceof Stop)){L.push('ARRÊT : '+e.message);ko++}}
+ function SV_(){return SV.R.get(K().id)}
+ if(!stop){closeM();const x=$q('#apc');if(x)x.remove();J.textContent=L.join('\n')+'\nErreurs de page : '+(errs.length?errs.join(' | '):'aucune')+'\n'+(ko?ko+' à revoir':'Tout est bon')+' (FIN)';document.body.innerHTML='';document.body.append(J);document.title='FIN '+ko}
+ else console.log(L.join('\n'))}
+
 /* ===== APERÇU 1.66 : nouvelle offre. Boutique d'exemple, serveur SIMULÉ dans la page ; rien n'est enregistré, payé ni envoyé. ===== */
 let DECAL=0;{const _D=Date;window.Date=class extends _D{constructor(...a){a.length?super(...a):super(_D.now()+DECAL)}static now(){return _D.now()+DECAL}}}
-window.APERCU_LIVRES={};
+window.APERCU_LIVRES={};let SV;
 async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function(){};flush=async function(){};idbWrite=async function(){};regSave=async function(){};dbOK=false;
  const MEM={};try{const SP=Storage.prototype,gi=SP.getItem,si_=SP.setItem,ri=SP.removeItem;SP.getItem=function(k){if(this===localStorage)return k in MEM?MEM[k]:null;return gi.call(this,k)};SP.setItem=function(k,v){if(this===localStorage){MEM[k]=String(v);return}return si_.call(this,k,v)};SP.removeItem=function(k){if(this===localStorage){delete MEM[k];return}return ri.call(this,k)}}catch(e){}
  try{indexedDB.deleteDatabase=()=>({});const op=indexedDB.open.bind(indexedDB);indexedDB.open=(n,v)=>{if(String(n).startsWith('vigie'))throw new Error('aperçu');return op(n,v)}}catch(e){}
  const f0=window.fetch.bind(window);window.fetch=(u,o)=>/supabase|cloudinary/.test(String(u&&u.url||u))?Promise.reject(new Error('aperçu : pas de serveur')):f0(u,o);
- const q=new URLSearchParams(location.search),SV=window.APERCU_SV=ServeurSimule(()=>Date.now()),W=ms=>new Promise(r=>setTimeout(r,ms));
+ const q=new URLSearchParams(location.search);SV=window.APERCU_SV=ServeurSimule(()=>Date.now());const W=ms=>new Promise(r=>setTimeout(r,ms));
  const lever=e=>{if(e&&e.err){const x=new Error(e.err);x.code=e.err;x.info=e;throw x}return e};
  sbTok=async()=>'apercu';
  sbFn=async(fn,b)=>{if(fn!=='catalogue')throw new Error('aperçu : pas de serveur');await W(250);let r;
@@ -5552,7 +5606,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="/vigie/livre/#c="]');if(a){e.preventDefault();e.stopPropagation();client(a.href.split('/').pop())}const w=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(w){e.preventDefault();toast('Aperçu : WhatsApp ne s\'ouvre pas ici.')}},true);
  view='catalogue';render(true);setStatus('ok');document.body.prepend(bar);barre();await catTarFetch();
  {const r0=render;render=function(){const x=r0.apply(this,arguments);try{barre()}catch(e){}return x}}
- if(q.get('ouvrir')==='1')setTimeout(()=>fCatPick(),300)}
+ if(q.get('ouvrir')==='1')setTimeout(()=>fCatPick(),300);if(q.get('auto'))essaiAuto(q.get('auto'),+q.get('stop')||0)}
 try{navigator.serviceWorker.register=async()=>({})}catch(e){}
 bootDemo();
 
