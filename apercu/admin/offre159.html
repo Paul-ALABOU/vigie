@@ -1665,7 +1665,7 @@ const durT=j=>j+' jours';
 const frmL=()=>{let pv=0;const t=CT&&CT.length?CT:OF.tarifs,d=cdur();return t.map((r,i)=>{const de=pv+1;pv=r[0];return{k:i+1,de,a:r[0],p:r[1],j:d[i]||30,nom:frmNom(i+1),art:r[0]*4,pack:+(OF.packs||[])[i]||0,actifs:+(OF.actifs||[])[i]||1,ph:PHF[i]||1}})};
 const frmLab=f=>`jusqu'à ${f.art} articles`;
 Object.assign(CERR,{pct:'Choisissez une réduction entre 5 % et 100 %.',gratuit_deja:'Cette boutique a déjà un autre gratuit accordé, pas encore utilisé.',formule:'Formule introuvable.',formule_petite:'Ce catalogue a trop d\'articles pour cette formule.',formule_moins:'Ce catalogue est encore actif dans une formule plus grande : attendez sa fin pour la réduire.',actifs:'Cette boutique a déjà le nombre de catalogues actifs de sa formule.',pack:'Le prix des 3 mois doit être entre 1 mois et 3 mois au prix normal.',tarifs:'Offre invalide : les articles et les prix doivent monter d\'une formule à l\'autre.',gratuit:'Le catalogue gratuit ne change pas de formule : offrez-lui plutôt un catalogue.',durees:'Durées invalides : de 1 à 90 jours.',deja_payee:'Cette formule est déjà payée pour cette période : rien à encaisser. Choisissez « offert » (0 F) ou une autre formule.'});
-{const c0=cats;cats=async function(){try{OF=Object.assign({},OF0,await rpc('admin_offre',{p_tarifs:null,p_packs:null})||{});CD=OF.durees}catch(e){}if(NIV>=2)try{const L=await rpc('admin_paiements',{p_du:null,p_au:null});PAYS=(L||[]).map(x=>({ref:x.ref,serie:x.serie,titre:x.titre,client:x.client,boutique:x.boutique,tel:x.tel,montant_paye:+x.montant||0,paye_le:x.recu_le,paye_par:x.par,k:prKey(x),mois:x.mois,achat:x.achat,genre:x.genre}))}catch(e){}return c0.apply(this,arguments)}}
+{const c0=cats;cats=async function(){try{OF=Object.assign({},OF0,await rpc('admin_offre',{p_tarifs:null,p_packs:null})||{});CD=OF.durees}catch(e){}if(NIV>=2)try{const L=await rpc('admin_paiements',{p_du:null,p_au:null});PAYS=(L||[]).map(x=>({ref:x.ref,serie:x.serie,titre:x.titre,client:x.client,boutique:x.boutique,tel:x.tel,montant_paye:+x.montant||0,paye_le:x.recu_le,paye_par:x.par,k:prKey(Object.assign({},x,{formule:x.formule||prFk(x.pages)})),mois:x.mois,achat:x.achat,genre:x.genre}))}catch(e){}return c0.apply(this,arguments)}}
 /* formule d'un catalogue d'après ses pages payées (comme le serveur) */
 /* formule demandée par l'achat en cours */
 function frmDem(c){const F=frmL(),n=Math.max(1,+c.pages||0),f=F.find(z=>z.p>0&&n<=z.a)||F[F.length-1];return f.nom}
@@ -2253,7 +2253,7 @@ async function essais(){await W(2500);window.alert=m=>{window.AL=m};window.confi
  /* supprimer un gratuit */
  catGerer(cat('VC-000044'));await W(60);ok('gratuit : pas de changement de formule, exception décochée',!$('gfm')&&$('ggr')&&!$('ggr').checked);$('gok').click();$('ggr').click();$('gsu').click();await W(60);ok('gratuit rendu : justification obligatoire',/justification/.test($('ge').textContent),$('ge').textContent);fermer();
  /* suspendu */
- ok('suspendu : dit dans la liste',/Suspendu par VIGIE, fin le/.test([...$('cab').rows].map(z=>z.innerText.replace(/\s+/g,' ')).join('|')),T('cab').slice(0,300));
+ ok('suspendu : dit dans la liste',/Suspendupar VIGIE, fin le/.test([...$('cab').rows].map(z=>z.textContent.replace(/\s+/g,' ')).join('|')),T('cab').slice(0,300));
  /* listes et filtres */
  aller('liste');await W(700);const n=()=>[...$('lsbd').rows].filter(z=>z.cells.length>1).length,tot=CL.length;
  for(const[k,nom]of[[1,'Découverte'],[2,'Essentiel'],[3,'Pro']]){$('lsfo').value=k;$('lsfo').onchange();await W(60);ok('filtre '+nom,CL.filter(x=>frmDe(x).k===k).length>0&&T('lsbd').includes(nom)&&!['Découverte','Essentiel','Pro'].some(z=>z!==nom&&new RegExp('\\b'+z+'\\b').test(T('lsbd'))),T('lsbd').slice(0,200))}
@@ -2263,7 +2263,7 @@ async function essais(){await W(2500);window.alert=m=>{window.AL=m};window.confi
  aller('catalogues');await W(300);ok('écran de l\'offre : trois formules',/Découverte/.test(T('ctr'))&&/2 catalogues actifs/.test(T('ctr'))&&$('ctr').querySelectorAll('input').length===7,T('ctr'));
  const I=(i,c)=>$('ctr').querySelector(`[data-i="${i}"][data-c="${c}"]`),set=(i,c,v)=>{const z=I(i,c);z.value=v;z.oninput()};
  set(1,'art',30);AL='';await $('cts').onclick();ok('offre : 30 articles refusés',/multiple de 4/.test(AL),AL);set(1,'art',32);set(1,'pack',7000);await $('cts').onclick();ok('offre : pack trop cher refusé',/3 mois/.test(AL),AL);
- set(1,'pack',5500);await $('cts').onclick();await W(600);ok('offre : nouveau pack enregistré',OF.packs[1]===5500&&/5 ?500 F les 3 mois/.test(CF),CF);set(1,'pack',5000);await $('cts').onclick();await W(600);
+ set(1,'pack',5500);await $('cts').onclick();await W(600);ok('offre : nouveau pack enregistré',OF.packs[1]===5500&&/5 500 F les 3 mois/.test(CF.replace(/\s+/g,' ')),CF);set(1,'pack',5000);await $('cts').onclick();await W(600);
  /* argent */
  aller('argent');await W(300);AGP='tout';paintArgent();ok('argent par formule : Essentiel, Pro et anciennes formules',/Essentiel/.test(T('agf'))&&/Pro/.test(T('agf'))&&/Ancienne formule à 3 000 F/.test(T('agf').replace(/ | /g,' '))&&/Ancienne formule à 5 000 F/.test(T('agf').replace(/ | /g,' ')),T('agf'));
  ok('argent : le renouvellement compte à sa date',agPaie().filter(x=>x.serie==='VC-000030').length===2);$('agl').querySelector('.agr').click();await W(60);ok('reçu : formule et objet',/Formule : /.test(mt()),mt());fermer();
@@ -2273,7 +2273,7 @@ async function essais(){await W(2500);window.alert=m=>{window.AL=m};window.confi
  ok('filtre par formule',(()=>{$('prf').value='a3';$('prf').onchange();const t=prListe();$('prf').value='';$('prf').onchange();return t.length===2&&t.every(x=>x.k==='a3')})(),[...$('prf').options].map(o=>o.value).join());
  const re=PR.find(x=>x.serie==='VC-000030'&&x.achat==='renouvellement');ok('reçu du renouvellement',re&&/Formule : Pro · 3 mois · renouvellement/.test(prRecuTxt(re))&&/jours restants sont gardés/.test(prRecuTxt(re)),re&&prRecuTxt(re));
  /* relances */
- aller('relances');await W(200);const L=rlListe();ok('relances : à payer et refusé écrits',L.some(x=>x.t==='apayer'&&/Pro · 4 ?000 F|Essentiel · 2 ?000 F/.test(x.q.replace(/ /g,' '))),L.filter(x=>x.t==='apayer').map(x=>x.q).join('|'));
+ aller('relances');await W(200);const L=rlListe();ok('relances : à payer et refusé écrits',L.some(x=>x.t==='apayer'&&/Pro · 4 000 F|Essentiel · 2 000 F/.test(x.q.replace(/\s+/g,' '))),L.filter(x=>x.t==='apayer').map(x=>x.q).join('|'));
  /* fiche */
  fiche(bq('Boutique Awa').id);await W(900);ok('fiche boutique : formule et articles, plus de pages',/articles/.test(T('fca'))&&/Pro|Essentiel/.test(T('fca'))&&!/\bpages?\b/.test(T('fca')),T('fca'));ok('fiche : bon, réduction, gratuit',$('fbp')&&$('frd')&&$('fgr2'));
  bonPremierDlg(bq('Mode Kids').id,'Mode Kids');await W(60);ok('bon : Essentiel à 1 000 F',/formule Essentiel, pour 30 jours/.test(mt()),mt());offrirDlg(bq('Mode Kids').id,'Mode Kids');await W(60);ok('offrir : Essentiel ou Pro',/Essentiel · jusqu'à 32 articles/.test(mt())&&/Pro · jusqu'à 100 articles/.test(mt()),mt());fermer();
