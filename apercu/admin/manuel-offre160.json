@@ -1,0 +1,782 @@
+{
+ "version": 1,
+ "maj": "2026-12-24",
+ "vigie": "1.66.0",
+ "regles": [
+  "Un code de déblocage part seulement vers le numéro de la boutique, sur WhatsApp. Jamais vers un autre numéro, même si la personne dit avoir changé de téléphone.",
+  "Ne demandez jamais au client son code personnel ni sa clé de secours. VIGIE n'en a pas besoin et ne les voit pas.",
+  "Une demande d'aide pour l'accès doit venir du numéro de la boutique : message WhatsApp envoyé depuis ce numéro, ou demande faite dans l'appli.",
+  "Si le numéro n'est pas « vérifié », posez les questions d'identité de la fiche avant d'agir.",
+  "Les ventes, clients et articles du commerçant sont chiffrés sur son téléphone : personne chez VIGIE ne peut les lire ni les récupérer."
+ ],
+ "themes": {
+  "cas": "Cas pratiques",
+  "acces": "Connexion et codes",
+  "catalogues": "Catalogues et paiements",
+  "comptes": "Comptes clients",
+  "installation": "Installation"
+ },
+ "fiches": [
+  {
+   "id": "mauvais-prix",
+   "theme": "cas",
+   "titre": "Un article a un mauvais prix dans le catalogue envoyé",
+   "mots": "mauvais prix erreur de prix prix faux corriger le prix changer le prix modifier catalogue envoyé lien déjà envoyé",
+   "symptome": [
+    "« J'ai mis un mauvais prix dans mon catalogue, comment corriger ? »",
+    "Le catalogue est déjà envoyé à ses clientes."
+   ],
+   "qui": "La vendeuse corrige elle-même dans l'appli. Le chef d'agence intervient seulement pour un geste (gratuit rendu, montant offert).",
+   "verifier": [
+    "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez son état (actif, en attente ou archivé)."
+   ],
+   "etapes": [
+    "D'abord, le prix se corrige dans le stock : « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
+    "**Catalogue actif, gratuit ou payant** : « Mes catalogues » › « Modifier » sous ce catalogue. Ses articles sont déjà cochés. « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
+    "Elle **ne paie rien**. Le catalogue garde **son numéro, son lien et sa date de fin** : ses clientes voient les nouveaux prix en rouvrant le lien (parfois après quelques minutes).",
+    "Elle peut aussi ajouter ou retirer des articles, dans la limite de sa formule : 12 articles en Découverte (gratuit), 32 en Essentiel, 100 en Pro.",
+    "S'il lui faut plus d'articles : « Plus d'articles », puis choisir la formule. Avec un catalogue payé, elle paie **seulement la différence** pour passer à Pro et la date de fin ne change pas. Avec un catalogue gratuit, elle paie le prix de la formule, pour 30 jours.",
+    "**Catalogue expiré** : elle paie d'abord pour le réactiver, puis elle modifie. Voir la fiche « Les clientes ne peuvent plus ouvrir le catalogue »."
+   ],
+   "garde": [
+    "Son numéro VC-, son lien et sa date de fin.",
+    "Ses articles et son stock dans l'appli."
+   ],
+   "perd": [],
+   "attention": [
+    "« Modifier » sous le catalogue gratuit existe depuis VIGIE 1.66.0 : si elle ne le voit pas, son appli n'est pas à jour.",
+    "La date de fin ne bouge pas : modifier ne rallonge pas la durée."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "deuxieme-gratuit"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, pour corriger un prix sans payer :\n1. Mon stock : touchez l'article, changez « Prix de vente », puis « Enregistrer ».\n2. Mes catalogues : touchez « Modifier » sous votre catalogue, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
+    }
+   ],
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "article-oublie",
+   "theme": "cas",
+   "titre": "Ajouter un article oublié dans un catalogue envoyé",
+   "mots": "article oublié ajouter un article nouvel article nouvelle marchandise rajouter compléter le catalogue",
+   "symptome": [
+    "« J'ai oublié un article dans mon catalogue. »",
+    "« J'ai reçu de la nouvelle marchandise, je veux l'ajouter. »"
+   ],
+   "qui": "La vendeuse le fait seule. L'équipe guide.",
+   "verifier": [
+    "Demandez le numéro du catalogue (VC-…) pour savoir s'il est encore actif."
+   ],
+   "etapes": [
+    "Si l'article n'est pas encore dans l'appli : « Mon stock » › « Ajouter des articles » › photo, nom et prix › « Enregistrer ».",
+    "**Catalogue actif, gratuit ou payant** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article, « Suivant », puis « Enregistrer les modifications ».",
+    "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin, dans la limite de sa formule (12, 32 ou 100 articles).",
+    "Si elle veut plus d'articles : « Plus d'articles ». Avec un catalogue payé, elle paie seulement la différence. Avec un catalogue gratuit, le prix de la formule, pour 30 jours.",
+    "Chez la cliente, tous les catalogues ont deux onglets : **Feuilleter** et **Boutique**. Boutique montre les articles du catalogue, dans la limite de la formule (12, 32 ou 100)."
+   ],
+   "garde": [
+    "Son numéro VC-, son lien et sa date de fin."
+   ],
+   "perd": [],
+   "attention": [
+    "Un article épuisé n'est pas proposé dans la liste à cocher : voir la fiche « Un article n'apparaît pas dans la liste ».",
+    "« Modifier » sous le catalogue gratuit existe depuis VIGIE 1.66.0."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "mauvais-prix",
+    "article-absent-liste"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, pour ajouter un article sans payer :\n1. S'il n'est pas encore dans l'appli : Mon stock › « Ajouter des articles », avec sa photo et son prix.\n2. Mes catalogues : touchez « Modifier » sous votre catalogue, cochez le nouvel article, touchez « Suivant » puis « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
+    }
+   ],
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "photo-a-retoucher",
+   "theme": "cas",
+   "titre": "Une photo du catalogue est mal cadrée, sombre ou à l'envers",
+   "mots": "photo mal cadrée photo sombre photo floue photo à l'envers tourner recadrer retoucher changer la photo image",
+   "symptome": [
+    "« La photo de mon article est sombre / coupée / à l'envers dans le catalogue. »"
+   ],
+   "qui": "La vendeuse le fait seule. L'équipe guide.",
+   "verifier": [],
+   "etapes": [
+    "Menu ☰ › « Mon stock » › toucher l'article.",
+    "Toucher « ✂ Retoucher la photo » : couper les bords, Tourner, Plus clair, Améliorer ou Carré. Ou « Changer la photo » pour en prendre une autre.",
+    "Toucher « Enregistrer ».",
+    "Le catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif : « Mes catalogues » › « Modifier » › « Suivant » › « Enregistrer les modifications », sans payer et avec le même lien."
+   ],
+   "garde": [
+    "L'ancienne version reste en ligne avec l'ancienne photo jusqu'à sa fin."
+   ],
+   "perd": [],
+   "attention": [
+    "La retouche existe depuis VIGIE 1.47.0 : si elle ne voit pas « ✂ Retoucher la photo », son appli n'est pas à jour."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "mauvais-prix"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif, touchez « Modifier » dans Mes catalogues, puis « Enregistrer les modifications » : c'est gratuit et le lien reste le même."
+    }
+   ],
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "article-absent-liste",
+   "theme": "cas",
+   "titre": "Un article n'apparaît pas dans la liste à cocher du catalogue",
+   "mots": "article absent article introuvable n'apparaît pas pas dans la liste épuisé stock zéro plus vendu jamais dans un catalogue cocher",
+   "symptome": [
+    "« Quand je crée mon catalogue, mon article n'est pas dans la liste. »",
+    "« Je ne peux pas cocher plus d'articles. »"
+   ],
+   "qui": "La vendeuse le fait seule. L'équipe guide.",
+   "verifier": [],
+   "etapes": [
+    "**Article épuisé** (stock à 0) : il n'est pas proposé. Menu ☰ › « Mon stock » › toucher l'article › « Marchandise reçue », indiquer la quantité.",
+    "**Article mis de côté** : dans l'article, « Plus d'options » › « Catalogue » doit être « Proposé quand je crée un catalogue » (et non « Jamais dans un catalogue »).",
+    "**Article plus vendu** : dans « Plus d'options », « Statut » doit être « En vente ».",
+    "**Impossible d'en cocher plus** : la formule est pleine (« Votre formule permet … articles au plus »). Elle retire un article ou revient à l'étape 1 pour une formule plus grande."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [],
+   "page": "catalogues",
+   "voir": [
+    "article-oublie"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, VIGIE ne propose pas un article quand :\n- son stock est à 0 : dans Menu ☰ › Mon stock, touchez l'article puis « Marchandise reçue » ;\n- il est réglé sur « Jamais dans un catalogue » ou « Plus vendu » : touchez l'article, « Plus d'options », et remettez « Proposé quand je crée un catalogue » et « En vente ».\nSi vous ne pouvez plus cocher, votre formule est pleine : retirez un article ou choisissez une formule plus grande."
+    }
+   ],
+   "ajoute": "2026-12-18"
+  },
+  {
+   "id": "catalogue-verrouille",
+   "theme": "cas",
+   "titre": "Les clientes ne peuvent plus ouvrir le catalogue (expiré, archivé, suspendu)",
+   "mots": "catalogue expiré en attente archivé suspendu réactiver rouvrir règle expiration catalogue verrouillé catalogue expiré plus valable plus disponible supprimé lien ne marche plus prolonger catalogue en pause",
+   "symptome": [
+    "Les clientes voient « Ce catalogue n'est momentanément plus disponible », « Ce catalogue est suspendu » ou « Ce catalogue n'existe plus ».",
+    "La vendeuse voit « Expiré », « En attente », « Archivé » ou « Suspendu par VIGIE » dans « Mes catalogues »."
+   ],
+   "qui": "Pendant 7 jours, la vendeuse le réactive seule. Archivé, suspendu ou à prolonger : chef d'agence seulement.",
+   "verifier": [
+    "Clients › sa boutique : regardez l'état du catalogue (actif, en attente, archivé, suspendu) et le statut de la boutique."
+   ],
+   "etapes": [
+    "**Règle d'expiration et de réactivation des catalogues** : À l'expiration de la période de validité d'un catalogue, celui-ci devient automatiquement inaccessible au public. Les visiteurs ne peuvent plus consulter les produits, les prix, les photos ni utiliser les fonctionnalités de commande depuis le catalogue. Le lien partagé affiche une page indiquant que le catalogue a expiré.",
+    "Le vendeur conserve un accès privé à son catalogue pendant une période de récupération de 7 jours, durant laquelle il peut souscrire à une formule payante pour réactiver sa vitrine, sans perdre ses données ni changer son lien. Passé ce délai, le catalogue est archivé conformément à la politique de conservation des données.",
+    "**Actif** : 30 jours à partir de la première mise en ligne (90 jours avec le pack 3 mois), dans toutes les formules. Les clientes consultent et commandent.",
+    "**Expiré, en attente** : 7 jours. « Mes catalogues » › « Voir » pour le consulter en privé, « Réactiver, même lien » pour choisir une formule et payer par Wave. Elle paie d'abord, elle modifie ensuite. Dès que le paiement est confirmé, il rouvre pour 30 jours (ou 3 mois) avec **le même numéro et le même lien** (parfois après quelques minutes).",
+    "**Archivé** : 30 jours de plus, en privé. La vendeuse voit seulement « Archivé » et « Écrire à VIGIE ». Le chef d'agence rouvre après paiement : « Gérer » sur le catalogue › « Rouvrir après paiement ».",
+    "**Suspendu** : décision de VIGIE. Les clientes ne voient plus rien. « Gérer » › « Remettre en ligne » (chef d'agence).",
+    "**Supprimé** : après l'archive, ou supprimé à la main. Il ne revient pas.",
+    "**Pas encore en ligne** : ses 30 jours ne sont pas partis. « Mes catalogues » › « Mettre en ligne ». Ils partent ce jour-là, au plus tard 30 jours après le paiement (ou la création du gratuit).",
+    "**Geste du chef d'agence** : « Gérer » › Prolonger. S'il a déjà expiré, les jours comptent à partir d'aujourd'hui.",
+    "**Boutique Inactive** : voir la fiche « Changer le statut d'un client »."
+   ],
+   "garde": [
+    "Réactivé ou rouvert : son numéro, son lien et ses articles."
+   ],
+   "perd": [
+    "30 jours après l'archivage : les pages en ligne sont effacées, l'ancien lien ne s'ouvrira plus."
+   ],
+   "attention": [
+    "Catalogue expiré : ses pages, ses photos et ses anciens liens ne s'ouvrent plus. Un fichier PDF ou une capture déjà envoyés restent chez la cliente.",
+    "La différence (formule plus grande) se paie seulement pendant que le catalogue est actif. Expiré, elle paie le prix de la formule.",
+    "Pour réactiver, elle ne peut pas choisir une formule trop petite pour ses articles."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "statut-client",
+    "mauvais-prix"
+   ],
+   "reponse": [
+    {
+     "si": "Expiré depuis 7 jours au plus",
+     "t": "Bonjour, votre catalogue a expiré parce que ses 30 jours sont finis. Pour le rouvrir avec le même lien : Mes catalogues, touchez « Réactiver », choisissez la formule, puis payez par Wave. Dès que nous confirmons le paiement, vos clientes peuvent le rouvrir et vous pouvez le modifier. Vous avez 7 jours pour le faire, ensuite il est archivé."
+    },
+    {
+     "si": "Archivé",
+     "t": "Bonjour, votre catalogue est archivé : il a expiré depuis plus de 7 jours. Nous pouvons encore le rouvrir avec le même lien, pendant 30 jours. Payez la formule par Wave avec le numéro de votre catalogue (VC-…) dans le motif, puis écrivez-nous ici : nous le rouvrons."
+    },
+    {
+     "si": "Suspendu",
+     "t": "Bonjour, votre catalogue est suspendu par VIGIE. Rien n'est effacé. Écrivez-nous ici pour savoir pourquoi et le remettre en ligne."
+    }
+   ],
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "renouveler-catalogue",
+   "theme": "cas",
+   "titre": "La vendeuse veut garder son catalogue après les 30 jours",
+   "mots": "renouveler prolonger continuer 3 mois pack fin bientôt jours restants avant la fin renouvellement",
+   "symptome": [
+    "Son catalogue finit bientôt et elle veut le garder en ligne.",
+    "Elle voit « Renouveler » ou « Renouvellement à payer » dans « Mes catalogues »."
+   ],
+   "qui": "La vendeuse le fait seule. Le chef d'agence confirme le paiement.",
+   "verifier": [
+    "Tous les catalogues : regardez la date de fin. Le renouvellement est possible dès **7 jours avant la fin**."
+   ],
+   "etapes": [
+    "« Mes catalogues » › « Renouveler », puis choisir 30 jours ou 3 mois.",
+    "**Essentiel** : 2 000 F les 30 jours, 5 000 F les 3 mois. **Pro** : 4 000 F les 30 jours, 10 000 F les 3 mois.",
+    "Elle paie par Wave avec son numéro VC-… dans le motif, puis « J'ai payé ».",
+    "Quand le paiement est confirmé, **ses jours restants sont gardés** : la nouvelle durée s'ajoute à la date de fin.",
+    "En attendant la confirmation, son catalogue reste ouvert jusqu'à sa date de fin.",
+    "Un catalogue gratuit ne se renouvelle pas gratuitement : elle choisit Essentiel ou Pro."
+   ],
+   "garde": [
+    "Son numéro VC-, son lien, ses articles et ses jours restants."
+   ],
+   "perd": [],
+   "attention": [
+    "Plus de 7 jours avant la fin, le bouton n'apparaît pas encore : elle peut attendre, rien n'est perdu."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "catalogue-verrouille",
+    "paiement-catalogue"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, pour garder votre catalogue en ligne : Mes catalogues, touchez « Renouveler », choisissez 30 jours ou 3 mois, puis payez par Wave. Vous gardez le même lien et vos jours restants."
+    }
+   ],
+   "ajoute": "2026-12-24"
+  },
+  {
+   "id": "catalogues-actifs",
+   "theme": "cas",
+   "titre": "Elle ne peut pas créer un autre catalogue (déjà un catalogue actif)",
+   "mots": "limite catalogues actifs deuxième catalogue impossible créer un autre pro deux catalogues",
+   "symptome": [
+    "Elle voit « Vous avez déjà un catalogue actif » en voulant créer ou réactiver un catalogue."
+   ],
+   "qui": "Toute l'équipe peut répondre.",
+   "verifier": [
+    "Clients › sa boutique : combien de catalogues sont « Actifs », et dans quelle formule ?"
+   ],
+   "etapes": [
+    "**Découverte et Essentiel** : 1 catalogue actif à la fois. **Pro** : 2 catalogues actifs, avec un seul paiement.",
+    "Pour changer ses articles, elle n'a pas besoin d'un autre catalogue : « Modifier », sans payer, dans la limite de sa formule.",
+    "Pour en avoir deux en même temps : passer à **Pro**. Elle paie la différence, puis crée le deuxième sans payer.",
+    "Sinon, elle attend la fin du catalogue actif."
+   ],
+   "garde": [
+    "Tous ses catalogues déjà créés."
+   ],
+   "perd": [],
+   "attention": [],
+   "page": "catalogues",
+   "voir": [
+    "article-oublie",
+    "limites-gratuit"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, avec votre formule vous pouvez avoir un catalogue actif à la fois. Pour changer vos articles, touchez « Modifier » : c'est sans payer. Pour avoir deux catalogues en même temps, passez à la formule Pro, 4 000 F pour 30 jours."
+    }
+   ],
+   "ajoute": "2026-12-24"
+  },
+  {
+   "id": "deuxieme-gratuit",
+   "theme": "cas",
+   "titre": "La vendeuse veut un deuxième catalogue gratuit",
+   "mots": "deuxième gratuit autre gratuit gratuit déjà utilisé refaire le gratuit catalogue gratuit exception justification un seul gratuit une seule fois",
+   "symptome": [
+    "Sur la formule gratuite, elle voit « Déjà utilisé : le catalogue gratuit est offert une seule fois »."
+   ],
+   "qui": "Règle fixe. Exception : chef d'agence seulement, avec une justification.",
+   "verifier": [
+    "Clients › sa boutique › « Catalogue gratuit : historique » : VIGIE compte par numéro de téléphone, anciens comptes compris.",
+    "Même fiche, « Comptes à comparer » : un autre compte avec le même téléphone, le même numéro Wave ou le même nom."
+   ],
+   "etapes": [
+    "Règle : **un seul catalogue gratuit par compte vendeur**. Il est actif 30 jours, avec 12 articles au plus et une photo par article. Les comptes Testeur n'ont pas de limite.",
+    "Supprimer le catalogue, ou refaire un compte avec le même numéro, ne redonne pas le gratuit.",
+    "S'il est encore actif et qu'il y a une erreur dedans : « Modifier », sans payer. Prix, descriptions, photos, articles à retirer ou à ajouter, jusqu'à 12.",
+    "S'il a expiré : elle le réactive avec une formule payante (même lien), dans les 7 jours.",
+    "**Première fois qu'elle paie** : le chef d'agence peut donner le bon « premier mois à 1 000 F » (fiche de la boutique › « Bon 1er mois à 1 000 F »).",
+    "**Exception du chef d'agence** : fiche de la boutique › « Accorder un autre gratuit ». La justification est obligatoire et reste dans l'historique."
+   ],
+   "garde": [
+    "Ses articles et son stock dans l'appli."
+   ],
+   "perd": [],
+   "attention": [
+    "Ne passez pas une boutique en Testeur pour lui donner un gratuit : Testeur est réservé aux comptes de test."
+   ],
+   "page": "catalogues",
+   "voir": [
+    "mauvais-prix",
+    "statut-client"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, le catalogue gratuit est offert une seule fois par boutique. S'il est encore actif, vous pouvez le modifier quand vous voulez, sans payer. S'il a expiré, touchez « Réactiver » dans Mes catalogues : vous gardez le même lien et vos articles, à partir de 2 000 F."
+    }
+   ],
+   "ajoute": "2026-12-18",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "limites-gratuit",
+   "theme": "cas",
+   "titre": "Les trois formules : Découverte, Essentiel et Pro",
+   "mots": "limite gratuite 12 articles deuxième photo troisième photo couleur filigrane bilan statistiques découverte essentiel pro prix formules offre passer payant",
+   "symptome": [
+    "Elle voit « Votre catalogue atteint sa limite gratuite ».",
+    "Elle ne voit pas la 2e ou la 3e photo de ses articles dans son catalogue."
+   ],
+   "qui": "Toute l'équipe peut répondre.",
+   "verifier": [
+    "Clients › sa boutique : le catalogue est-il gratuit ou payant ?"
+   ],
+   "etapes": [
+    "**Découverte, gratuit** : un catalogue, 30 jours, 12 articles, une photo par article, toutes les couleurs (« Ma couleur » aussi), le filigrane, les onglets Feuilleter et Boutique, la commande sur WhatsApp et le bilan des commandes.",
+    "**Essentiel**, 2 000 F les 30 jours ou 5 000 F les 3 mois : 32 articles et 2 photos par article.",
+    "**Pro**, 4 000 F les 30 jours ou 10 000 F les 3 mois : 100 articles, 3 photos par article, 2 catalogues actifs en même temps et les statistiques détaillées.",
+    "**À 12 articles** : elle peut retirer un article pour en mettre un autre, sans payer, ou choisir Essentiel ou Pro.",
+    "**Un article a déjà plusieurs photos** : la formule gratuite montre la première. Les autres restent gardées dans « Mon stock » et s'affichent dès qu'elle passe à une formule payante."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [],
+   "page": "catalogues",
+   "voir": [
+    "deuxieme-gratuit",
+    "article-oublie"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, le catalogue gratuit contient 12 articles, avec une photo par article. Vous pouvez remplacer un article par un autre quand vous voulez, sans payer. Pour plus d'articles et plus de photos, choisissez une formule dans l'appli : Essentiel, 32 articles, 2 000 F pour 30 jours, ou Pro, 100 articles, 4 000 F pour 30 jours."
+    }
+   ],
+   "ajoute": "2026-12-24"
+  },
+  {
+   "id": "code-oublie-avec-cle",
+   "theme": "acces",
+   "titre": "Code personnel oublié, le client a sa clé de secours",
+   "mots": "mot de passe oublié code oublié pin 6 chiffres clé de secours",
+   "symptome": [
+    "Le client ne se souvient plus de son code personnel (6 chiffres).",
+    "Il a encore le papier avec sa clé de secours (12 lettres et chiffres, ex. ABCD-EFGH-JKMN)."
+   ],
+   "qui": "Le client le fait seul. L'équipe guide seulement.",
+   "verifier": [
+    "Aucune vérification : le client fait tout dans l'appli, la clé de secours est la preuve."
+   ],
+   "etapes": [
+    "Dans l'appli, page Se connecter : toucher « Choisir un nouveau code ».",
+    "Lire la boîte jaune : ce qui reste et ce qui ne revient pas.",
+    "Écrire le numéro de la boutique, puis la clé de secours du papier.",
+    "Choisir un nouveau code de 6 chiffres, deux fois pareil.",
+    "Cocher « J'ai compris », puis toucher « Changer mon code ».",
+    "L'appli montre une **nouvelle clé de secours** : la noter tout de suite sur un papier. L'ancienne ne marche plus.",
+    "L'appli reconnecte le client avec son numéro et son nouveau code."
+   ],
+   "garde": [
+    "La boutique, son numéro VG-, son nom",
+    "Les catalogues en ligne et la formule",
+    "Le statut (Actif, Testeur)"
+   ],
+   "perd": [
+    "Les ventes, clients et articles enregistrés dans l'appli (chiffrés avec l'ancien code). VIGIE les garde de côté 90 jours, illisibles.",
+    "Les autres téléphones de la boutique sont déconnectés : chacun devra se reconnecter avec la nouvelle clé."
+   ],
+   "attention": [
+    "5 erreurs de suite (code, clé ou code VIGIE) bloquent la boutique : voir la fiche « Trop d'essais »."
+   ],
+   "page": "acces",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "code-oublie-sans-cle",
+   "theme": "acces",
+   "titre": "Code personnel oublié, sans clé de secours",
+   "mots": "mot de passe oublié code oublié clé perdue demander un code à vigie code de déblocage 8 chiffres tâches",
+   "symptome": [
+    "Le client a oublié son code personnel et n'a pas (ou plus) sa clé de secours.",
+    "Dans Tâches arrive une demande « Code oublié : demande faite depuis l'écran Se connecter »."
+   ],
+   "qui": "Manager ou chef d'agence (un agent ne peut pas créer de code : il passe la demande).",
+   "verifier": [
+    "La demande vient de l'appli avec le numéro de la boutique : le code part seulement vers ce numéro.",
+    "Si la fenêtre indique « numéro non vérifié » : appelez ou écrivez au numéro de la boutique et demandez le nom exact de la boutique, le prénom, la ville et, s'il en a, un numéro de catalogue VC-. Comparez avec la fiche client.",
+    "En cas de doute, ne créez pas de code et passez la demande au chef d'agence."
+   ],
+   "etapes": [
+    "Client : page Se connecter › « Choisir un nouveau code » › écrire le numéro de la boutique › « Demander un code à VIGIE ».",
+    "Équipe : Tâches › ouvrir la demande « Code oublié ».",
+    "Cocher « J'enverrai ce code sur WhatsApp au … » puis « Créer un code de déblocage ».",
+    "Toucher « Envoyer par WhatsApp à ce numéro » : le message part du WhatsApp de VIGIE vers la boutique seulement.",
+    "Client : écrire les 8 chiffres à la place de la clé, choisir le nouveau code deux fois, cocher « J'ai compris », toucher « Changer mon code ».",
+    "Client : noter la nouvelle clé de secours affichée.",
+    "La demande se ferme toute seule quand le client a choisi son nouveau code. Le changement apparaît dans Codes d'accès."
+   ],
+   "garde": [
+    "La boutique, son numéro VG-, son nom",
+    "Les catalogues en ligne et la formule"
+   ],
+   "perd": [
+    "Les ventes, clients et articles enregistrés dans l'appli (gardés de côté 90 jours, illisibles).",
+    "Les autres téléphones sont déconnectés."
+   ],
+   "attention": [
+    "Le code marche une seule fois, pendant 30 minutes. Passé ce délai, créez-en un nouveau.",
+    "Créer un nouveau code annule le précédent.",
+    "Ne dictez jamais le code au téléphone : envoyez-le par WhatsApp au numéro de la boutique."
+   ],
+   "page": "taches",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "cle-perdue-boutique-ouverte",
+   "theme": "acces",
+   "titre": "Clé de secours perdue, la boutique est encore ouverte sur le téléphone",
+   "mots": "clé de secours perdue papier perdu nouvelle clé paramètres",
+   "symptome": [
+    "Le client a perdu le papier de sa clé de secours, mais sa boutique s'ouvre encore normalement sur son téléphone."
+   ],
+   "qui": "Le client le fait seul.",
+   "verifier": [
+    "Aucune : le client est déjà connecté à sa boutique."
+   ],
+   "etapes": [
+    "Ouvrir le menu ☰ › Paramètres.",
+    "À la ligne Clé de secours, toucher « Nouvelle clé », puis confirmer.",
+    "Noter la nouvelle clé sur un papier, dans un endroit sûr."
+   ],
+   "garde": [
+    "Tout : rien n'est perdu."
+   ],
+   "perd": [
+    "L'ancienne clé ne marche plus (même si quelqu'un trouve le papier)."
+   ],
+   "attention": [
+    "À faire tout de suite : sans clé, un nouveau téléphone ou un code oublié demandera l'aide de VIGIE."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "cle-perdue-nouveau-telephone",
+   "theme": "acces",
+   "titre": "Nouveau téléphone, clé de secours perdue (le client connaît son code)",
+   "mots": "nouveau téléphone changer de téléphone premier appareil clé perdue code de déblocage cette boutique s'ouvre pour la première fois sur cet appareil",
+   "symptome": [
+    "Le client entre son numéro et son code sur un nouveau téléphone.",
+    "L'appli dit « Cette boutique s'ouvre pour la première fois sur cet appareil » et demande la clé de secours, qu'il n'a plus.",
+    "Il écrit à VIGIE sur WhatsApp."
+   ],
+   "qui": "Manager ou chef d'agence.",
+   "verifier": [
+    "Le message WhatsApp doit venir du numéro de la boutique lui-même. Un autre numéro : refusez poliment et demandez d'écrire depuis le numéro de la boutique.",
+    "Si le numéro n'est pas vérifié : nom exact de la boutique, prénom, ville, un numéro de catalogue VC-."
+   ],
+   "etapes": [
+    "Équipe : Clients › ouvrir la fiche de la boutique › section « Code personnel oublié » (ou Codes d'accès › code de déblocage).",
+    "Cocher « J'ai reçu un message WhatsApp de ce client, envoyé depuis le … », puis « Créer un code de déblocage ».",
+    "Envoyer le code par WhatsApp à ce numéro.",
+    "Client : sur l'écran « Clé de secours », écrire les 8 chiffres à la place de la clé, puis « Valider ». La boutique s'ouvre.",
+    "Client, tout de suite après : menu ☰ › Paramètres › « Nouvelle clé », et la noter."
+   ],
+   "garde": [
+    "Tout : ventes, clients, articles, catalogues (le code personnel n'a pas changé)."
+   ],
+   "perd": [
+    "Rien."
+   ],
+   "attention": [
+    "**L'ancienne clé de secours marche encore** après un code de déblocage : le client doit créer une nouvelle clé, sinon le papier perdu reste utilisable."
+   ],
+   "page": "clients",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "cle-et-code-perdus",
+   "theme": "acces",
+   "titre": "Clé de secours perdue et code personnel oublié",
+   "mots": "tout perdu clé perdue code oublié",
+   "symptome": [
+    "Le client n'a plus sa clé et ne se souvient plus de son code."
+   ],
+   "qui": "Manager ou chef d'agence.",
+   "verifier": [
+    "Comme la fiche « Code personnel oublié, sans clé de secours »."
+   ],
+   "etapes": [
+    "Suivre la fiche « Code personnel oublié, sans clé de secours » : la demande se fait dans l'appli, le code part sur le WhatsApp de la boutique.",
+    "À la fin, l'appli donne une nouvelle clé de secours : le client la note."
+   ],
+   "garde": [
+    "La boutique, son numéro VG-, ses catalogues et sa formule."
+   ],
+   "perd": [
+    "Les ventes, clients et articles enregistrés dans l'appli (gardés de côté 90 jours, illisibles)."
+   ],
+   "attention": [],
+   "page": "taches",
+   "voir": [
+    "code-oublie-sans-cle"
+   ],
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "trop-essais",
+   "theme": "acces",
+   "titre": "« Trop d'essais. Réessayez dans … » (boutique bloquée)",
+   "mots": "bloqué blocage trop d'essais 5 erreurs réessayez dans 15 minutes verrouillé",
+   "symptome": [
+    "L'appli affiche « Trop d'essais. Réessayez dans … min ».",
+    "Le client s'est trompé 5 fois de suite (code personnel, clé de secours ou code de déblocage)."
+   ],
+   "qui": "Personne ne peut débloquer plus tôt, ni le client ni l'équipe.",
+   "verifier": [
+    "Aucune : on explique seulement."
+   ],
+   "etapes": [
+    "Dire au client d'attendre la durée affichée et de ne pas réessayer entre-temps.",
+    "Durée : 15 minutes après la 5e erreur, puis le double à chaque nouvelle erreur (30 min, 1 h, 2 h…), jusqu'à 24 heures. L'appli affiche le temps qui reste.",
+    "S'il n'est pas sûr de son code, après l'attente : « Choisir un nouveau code » (fiches Code oublié) plutôt que de deviner.",
+    "Une connexion réussie remet le compteur d'erreurs à zéro."
+   ],
+   "garde": [
+    "Tout : le blocage n'efface rien."
+   ],
+   "perd": [
+    "Rien."
+   ],
+   "attention": [
+    "Un code de déblocage ne passe pas le blocage : il faut attendre la fin du délai.",
+    "Le choix d'un nouveau code est aussi refusé pendant le blocage.",
+    "Sur le téléphone habituel de la boutique, l'appli laisse encore essayer le code (jusqu'à 20 erreurs) : le blocage touche surtout un nouveau téléphone."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "numero-ou-code-incorrect",
+   "theme": "acces",
+   "titre": "« Numéro ou code incorrect »",
+   "mots": "incorrect mauvais numéro mauvais code connexion impossible",
+   "symptome": [
+    "L'appli affiche « Numéro ou code incorrect » à la connexion."
+   ],
+   "qui": "Le client, guidé par l'équipe.",
+   "verifier": [
+    "Ne demandez pas le code. Demandez seulement le numéro saisi."
+   ],
+   "etapes": [
+    "Vérifier que le numéro saisi est bien celui de la boutique (10 chiffres, sans le 225).",
+    "Le code personnel fait 6 chiffres : vérifier qu'aucun chiffre ne manque.",
+    "Si le numéro de la boutique a changé, l'appli le dit (« Le numéro de cette boutique a changé ») : utiliser le nouveau numéro.",
+    "Toujours refusé : ne pas insister (5 erreurs bloquent), passer à « Choisir un nouveau code »."
+   ],
+   "garde": [
+    "Tout."
+   ],
+   "perd": [
+    "Rien."
+   ],
+   "attention": [
+    "Le même message s'affiche pour un numéro sans boutique : c'est voulu, l'appli ne révèle pas quels numéros ont un compte."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "premiere-ouverture-lien",
+   "theme": "installation",
+   "titre": "Première ouverture depuis le lien WhatsApp (installer VIGIE)",
+   "mots": "installer installation lien whatsapp tiktok télécharger icône chrome safari iphone android",
+   "symptome": [
+    "Le client a reçu le lien d'installation (WhatsApp, TikTok) et ne trouve pas comment installer.",
+    "La page dit « Ouvrez d'abord ce lien dans votre navigateur »."
+   ],
+   "qui": "Le client, guidé par l'équipe.",
+   "verifier": [
+    "Aucune."
+   ],
+   "etapes": [
+    "Android : toucher le lien › « Ouvrir dans le navigateur » (ou ⋮ › Ouvrir dans Chrome) › « Installer VIGIE » › Installer.",
+    "Si le bouton ne marche pas, dans Chrome : ⋮ › « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+    "iPhone : ouvrir le lien dans Safari (icône 🧭 ou ••• › Ouvrir dans Safari) › Partager › « Sur l'écran d'accueil » › Ajouter.",
+    "Toucher l'icône VIGIE sur l'écran d'accueil.",
+    "Nouveau client : « Créer un compte » (numéro, nom et type de boutique, code de 6 chiffres deux fois), puis noter la clé de secours affichée et cocher « J'ai noté ma clé ».",
+    "Client qui a déjà une boutique : « Se reconnecter »."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [
+    "La création du compte demande internet, une seule fois.",
+    "Le lien à donner : paul-alabou.github.io/vigie/installer (aussi en QR code sur cette page)."
+   ],
+   "page": "",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "paiement-catalogue",
+   "theme": "catalogues",
+   "titre": "Confirmer le paiement Wave d'un catalogue",
+   "mots": "paiement wave catalogue payant débloquer j'ai payé vc- formule 2000 3000 5000",
+   "symptome": [
+    "Le vendeur a payé par Wave et touché « J'ai payé ». Le catalogue reste flouté en attendant VIGIE.",
+    "Le badge de « Catalogues et paiements » montre des paiements à vérifier."
+   ],
+   "qui": "Chef d'agence seulement.",
+   "verifier": [
+    "Le paiement doit être visible sur le compte Wave de VIGIE, du bon montant, avec le numéro VC- du catalogue dans le motif."
+   ],
+   "etapes": [
+    "Catalogues et paiements › « Confirmer » sur la ligne du catalogue (ou Tâches › « Vérifier et confirmer »).",
+    "Ouvrir Wave et retrouver le paiement : montant attendu et numéro VC- dans le motif (et la référence donnée par le vendeur, s'il l'a donnée).",
+    "Écrire le montant reçu (exactement le montant attendu) et cocher « J'ai vu cet argent arriver sur le compte Wave ».",
+    "Toucher « Débloquer le catalogue ». Le vendeur voit son catalogue débloqué dans l'appli.",
+    "Argent absent, incomplet ou venu d'un autre numéro : « Refuser… », choisir le motif. Le vendeur voit le motif et peut payer ou déclarer à nouveau.",
+    "Le back office dit **de quoi il s'agit** sous le montant : « Renouvellement » (la durée s'ajoute, jours restants gardés), « Différence » (passage à Pro, la date de fin ne change pas), « Réouverture » (même lien) ou « Bon VIGIE » (Essentiel à 1 000 F au lieu de 2 000 F). Il dit aussi la durée achetée, 1 mois ou 3 mois.",
+    "Les paiements reçus avant le 24 décembre 2026 gardent leur ancien nom : « Ancienne formule à 3 000 F » ou « à 5 000 F »."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [
+    "Ne débloquez jamais sur une capture d'écran envoyée par le vendeur : seul le compte Wave fait foi.",
+    "Un vendeur qui a payé sans toucher « J'ai payé » : « Enregistrer un paiement » sur la ligne, mêmes vérifications."
+   ],
+   "page": "catalogues",
+   "ajoute": "2026-12-14",
+   "maj": "2026-12-24"
+  },
+  {
+   "id": "statut-client",
+   "theme": "comptes",
+   "titre": "Changer le statut d'un client (Actif, Testeur, Inactif)",
+   "mots": "statut actif inactif testeur suspendre suspension réactiver boutique suspendue",
+   "symptome": [
+    "Il faut suspendre une boutique, la réactiver, ou en faire un testeur.",
+    "Un client voit « Cette boutique est suspendue par VIGIE. Rien n'est effacé. »"
+   ],
+   "qui": "Chef d'agence seulement (les autres voient le statut sans pouvoir le changer).",
+   "verifier": [
+    "Avant de réactiver un client suspendu, vérifiez le motif dans « Historique du statut »."
+   ],
+   "etapes": [
+    "Clients › toucher la boutique › section Statut.",
+    "Toucher le nouveau statut : Actif (client normal), Testeur (toutes les formules sans payer, avec le mot de passe de test) ou Inactif (boutique suspendue).",
+    "Écrire un motif (gardé dans l'historique), puis confirmer « Passer en … »."
+   ],
+   "garde": [
+    "Inactif : rien n'est effacé. La boutique revient intacte quand elle repasse en Actif."
+   ],
+   "perd": [
+    "Inactif : plus de connexion, plus d'envoi de données ni de nouveau catalogue, et ses catalogues en ligne sont bloqués tant qu'il est suspendu."
+   ],
+   "attention": [
+    "Testeur : le bouton « Formule (test) » de son appli demande un mot de passe que le testeur choisit lui-même. Ne le demandez pas et ne l'écrivez jamais dans un message."
+   ],
+   "page": "clients",
+   "ajoute": "2026-12-14"
+  },
+  {
+   "id": "comptes-a-comparer",
+   "theme": "comptes",
+   "titre": "Des comptes se ressemblent (créations répétées)",
+   "mots": "compte double plusieurs comptes même téléphone fraude deuxième compte gratuit répété",
+   "symptome": [
+    "Une boutique semble avoir ouvert plusieurs comptes, par exemple pour avoir un autre gratuit."
+   ],
+   "qui": "Toute l'équipe regarde. Le chef d'agence décide.",
+   "verifier": [
+    "Clients, en bas de page, « Comptes à comparer » : même téléphone, même numéro Wave, même nom de boutique ou ancien numéro.",
+    "La fiche de chaque boutique dit si son gratuit est déjà utilisé."
+   ],
+   "etapes": [
+    "Ouvrez les deux fiches et comparez : nom, ville, date de création, articles, gratuit utilisé ou non.",
+    "Un téléphone partagé (famille, employée, deux boutiques) est **normal** : VIGIE ne bloque rien toute seule.",
+    "En cas de doute, écrivez à la boutique sur son numéro. Demandez si les deux comptes sont à elle.",
+    "Si c'est un abus, le chef d'agence peut suspendre le catalogue (« Gérer » › « Suspendre ce catalogue ») ou passer la boutique en Inactif, avec un motif."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [
+    "VIGIE garde seulement le dernier compte ouvert sur chaque téléphone. Deux comptes ouverts l'un après l'autre sur le même téléphone peuvent donc ne pas apparaître ici."
+   ],
+   "page": "clients",
+   "voir": [
+    "deuxieme-gratuit",
+    "statut-client"
+   ],
+   "reponse": [
+    {
+     "si": "",
+     "t": "Bonjour, nous voyons deux boutiques qui se ressemblent sur VIGIE. Est-ce que les deux sont à vous ? Répondez-nous ici, nous vous aidons à garder la bonne."
+    }
+   ],
+   "ajoute": "2026-12-24"
+  },
+  {
+   "id": "relancer-boutiques",
+   "theme": "catalogues",
+   "titre": "Relancer une boutique (fin proche, en attente, archivé, gratuit fini)",
+   "mots": "relance relancer renouveler expiré archivé gratuit fini message whatsapp suivi offre",
+   "symptome": [
+    "Un catalogue finit bientôt, est fini, ou un gratuit s'est terminé sans achat."
+   ],
+   "qui": "Toute l'équipe.",
+   "verifier": [
+    "« À relancer » dans le menu : chaque groupe dit combien de boutiques attendent.",
+    "La fiche de la boutique, « Son offre » : formule, date de fin, bon, commandes du mois."
+   ],
+   "etapes": [
+    "Ouvrez « À relancer » et choisissez un groupe : **Fin bientôt**, **En attente**, **Archivés** ou **Gratuits finis**.",
+    "Touchez « Voir le message » et relisez-le.",
+    "Touchez « WhatsApp » : le message s'ouvre dans votre WhatsApp. Changez-le si besoin, puis envoyez-le vous-même.",
+    "Revenez et touchez « Relancée ✓ » : toute l'équipe voit que c'est fait."
+   ],
+   "garde": [],
+   "perd": [],
+   "attention": [
+    "Rien ne part tout seul.",
+    "Un catalogue **archivé** se rouvre seulement par le chef d'agence, avec le même lien : « Gérer » dans sa fiche.",
+    "Ne promettez pas de bon : seul le chef d'agence en donne un."
+   ],
+   "page": "relances",
+   "voir": [
+    "renouveler-catalogue",
+    "catalogue-verrouille"
+   ],
+   "reponse": [],
+   "ajoute": "2026-12-24"
+  }
+ ]
+}
