@@ -2028,7 +2028,7 @@ function paintDelai(){const el=$('cpdl');if(!el)return;const h=[];if(CP.length){
  if(NIV>=2&&PAYS){const L=PAYS.filter(x=>x.sorte==='wave'&&x.declare_le&&+new Date(x.paye_le)>=ago(30)&&+new Date(x.paye_le)>=+new Date(x.declare_le)&&!estT(x.tel)).map(x=>(+new Date(x.paye_le)-+new Date(x.declare_le))/6e4);
   h.push(L.length?'Délai moyen pour confirmer : <b>'+esc(mnT(L.reduce((a,b)=>a+b,0)/L.length))+'</b> ('+nf(L.length)+' paiement'+(L.length>1?'s':'')+' sur 30 jours)':'Délai moyen pour confirmer : pas encore de donnée')}
  el.innerHTML=h.join(' · ')}
-{const p6=paintCat;paintCat=function(k){p6(k);paintDelai()}}
+{const p6=paintCat;paintCat=function(k){p6(k);paintDelai();if(PGC==='suivi')suivi()}}
 let SVP='offre',SVN=0;
 async function suivi(){if(NIV<2||!$('svb'))return;const n=++SVN;$('svp').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.p===SVP);b.onclick=()=>{SVP=b.dataset.p;suivi()}});
  const d=new Date(),du=SVP==='mois'?new Date(d.getFullYear(),d.getMonth(),1).toISOString():SVP==='j30'?new Date(ago(30)).toISOString():null;
@@ -2058,7 +2058,7 @@ function ofHtml(r){const c=r.catalogue,b=r.bon,jr=d=>Math.max(0,Math.ceil((+new 
  const ac=r.test?nf(r.actifs)+' <span class="mut">(Testeur : sans limite)</span>':`<span class="${r.actifs>=r.actifs_max?'warn':''}">${nf(r.actifs)} sur ${nf(r.actifs_max)}</span>`;
  const bn=!b?'<span class="mut">Aucun bon donné</span>':b.utilise_le?`Utilisé le ${esc(dFr(b.utilise_le))}${b.serie?' sur '+esc(b.serie):''}`:`<b>Donné le ${esc(dFr(b.le))}, pas encore utilisé</b> <span class="mut">(${fmF(b.montant)})</span>`;
  return`<dl class="kv"><dt>Formule</dt><dd>${f}</dd><dt>Date de fin</dt><dd>${fin}</dd><dt>Catalogues actifs</dt><dd>${ac}</dd><dt>Bon premier mois</dt><dd>${bn}</dd><dt>Commandes ce mois-ci</dt><dd>${r.commandes==null?'<span class="mut">Pas encore de catalogue en ligne</span>':nf(r.commandes)}</dd></dl>
- <h4 style="margin:8px 0 0;font-size:14px">Achats et renouvellements</h4>${A.length?A.map(a=>{const ky=(a.ancien?'a':'')+a.k;return`<div class="cli"><span>${esc(dFr(a.le))}</span><b>${esc(a.serie||'')}</b><span>${esc([a.k?prKLib(ky):'',prObj(a)||'premier achat'].filter(Boolean).join(' · '))}</span><span class="sp"></span>${a.montant!=null?`<b>${fmF(a.montant)}</b>`:''}</div>`}).join(''):'<p class="mut" style="margin:0">Aucun achat pour le moment.</p>'}`}
+ <h4 style="margin:8px 0 0;font-size:14px">Achats et renouvellements</h4>${A.length?A.map(a=>{const ky=(a.ancien?'a':'')+a.k;return`<div class="cli"><span>${esc(dFr(a.le))}</span><b>${esc(a.serie||'')}</b><span>${esc([a.k?prKLib(ky):'',prObj(a)].filter(Boolean).join(' · '))}</span><span class="sp"></span>${a.montant!=null?`<b>${fmF(a.montant)}</b>`:''}</div>`}).join(''):'<p class="mut" style="margin:0">Aucun achat pour le moment.</p>'}`}
 {const f6=fiche;fiche=function(id,sel){f6(id,sel);ficheOffre(id)}}
 /* ===== APERÇU : données d'exemple ===== */
 (function(){const now=Date.now(),H=36e5,Dd=864e5,r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
