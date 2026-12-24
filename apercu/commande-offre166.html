@@ -66,15 +66,15 @@ function lire(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c')
 const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
 /* APERÇU : état et photos lus dans la page de l'essai */
 const AP=(()=>{try{return window.parent!==window&&window.parent.APERCU_LIVRES?window.parent:null}catch(e){return null}})();
-async function registre(id){if(AP&&AP.APERCU_PANNE)return null;const c=AP&&AP.APERCU_SV.client(id);return c?{validite:c.validite,bloque:false}:{}}
+async function registre(id){if(AP&&AP.APERCU_PANNE)return null;const c=AP&&AP.APERCU_SV.client(id);return c?{validite:c.validite,bloque:!!c.bloque}:{}}
 const ouvert=x=>!!(x&&x.validite==='valable'&&!x.bloque);
-function clos(){document.querySelectorAll('.zm').forEach(e=>e.remove());$('sub').textContent='';fail('Catalogue fermé','Ses photos et ses prix ne sont plus en ligne. Les articles commandés et leurs références restent écrits dans le message WhatsApp.')}
-function garder(id){let fin=false;const voir=async()=>{if(fin)return;const x=await registre(id);if(x&&!ouvert(x)&&!fin){fin=true;clos()}};setInterval(voir,2000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')voir()});addEventListener('pageshow',e=>{if(e.persisted)voir()})}
+function clos(x){document.querySelectorAll('.zm').forEach(e=>e.remove());$('sub').textContent='';const ex=x&&(x.validite==='verrouille'||x.validite==='archive');fail(ex?'Ce catalogue n\'est momentanément plus disponible':x&&x.bloque&&x.validite==='valable'?'Ce catalogue est suspendu':'Ce catalogue n\'existe plus',(ex?'La période de publication de ce catalogue est arrivée à expiration. ':'')+'Ses photos et ses prix ne sont plus en ligne. Les articles commandés restent écrits dans le message WhatsApp.')}
+function garder(id){let fin=false;const voir=async()=>{if(fin)return;const x=await registre(id);if(x&&!ouvert(x)&&!fin){fin=true;clos(x)}};setInterval(voir,2000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')voir()});addEventListener('pageshow',e=>{if(e.persisted)voir()})}
 async function start(){const{src,L}=lire();
  if(!src)return fail('Lien non reconnu','Ce lien ne vient pas d\'un catalogue VIGIE.');
  if(!L.length)return fail('Commande vide','Ce lien ne contient aucun article.');
  if(src.id){let x=await registre(src.id);if(x===null){await new Promise(r=>setTimeout(r,1500));x=await registre(src.id)}
-  if(x===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(!ouvert(x))return clos();garder(src.id)}
+  if(x===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(!ouvert(x))return clos(x);garder(src.id)}
  let d;try{d=src.id?AP&&AP.APERCU_LIVRES[src.id]&&JSON.parse(JSON.stringify(AP.APERCU_LIVRES[src.id].data)):null;if(!d)throw 0}catch(e){return fail('Photos plus disponibles','Ce catalogue a été retiré ou supprimé : ses photos ne sont plus en ligne. Les articles et les références restent dans le message WhatsApp.')}
  if(!d||!Array.isArray(d.pages))return fail('Photos plus disponibles','Ce catalogue ne peut pas être lu.');
  try{const ok=x=>/^#[0-9A-Fa-f]{6}$/.test(String(x||''));if(d.col&&ok(d.col.a)){document.documentElement.style.setProperty('--a',d.col.a);document.querySelector('meta[name=theme-color]').content=d.col.a}}catch(e){}

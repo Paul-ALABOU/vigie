@@ -94,11 +94,10 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .cart a{flex:none;background:#fff;color:#137a3f;border-radius:99px;padding:12px 16px;font-weight:800;text-decoration:none}
 .msg{max-width:420px;text-align:center;padding:24px;color:#d6d4e2}
 .msg h1{font-size:22px;color:#fff;margin-bottom:8px}
-.msg-a{display:inline-block;margin-top:18px;background:#1FAF5A;color:#fff;border-radius:99px;padding:13px 20px;font-weight:800;text-decoration:none}
 .load{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
-.msg-v{margin:34px auto 0;max-width:320px;padding:16px;border:1px solid rgba(14,77,60,.22);border-radius:14px;background:#fff;color:#121614;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45;text-align:center}
-.msg-v b{font-size:15px}.msg-v a{color:#0E4D3C;font-weight:700;padding:10px;text-decoration:underline}
+.msg-v{margin:30px auto 0;max-width:340px;padding:20px 18px;border:1px solid rgba(14,77,60,.18);border-radius:18px;background:#fff;color:#121614;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5;text-align:center}
+.msg-v b{font-size:17px;line-height:1.3}.msg-v .msg-p{font-size:20px;font-weight:800;color:#0E4D3C}.msg-v a{background:#0E4D3C;color:#fff;font-weight:700;padding:14px 16px;border-radius:99px;text-decoration:none}
 .exp{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#F2780C;color:#fff;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .exp[hidden]{display:none}
 .vrf{flex:none;margin:0 14px 6px;padding:9px 12px;border-radius:10px;background:#7C2D12;color:#fff;font-size:13px;font-weight:600;line-height:1.35}
@@ -254,14 +253,14 @@ const safeUrl=u=>/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(String(u||''))?
 /* 1.25 : registre des catalogues de VIGIE (lecture seule : numéro vérifié et nom de la boutique) */
 const SB={url:'https://efuflqmlyeyfuwxzpcpq.supabase.co',key:'sb_publishable_hQVUt9uNdQf7fn_d3HyToQ_bB8_qcmN'};
 async function registre(id){try{const r=await fetch(SB.url+'/rest/v1/rpc/catalogue_info',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:id}),cache:'no-store'});
- if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j))return null;const x=j[0];if(!x)return{ok:false};const t=String(x.tel||'');return/^\d{8,15}$/.test(t)?{ok:true,tel:t,bloque:!!x.bloque,shop:String(x.boutique||'').slice(0,80),verifie:x.verifie===true,serie:/^VC-\d{6}$/.test(x.serie||'')?x.serie:'',max:Number.isInteger(x.pages_max)&&x.pages_max>0?x.pages_max:0,vl:['valable','verrouille','supprime'].includes(x.validite)?x.validite:'valable',fin:String(x.fin||'').slice(0,10),finT:String(x.fin||''),sup:String(x.suppr||'').slice(0,10),btq:x.boutique_ok===true,rdv:x.rdv===true}:null}catch(e){return null}}
-function fail(t,d,a,v){{const l=$('load');if(l)l.remove()}$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p>${a?`<a class="msg-a" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.t)}</a>`:''}${v?`<div class="msg-v"><b>${esc(v.t)}</b><span>${esc(v.d)}</span><a href="${esc(v.u)}">${esc(v.b)}</a></div>`:''}</div>`}
-/* 1.66 : un catalogue est valable 30 jours, puis fermé 30 jours (la vendeuse le réactive avec le même lien), puis supprimé (état donné par le serveur VIGIE, jamais par le fichier) */
-const fdj=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?`${+m[3]}/${m[2]}/${m[1]}`:''};
-function finVie(vf){const shop=vf.shop||'cette boutique',a={u:`https://wa.me/${vf.tel}?text=${encodeURIComponent('Bonjour, votre catalogue VIGIE'+(vf.serie?' n° '+vf.serie:'')+' est fermé. Est-ce que je peux encore commander ?')}`,t:'Écrire à la boutique'};
- if(vf.vl==='verrouille')return fail('Catalogue fermé',`Ce catalogue de ${shop} est fermé${vf.fin?' depuis le '+fdj(vf.fin):''}. Écrivez à la boutique pour savoir ce qui est encore disponible.`,a,
-  {t:'C\'est votre catalogue ?',d:`Réactivez-le${vf.sup?' avant le '+fdj(vf.sup):''} : vos clientes le rouvrent avec le même lien.`,b:'Réactiver mon catalogue',u:'https://paul-alabou.github.io/vigie/?ecran=catalogue'});
- return fail('Catalogue supprimé',`Ce catalogue de ${shop} a été supprimé. Écrivez à la boutique pour voir ses articles.`,a)}
+ if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j))return null;const x=j[0];if(!x)return{ok:false};const t=String(x.tel||'');return/^\d{8,15}$/.test(t)?{ok:true,tel:t,bloque:!!x.bloque,shop:String(x.boutique||'').slice(0,80),verifie:x.verifie===true,serie:/^VC-\d{6}$/.test(x.serie||'')?x.serie:'',max:Number.isInteger(x.pages_max)&&x.pages_max>0?x.pages_max:0,vl:['valable','verrouille','archive','supprime'].includes(x.validite)?x.validite:'valable',fin:String(x.fin||'').slice(0,10),finT:String(x.fin||''),sup:String(x.suppr||'').slice(0,10),lim:String(x.limite||x.suppr||'').slice(0,10),prix1:Math.max(0,parseInt(x.prix1,10)||0),btq:x.boutique_ok===true,rdv:x.rdv===true}:null}catch(e){return null}}
+function fail(t,d,v){{const l=$('load');if(l)l.remove()}document.title=t+' · VIGIE';$('stage').innerHTML=`<div class="msg"><h1>${esc(t)}</h1><p>${esc(d)}</p>${v?`<div class="msg-v"><b>${esc(v.t)}</b><span>${esc(v.d)}</span>${v.p?`<span class="msg-p">${esc(v.p)}</span>`:''}<a href="${esc(v.u)}">${esc(v.b)}</a></div>`:''}</div>`}
+/* 1.66 : un catalogue est valable 30 jours, puis expiré : 7 jours pour le réactiver avec le même lien, puis archivé 30 jours, puis supprimé (état donné par le serveur VIGIE, jamais par le fichier) */
+const APPLI='https://paul-alabou.github.io/vigie/?ecran=catalogue',fmP=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' ')+' F';
+function finVie(vf){
+ if(vf.vl==='verrouille'||vf.vl==='archive')return fail('Ce catalogue n\'est momentanément plus disponible','La période de publication de ce catalogue est arrivée à expiration.',
+  {t:'Vous êtes le vendeur de ce catalogue ?',d:'Réactivez votre vitrine pour permettre à vos clients de retrouver vos produits et de passer leurs commandes.',p:vf.prix1?'À partir de '+fmP(vf.prix1):'',b:'Réactiver mon catalogue',u:APPLI});
+ return fail('Ce catalogue n\'existe plus','Il a été supprimé.',{t:'Vous êtes le vendeur ?',d:'Créez un nouveau catalogue dans votre application.',b:'Ouvrir mon application',u:APPLI})}
 /* d'où vient le catalogue : #c=<nuage>/<identifiant> (catalogue partagé) ou ?demo */
 /* commande passée par un agent VIGIE pour un client (lien du back office) */
 function pourClient(){const h=new URLSearchParams(location.hash.slice(1)),r=(h.get('ref')||'').toUpperCase();if(!/^VIGIE-C-[0-9A-F]{8}$/.test(r))return null;
@@ -272,14 +271,14 @@ function source(){const h=new URLSearchParams(location.hash.slice(1)),c=h.get('c
  if(c&&/^eu6xveed\/[a-z0-9]{12}$/.test(c)){const[cloud,id]=c.split('/');return{id,c,json:`https://res.cloudinary.com/${cloud}/raw/upload/v1/vigie/${id}/catalogue.json`,base:`https://res.cloudinary.com/${cloud}/image/upload/v1/vigie/${id}/`}}
  if(c)return null;
  return{json:'../livre/demo/catalogue.json',base:'../livre/demo/'}}
-const retire=()=>fail('Catalogue retiré','Ce catalogue a été retiré par VIGIE. Méfiez-vous des vendeurs qui vous ont envoyé ce lien.');
+const retire=()=>fail('Ce catalogue est suspendu','Il n\'est pas disponible pour le moment.',{t:'Vous êtes le vendeur de ce catalogue ?',d:'Écrivez à VIGIE depuis votre application pour savoir comment le remettre en ligne.',b:'Ouvrir mon application',u:APPLI});
 /* 1.66 (Paul, 24 déc.) : page laissée ouverte. Le statut est redemandé au serveur quand on revient sur la page, chaque minute, à l'heure exacte
    de la fin et au moment de commander. Catalogue fermé : pages, fiches, photos agrandies, panier et boutons WhatsApp sont retirés de l'écran. */
 const GARDE=(()=>{let id='',fin=0,vu=0,t=0,ferme=false,enCours=null,passe=false;const FRAIS=90000,TOUR=60000,now=()=>Date.now();
  function regler(){clearTimeout(t);if(ferme||!id)return;const r=fin?fin-now()+400:TOUR;t=setTimeout(()=>voir().then(regler),Math.max(1000,Math.min(TOUR,r>0?r:TOUR)))}
  function fermer(vf){ferme=true;clearTimeout(t);try{VZ.close()}catch(e){}
   [...document.body.children].forEach(e=>{if(!/^(SCRIPT|STYLE)$/.test(e.tagName)&&e.id!=='stage'&&e.id!=='foot')e.remove()});document.body.style.overflow='';document.querySelectorAll('.vz,.sheet').forEach(e=>e.remove());
-  if(vf&&vf.ok&&vf.bloque)retire();else if(vf&&vf.ok)finVie(vf);else if(vf)fail('Catalogue introuvable','Ce catalogue n\'existe plus.');else fail('Catalogue fermé','La durée de ce catalogue est terminée. Vérifiez votre connexion internet, puis rouvrez le lien.')}
+  if(vf&&vf.ok&&vf.bloque&&vf.vl!=='supprime')retire();else if(vf&&vf.ok)finVie(vf);else if(vf)fail('Catalogue introuvable','Ce catalogue n\'existe plus.');else finVie({vl:'verrouille'})}
  /* vrai : ouvert ; faux : fermé ; null : pas de réponse */
  function voir(){if(!id)return Promise.resolve(true);if(enCours)return enCours;
   enCours=(async()=>{const vf=await Promise.race([registre(id),new Promise(r=>setTimeout(()=>r(null),8000))]);
@@ -302,7 +301,7 @@ async function start(){const src=source();let d;if(!src)return fail('Lien non re
  let vf=null;if(src.id){vf=await registre(src.id);
   /* 1.32 : sans réponse du registre, on n'ouvre pas le catalogue (il pourrait être retiré ou expiré) */
   if(vf===null){await new Promise(r=>setTimeout(r,1500));vf=await registre(src.id)}
-  if(vf===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(!vf.ok)return fail('Catalogue introuvable','Ce catalogue n\'existe plus. Demandez au vendeur de vous envoyer son nouveau lien.');if(vf.bloque)return retire();if(vf.vl!=='valable'){GARDE.debut(src.id,vf,1);return finVie(vf)}}
+  if(vf===null)return fail('Vérification impossible','Impossible de joindre VIGIE pour vérifier ce catalogue. Vérifiez votre connexion internet et réessayez.');if(!vf.ok)return fail('Catalogue introuvable','Ce catalogue n\'existe plus. Demandez au vendeur de vous envoyer son nouveau lien.');if(vf.bloque&&vf.vl!=='supprime')return retire();if(vf.vl!=='valable'){GARDE.debut(src.id,vf,1);return finVie(vf)}}
  try{const r=await fetch(src.json,{cache:'no-cache'});if(!r.ok)throw 0;d=await r.json()}catch(e){return vf&&vf.ok?fail('Catalogue pas encore en ligne','La boutique le met en ligne. Rouvrez ce lien dans quelques minutes.'):fail('Catalogue introuvable','Le lien est peut-être incomplet. Demandez au vendeur de vous le renvoyer.')}
  if(!d||!Array.isArray(d.pages)||!d.pages.length)return fail('Catalogue vide','Ce catalogue ne contient aucune page.');
  /* sécurité : catalogues retirés après signalement (liste tenue à jour sur le site) */
