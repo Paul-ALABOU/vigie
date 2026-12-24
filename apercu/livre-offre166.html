@@ -416,8 +416,8 @@ function shopInit(d,src,wa,shop,pf){const P=d.pages.length,W=+d.w||1080;
  $('tabs').hidden=false;if(!CART.on)$('ccs').innerHTML='Ou touchez <b>Boutique</b> pour choisir plusieurs articles et commander en une fois.';
  $('t_book').textContent='Feuilleter';$('t_shop').textContent='Boutique';
  const cats=[...new Set(items.map(q=>String(q.c||'')).filter(Boolean))];let cat='',built=false;
- const imgs={};const pg=g=>imgs[g]||(imgs[g]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(src.imgs[d.pages[g].img]||''):src.base+d.pages[g].img}));
- const pim={};const ph=nm=>pim[nm]||(pim[nm]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(/^data:image\/jpeg;base64,/.test(src.imgs[nm]||'')?src.imgs[nm]:''):src.base+nm}));
+ const imgs={};const pg=g=>imgs[g]||(imgs[g]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(src.imgs[d.pages[g].img]||''):((AP&&AP.APERCU_LIVRES[src.id]||{img:{}}).img[d.pages[g].img]||'')}));
+ const pim={};const ph=nm=>pim[nm]||(pim[nm]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src.local?(/^data:image\/jpeg;base64,/.test(src.imgs[nm]||'')?src.imgs[nm]:''):((AP&&AP.APERCU_LIVRES[src.id]||{img:{}}).img[nm]||'')}));
 function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm|mm|m|F|FCFA|%|pcs?|pièces?)(?![\p{L}\d]))/gu,'$1\u00A0')}/* 1.37 : « 400 g » ne se coupe plus */
  function draw(cv,q){if(q.x){cv.width=cv.height=360;const x=cv.getContext('2d');x.fillStyle='#EFEDE6';x.fillRect(0,0,360,360);x.fillStyle='#9A968A';x.font='700 120px "Manrope Vigie",Manrope,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(q.n||'?').trim().charAt(0).toUpperCase()||'?',180,190);
   if(q.img)ph(q.img).then(im=>{if(!im)return;const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,360,360)});return}
