@@ -1284,7 +1284,7 @@ function ficheCats(x,L){const el=$('fca');if(!el)return;const k=DLGN;
 /* page Catalogues : « Gérer » sur chaque ligne (chef d'agence), « Suspendu » affiché */
 {const p1=paintCat;paintCat=function(k){p1(k);if(NIV<3&&!CA.some(x=>x.bloque))return;
  $('cab').querySelectorAll('tr').forEach((r,i)=>{const x=CA[i];if(!x||!r.cells[8])return;const sup=cSup(x);
-  if(x.bloque&&!sup)r.cells[8].insertAdjacentHTML('afterbegin','<span class="cst refuse">Suspendu</span><br>');
+  if(x.bloque&&!sup)r.cells[8].innerHTML='<span class="cst refuse">Suspendu</span><br><span class="mut">par VIGIE'+(x.fin?', 30 jours finis le '+esc(dj(x.fin)):'')+'</span>';
   if(NIV>=3&&!sup){const b=document.createElement('button');b.type='button';b.className='ouv l';b.style.marginTop='6px';b.textContent='Gérer';b.onclick=()=>catGerer(x);r.cells[8].appendChild(document.createElement('br'));r.cells[8].appendChild(b)}})}}
 /* Tâches : confirmer un paiement et envoyer un code sans changer de page */
 {const t0=tkPaint;tkPaint=function(){t0();
