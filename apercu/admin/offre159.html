@@ -1291,7 +1291,7 @@ function ficheCats(x,L){const el=$('fca');if(!el)return;const k=DLGN;
 /* page Catalogues : « Gérer » sur chaque ligne (chef d'agence), « Suspendu » affiché */
 {const p1=paintCat;paintCat=function(k){p1(k);if(NIV<3&&!CA.some(x=>x.bloque))return;
  $('cab').querySelectorAll('tr').forEach((r,i)=>{const x=CA[i];if(!x||!r.cells[8])return;const sup=cSup(x);
-  if(x.bloque&&!sup)r.cells[8].innerHTML='<span class="cst refuse">Suspendu</span><br><span class="mut">par VIGIE'+(x.fin?', 30 jours finis le '+esc(dj(x.fin)):'')+'</span>';
+  if(x.bloque&&!sup)r.cells[8].innerHTML='<span class="cst refuse">Suspendu</span><br><span class="mut">par VIGIE'+(x.fin?', fin le '+esc(dFr(x.fin)):'')+'</span>';
   if(NIV>=3&&!sup){const b=document.createElement('button');b.type='button';b.className='ouv l';b.style.marginTop='6px';b.textContent='Gérer';b.onclick=()=>catGerer(x);r.cells[8].appendChild(document.createElement('br'));r.cells[8].appendChild(b)}})}}
 /* Tâches : confirmer un paiement et envoyer un code sans changer de page */
 {const t0=tkPaint;tkPaint=function(){t0();
@@ -2226,6 +2226,65 @@ $('rtb').onclick=retour;$('mdr').onclick=dRetour;rtMaj();
 })();
 
 {/* exemples de la nouvelle offre */const r0=rpc;rpc=async function(f,a){const r=await r0(f,a);if(f==='admin_catalogues')(r||[]).forEach(x=>{const D=864e5;if(x.statut==='paye'||x.statut==='gratuit'||x.statut==='declare'||(x.archive_de&&x.statut==='a_payer')){const f0=x.archive_de&&x.statut==='a_payer'?x.archive_de:+new Date(x.paye_le||x.cree_le)+(30+(x.prolonge_jours||0))*D;x.fin=new Date(f0).toISOString();x.limite=new Date(f0+7*D).toISOString();x.suppr=new Date(f0+37*D).toISOString();x.depart_max=(x.serie==='VC-000034'||x.serie==='VC-000046')?x.fin:null;x.validite=x.supprime_le?'supprime':Date.now()<f0?'valable':Date.now()<f0+7*D||x.statut==='declare'?'verrouille':Date.now()<f0+37*D?'archive':'supprime'}});return r};setTimeout(proches,0);{const h=stHist;stHist=async function(){proches();return h()}}}
+/* APERÇU : parcours d'essai du back office, ?essai=1 (résultats seuls à l'écran à la fin) ; ?voir=payer:VC-000030 ouvre une fenêtre */
+{const Q=new URLSearchParams(location.search),W=ms=>new Promise(r=>setTimeout(r,ms)),R=[],ERR=[];addEventListener('error',e=>ERR.push(e.message));addEventListener('unhandledrejection',e=>ERR.push('promesse : '+(e.reason&&e.reason.message||e.reason)));
+const cat=s=>CALL.find(x=>x.serie===s),bq=n=>C.find(x=>x.boutique===n),mt=()=>$('mdc').innerText.replace(/\s+/g,' '),T=id=>$(id).innerText.replace(/\s+/g,' ');
+const ok=(n,c,v)=>R.push((c?'OK ':'NON ')+(R.length+1)+'. '+n+(c||v===undefined?'':' : '+String(v).slice(0,260)));
+async function pay(m,t){$('pym').value=m;$('pym').oninput();$('pyt').value=t;$('pyt').oninput();$('pyk').checked=true;$('pyk').onchange();await W(30);const l=!$('pyo').disabled;if(l){$('pyo').click();await W(500)}return l}
+async function essais(){await W(2500);window.alert=m=>{window.AL=m};window.confirm=m=>{window.CF=m;return true};
+ ok('la page Catalogues se charge',!/indisponible/.test($('ctn').textContent),$('ctn').textContent);
+ ok('offre lue au serveur',OF.depuis&&frmL().length===3&&frmL()[2].art===100&&frmL()[1].pack===5000);
+ /* fenêtre de paiement */
+ payer(cat('VC-000030'));await W(60);ok('paiement : renouvellement Pro 3 mois, jours restants gardés',/Pro · 3 mois/.test(mt())&&/jours restants sont gardés/.test(mt())&&/10 ?000 F/.test(mt()),mt());
+ ok('mauvais montant : bloqué',!(await pay('4000','T_ESSAIA1')));const f0=+new Date(cat('VC-000030').fin);ok('bon montant : confirmé',await pay('10000','T_ESSAIA2'));await W(700);
+ ok('renouvelé : 90 jours de plus, rien à payer',Math.abs(+new Date(cat('VC-000030').fin)-f0-90*864e5)<36e5&&cat('VC-000030').statut==='paye'&&!cat('VC-000030').achat,cat('VC-000030').fin);
+ payer(cat('VC-000043'));await W(60);ok('paiement : différence vers Pro, même date de fin',/passe à Pro, même date de fin/.test(mt())&&!/1 mois/.test(mt()),mt());const f1=cat('VC-000043').fin;await pay('2000','T_ESSAIA3');await W(700);
+ ok('différence payée : Pro, même fin',cat('VC-000043').fin===f1&&frmDe(cat('VC-000043')).nom==='Pro',cat('VC-000043').fin);
+ payer(cat('VC-000047'));await W(60);ok('paiement : réouverture, même lien',/rouvre avec le même lien, pour 30 jours/.test(mt()),mt());fermer();
+ payer(cat('VC-000045'));await W(60);ok('premier achat : à partir de la mise en ligne',/Essentiel · 1 mois/.test(mt())&&/à partir de sa mise en ligne/.test(mt()),mt());fermer();
+ /* Gérer */
+ catGerer(cat('VC-000033'));await W(60);ok('Gérer : formule, articles, plus de pages',/47 articles/.test(mt())&&/Pro · jusqu'à 100 articles · 3 photos par article · 2 catalogues actifs/.test(mt())&&!/page/.test(mt().replace(/ses pages en ligne/,'')),mt());
+ $('gfm').click();await W(60);ok('changer de formule : trop petite dite en articles',/Essentiel · jusqu'à 32 articles · 2 000 F · trop petite pour ses articles/.test(mt().replace(/ | /g,' ')),mt());fermer();
+ formuleDlg(cat('VC-000042'));await W(60);ok('changer de formule : deux formules payantes seulement',$('mdc').querySelectorAll('input[name=fmk]').length===2);$('mdc').querySelector('input[name=fmk][value="3"]').click();$('fmg').click();await W(800);
+ ok('Pro offert : question claire, formule changée',/passe en Pro \(4/.test(CF)&&frmDe(cat('VC-000042')).nom==='Pro'&&/Formule Pro offerte/.test(cat('VC-000042').motif||''),CF+' / '+cat('VC-000042').motif);
+ formuleDlg(cat('VC-000042'));await W(60);ok('formule plus petite : possible à la fin seulement',/plus petite que la sienne, possible à la fin/.test(mt()),mt());fermer();
+ /* archivé */
+ catGerer(cat('VC-000020'));await W(60);ok('archivé : état et bouton',/Archivé/.test(mt())&&!!$('gro2'),mt());$('gro2').click();await W(500);ok('rouvrir après paiement : le montant et le même lien',/2 ?000 F/.test(mt())&&/même lien, pour 30 jours/.test(mt()),mt());await pay('2000','T_ESSAIA4');await W(700);ok('archivé rouvert : actif',cat('VC-000020').validite==='valable'&&cat('VC-000020').statut==='paye',cat('VC-000020').validite);
+ /* supprimer un gratuit */
+ catGerer(cat('VC-000044'));await W(60);ok('gratuit : pas de changement de formule, exception décochée',!$('gfm')&&$('ggr')&&!$('ggr').checked);$('gok').click();$('ggr').click();$('gsu').click();await W(60);ok('gratuit rendu : justification obligatoire',/justification/.test($('ge').textContent),$('ge').textContent);fermer();
+ /* suspendu */
+ ok('suspendu : dit dans la liste',/Suspendu par VIGIE, fin le/.test([...$('cab').rows].map(z=>z.innerText.replace(/\s+/g,' ')).join('|')),T('cab').slice(0,300));
+ /* listes et filtres */
+ aller('liste');await W(700);const n=()=>[...$('lsbd').rows].filter(z=>z.cells.length>1).length,tot=CL.length;
+ for(const[k,nom]of[[1,'Découverte'],[2,'Essentiel'],[3,'Pro']]){$('lsfo').value=k;$('lsfo').onchange();await W(60);ok('filtre '+nom,CL.filter(x=>frmDe(x).k===k).length>0&&T('lsbd').includes(nom)&&!['Découverte','Essentiel','Pro'].some(z=>z!==nom&&new RegExp('\\b'+z+'\\b').test(T('lsbd'))),T('lsbd').slice(0,200))}
+ $('lsfo').value='';for(const v of['valable','verrouille','archive','suspendu']){$('lsv').value=v;$('lsv').onchange();await W(60);const e=CL.filter(x=>v==='suspendu'?x.bloque&&!x.supprime_le:x.validite===v&&!x.bloque).length;ok('filtre état '+v+' ('+e+')',e>0&&!/Aucun catalogue/.test(T('lsbd')),T('lsbd').slice(0,120))}$('lsv').value='';$('lsv').onchange();
+ ok('aucun « page(s) » dans la liste',!/page/.test(T('lsbd')));
+ /* offre */
+ aller('catalogues');await W(300);ok('écran de l\'offre : trois formules',/Découverte/.test(T('ctr'))&&/2 catalogues actifs/.test(T('ctr'))&&$('ctr').querySelectorAll('input').length===7,T('ctr'));
+ const I=(i,c)=>$('ctr').querySelector(`[data-i="${i}"][data-c="${c}"]`),set=(i,c,v)=>{const z=I(i,c);z.value=v;z.oninput()};
+ set(1,'art',30);AL='';await $('cts').onclick();ok('offre : 30 articles refusés',/multiple de 4/.test(AL),AL);set(1,'art',32);set(1,'pack',7000);await $('cts').onclick();ok('offre : pack trop cher refusé',/3 mois/.test(AL),AL);
+ set(1,'pack',5500);await $('cts').onclick();await W(600);ok('offre : nouveau pack enregistré',OF.packs[1]===5500&&/5 ?500 F les 3 mois/.test(CF),CF);set(1,'pack',5000);await $('cts').onclick();await W(600);
+ /* argent */
+ aller('argent');await W(300);AGP='tout';paintArgent();ok('argent par formule : Essentiel, Pro et anciennes formules',/Essentiel/.test(T('agf'))&&/Pro/.test(T('agf'))&&/Ancienne formule à 3 000 F/.test(T('agf').replace(/ | /g,' '))&&/Ancienne formule à 5 000 F/.test(T('agf').replace(/ | /g,' ')),T('agf'));
+ ok('argent : le renouvellement compte à sa date',agPaie().filter(x=>x.serie==='VC-000030').length===2);$('agl').querySelector('.agr').click();await W(60);ok('reçu : formule et objet',/Formule : /.test(mt()),mt());fermer();
+ /* paiements reçus */
+ aller('paiements');await W(700);ok('paiements reçus : objet lisible',/renouvellement/.test(T('prl'))&&/Ancienne formule/.test(T('prl'))&&/3 mois/.test(T('prl'))&&!/Formule inconnue/.test(T('prl')),T('prl').slice(0,300));
+ const d=PR.filter(prDouble).map(x=>x.serie);ok('paiement en double : seul VC-000050 signalé',d.join()==='VC-000050',d.join());
+ ok('filtre par formule',(()=>{$('prf').value='a3';$('prf').onchange();const t=prListe();$('prf').value='';$('prf').onchange();return t.length===2&&t.every(x=>x.k==='a3')})(),[...$('prf').options].map(o=>o.value).join());
+ const re=PR.find(x=>x.serie==='VC-000030'&&x.achat==='renouvellement');ok('reçu du renouvellement',re&&/Formule : Pro · 3 mois · renouvellement/.test(prRecuTxt(re))&&/jours restants sont gardés/.test(prRecuTxt(re)),re&&prRecuTxt(re));
+ /* relances */
+ aller('relances');await W(200);const L=rlListe();ok('relances : à payer et refusé écrits',L.some(x=>x.t==='apayer'&&/Pro · 4 ?000 F|Essentiel · 2 ?000 F/.test(x.q.replace(/ /g,' '))),L.filter(x=>x.t==='apayer').map(x=>x.q).join('|'));
+ /* fiche */
+ fiche(bq('Boutique Awa').id);await W(900);ok('fiche boutique : formule et articles, plus de pages',/articles/.test(T('fca'))&&/Pro|Essentiel/.test(T('fca'))&&!/\bpages?\b/.test(T('fca')),T('fca'));ok('fiche : bon, réduction, gratuit',$('fbp')&&$('frd')&&$('fgr2'));
+ bonPremierDlg(bq('Mode Kids').id,'Mode Kids');await W(60);ok('bon : Essentiel à 1 000 F',/formule Essentiel, pour 30 jours/.test(mt()),mt());offrirDlg(bq('Mode Kids').id,'Mode Kids');await W(60);ok('offrir : Essentiel ou Pro',/Essentiel · jusqu'à 32 articles/.test(mt())&&/Pro · jusqu'à 100 articles/.test(mt()),mt());fermer();
+ /* manuel */
+ aller('manuel');await W(900);for(const i of['limites-gratuit','renouveler-catalogue','catalogues-actifs','catalogue-verrouille','paiement-catalogue','deuxieme-gratuit','comptes-a-comparer']){manuelOuvrir(i);await W(150);const b=$('mf-'+i);ok('manuel : fiche '+i,b&&b.open&&b.innerText.length>300&&!/[35] ?000 F.*(formule 3|formule 4)|60 ou 120/.test(b.innerText))}
+ if(window.essaisLot2)await window.essaisLot2(ok,{W,cat,bq,mt,T});
+ ok('aucune erreur de page',!ERR.length,ERR.join(' | '));
+ const n0=R.filter(x=>/^NON/.test(x)).length;document.body.innerHTML='<pre style="white-space:pre-wrap;font:14px system-ui;padding:12px">'+R.filter(x=>/^NON/.test(x)).map(esc).join('\n')+'\n'+(R.length-n0)+' sur '+R.length+' réussis (FIN)</pre>'}
+if(Q.get('essai'))essais().catch(e=>{document.body.innerHTML='<pre>'+R.map(esc).join('\n')+'\nARRÊT : '+esc(e.stack)+' (FIN)</pre>'});
+if(Q.get('voir'))setTimeout(()=>{const[a,b]=Q.get('voir').split(':');if(a==='payer')payer(cat(b));if(a==='gerer')catGerer(cat(b));if(a==='formule')formuleDlg(cat(b));if(a==='fiche')fiche(bq(b).id);const e=Q.get('y');if(e)setTimeout(()=>{const z=$(e);if(z)z.scrollIntoView()},900)},1800)}
+
 if(0)fromLink().then(async done=>{if(done)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(_){}if(!s)return;const go=async()=>{if(aalDe(TOK)==='aal2')show(s.m);else if(await mfa(s.m))show(s.m)};if(s.e>Date.now()){TOK=s.t;EXP=s.e;go()}else if(await refresh())go()});
 if(!SB.url||SB.url.startsWith('__'))$('le').textContent='Serveur non configuré.';
 </script>
