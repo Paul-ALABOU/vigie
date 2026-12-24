@@ -77,7 +77,8 @@
     "Si l'article n'est pas encore dans l'appli : « Mon stock » › « Ajouter des articles » › photo, nom et prix › « Enregistrer ».",
     "**Catalogue encore valable, gratuit ou payant** : « Mes catalogues » › « Modifier ». Les anciens articles sont déjà cochés : toucher le nouvel article, « Suivant », puis « Enregistrer les modifications ».",
     "Elle ne paie rien et garde le même numéro, le même lien et la même date de fin, dans la limite de sa formule (12, 32, 60 ou 120 articles).",
-    "Si elle veut plus d'articles : « Plus d'articles ». Avec un catalogue payé, elle paie seulement la différence. Avec un catalogue gratuit, le prix de la formule, pour 30 jours."
+    "Si elle veut plus d'articles : « Plus d'articles ». Avec un catalogue payé, elle paie seulement la différence. Avec un catalogue gratuit, le prix de la formule, pour 30 jours.",
+    "Chez la cliente, tous les catalogues ont deux onglets : **Feuilleter** et **Boutique**. Boutique montre les articles du catalogue ; à 5 000 F, aussi les autres articles en stock."
    ],
    "garde": [
     "Son numéro VC-, son lien et sa date de fin."
@@ -183,9 +184,10 @@
     "Clients › sa boutique : regardez l'état du catalogue (valable, fermé, en pause) et le statut de la boutique."
    ],
    "etapes": [
-    "Rappel : un catalogue est ouvert **30 jours**, dans toutes les formules. Ensuite il ferme, et la vendeuse a **30 jours** pour le réactiver avec le même lien. Après, il est supprimé.",
+    "Rappel : un catalogue est ouvert **30 jours à partir de sa première mise en ligne**, dans toutes les formules. Ensuite il ferme, et la vendeuse a **30 jours** pour le réactiver avec le même lien. Après, il est supprimé.",
     "**Fermé** : « Mes catalogues » › « Réactiver, même lien ». Ses articles sont déjà cochés, aux prix d'aujourd'hui. Elle choisit sa formule (2 000 F au moins) et paie par Wave.",
-    "Dès que le paiement est confirmé, le catalogue rouvre pour 30 jours avec **le même numéro et le même lien**.",
+    "Dès que le paiement est confirmé, le catalogue rouvre pour 30 jours avec **le même numéro et le même lien** (parfois après quelques minutes).",
+    "**Pas encore en ligne** : ses 30 jours ne sont pas partis. « Mes catalogues » › « Mettre en ligne ». Ils partent ce jour-là, au plus tard 30 jours après le paiement (ou la création du gratuit).",
     "**Ancien catalogue gratuit** : il se réactive avec une formule payante. Le gratuit suivant est possible 3 mois après le dernier.",
     "**Geste du chef d'agence** : « Gérer » sur le catalogue › Prolonger. S'il est déjà fermé, les jours comptent à partir d'aujourd'hui.",
     "**En pause** : « Gérer » › « Remettre en ligne » (chef d'agence).",
@@ -198,6 +200,7 @@
     "30 jours après la fermeture : les pages en ligne sont effacées, l'ancien lien ne s'ouvrira plus."
    ],
    "attention": [
+    "Catalogue fermé : ses pages, ses photos et ses anciens liens ne s'ouvrent plus. Un fichier PDF ou une capture déjà envoyés restent chez la cliente.",
     "La différence (formule plus grande) se paie seulement pendant que le catalogue est ouvert. Fermé, elle paie le prix de la formule."
    ],
    "page": "catalogues",
