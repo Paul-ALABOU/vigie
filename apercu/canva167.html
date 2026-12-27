@@ -3703,8 +3703,6 @@ function habFond(col,W,H,sx,sy,sw,sh,force,clair){const k=[col,W,H,sx,sy,force].
 function habDessin(n,col){const k=n+col;if(HAB_C.has(k))return HAB_C.get(k);const im=HAB[n],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data,C=hx(col);
  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2],t=Math.max(0,Math.min(1,(g-Math.max(r,b*.98))/Math.max(24,g)*4));if(!t)continue;const l=(.2126*r+.7152*g+.0722*b)/52;for(let j=0;j<3;j++){const v=l<=1?C[j]*l:C[j]+(255-C[j])*Math.min(1,(l-1)*.16);p[i+j]+=(v-p[i+j])*t}}
  x.putImageData(d,0,0);HAB_C.set(k,c);return c}
-/* 1.67.1 (Paul, 27 déc. : « retire l'idée de l'arche ») : feuilles de la couverture, prises dans deux coins du fond où il n'y a pas d'arche, fondues dans la couleur */
-function habFeuilles(x,col){for(const[X,Y,W,H,a,b,c,d,x0,x1,y0,y1]of[[300,0,780,488,300,2,240,150,0,420,488,300],[0,1100,400,820,2,540,114,234,400,130,0,260]]){const o=document.createElement('canvas');o.width=W;o.height=H;const y=o.getContext('2d');y.drawImage(habFond(col,W,H,a,b,c,d,1.9),0,0);y.globalCompositeOperation='destination-in';for(const q of[[x0,0,x1,0],[0,y0,0,y1]]){const g=y.createLinearGradient(...q);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.fillStyle=g;y.fillRect(0,0,W,H)}x.drawImage(o,X,Y)}}
 function habLogo(x,logo,cx,cy,R,S,T){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle='#fff';x.fill();if(logo){x.clip();medLogo(x,logo,cx,cy,R,S)}x.restore();if(!logo)bk(x,initials(D.entreprise.nom||'?').slice(0,2),cx,cy+R*.32,Math.round(R*.86),800,T.bg,R*1.7,'center',1,0,1)}
 /* haut d'une page d'articles : bandeau à la couleur de la boutique, nom du rayon, dessin (ou feuilles) à droite */
 function habHaut(x,logo,title,items,une){const P=catPal(),B=brandTh(),H=312,L=520,n=une?'':habBande(items),o=document.createElement('canvas');x.drawImage(habFond('#F4F1EA',540,960,417,0,123,218,.28,1),0,0,BW,BH);x.fillStyle=P.cover;x.fillRect(0,0,BW,H);
@@ -3713,21 +3711,8 @@ function habHaut(x,logo,title,items,une){const P=catPal(),B=brandTh(),H=312,L=52
  y.globalCompositeOperation='destination-in';const g=y.createLinearGradient(0,0,n?150:260,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.fillStyle=g;y.fillRect(0,0,L,H);x.drawImage(o,BW-L,0);
  x.fillStyle=P.gold;x.fillRect(0,H,BW,6);habLogo(x,logo,98,78,42,70,B);const mw=n?BW-L-60:BW-112;bk(x,UP(D.entreprise.nom),164,90,32,800,B.fg,n?BW-L-150:BW-220,'left',1,0,2);
  const t=UP(title);let s=60,l;for(;;){x.font=`800 ${s}px ${FONT}`;l=wrap(x,t,mw,9);if(s<=38||l.length===1||(l.length===2&&s<=46))break;s-=2}const deux=l.length>1;bk(x,t,56,deux?196:222,s,800,B.fg,mw,'left',2,s*1.12,0);x.fillStyle=P.gold;x.fillRect(56,deux?196+s*1.12+24:250,72,7)}
-/* couverture : grande photo aux coins arrondis, nom de la boutique au centre */
-async function pageCoverH(title,L,star){const T=brandTh(),P=catPal(),{c,x}=pdfCanvas(P.cover),e=D.entreprise,links=[],logo=await logoImg();x.imageSmoothingQuality='high';
- const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
- habFeuilles(x,P.cover);habLogo(x,logo,118,110,62,112,T);vbSpot(links,118,110,62);bk(x,UP(PDFD_K||'Catalogue')+'  ·  '+UP(title),204,122,30,800,T.fg,BW-260,'left',1,0,3);
- const X=56,W=BW-112,Y=226,H=930,r=RCAT*1.4;
- x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle=P.cover;rRect(x,X,Y,W,H,r);x.fill();x.restore();
- {const w=PDFWM;PDFWM=null;try{pdfPhoto(x,himg,hero,X,Y,W,H,r,tileCol(himg,0))}finally{PDFWM=w}if(w&&himg){x.save();rRect(x,X,Y,W,H,r);x.clip();wmDraw(x,X,Y,W,H-60,w);x.restore()}}const hu=waLink(hero);if(hu)links.push({r:[X,Y,W,H],uri:hu,ph:1});
- /* étiquette de l'article en vedette, à cheval sur le bas de la photo */
- const pr=num(pdfPx(hero))+' F',pro=pdfPromo(hero)?'-'+Math.round((1-hero.promo/hero.vente)*100)+' %':'';x.font=`800 32px ${FONT}`;const pw=x.measureText(pr).width,qw=pro?x.measureText(pro).width+44:0;x.font=`700 32px ${FONT}`;const nom=wrap(x,hero.nom,BW-240-pw-qw,1)[0]||'',lw=x.measureText(nom).width,tw=lw+pw+qw+110,tx=(BW-tw)/2,ty=Y+H-42;
- x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.shadowOffsetY=8;x.fillStyle='#fff';rRect(x,tx,ty,tw,84,42);x.fill();x.restore();bk(x,nom,tx+40,ty+53,32,700,PK.ink,lw+4);bk(x,pr,tx+70+lw,ty+53,32,800,pro?PK.red:P.cover,pw+4);
- if(pro){x.fillStyle=PK.red;rRect(x,tx+tw-qw-12,ty+20,qw-14,44,22);x.fill();bk(x,pro,tx+tw-qw-12+(qw-14)/2,ty+52,28,800,'#fff',qw,'center')}
- const nm=UP(e.nom||'');let ns=92;for(;;){x.font=`800 ${ns}px ${FONT}`;if(ns<=54||x.measureText(nm).width<=BW-112)break;ns-=4}bk(x,nm,BW/2,1330,ns,800,T.fg,BW-112,'center');x.fillStyle=P.gold;x.fillRect(BW/2-60,1362,120,6);if(PDFD_EXP)bk(x,'Prix valables jusqu\'au '+fd(PDFD_EXP),BW/2,1420,30,500,T.mu,BW-112,'center');
- const th=pool.filter(p=>p!==hero).slice(0,3),w2=(BW-112-40)/3,x0=(BW-th.length*w2-(th.length-1)*20)/2;for(let i=0;i<th.length;i++){const X2=x0+i*(w2+20),im=await photoImg(th[i]);pdfPhoto(x,im,th[i],X2,1462,w2,262,RCAT,tileCol(im,i+1));x.strokeStyle=P.gold;x.lineWidth=3;rRect(x,X2,1462,w2,262,RCAT);x.stroke();const u=waLink(th[i]);if(u)links.push({r:[X2,1462,w2,262],uri:u,ph:1})}
- const u=waLink();if(u)orderBtn(x,56,BH-162,BW-112,88,u,links,'Écrire sur WhatsApp',T);bk(x,'Feuilletez  →',BW/2,BH-30,30,700,T.fg,BW-112,'center');return{c,links}}
-async function pageCover(title,L,star){HAB_ON=await habPret();return HAB_ON?pageCoverH(title,L,star):pageCover0(title,L,star)}
+/* 1.67.2 (Paul, 27 déc. : « garde uniquement la couverture de l'ancienne version ») : la couverture reste celle de la 1.66, l'habillage ne touche que les pages d'articles */
+async function pageCover(title,L,star){HAB_ON=await habPret();return pageCover0(title,L,star)}
 async function pageCover0(title,L,star){const T=brandTh(),{c,x}=pdfCanvas(T.bg),e=D.entreprise,c1=T.fg,links=[],logo=await logoImg();
  const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
  /* en-tête de marque : logo, nom, accroche de la boutique */
@@ -4102,7 +4087,7 @@ const AIDE=[
  ['💸','Noter une dépense','Touchez <b>Noter une dépense</b>, choisissez le type (loyer, transport…) et le montant. VIGIE calcule votre bénéfice réel.','fDep()','Noter une dépense'],
  ['📲','Publier mon statut WhatsApp','Touchez <b>Mon statut WhatsApp</b>. VIGIE prépare les images de vos nouveautés avec le lien de votre catalogue : touchez <b>Publier</b>, choisissez <b>WhatsApp</b> puis <b>Mon statut</b>.','stGeste()','Préparer mon statut'],
  ['📖','Envoyer mon catalogue','Touchez <b>Créer un catalogue</b>, touchez les articles à montrer, puis <b>Suivant</b> et le gros bouton vert. Touchez ensuite <b>Livre numérique</b>, puis <b>Envoyer à mes clients</b>. Vos clients touchent <b>+</b> sous les articles pour remplir leur panier, puis <b>Valider mon panier</b> : WhatsApp s\'ouvre avec toute la commande écrite.','fCatPick()','Créer un catalogue'],
- ['📖','D\'où viennent les dessins de mon catalogue ?','Le fond de la couverture et les dessins en haut des pages sont des images créées avec une intelligence artificielle (Canva). Les photos des articles sont les vôtres.','',''],
+ ['📖','D\'où viennent les dessins de mon catalogue ?','Les dessins et le décor de feuilles des pages d\'articles sont des images créées avec une intelligence artificielle (Canva). Les photos des articles sont les vôtres.','',''],
  ['📖','Mon catalogue a expiré','Un catalogue est actif <b>30 jours</b>. Ensuite vos clients ne peuvent plus l\'ouvrir. Vous avez <b>7 jours</b> pour le réactiver avec le même lien : <b>Mes catalogues</b>, puis <b>Réactiver</b>. Après, il est archivé 30 jours : écrivez à VIGIE pour le rouvrir.','catRegles()','Lire la règle complète'],
  ['💬','Un client commande sur WhatsApp','Dans WhatsApp, appuyez longtemps sur son message et choisissez <b>Copier</b>. Dans VIGIE, touchez <b>Commande reçue</b> et collez : VIGIE retrouve les articles.','fPaste()','Coller une commande'],
  ['🤝','Un client paiera plus tard','Dans la vente, choisissez le mode <b>Crédit</b> et le client. Pour une dette sans article, touchez <b>Menu ☰ → Qui me doit</b> puis <b>Noter un crédit</b>. Le bouton <b>Rappel WhatsApp</b> prépare un message poli.',"go('credits')",'Qui me doit'],
@@ -4204,7 +4189,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.67.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.67.2',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
