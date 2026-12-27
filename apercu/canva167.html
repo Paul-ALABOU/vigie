@@ -3703,7 +3703,8 @@ function habFond(col,W,H,sx,sy,sw,sh,force,clair){const k=[col,W,H,sx,sy,force].
 function habDessin(n,col){const k=n+col;if(HAB_C.has(k))return HAB_C.get(k);const im=HAB[n],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data,C=hx(col);
  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2],t=Math.max(0,Math.min(1,(g-Math.max(r,b*.98))/Math.max(24,g)*4));if(!t)continue;const l=(.2126*r+.7152*g+.0722*b)/52;for(let j=0;j<3;j++){const v=l<=1?C[j]*l:C[j]+(255-C[j])*Math.min(1,(l-1)*.16);p[i+j]+=(v-p[i+j])*t}}
  x.putImageData(d,0,0);HAB_C.set(k,c);return c}
-function habArche(x,X,Y,W,H,r){x.beginPath();x.moveTo(X,Y+H);x.lineTo(X,Y+r);x.arcTo(X,Y,X+W/2,Y,r);x.arcTo(X+W,Y,X+W,Y+r,r);x.lineTo(X+W,Y+H);x.closePath()}
+/* 1.67.1 (Paul, 27 déc. : « retire l'idée de l'arche ») : feuilles de la couverture, prises dans deux coins du fond où il n'y a pas d'arche, fondues dans la couleur */
+function habFeuilles(x,col){for(const[X,Y,W,H,a,b,c,d,x0,x1,y0,y1]of[[300,0,780,488,300,2,240,150,0,420,488,300],[0,1100,400,820,2,540,114,234,400,130,0,260]]){const o=document.createElement('canvas');o.width=W;o.height=H;const y=o.getContext('2d');y.drawImage(habFond(col,W,H,a,b,c,d,1.9),0,0);y.globalCompositeOperation='destination-in';for(const q of[[x0,0,x1,0],[0,y0,0,y1]]){const g=y.createLinearGradient(...q);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.fillStyle=g;y.fillRect(0,0,W,H)}x.drawImage(o,X,Y)}}
 function habLogo(x,logo,cx,cy,R,S,T){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle='#fff';x.fill();if(logo){x.clip();medLogo(x,logo,cx,cy,R,S)}x.restore();if(!logo)bk(x,initials(D.entreprise.nom||'?').slice(0,2),cx,cy+R*.32,Math.round(R*.86),800,T.bg,R*1.7,'center',1,0,1)}
 /* haut d'une page d'articles : bandeau à la couleur de la boutique, nom du rayon, dessin (ou feuilles) à droite */
 function habHaut(x,logo,title,items,une){const P=catPal(),B=brandTh(),H=312,L=520,n=une?'':habBande(items),o=document.createElement('canvas');x.drawImage(habFond('#F4F1EA',540,960,417,0,123,218,.28,1),0,0,BW,BH);x.fillStyle=P.cover;x.fillRect(0,0,BW,H);
@@ -3712,16 +3713,14 @@ function habHaut(x,logo,title,items,une){const P=catPal(),B=brandTh(),H=312,L=52
  y.globalCompositeOperation='destination-in';const g=y.createLinearGradient(0,0,n?150:260,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.fillStyle=g;y.fillRect(0,0,L,H);x.drawImage(o,BW-L,0);
  x.fillStyle=P.gold;x.fillRect(0,H,BW,6);habLogo(x,logo,98,78,42,70,B);const mw=n?BW-L-60:BW-112;bk(x,UP(D.entreprise.nom),164,90,32,800,B.fg,n?BW-L-150:BW-220,'left',1,0,2);
  const t=UP(title);let s=60,l;for(;;){x.font=`800 ${s}px ${FONT}`;l=wrap(x,t,mw,9);if(s<=38||l.length===1||(l.length===2&&s<=46))break;s-=2}const deux=l.length>1;bk(x,t,56,deux?196:222,s,800,B.fg,mw,'left',2,s*1.12,0);x.fillStyle=P.gold;x.fillRect(56,deux?196+s*1.12+24:250,72,7)}
-/* couverture : grande photo dans une arche, filet doré, nom de la boutique au centre */
+/* couverture : grande photo aux coins arrondis, nom de la boutique au centre */
 async function pageCoverH(title,L,star){const T=brandTh(),P=catPal(),{c,x}=pdfCanvas(P.cover),e=D.entreprise,links=[],logo=await logoImg();x.imageSmoothingQuality='high';
  const pool=[...star,...L.filter(p=>!star.includes(p))],vp=vitPhare(),hero=(vp&&(L.includes(vp)||pdfBase().includes(vp))?vp:null)||pool.find(p=>p.photo)||pool[0],himg=await photoImg(hero);
- x.drawImage(habFond(P.cover,540,960,0,0,540,956,1.9),0,0,BW,BH);habLogo(x,logo,118,110,62,112,T);vbSpot(links,118,110,62);bk(x,UP(PDFD_K||'Catalogue')+'  ·  '+UP(title),204,122,30,800,T.fg,BW-260,'left',1,0,3);
- /* l'arche prend la forme de la photo (debout ou carrée) pour en couper le moins possible */
- const H=930,W=himg?Math.round(Math.max(700,Math.min(860,H*himg.naturalWidth/himg.naturalHeight))):860,X=(BW-W)/2,Y=226,r=Math.round(W*.36);
- x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle=P.cover;habArche(x,X,Y,W,H,r);x.fill();x.restore();
- x.save();habArche(x,X,Y,W,H,r);x.clip();{const w=PDFWM;PDFWM=null;try{pdfPhoto(x,himg,hero,X,Y,W,H,0,tileCol(himg,0))}finally{PDFWM=w}if(w&&himg)wmDraw(x,X,Y,W,H-60,w)}x.restore();const hu=waLink(hero);if(hu)links.push({r:[X,Y,W,H],uri:hu,ph:1});
- x.strokeStyle=P.gold;x.lineWidth=5;habArche(x,X-16,Y-16,W+32,H+32,r+16);x.stroke();
- /* étiquette de l'article en vedette, à cheval sur le bas de l'arche */
+ habFeuilles(x,P.cover);habLogo(x,logo,118,110,62,112,T);vbSpot(links,118,110,62);bk(x,UP(PDFD_K||'Catalogue')+'  ·  '+UP(title),204,122,30,800,T.fg,BW-260,'left',1,0,3);
+ const X=56,W=BW-112,Y=226,H=930,r=RCAT*1.4;
+ x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle=P.cover;rRect(x,X,Y,W,H,r);x.fill();x.restore();
+ {const w=PDFWM;PDFWM=null;try{pdfPhoto(x,himg,hero,X,Y,W,H,r,tileCol(himg,0))}finally{PDFWM=w}if(w&&himg){x.save();rRect(x,X,Y,W,H,r);x.clip();wmDraw(x,X,Y,W,H-60,w);x.restore()}}const hu=waLink(hero);if(hu)links.push({r:[X,Y,W,H],uri:hu,ph:1});
+ /* étiquette de l'article en vedette, à cheval sur le bas de la photo */
  const pr=num(pdfPx(hero))+' F',pro=pdfPromo(hero)?'-'+Math.round((1-hero.promo/hero.vente)*100)+' %':'';x.font=`800 32px ${FONT}`;const pw=x.measureText(pr).width,qw=pro?x.measureText(pro).width+44:0;x.font=`700 32px ${FONT}`;const nom=wrap(x,hero.nom,BW-240-pw-qw,1)[0]||'',lw=x.measureText(nom).width,tw=lw+pw+qw+110,tx=(BW-tw)/2,ty=Y+H-42;
  x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.shadowOffsetY=8;x.fillStyle='#fff';rRect(x,tx,ty,tw,84,42);x.fill();x.restore();bk(x,nom,tx+40,ty+53,32,700,PK.ink,lw+4);bk(x,pr,tx+70+lw,ty+53,32,800,pro?PK.red:P.cover,pw+4);
  if(pro){x.fillStyle=PK.red;rRect(x,tx+tw-qw-12,ty+20,qw-14,44,22);x.fill();bk(x,pro,tx+tw-qw-12+(qw-14)/2,ty+52,28,800,'#fff',qw,'center')}
@@ -4205,7 +4204,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.67.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.67.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5856,7 +5855,7 @@ async function bootDemo(){KEY='vigie_apercu_sans_enregistrement';save=function()
  livreUp=async(kind,blob,pid)=>{const m=/^vigie\/([a-z0-9]{12})\/(.+)$/.exec(pid),L=APERCU_LIVRES[m[1]]=APERCU_LIVRES[m[1]]||{img:{}};if(kind==='raw')L.data=JSON.parse(await blob.text());else L.img[m[2]+'.jpg']=URL.createObjectURL(blob);return{}};
  CUR={id:'apercu',name:'AWA',biz:'Boutique Awa',color:'#0F766E',cloud:{tel:'2250700000000'}};SYN.pw='apercu';SYN.tok='apercu';SYN.exp=Date.now()+9e12;
  D=demo();D.entreprise.wa='0700000000';initPrefs();applyPrefs();P().simple=false;P().tarifs=SV.TAR;P().durees=SV.DUR;
- await stock167();if(q.get('essai'))await dur167();{const c=q.get('col');if(c)D.entreprise.catCol=c;const n=q.get('nom');if(n)D.entreprise.nom=n.slice(0,60);catApply()}
+ await stock167();if(q.get('essai'))await dur167();if(q.get('sansphoto'))D.produits.forEach(p=>p.photo='');{const c=q.get('col');if(c)D.entreprise.catCol=c;const n=q.get('nom');if(n)D.entreprise.nom=n.slice(0,60);catApply()}
  TST={test:false,mdp:false};
  /* --- barre d'essai --- */
  const bar=document.createElement('div');bar.id='apv';const css=document.createElement('style');css.textContent=`#apv{position:relative;z-index:100001;background:#FEF3C7;color:#5C2A0B;font:600 12px/1.35 system-ui,sans-serif;padding:6px 8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}#apv b{flex:1 1 100%}#apv button{font:700 12px system-ui,sans-serif;border:1px solid #B45309;background:#fff;color:#7C2D12;border-radius:8px;padding:7px 9px}#apv button.f{background:#B45309;color:#fff}#apc{position:fixed;inset:0;z-index:100002;background:#111;display:flex;flex-direction:column}#apc div{display:flex;gap:8px;align-items:center;background:#FEF3C7;color:#5C2A0B;font:700 13px system-ui,sans-serif;padding:8px}#apc span{flex:1}#apc iframe{flex:1;border:0;width:100%;background:#111}#apc button{font:700 13px system-ui;padding:8px 12px;border-radius:8px;border:1px solid #B45309;background:#fff;color:#7C2D12}`;document.head.append(css);
