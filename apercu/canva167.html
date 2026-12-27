@@ -3696,7 +3696,8 @@ function habRayon(cat){const t=' '+String(cat||'').toLowerCase().normalize('NFD'
 function habBande(items){const s=new Set(items.map(p=>habRayon(p.cat)));return s.size===1?[...s][0]:''}
 /* le gris du fond devient la couleur demandée, ombres et lumières gardées */
 function habFond(col,W,H,sx,sy,sw,sh,force,clair){const k=[col,W,H,sx,sy,force].join();if(HAB_C.has(k))return HAB_C.get(k);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),f=HAB.fond,r=f.naturalWidth/540;x.imageSmoothingQuality='high';x.drawImage(f,sx*r,sy*r,sw*r,sh*r,0,0,W,H);
- const d=x.getImageData(0,0,W,H),p=d.data,C=hx(col);for(let i=0;i<p.length;i+=4){const t=(p[i]/255-.70)*force,n=(Math.random()-.5)*2;for(let j=0;j<3;j++)p[i+j]=(t<0?C[j]*(1+t):C[j]+(255-C[j])*t*(clair?1:.55))+n}
+ const d=x.getImageData(0,0,W,H),p=d.data,C=hx(col),nuit=(.2126*C[0]+.7152*C[1]+.0722*C[2])<50; /* couleur très foncée : une ombre ne se verrait pas, les feuilles sont dessinées en clair */
+ for(let i=0;i<p.length;i+=4){const t=(p[i]/255-.70)*force,n=(Math.random()-.5)*2;for(let j=0;j<3;j++)p[i+j]=(t<0?(nuit?C[j]+(255-C[j])*Math.min(1,-t)*.17:C[j]*(1+t)):C[j]+(255-C[j])*t*(clair?1:nuit?.1:.55))+n}
  x.putImageData(d,0,0);HAB_C.set(k,c);return c}
 /* le vert des dessins devient la couleur demandée, le reste du dessin ne change pas */
 function habDessin(n,col){const k=n+col;if(HAB_C.has(k))return HAB_C.get(k);const im=HAB[n],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data,C=hx(col);
