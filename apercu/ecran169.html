@@ -1594,7 +1594,7 @@ body:not(:has(.ov.on)) button.fb-retbar{display:none}
 body.fbon .ov{padding-top:calc(74px + env(safe-area-inset-top))}
 @media (max-width:640px){body.fbon .ov .modal{max-height:calc(100dvh - 74px - env(safe-area-inset-top))}body.big.fbon .ov .modal{max-height:calc((100dvh - 74px - env(safe-area-inset-top)) / 1.14)}}
 /* 1.69 (Paul, 28 déc.) : sur téléphone, le catalogue qu'on feuillette est vu en entier sans défiler ; la partie « Comment l'envoyer » est réduite */
-.fb-nv,.pd-mi{display:none}
+.fb-nv{display:none}
 @media (max-width:640px){
 body.fbfit .ov{padding-top:calc(58px + env(safe-area-inset-top))}
 body.fbfit button.fb-retbar{top:calc(6px + env(safe-area-inset-top));padding:11px 16px;min-height:44px}
@@ -1609,28 +1609,30 @@ body.fbfit .bk-n .fb-nv{display:block;width:40px;height:40px;font-size:26px;line
 body.fbfit .bk-n #bk_n{min-width:84px}
 body.fbfit .bk-n .fb-zm{margin-left:4px;min-height:36px;padding:5px 12px 5px 9px;font-size:13px}
 body.fbfit .bk-n .fb-snd{margin-left:0;width:36px;height:40px;display:grid;place-items:center}
-body.fbfit .pd-wrap{flex:none;position:static;display:grid;grid-template-columns:1.2fr 1fr;gap:6px 8px;margin:0 -14px;padding:7px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line2);box-shadow:none}
+body.fbfit .pd-wrap{flex:none;position:static;display:grid;grid-template-columns:1fr 1fr;gap:7px 8px;margin:0 -14px;padding:7px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line2);box-shadow:none}
 body.fbfit .pd-choice,body.fbfit .pd-more{display:contents}
 body.fbfit .pd-how{grid-column:1/-1;margin:0;font-size:13.5px;line-height:18px}
 body.fbfit .pd-opt{min-width:0;min-height:46px;padding:4px 10px;gap:8px;align-items:center;justify-content:center;border-radius:12px}
 body.fbfit .pd-opt:hover{transform:none}
 body.fbfit .pd-opt b{margin:0;font-size:14.5px;line-height:1.15}
 body.fbfit .pd-opt em{display:none}
+body.fbfit .pd-opt.main{grid-column:1/-1}
+body.fbfit .pd-opt:not(.main){min-height:44px;padding:3px 8px;gap:7px;border:1px solid var(--line2)}
+body.fbfit .pd-opt:not(.main) b{font-size:13.5px;font-weight:600;text-align:center;text-wrap:balance}
+body.fbfit .pd-opt:not(.main) .pd-ic svg{width:18px;height:18px}
 body.fbfit .pd-opt.main{background:var(--primary)}
 body.fbfit .pd-opt.main b,body.fbfit .pd-opt.main .pd-ic svg{color:#fff}
 body.fbfit .pd-ic svg{width:21px;height:21px}
-body.fbfit .pd-more .cat-lk{box-sizing:border-box;min-width:0;min-height:40px;padding:3px 8px;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font-size:13px;line-height:1.15;text-align:center;text-wrap:balance}
-body.fbfit .pd-more .cat-lk svg{width:17px;height:17px;margin:0;color:var(--primary)}
-body.fbfit .pd-more .cat-lk .pd-mi{display:flex}
+body.fbfit .pd-more .cat-lk{box-sizing:border-box;min-width:0;min-height:44px;padding:3px 8px;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font-size:13.5px;line-height:1.15;text-align:center;text-wrap:balance}
+body.fbfit .pd-more .cat-lk svg{width:18px;height:18px;margin:0;color:var(--primary)}
 body.fbfit .pd-more .pd-x{display:none}
-body.fbfit .pd-more .pd-solo{grid-column:1/-1}
 body.fbfit .pd-more .hint{grid-column:1/-1;font-size:11.5px;line-height:14px;text-align:center}
 body.fbfit .pd-lg{display:none}
 }
 /* petits écrans, et « texte plus grand » : la loupe seule, puis la ligne du numéro en moins (le numéro est imprimé en bas des pages) */
 @media (max-width:340px){body.fbfit .bk-n .fb-zm{font-size:0;gap:0;padding:5px 9px}}
 @media (max-width:374px){body.big.fbfit .bk-n .fb-zm{font-size:0;gap:0;padding:5px 9px}}
-@media (max-width:640px) and (max-height:600px){body.fbfit .fb{min-height:150px}body.fbfit .pd-more .hint{display:none}body.fbfit .pd-opt{min-height:42px}body.fbfit .pd-wrap{gap:5px 8px;padding-top:5px}}
+@media (max-width:640px) and (max-height:600px){body.fbfit .fb{min-height:150px}body.fbfit .pd-more .hint{display:none}body.fbfit .pd-opt.main{min-height:42px}body.fbfit .pd-opt:not(.main),body.fbfit .pd-more .cat-lk{min-height:40px}body.fbfit .pd-wrap{gap:5px 8px;padding-top:5px}}
 </style>
 <style>
 /* 1.39 : Mon stock en photos, ajout de plusieurs photos, choix des articles du catalogue */
@@ -3893,8 +3895,8 @@ async function pdfGo1(re){let title,withStar,withWm,L,kick,vd,dsp,fo=null;
  let shown=pages;if(lk){const fr=e.achat==='reouverture'?999:Math.floor(Math.max(catFree(),+e.pages_ok||0)*4/dsp);let j=0;shown=[];try{for(let i=0;i<N;i++){const isP=plan[i].t==='p'&&plan[i].cats;if(isP)j++;shown.push(isP&&j>fr?{blob:await pgLock(pages[i].blob,e.prix),links:[]}:pages[i])}}catch(er){console.error(er);closeM();return toast('Impossible de préparer l\'aperçu sur cet appareil')}}
  const pdf=lk?null:buildPdf(pages,title);PDFD={code:PDFD_C,id:q.id||'',exp:PDFD_EXP,frm:catFrmC(e,pp),blob:pdf,url:pdf?URL.createObjectURL(pdf):'',name:`Catalogue_${slug(title)}_${slug(D.entreprise.nom)}.pdf`,title,items:PDF_IT.sort((a,b)=>a.k-b.k).map(({k,...o})=>o),re:{t:title,k:kick,s:withStar?1:0,w:withWm?1:0,vd,L,d:dsp},pages:shown.map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob),links:p.links}))};
  if(lk)PDFD.lock={etat:e,pp,full:pages,up:e.achat==='difference'||(e.gratuit&&e.validite==='valable')?1:0};if(md&&md.u)PDFD.mod=mv;else if(re&&re.mj&&/^[a-z0-9]{6,10}$/.test(re.mj))PDFD.mod=re.mj;CMOD=null;CMOD_R=0;BK=0;pdfShow();if(!lk&&((md&&md.u)||(rfm&&PDFD.mod))){setTimeout(livreGo,350)}if(CAT_SH){CAT_SH=0;if(PDFD.lock)toast(PLAY?'Gardez d\'abord les pages gratuites de votre catalogue : vous pourrez ensuite le partager':'Débloquez d\'abord votre catalogue : vous pourrez ensuite le partager');else livreGo()}}
-function pdfCanShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})]}))}catch(e){return false}}
-async function pdfShare(){try{ezSent();await navigator.share({files:[new File([PDFD.blob],PDFD.name,{type:'application/pdf'})],title:PDFD.title})}catch(e){if(e&&e.name!=='AbortError')toast('Envoi impossible : enregistrez le PDF puis envoyez-le depuis WhatsApp.')}}
+/* 1.69 : un seul bouton PDF. Sur iPhone, la feuille de partage (Enregistrer dans Fichiers, WhatsApp) ; ailleurs, le fichier va dans les téléchargements */
+function pdfSave(){if(!PDFD||!PDFD.blob)return;fileOut(PDFD.blob,PDFD.name,'application/pdf');if(!isIOS())toast(isAndroid()?'Pour l\'envoyer : ouvrez WhatsApp, touchez le trombone, puis Document':'Le PDF va dans vos téléchargements')}
 function pdfImgs(){if(PDFD&&PDFD.lock)return toast(PLAY?'Gardez d\'abord les pages gratuites de votre catalogue':'Débloquez d\'abord votre catalogue');CATIMG.forEach(i=>URL.revokeObjectURL(i.url));CATIMG=PDFD.pages.map((p,k)=>{const b=p.blob;return{p:{nom:'Page '+(k+1)},blob:b,url:URL.createObjectURL(b),name:`${slug(PDFD.title)}_page_${String(k+1).padStart(2,'0')}.jpg`}});catPreview()}
 function catLog(title,L,o){const p=P(),old=(p.cats||[]).find(c=>c.c===PDFD_C||(o&&o.id&&c.id===o.id));o=Object.assign({},o||{});const keep=o.re&&old?{d:old.d,v:old.v,t:old.t,n:old.n,px:old.px,sr:Array.isArray(old.sr)?old.sr:o.sr}:o.mod&&old?{d:old.d,fn:old.fn,lm:old.lm,sp:old.sp,vl:old.vl}:{};if(o.re&&old&&old.mj){keep.mj=old.mj;keep.v=PDFD_EXP}delete o.re;delete o.mod;if(!o.mj)delete o.mj;
  p.cats=(p.cats||[]).filter(c=>c!==old);p.cats.push(JSON.parse(JSON.stringify(Object.assign({c:PDFD_C,d:today(),t:S_(title,40),n:L.length,v:PDFD_EXP,px:L.slice(0,120).map(q=>[q.id,pPrix(q)])},old&&old.u?{u:old.u}:{},o,keep))));p.cats=p.cats.slice(-60);save()}
@@ -3930,7 +3932,7 @@ function fbBarOn(){fbBarOff();const b=document.createElement('button');b.type='b
 let FBH=0;function fbHist(){if(FBH)return;try{history.pushState({vigie:'livre'},'');FBH=1}catch(e){}}
 function fbRet(){const o=document.getElementById('ov');if(FBH){try{history.back()}catch(e){}setTimeout(()=>{if(o.classList.contains('on'))closeM()},450)}else closeM()}
 addEventListener('popstate',()=>{if(!FBH)return;FBH=0;const o=document.getElementById('ov');if(o&&o.classList.contains('on'))closeM()});
-function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFixed(1).replace('.',','),sh=!PDFD.lock&&pdfCanShare();FB.s=0;FB.busy=false;FB.two=false;
+function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFixed(1).replace('.',',');FB.s=0;FB.busy=false;FB.two=false;
  modal(`<h2>${PDFD.lock?'Votre catalogue est presque prêt':'Votre catalogue est prêt'}</h2><p class="hint" style="margin-bottom:10px">${N} pages${PDFD.lock?'':' · '+mo+' Mo'}. Feuilletez-le avant de le partager : touchez le bord droit d'une page pour la tourner, ou glissez le doigt.</p>
  <div class="fb" id="fb"><button class="bk-b" id="fb_prev" aria-label="Page précédente" onclick="fbTurn(-1)">‹</button>
  <div class="fb-book" id="fb_book"><div class="fb-p fb-pl"><img id="fb_L" alt=""></div><div class="fb-p fb-pr"><img id="fb_R" alt=""></div>
@@ -3939,8 +3941,8 @@ function pdfShow(){const N=fbN(),mo=((PDFD.blob?PDFD.blob.size:0)/1048576).toFix
  <div class="bk-n"><button type="button" class="bk-b fb-nv" data-d="-1" aria-label="Page précédente" onclick="fbTurn(-1)">‹</button><span id="bk_n"></span><button type="button" class="bk-b fb-nv" data-d="1" aria-label="Page suivante" onclick="fbTurn(1)">›</button> <button type="button" class="fb-zm" onclick="fbZoom()" aria-label="Zoomer sur la page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Zoom</button> <button class="fb-snd" onclick="FB.snd=!FB.snd;this.innerHTML=si(FB.snd?'speaker':'mute')" aria-label="Son du livre">${si(FB.snd?'speaker':'mute')}</button></div>
  ${PDFD.lock?payPanel():''}<div class="pd-wrap"${PDFD.lock?' hidden':''}><p class="pd-how">Comment l'envoyer à vos clients ?</p>
  <div class="pd-choice"><button class="pd-opt main" onclick="livreGo()"><span class="pd-ic">${si('book')}</span><span><b>Livre numérique <em>Recommandé</em></b><small>Un lien : vos clients tournent les pages comme un magazine et commandent sur WhatsApp.</small></span></button>
- ${sh?`<button class="pd-opt" onclick="pdfShare()"><span class="pd-ic">${si('file')}</span><span><b>Fichier PDF</b><small>Un seul fichier, qui s'ouvre même sans connexion. Bouton Commander sous chaque article.</small></span></button>`:`<a class="pd-opt" href="${PDFD.url}" download="${esc(PDFD.name)}"><span class="pd-ic">${si('file')}</span><span><b>Fichier PDF</b><small>Enregistrez-le, puis envoyez-le depuis WhatsApp.</small></span></a>`}</div>
- <div class="pd-more"><button class="cat-lk pd-x" onclick="closeM()">Fermer</button>${sh?`<a class="cat-lk" href="${PDFD.url}" download="${esc(PDFD.name)}"><span class="pd-mi">${si('dl')}</span>Enregistrer le PDF</a>`:''}<button class="cat-lk${sh?'':' pd-solo'}" onclick="vidGo()">${ico('film')}Vidéo pour le statut</button>${PDFD.code?`<span class="hint"><span class="pd-lg">Catalogue </span>n° ${esc(PDFD.code)}${PDFD.frm?' · '+esc(PDFD.frm):''} · <span class="pd-lg">prix valables </span>jusqu'au ${fd(PDFD.exp)}</span>`:''}</div></div>`);
+ <button class="pd-opt" onclick="pdfSave()"><span class="pd-ic">${si('dl')}</span><span><b>Enregistrer le PDF</b><small>Un seul fichier, qui s'ouvre même sans connexion. Envoyez-le ensuite depuis WhatsApp.</small></span></button></div>
+ <div class="pd-more"><button class="cat-lk pd-x" onclick="closeM()">Fermer</button><button class="cat-lk" onclick="vidGo()">${ico('film')}Vidéo pour le statut</button>${PDFD.code?`<span class="hint"><span class="pd-lg">Catalogue </span>n° ${esc(PDFD.code)}${PDFD.frm?' · '+esc(PDFD.frm):''} · <span class="pd-lg">prix valables </span>jusqu'au ${fd(PDFD.exp)}</span>`:''}</div></div>`);
  document.getElementById('modal').style.maxWidth='900px';
  const bk=document.getElementById('fb_book');let sx=null;
  /* 1.44 : deux doigts écartés sur la page ouvrent le zoom, à l'endroit pincé */
@@ -5689,7 +5691,7 @@ async function voir167(old){if(voir167.on)return;voir167.on=1;const W=ms=>new Pr
 {const c=document.createElement('style');c.textContent='*{scrollbar-width:none}*::-webkit-scrollbar{display:none}#apv button{display:none}body.fbon #apv,body.att169 #apv{display:none!important}';document.head.append(c)}
 async function ecran169(q){const W=ms=>new Promise(r=>setTimeout(r,ms)),$i=i=>document.getElementById(i),M=()=>{const m=$i('modal');return m?m.innerText.replace(/\s+/g,' '):''};
  const att=async(f,n)=>{const t=performance.now();while(performance.now()-t<60000){try{const v=f();if(v)return v}catch(e){}await W(80)}throw new Error('attente : '+n+' | '+M().slice(0,160))};
- if(q.get('partage')==='1')pdfCanShare=()=>true;if(q.get('big')){P().texte='grand';applyPrefs()}if(q.get('sombre')){P().theme='sombre';applyPrefs()}
+ if(q.get('partage')==='1'&&typeof pdfCanShare==='function')pdfCanShare=()=>true;if(q.get('big')){P().texte='grand';applyPrefs()}if(q.get('sombre')){P().theme='sombre';applyPrefs()}
  D.entreprise.wm={on:true,txt:'',mode:'grille',op:2,logo:true};
  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:100003;background:#0E4D3C;color:#fff;display:grid;place-items:center;font:700 19px/1.4 Manrope Vigie,system-ui;text-align:center;padding:30px';v.textContent='Je prépare le catalogue d\'exemple…';document.body.append(v);document.body.classList.add('att169');
  try{const lock=q.get('lock');await catTarFetch();fCatPick();await att(()=>$i('frm_go'),'formules');await W(200);frmTap(lock?1:0);$i('frm_go').click();await W(150);CPK=new Set(cpBase().slice(0,12).map(p=>p.id));cpPaint();$i('cp_go').click();const g=await att(()=>{const b=$i('pd_go');return b&&b.offsetParent!==null&&!b.classList.contains('frc-wait')&&b},'créer');if($i('pd_star'))$i('pd_star').checked=true;g.click();
