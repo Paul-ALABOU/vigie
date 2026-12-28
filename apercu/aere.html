@@ -1802,7 +1802,7 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  .stk-b{padding:12px 12px 14px;gap:4px}.stk-b b{font-size:15.5px}.stk-b>span{font-size:16px}.stk-b small{font-size:13.5px}.stk-tg{font-size:13px}
  .stk-li{min-height:48px;font-size:15px}.stk-d summary{min-height:52px}
  .alert{font-size:15px;line-height:1.5}.alert a{display:inline-block;padding:11px 0;margin:-11px 0}
- .hint a,.cs-m,.frm-ban a,.cat-hero-s a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}.cs-m{font-size:15px}.cs-m.cs-lock,.cs-m:not(a){min-height:0;margin:4px 0 0}
+ .hint a,.frm-ban a,.cat-hero-s a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}.cs-m{font-size:15px;align-items:center!important;min-height:44px!important;margin:2px 0 0!important}.cs-m.cs-lock,.cs-m:not(a){min-height:0;margin:4px 0 0}
  .cs-st b,.frc-t b{font-size:16px}.cs-st small,.frc-t small{font-size:14px;line-height:1.45}
  .more summary,.ez-more summary{min-height:48px;display:flex;align-items:center;gap:8px;font-size:15.5px}
  .cat-fold summary{min-height:56px;display:flex;align-items:center}.cf-t b{font-size:16px}.cf-t small{font-size:14px}
@@ -1821,6 +1821,9 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  .lg-new{font-size:15.5px;line-height:1.5}.lg-new button{display:inline-flex;align-items:center;min-height:44px}.ob-ok{font-size:15.5px;gap:12px;min-height:48px}
  .pf-t b{font-size:18px}.pf-t span{font-size:14.5px}
  .toast{font-size:15.5px}
+ .pk,.pk-w{grid-template-columns:minmax(0,1fr)}.pk-t b{white-space:normal}
+ .ob-lien,.lk a,.lk .lnk,.bl-i a,.hint button:not(.btn){display:inline-block!important;padding:13px 8px!important;margin:-13px -8px!important}
+ .modal label:has(>input[type=checkbox]:not(.tg)){min-height:48px;display:flex!important;align-items:center;gap:12px;font-size:15.5px}.modal label>input[type=checkbox]:not(.tg){width:24px;height:24px;flex:none}
  .cr-d{font-size:15.5px;min-height:44px;align-items:center}
  .st-chip{font-size:14.5px}
  /* barre du bas à 5 boutons */
@@ -1834,6 +1837,8 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  body .bottom.b5 button.bc{flex:1.2 1 0!important}body .bottom.b5 button.bc .bc-l{font-size:12.5px!important}
  main{padding-bottom:128px}
 }
+@media (max-width:340px){.stats{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:410px){body.big .stats{grid-template-columns:minmax(0,1fr)!important}}
 @media (max-width:360px){.a-tu{gap:8px}.a-tu b{font-size:13.5px}.a-tu button{padding:14px 5px 12px}.ov .row2{grid-template-columns:minmax(0,1fr)}.a-ch:first-child b{font-size:24px}body .bottom.b5{padding-left:2px!important;padding-right:2px!important}body .bottom.b5 button,body .bottom.b5 button.bc .bc-l{font-size:12px!important}}
 @media (min-width:641px) and (max-width:900px){.a-sg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.ov .modal .actions .btn{flex:0 1 auto}}
 </style>
