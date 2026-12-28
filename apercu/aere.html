@@ -5966,6 +5966,72 @@ function departAere(q){const c=document.createElement('style');c.textContent='*{
  if(q.get('big')){P().texte='grand';applyPrefs()}if(q.get('sombre')){P().theme='sombre';applyPrefs()}if(q.get('cadre'))P().anim=false,applyPrefs();const b=window.barre;window.barre=()=>{const a=document.getElementById('apv');if(a)a.innerHTML='<b>APERÇU · boutique et chiffres d\'exemple · rien n\'est enregistré ni envoyé</b>'};
  setTimeout(async()=>{try{go('dash');const e=q.get('e');if(e)await ecranAere(e);window.PRET_AERE=1}catch(x){window.PRET_AERE='ERREUR '+x.message}},500)}
 
+/* essais automatiques des boutons (aperçu seulement) : ?test=1 dans tel-aere */
+async function essaiAere(){
+ const R=[],W=ms=>new Promise(r=>setTimeout(r,ms)),un=q=>document.querySelector(q),tous=q=>[...document.querySelectorAll(q)];
+ const T=(n,ok,x='')=>R.push((ok?'OK   ':'RATÉ ')+n+(x?' : '+x:'')),txt=q=>(un(q)||{textContent:''}).textContent.replace(/\s+/g,' ').trim();
+ const bt=(q,t)=>tous(q).find(b=>b.textContent.replace(/\s+/g,' ').includes(t)),ferr=[];
+ window.addEventListener('error',e=>ferr.push(e.message));
+ const pas=async(n,f)=>{try{await f()}catch(e){T(n,false,e.message)}},H=()=>txt('main h1');
+ await pas('vente',async()=>{
+  await ecranAere('accueil');const n0=D.ventes.length;bt('button','+ Vente').click();await W(300);
+  const c=document.getElementById('v_cli').closest('.f'),d=document.getElementById('v_more');
+  T("Vendre : date, prix et client rangés sous « Plus d'options »",!!d&&d.contains(c)&&d.contains(document.getElementById('v_date')));
+  bt('.mchips button','Crédit').click();await W(100);T('Vendre à crédit : le client apparaît',!!c.offsetParent&&!d.contains(c));
+  bt('.mchips button','Espèces').click();await W(100);T('Retour aux espèces : le client se range',d.contains(c));
+  un('.pk-i').click();await W(100);bt('.modal .actions button','Enregistrer').click();await W(400);
+  T('Vente enregistrée',D.ventes.length===n0+1,n0+' puis '+D.ventes.length)});
+ await pas('barre du bas',async()=>{const L=[];for(const b of tous('#bnav button').map(x=>x.dataset.v)){un('#bnav button[data-v="'+b+'"]').click();await W(200);L.push(b+' = '+(H()||'accueil'))}T('Barre du bas',L.length>4,L.join(' ; '))});
+ await pas('ventes',async()=>{
+  go('ventes');await W(200);const n=tous('main .tx-i').length;bt('main .a-plus','Voir').click();await W(200);
+  T('Ventes : voir plus',tous('main .tx-i').length>n,n+' puis '+tous('main .tx-i').length);
+  const jour=tous('main .tx-d')[0].textContent,s=D.ventes.filter(v=>v.date===today()).reduce((a,v)=>a+vt(v).total,0);
+  T('Ventes : total du jour juste',jour.replace(/\D/g,'')===String(s),jour+' / '+s);
+  un('main .tx-i').click();await W(300);T('Ventes : toucher ouvre la vente',/Modifier la vente/.test(txt('.modal h2')));closeM()});
+ await pas('commandes',async()=>{
+  go('commandes');await W(200);const f=async t=>{bt('.a-ong button',t).click();await W(150);return tous('main .a-c').length};
+  const L=[await f('Payées'),await f('Annulées'),await f('Toutes'),await f('À préparer')];
+  T('Commandes : payées, annulées, toutes, à préparer',L[2]===D.commandes.length&&L[0]+L[1]+L[3]===L[2],L.join(', '));
+  bt('main .a-c button','Encaisser').click();await W(300);T("Commandes : Encaisser s'ouvre",/Encaisser/.test(txt('.modal h2')));closeM();
+  un('main .a-ct').click();await W(300);T('Commandes : toucher ouvre la commande',/commande/i.test(txt('.modal h2')),txt('.modal h2'));closeM()});
+ await pas('stock',async()=>{
+  go('stocks');await W(200);bt('.a-ong button','Presque').click();await W(200);
+  T('Stock : presque finis',tous('main .stk-c').length===D.produits.filter(p=>p.actif&&stock(p)<=p.seuil).length,tous('main .stk-c').length+' articles');
+  bt('.a-ong button','Tous').click();await W(200);const i=un('.a-q input');i.value='sac';i.dispatchEvent(new Event('input'));await W(600);
+  T('Stock : recherche « sac »',tous('main .stk-c').length===D.produits.filter(p=>/sac/i.test(p.nom)).length,tous('main .stk-c').length+' articles');
+  filt.sq='';render();un('main .stk-c').click();await W(300);T("Stock : toucher ouvre l'article",/article/i.test(txt('.modal h2')));
+  T('Article : marchandise reçue présent',!!bt('.modal button','Marchandise'));closeM()});
+ await pas('dépenses',async()=>{
+  go('depenses');await W(200);const s=un('main .a-2 select'),v=s.options[1].value;s.value=v;s.dispatchEvent(new Event('change'));await W(200);
+  const z=un('main .a-2 select');T('Dépenses : changer de mois',z.value===v,z.selectedOptions[0].text+', '+tous('main .tx-i').length+' lignes');filt.dm='';render()});
+ await pas('clients',async()=>{
+  go('clients');await W(200);bt('main button','Rappel').click();await W(300);T("Clients : rappel WhatsApp s'ouvre",/Rappel/.test(txt('.modal h2')));closeM();
+  const id=D.clients.find(c=>detteClient(c.id)>0).id,a=detteClient(id);fReg(id);await W(200);bt('.modal .actions button','Enregistrer').click();await W(300);
+  T('Clients : « Il a payé » règle la dette',detteClient(id)<a,a+' puis '+detteClient(id)+' F');closeM();
+  go('credits');await W(200);T('Ancien lien « Qui me doit » mène à Clients',H()==='Clients'||!SD.clients,H())});
+ await pas('chiffres',async()=>{
+  go('rapports');await W(200);
+  if(SD.chiffres){bt('.a-ong button','Ma semaine').click();await W(200);T('Mes chiffres : semaine',view==='bilan',H());bt('.a-ong button','Mon mois').click();await W(200);T('Mes chiffres : mois',view==='rapports',H())}
+  const m=un('.a-mo summary');m.click();await W(100);T('Mois par mois : se déplie',m.parentElement.open);
+  T('Excel et Imprimer présents',!!bt('main button','Excel')&&!!bt('main button','Imprimer'))});
+ await pas('réglages',async()=>{
+  go('params');await W(400);const L=tous('.pr-h'),mal=[];
+  for(const b of L){b.click();await W(30);const c=b.closest('.card');if(![...c.children].some(x=>x!==b&&x.tagName!=='H3'&&x.offsetParent))mal.push(b.textContent)}
+  T("Réglages : chaque rubrique s'ouvre",L.length>5&&!mal.length,L.length+' rubriques '+mal.join(','));
+  const av=D.entreprise.nom;document.getElementById('s_nom').value='Boutique Essai';sParams();await W(200);
+  T('Réglages : nom enregistré',D.entreprise.nom==='Boutique Essai');D.entreprise.nom=av;
+  T('Réglages : rubriques',true,tous('main .pr-h b').map(x=>x.textContent.trim()).join(', '))});
+ await pas('menu',async()=>{
+  mnOpen();const L=tous('#mnP .mnI').map(b=>b.querySelector('b')?b.querySelector('b').textContent.trim():b.textContent.trim());mnClose();await W(350);const o=[];
+  for(const t of L){if(/Déconnexion/.test(t))continue;mnOpen();await W(80);tous('#mnP .mnI').find(b=>b.textContent.includes(t)).click();await W(500);
+   const m=un('.ov .modal');o.push(t+' = '+(m&&m.offsetParent?'fenêtre '+txt('.modal h2'):'page '+(H()||'accueil')));closeM()}
+  T('Menu',true,o.join(' ; '))});
+ await pas('à faire',async()=>{
+  go('dash');await W(200);T('Accueil : à faire',tous('.a-lst .a-row').length>0,tous('.a-lst .a-row b').map(x=>x.textContent).join(' ; '));
+  const x=un('.a-lst .a-x');if(x){const t=x.parentElement.querySelector('b').textContent;x.click();await W(200);go('dash');await W(200);T('Accueil : la croix range la proposition',!tous('.a-lst .a-row b').some(b=>b.textContent===t),t)}
+  for(const [t,r] of [['Créer un catalogue',/formule|catalogue/i],['Ajouter des articles',/article|photo/i],['Noter une dépense',/dépense/i]]){const b=bt('.a-tu button',t);if(!b)continue;b.click();await W(500);T('Accueil : '+t,r.test(txt('.ov .modal')),txt('.modal h2'));closeM()}});
+ T('Aucune erreur pendant les essais',!ferr.length,ferr.join(' | '));return R.join('\n')}
+
 /* Serveur SIMULÉ de l'aperçu 1.66 : mêmes règles que 1.66_offre_30_jours.sql et 1.66b_trois_formules.sql (comparées par essai_croise.js). Une seule boutique. */
 function ServeurSimule(maintenant,opt){
  const J=864e5,TAR=[[3,0],[8,2000],[25,4000]],DUR=[30,30,30],PACKS=[0,5000,10000],ACT=[1,1,2],NOMS=['Découverte','Essentiel','Pro'],REN=7,VER=7,ARC=30,R=new Map(),B=[],P=[];let num=(opt&&opt.num)||43;
