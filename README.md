@@ -15,8 +15,15 @@ Application de gestion commerciale (ventes, stocks, dépenses, clients) et de **
 | `installer/` | page d'aide à l'installation |
 | `livre/` | lecteur du livre numérique (catalogue qui se feuillette) |
 | `livre/bloques.json` | catalogues retirés après signalement |
+| `admin/` | back office de l'équipe VIGIE (connexion obligatoire) |
+| `tutoriels/` | vidéos tutoriels |
+| `pc/` | installeurs pour ordinateur Windows |
+| `supabase/` | évolutions de la base de données |
+| `fonts/`, `habillage/` | polices et dessins du catalogue |
+| `apercu/` | essais non publiés, à ne pas utiliser |
 
-## Version
-1.19.2 (11/12/2026) : la synchronisation ne peut plus effacer les photos du catalogue (un appareil qui a les photos les renvoie), connexion rapide (photos du catalogue chargées en arrière-plan), en-tête sur une ligne ; page d'accueil blanche (Se reconnecter ou Créer un compte), page de connexion (numéro de téléphone + code personnel) et bouton Déconnexion ; un numéro = une seule boutique, la même sur téléphone et ordinateur.
+## Version en ligne
+- Application : **1.68.0** (28/12/2026), numéro officiel dans `version.json`
+- Back office : **1.60.0** (24/12/2026), numéro officiel dans `admin/version.json`
 
 Les données des commerçants sont chiffrées sur leur appareil avec leur code ; la synchronisation entre appareils passe par un serveur qui ne peut pas les lire. VIGIE ne fait aucune transaction en monnaie électronique.
