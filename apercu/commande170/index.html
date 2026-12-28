@@ -471,7 +471,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   if(!$('sh').hidden)(T.v==='recap'?recap:T.v==='rdv'?rdvForm:view)()}
  /* 1.70 (Paul, 28 déc.) : même texte pour l'envoi direct et sous l'image. Au-delà de 10 articles : une ligne par article. */
  function msg(nolien){const L=[...cart],n=L.length,nb=count(),c=(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?d0.code:'',ph=nolien?'':phUrl(L);
-  const li=L.map(([f,k],i)=>{const q=by.get(f);return n>10?`${i+1}. ${q.n} (${q.f}) × ${k} = ${num(q.p*k)} F`:`${i+1}. ${q.n}\n${q.f} × ${k} = ${num(q.p*k)} F`});
+  const li=L.map(([f,k],i)=>{const q=by.get(f);return n>10?`${i+1}. ${q.n}, ${q.f} × ${k} = ${num(q.p*k)} F`:`${i+1}. ${q.n}\n${q.f} × ${k} = ${num(q.p*k)} F`});
   return`Bonjour ${shop},\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n`:''}Voici ma commande ${ordRef()}${d0.title?' (catalogue « '+d0.title+' »)':''}.\n\nTotal : ${num(total())} F\n${n} article${n>1?'s':''}${nb>n?', '+nb+' pièces':''}${CLI?'\nMon numéro WhatsApp : '+telAff(CLI):''}\n\n${li.join(n>10?'\n':'\n\n')}\n${c?'\nCatalogue : '+c:''}${ph?'\nPhotos : '+ph:''}${nolien?'\nLes photos sont dans l\'image.':''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
