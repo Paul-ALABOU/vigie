@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu téléphone · 1.68</title>
 <body style="margin:0;background:#333;display:flex;justify-content:center;gap:16px;padding:8px 0;flex-wrap:wrap">
 <script>const q=new URLSearchParams(location.search),w=+q.get('w')||360,h=+q.get('h')||760,P={cle:'cle168.html',avant:'cle168-avant.html',installer:'installer168/',ancien:'../installer/'};
-(q.get('p')||'cle').split(',').forEach(k=>{if(!P[k])return;const f=document.createElement('iframe');f.width=w;f.height=h;f.style.cssText='border:0;background:#fff';f.title=k;f.src=P[k];const v=q.get('vue');if(v)f.onload=()=>{const W=f.contentWindow;v==='app'?W.inAppView():W.show(v)};document.body.appendChild(f)})</script>
+(q.get('p')||'cle').split(',').forEach(k=>{if(!P[k])return;const f=document.createElement('iframe');f.width=w;f.height=h;f.style.cssText='border:0;background:#fff';f.title=k;f.src=P[k]+(k.startsWith('cle')||!q.get('v')?'':'?'+q.get('v'));const v=q.get('vue');if(v)f.onload=()=>{const W=f.contentWindow;v==='app'?W.inAppView():W.show(v)};document.body.appendChild(f)})</script>
 </body></html>
