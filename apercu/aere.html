@@ -1780,12 +1780,12 @@ body.dark .frc{background:#121a17;border-color:#2a3530}body.dark .frc-d{color:#F
 .pr>h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,38,38,.22);color:#FCA5A5}body.dark .a-row.w small{color:#FCA5A5}
 .stats>.st:last-child:nth-child(odd){grid-column:1/-1}
-@media (min-width:901px){.stats>.st:last-child:nth-child(odd){grid-column:auto}.a-tu button{min-height:130px}.a-ong{margin:0 0 16px;padding:0}.a-dg>div>.card:first-child{margin-top:0}.a-g2{grid-template-columns:1.4fr 1fr;margin-top:16px}}
+@media (min-width:901px){.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.stats>.st:last-child:nth-child(odd){grid-column:auto}.a-tu button{min-height:130px}.a-ong{margin:0 0 16px;padding:0}.a-dg>div>.card:first-child{margin-top:0}.a-g2{grid-template-columns:1.4fr 1fr;margin-top:16px}}
 @media (max-width:900px){
  .dgrid>div,.a-g>*{min-width:0}
  main{padding-top:18px}main>.card,.dgrid>div>.card,.dgrid>div>.stats,.stats{margin-bottom:16px}
  header.top{margin-bottom:18px}header.top p{font-size:15px;line-height:1.45}
- header.top>div:last-child{width:100%}header.top>div:last-child:empty{display:none!important}header.top>div:last-child .btn{white-space:normal!important;line-height:1.2;text-align:center;min-height:52px;font-size:15.5px;flex:1 1 140px}
+ header.top>div:last-child{width:100%}header.top>div:last-child:empty{display:none!important}header.top>div:last-child .btn{white-space:normal!important;line-height:1.2;text-align:center;min-height:52px;font-size:15.5px;flex:1 1 140px;justify-content:center}
  .btn{min-height:48px;font-size:15.5px}.btn.s{min-height:44px;font-size:14.5px;padding-left:14px;padding-right:14px}.topr .btn{min-height:44px}
  .hint{font-size:14px;line-height:1.5}.tag{font-size:13px;padding:4px 11px}
  .f label,.f .lbl,.lbl{font-size:14.5px}.f{margin-bottom:16px}
@@ -5895,6 +5895,8 @@ if(SD.barre){const dn=drawNav,BN=[['dash','Accueil','accueil'],['ventes','Ventes
  drawNav=function(){const bn=$el('bnav');if(bn.dataset.built!=='5'){bn.innerHTML=BN.map(([k,l,i])=>`<button data-v="${k}"${k==='catalogue'?' class="bc"':''} onclick="go('${k}')">${ic(i)}<span class="${k==='catalogue'?'bc-l':'bn-l'}">${l}</span></button>`).join('')+'<span class="bn-ind" aria-hidden="true"></span>';bn.dataset.built='5';bn.classList.add('b5')}
   const NV0=bn.dataset.built;bn.dataset.built=simple()?'s':'f';dn();bn.dataset.built=NV0;bn.querySelectorAll('button').forEach(b=>{const o=b.dataset.v===view;o?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}}
 
+/* mêmes noms partout : en haut sur ordinateur, en bas sur téléphone, dans le menu */
+{const n={dash:'Accueil',rapports:'Mes chiffres',depenses:'Dépenses'};if(SD.chiffres||SD.barre)VIEWS.forEach(v=>{if(n[v[0]])v[1]=n[v[0]]})}
 /* ---------- menu ☰ ---------- */
 {const mo=mnOpen;mnOpen=function(){mo();const p=$el('mnP');if(!p)return;const f=t=>[...p.querySelectorAll('.mnI')].find(b=>b.querySelector('b')&&b.querySelector('b').textContent.trim()===t),ote=t=>{const b=f(t);if(b)b.remove()},nom=(t,n,s)=>{const b=f(t);if(!b)return;b.querySelector('b').textContent=n;const x=b.querySelector('small');if(x&&s)x.textContent=s};
  if(SD.barre&&petit())ote('Commandes');if(SD.clients){ote('Qui me doit');nom('Clients','Clients et crédits','Qui me doit, rappels WhatsApp')}if(SD.chiffres){ote('Bilan de la semaine');ote('Tableau de bord détaillé');nom('Mes chiffres','Mes chiffres','Ma semaine, mon mois, Excel')}else if(SD.barre)nom('Tableau de bord détaillé','Accueil','Mes ventes du mois');
