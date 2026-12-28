@@ -5649,7 +5649,7 @@ async function voir167(old){if(voir167.on)return;voir167.on=1;const W=ms=>new Pr
 async function stockAere(){const V=D.ventes,K=D.commandes,E=D.entrees;await stock167();D.produits.forEach((p,i)=>{if(i<8)p.id='P'+(i+1);p.init=i<8?260:20;p.seuil=5});D.produits[8].init=3;D.produits[9].init=0;D.ventes=V;D.commandes=K;D.entrees=E;
  K.forEach(c=>c.lignes.forEach(l=>{l.prix=P_(l.produit).vente;l.qte=1+l.qte%3}));V.forEach(v=>{if(v.mode==='Crédit')v.avance=0;v.qte=1+v.qte%2});D.entreprise.slogan='Livraison partout à Abidjan'}
 /* écrans connus : seule cette liste peut être demandée par l'adresse */
-const E_AERE={mdptest:()=>tstMdpForm('',0),
+const E_AERE={pret:()=>pretAere(),mdptest:()=>tstMdpForm('',0),
  accueil:()=>go('dash'),ventes:()=>go('ventes'),commandes:()=>go('commandes'),stock:()=>go('stocks'),catalogues:()=>go('catalogue'),depenses:()=>go('depenses'),clients:()=>go('clients'),chiffres:()=>go('rapports'),reglages:()=>go('params'),doit:()=>go('credits'),bilan:()=>bilanGo(),aide:()=>go('aide'),rdv:()=>go('rdv'),
  menu:()=>mnOpen(),notif:()=>notifOpen(),service:()=>scOuvrir(),compte:()=>accMenu(),sortir:()=>logoutAsk(),
  vendre:()=>fVente(),venteModif:()=>fVente(D.ventes[0].id),depense:()=>fDep(),commande:()=>fCmd(),commandeModif:()=>fCmd(D.commandes[0].id),encaisser:()=>fPayCmd(D.commandes[0].id),coller:()=>fPaste(),
@@ -5750,6 +5750,14 @@ async function essaiAere(){
   tstMdpForm('',0);await V('mot de passe du compte test',2);closeM();changePin();await V('code PIN',tous('.modal input').length);closeM();backup();await V('sauvegarde',2);closeM();for(const [e,n] of [['connexion',1],['inscription',2],['oubli',2]]){await ecranAere(e);await V(e,n)}});
  go('params');await W(300);T('Récupérer mes données est dans Réglages',!!bt('main button','Récupérer mes données'));go('aide');await W(300);const ai=txt('main');T('Aide : nouveaux chemins',!SD.reglages||/Mes données et sauvegardes → Récupérer/.test(ai)&&/Clients et crédits/.test(ai)&&/Coller une commande WhatsApp/.test(ai)&&/\+ Vente/.test(ai)&&!/Qui me doit puis/.test(ai));
  T('Aucune erreur pendant les essais',!ferr.length,ferr.join(' | '));return R.join('\n')}
+
+/* écran du catalogue prêt à envoyer (1.69) dans cette version : ?e=pret */
+async function pretAere(){const W=ms=>new Promise(r=>setTimeout(r,ms)),$i=i=>document.getElementById(i),att=async(f,n)=>{const t=performance.now();while(performance.now()-t<60000){try{const v=f();if(v)return v}catch(e){}await W(80)}throw new Error('attente '+n)};
+ D.entreprise.wm={on:true,txt:'',mode:'grille',op:2,logo:true};await catTarFetch();fCatPick();await att(()=>$i('frm_go'),'formules');await W(200);frmTap(0);$i('frm_go').click();await W(150);CPK=new Set(cpBase().slice(0,12).map(p=>p.id));cpPaint();$i('cp_go').click();const g=await att(()=>{const b=$i('pd_go');return b&&b.offsetParent!==null&&!b.classList.contains('frc-wait')&&b},'créer');if($i('pd_star'))$i('pd_star').checked=true;g.click();await att(()=>$i('fb_book')&&document.body.classList.contains('fbon'),'livre');await W(900)}
+/* inventaire : toutes les actions qu'on peut toucher depuis les pages, le menu et la barre ; sert à comparer avant et après */
+async function inventaireAere(){const W=ms=>new Promise(r=>setTimeout(r,ms)),S={},add=(o)=>document.querySelectorAll('#main [onclick],#main [onchange],#mnP [onclick],#bnav [onclick],.topbar [onclick],.topr [onclick]').forEach(b=>{let t=(b.getAttribute('onclick')||b.getAttribute('onchange')||'').replace(/&[a-z]+;/g,'');(t.match(/[A-Za-z_$][\w$]*\([^()]*\)/g)||[]).forEach(c=>{const n=c.replace(/\(.*/,'');if(/^(if|setTimeout|preventDefault|stopPropagation|scrollIntoView|getElementById|render|scrollTo|clearTimeout|mnClose|querySelector|max|save|addDays|today)$/.test(n))return;const k=/^(go|setPref|togKpi|togList|resetAsk)$/.test(n)?c:n;(S[k]=S[k]||new Set()).add(o)})});
+ await ecranAere('accueil');for(const v of ['dash','ventes','commandes','stocks','catalogue','depenses','clients','credits','rapports','params','aide']){go(v);await W(250);filt.cs='';render();await W(120);add(v)}try{bilanGo();await W(200);add('bilan')}catch(e){}mnOpen();await W(150);add('menu');
+ return Object.keys(S).sort().map(k=>k+' < '+[...S[k]].join(',')).join('\n')}
 
 /* Serveur SIMULÉ de l'aperçu 1.66 : mêmes règles que 1.66_offre_30_jours.sql et 1.66b_trois_formules.sql (comparées par essai_croise.js). Une seule boutique. */
 function ServeurSimule(maintenant,opt){
