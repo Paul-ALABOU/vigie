@@ -2176,14 +2176,14 @@ function stWaTxt(){const lk=catLien(),t=STSET?themeLabel(STSET.t):'';return`${t}
 /* --- garantie VIGIE (premier catalogue payant) --- */
 const GAR=0; /* 1.51 : garantie VIGIE arrêtée (Paul, 18 déc.) */
 const GAR_TXT='Créez gratuitement un catalogue tous les 30 jours. Votre premier catalogue payant vous est remboursé en crédit VIGIE si vous ne recevez aucune commande pendant toute sa durée (1 semaine, 2 semaines ou 1 mois selon la formule).';
-const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez le lien de votre catalogue en ligne (WhatsApp, statut…) dans les 3 jours après le paiement.','Le compteur VIGIE de ce catalogue reste à <b>0 commande</b> pendant toute sa durée en ligne (1 semaine, 2 semaines ou 1 mois selon la formule). Une commande compte quand un client touche « Valider mon panier » dans votre catalogue.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin de sa durée.','VIGIE vous rend le prix payé en <b>crédit VIGIE</b>, dans les 3 jours ouvrés après vérification. Ce crédit est déduit tout seul de votre prochain catalogue payant. Il n\'est pas versé en argent.'];
+const GAR_COND=['Une seule fois par boutique, sur votre <b>premier</b> catalogue payant (2 000, 3 000 ou 5 000 F).','Partagez le lien de votre catalogue en ligne (WhatsApp, statut…) dans les 3 jours après le paiement.','Le compteur VIGIE de ce catalogue reste à <b>0 commande</b> pendant toute sa durée en ligne (1 semaine, 2 semaines ou 1 mois selon la formule). Une commande compte quand un client touche « Valider ma commande » dans votre catalogue.','Demandez le remboursement dans « Mon catalogue », pendant les 3 jours qui suivent la fin de sa durée.','VIGIE vous rend le prix payé en <b>crédit VIGIE</b>, dans les 3 jours ouvrés après vérification. Ce crédit est déduit tout seul de votre prochain catalogue payant. Il n\'est pas versé en argent.'];
 function garC(){const p=P();if(!p.garC){const k=(p.cats||[]).find(k=>!catGratuitK(k)&&k.st==='paye');if(k){p.garC=k.c;save()}}return p.garC||''}
 function garHint(){if(!GAR||PLAY||garC())return'';return`<p class="hint gar-h">${si('check')}<b>Garantie VIGIE</b> : ${GAR_TXT} <a href="#" onclick="event.preventDefault();fGarantie(1)">Voir les conditions</a></p>`}
 function fGarantie(back){modal(`<h2>Garantie VIGIE</h2><p><b>${GAR_TXT}</b></p><ul class="gar-l">${GAR_COND.map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="actions"><button class="btn" onclick="${back?'closeM();fCatPick(CPE,1)':'closeM()'}">${back?'Retour':'Fermer'}</button></div>`)}
 function garBtn(k){if(!GAR||PLAY||!k||k.c!==garC())return'';if(P().garD)return`<span class="tag ok">Garantie demandée le ${fd(P().garD)}</span>`;
  return catVie(k).e==='verrouille'?`<button class="btn s" onclick="fGarDem('${esc(k.c)}')">Demander ma garantie</button>`:''}
-/* 1.45 : compteur des commandes validées avec le catalogue (« Valider mon panier »), lu sur le serveur */
+/* 1.45 : compteur des commandes validées avec le catalogue (« Valider ma commande »), lu sur le serveur */
 const CMDN={};
 function cmdOf(k){return k&&CMDN[k.c]||null}
 function cmdLigne(k){if(!k||!/^VC-/.test(k.c)||(['a_payer','declare','refuse'].includes(k.st)&&!kRn(k))||catVie(k).e==='supprime')return'';const o=cmdOf(k);if(!o)return'';
@@ -2197,7 +2197,7 @@ function catBilanH(o){const S=o.st,mxs=S?Math.max(1,...(S.semaines||[]).map(w=>+
 function fCmdCat(c){const k=catById(c),o=cmdOf(k);if(!k||!o)return;const L=(o.l||[]).slice(0,20);
  modal(`<h2>Bilan des commandes</h2><p class="hint">« ${esc(k.t)} » · N° ${esc(k.c)}</p>${catBilanH(o)}
  ${L.length?`<h3 class="bil-h">Les commandes</h3><div class="cmd-ls">${L.map(x=>`<div class="cmd-r"><div><b>${fd(String(x.quand).slice(0,10))}</b><span class="hint">${(x.articles||[]).slice(0,6).map(a=>esc(a.n||a.f)+' × '+(a.q|0)).join(', ')}</span></div><b>${num(x.montant)} F</b></div>`).join('')}</div>`:''}
- <p class="hint" style="margin-top:10px">VIGIE compte une commande quand un client touche « Valider mon panier » dans votre catalogue en ligne. Les articles mis au panier sans valider ne comptent pas. Les commandes écrites directement sur WhatsApp ou venues du PDF ne sont pas comptées.</p>
+ <p class="hint" style="margin-top:10px">VIGIE compte une commande quand un client touche « Valider ma commande » dans votre catalogue en ligne. Les articles mis au panier sans valider ne comptent pas. Les commandes écrites directement sur WhatsApp ou venues du PDF ne sont pas comptées.</p>
  <div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`)}
 function fGarDem(c){const k=catById(c);if(!k)return;const o=cmdOf(k);
  const non=t=>modal(`<h2>Garantie VIGIE</h2><p>${t}</p><p class="hint" style="margin-top:8px">Une question ? Touchez « Parler au service client » dans le menu.</p><div class="actions"><button class="btn" onclick="closeM()">Fermer</button></div>`);
@@ -3412,7 +3412,7 @@ function catStatsCard(){const{C,by,top}=catStats();if(!C.length)return'';setTime
  <div>${(v=>v.nl&&v.e==='valable'?`<span class="tag pend">Pas encore en ligne</span>`:v.e==='valable'&&!((+k.po||0)>0)&&/^(a_payer|declare|refuse)$/.test(k.st||'')?`<span class="tag pend">Pas encore actif</span>`:v.e==='valable'?`<span class="tag ok">Actif jusqu'au ${fd(v.fin)}</span>`:v.e==='suspendu'?`<span class="tag no">Suspendu</span>`:v.e==='archive'?`<span class="tag no">Archivé depuis le ${fd(v.lim)}</span>`:`<span class="tag no">Expiré le ${fd(v.fin)}</span>`)(catVie(k))}</div><div class="cat-st-n"${b.v?` role="button" tabindex="0" style="cursor:pointer" onclick="fCmdCat('${esc(k.c)}')"`:''}><b>${num(b.n)}</b><span>commande${b.n>1?'s':''}${b.v?' validée'+(b.n>1?'s':''):''}</span></div><div class="cat-st-n"><b>${num(b.m)} F</b><span>montant</span></div></div>`}).join('')}</div>
  ${C.length>4?`<button class="btn l s" style="margin-top:8px" onclick="CSALL=!CSALL;render()">${CSALL?'Voir moins':'Voir les '+C.length+' catalogues'}</button>`:''}
  ${top.length?`<div class="cat-st-top"><span class="hint">Les plus commandés (30 jours) :</span> ${top.map(x=>`<span class="tag">${esc(x.p.nom)} × ${num(x.q)}</span>`).join(' ')}</div>`:''}
- <p class="hint" style="margin-top:8px">${srv?'Une commande compte quand un client touche « Valider mon panier » dans votre catalogue en ligne. Touchez le nombre pour voir le bilan.':'Pour que la commande soit comptée, collez le message du client dans <b>Commandes → Coller une commande WhatsApp</b>.'}</p></div>`}
+ <p class="hint" style="margin-top:8px">${srv?'Une commande compte quand un client touche « Valider ma commande » dans votre catalogue en ligne. Touchez le nombre pour voir le bilan.':'Pour que la commande soit comptée, collez le message du client dans <b>Commandes → Coller une commande WhatsApp</b>.'}</p></div>`}
 let CSALL=false;
 /* 1.27 : mes catalogues, à feuilleter avant de les partager */
 /* 1.66 : règle officielle écrite par Paul (24 déc. 13 h 37), mot pour mot */
@@ -4355,7 +4355,7 @@ const AIDE=[
  ['📦','Ajouter mes articles','Touchez <b>Ajouter des articles</b>, puis <b>Choisir dans la galerie</b> (plusieurs photos d\'un coup) ou <b>Prendre une photo</b>. Écrivez le nom et le prix sous chaque photo, puis <b>Enregistrer</b>. Vos articles vont dans <b>Mon stock</b>.','fLot()','Ajouter des articles'],
  ['💸','Noter une dépense','Touchez <b>Noter une dépense</b>, choisissez le type (loyer, transport…) et le montant. VIGIE calcule votre bénéfice réel.','fDep()','Noter une dépense'],
  ['📲','Publier mon statut WhatsApp','Touchez <b>Mon statut WhatsApp</b>. VIGIE prépare les images de vos nouveautés avec le lien de votre catalogue : touchez <b>Publier</b>, choisissez <b>WhatsApp</b> puis <b>Mon statut</b>.','stGeste()','Préparer mon statut'],
- ['📖','Envoyer mon catalogue','Touchez <b>Créer un catalogue</b>, touchez les articles à montrer, puis <b>Suivant</b> et le gros bouton vert. Touchez ensuite <b>Livre numérique</b>, puis <b>Envoyer à mes clients</b>. Vos clients touchent <b>+</b> sous les articles pour remplir leur panier, puis <b>Valider mon panier</b> : WhatsApp s\'ouvre avec toute la commande écrite.','fCatPick()','Créer un catalogue'],
+ ['📖','Envoyer mon catalogue','Touchez <b>Créer un catalogue</b>, touchez les articles à montrer, puis <b>Suivant</b> et le gros bouton vert. Touchez ensuite <b>Livre numérique</b>, puis <b>Envoyer à mes clients</b>. Vos clients touchent <b>+</b> sous les articles pour remplir leur panier, puis <b>Valider ma commande</b> : WhatsApp s\'ouvre avec toute la commande écrite.','fCatPick()','Créer un catalogue'],
  ['📖','D\'où viennent les dessins de mon catalogue ?','Les dessins et le décor de feuilles des pages d\'articles sont des images créées avec une intelligence artificielle (Canva). Les photos des articles sont les vôtres.','',''],
  ['📖','Mon catalogue a expiré','Un catalogue est actif <b>30 jours</b>. Ensuite vos clients ne peuvent plus l\'ouvrir. Vous avez <b>7 jours</b> pour le réactiver avec le même lien : <b>Mes catalogues</b>, puis <b>Réactiver</b>. Après, il est archivé 30 jours : écrivez à VIGIE pour le rouvrir.','catRegles()','Lire la règle complète'],
  ['💬','Un client commande sur WhatsApp','Dans WhatsApp, appuyez longtemps sur son message et choisissez <b>Copier</b>. Dans VIGIE, touchez <b>Commande reçue</b> et collez : VIGIE retrouve les articles.','fPaste()','Coller une commande'],
@@ -4458,7 +4458,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.70.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.71.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4581,11 +4581,14 @@ async function ezAffiche(url){url=url||(P().livre&&P().livre.u);if(!url)return t
  const e=D.entreprise,W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),T=brandTh(),logo=await logoImg();
  x.fillStyle=T.bg;x.fillRect(0,0,W,H);
  let y=150;if(logo){x.save();x.beginPath();x.arc(W/2,y+20,80,0,7);x.fillStyle='#fff';x.fill();x.clip();const k=Math.min(130/logo.naturalWidth,130/logo.naturalHeight);x.drawImage(logo,W/2-logo.naturalWidth*k/2,y+20-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);x.restore();y+=170}
- bk(x,UP(e.nom),W/2,y+40,72,800,T.fg,W-160,'center',2,84,2);if(e.slogan)bk(x,e.slogan,W/2,y+120,40,500,T.mu,W-160,'center',1);
- x.fillStyle='#fff';rRect(x,170,y+190,W-340,W-340,40);x.fill();const q=qrCanvas(url,W-420,PK.ink);x.imageSmoothingEnabled=false;x.drawImage(q,210,y+230,W-420,W-420);
- const ty=y+190+(W-340)+110;bk(x,'Scannez pour voir',W/2,ty,64,800,T.fg,W-160,'center',1);bk(x,'notre catalogue',W/2,ty+80,64,800,T.fg,W-160,'center',1);
- bk(x,'Ouvrez l\'appareil photo de votre téléphone et visez le code.',W/2,ty+160,36,500,T.mu,W-160,'center',2,46);
- const wa=waNum();if(wa)bk(x,'Commandes WhatsApp : '+wa,W/2,H-90,40,700,T.fg,W-160,'center',1);
+ /* 1.71 : la place du code dépend du nom, de l'accroche et du bas ; avant, avec un logo, les deux dernières lignes se chevauchaient */
+ y+=40+84*(bk(x,UP(e.nom),W/2,y+40,72,800,T.fg,W-160,'center',2,84,2)-1);if(e.slogan){y+=80;bk(x,e.slogan,W/2,y,40,500,T.mu,W-160,'center',1)}y+=70;
+ const wa=waNum(),inv='Ouvrez l\'appareil photo de votre téléphone et visez le code.';x.font=`500 36px ${FONT}`;
+ const S=Math.min(W-340,H-y-(270+46*(wrap(x,inv,W-160,2).length-1)+(wa?84:0)+90)),X0=(W-S)/2;
+ x.fillStyle='#fff';rRect(x,X0,y,S,S,40);x.fill();const q=qrCanvas(url,S-80,PK.ink);x.imageSmoothingEnabled=false;x.drawImage(q,X0+40,y+40,S-80,S-80);
+ const ty=y+S+110;bk(x,'Scannez pour voir',W/2,ty,64,800,T.fg,W-160,'center',1);bk(x,'notre catalogue',W/2,ty+80,64,800,T.fg,W-160,'center',1);
+ bk(x,inv,W/2,ty+160,36,500,T.mu,W-160,'center',2,46);
+ if(wa)bk(x,'Commandes WhatsApp : '+wa,W/2,H-90,40,700,T.fg,W-160,'center',1);
  const blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],'Affiche_QR_'+slug(e.nom)+'.png',{type:'image/png'}),u=URL.createObjectURL(blob);
  modal(`<h2>Votre affiche QR code ${vx('Voici votre affiche. Imprimez-la et collez-la dans votre boutique. Vos clients scannent le code et voient votre catalogue.')}</h2><p class="hint" style="margin-bottom:10px">Imprimez-la et collez-la dans la boutique ou sur votre étal : vos clients scannent le code et voient votre catalogue.</p>
  <img src="${u}" alt="Affiche QR code de la boutique" style="width:100%;max-width:320px;display:block;margin:0 auto 12px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)">

@@ -443,7 +443,7 @@ function nbU(s){return String(s).replace(/(\d)[ \t]+(?=(?:k?g|mg|ml|cl|dl|l|L|cm
  if(/(^|&)v=boutique(&|$)/.test(location.hash.slice(1)))show(true)}
 /* ===== Panier (1.22) =====
    « + » sous un article -> le panier (en haut à gauche) se remplit ; « Passer ma commande » ->
-   récapitulatif (articles + montant) -> « Valider mon panier » ouvre WhatsApp au numéro du
+   récapitulatif (articles + montant) -> « Valider ma commande » ouvre WhatsApp au numéro du
    vendeur écrit dans le catalogue au moment de sa création (personne ne peut le changer ensuite). */
 /* 1.57.1 : taille (ta), couleur (co), délai de livraison (de) */
 function detOk(q){['ta','co','de'].forEach(k=>{const v=typeof q[k]==='string'?q[k].replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,40):'';if(v)q[k]=v;else delete q[k]})}
@@ -469,10 +469,12 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function add(f,dn,say){const q=by.get(f);if(!q)return;if(rdv&&dn>0&&cart.get(f)){if(say)toast(`${q.n} : déjà choisi`);return}const n=Math.min(rdv?1:99,Math.max(0,(cart.get(f)||0)+dn));n?cart.set(f,n):cart.delete(f);store();paint(f);
   if(dn>0){const b=$('cartb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(say)toast(rdv?`${q.n} : modèle choisi`:`${q.n} ajouté au panier`)}
   if(!$('sh').hidden)(T.v==='recap'?recap:T.v==='rdv'?rdvForm:view)()}
- /* 1.70 (Paul, 28 déc.) : même texte pour l'envoi direct et sous l'image. Au-delà de 10 articles : une ligne par article. */
+ /* 1.70 (Paul, 28 déc.) : même texte pour l'envoi direct et sous l'image. Au-delà de 10 articles : une ligne par article.
+    1.71 (Paul, 28 déc. 16 h 24) : plus aucun lien dans la commande. WhatsApp affichait « sites Web dangereux » au vendeur
+    quand le client n'est pas dans ses contacts. Les photos se voient dans Vigie, page Commandes. */
  function msg(nolien){const L=[...cart],n=L.length,nb=count(),c=(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?d0.code:'',ph=nolien?'':phUrl(L);
   const li=L.map(([f,k],i)=>{const q=by.get(f);return n>10?`${i+1}. ${q.n}, ${q.f} × ${k} = ${num(q.p*k)} F`:`${i+1}. ${q.n}\n${q.f} × ${k} = ${num(q.p*k)} F`});
-  return`Bonjour ${shop},\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n`:''}Voici ma commande ${ordRef()}${d0.title?' (catalogue « '+d0.title+' »)':''}.\n\nTotal : ${num(total())} F\n${n} article${n>1?'s':''}${nb>n?', '+nb+' pièces':''}${CLI?'\nMon numéro WhatsApp : '+telAff(CLI):''}\n\n${li.join(n>10?'\n':'\n\n')}\n${c?'\nCatalogue : '+c:''}${ph?'\nPhotos : '+ph:''}${nolien?'\nLes photos sont dans l\'image.':''}\n\nMerci de me confirmer la disponibilité.`}
+  return`Bonjour ${shop},\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n`:''}Voici ma commande ${ordRef()}${d0.title?' (catalogue « '+d0.title+' »)':''}.\n\nTotal : ${num(total())} F\n${n} article${n>1?'s':''}${nb>n?', '+nb+' pièces':''}${CLI?'\nMon numéro WhatsApp : '+telAff(CLI):''}\n\n${li.join(n>10?'\n':'\n\n')}\n${c?'\nCatalogue : '+c:''}${ph?'\nPhotos : ouvrez Vigie, puis Commandes':''}${nolien?'\nLes photos sont dans l\'image.':''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
  function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}
@@ -485,7 +487,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
     Un message préparé par lien wa.me ne peut contenir que du texte. On fabrique donc, sur le téléphone du client,
     une ou plusieurs images de la commande (4 articles par image : photo, nom, réf., quantité, prix ; total sur la dernière),
     puis le partage du téléphone les envoie dans WhatsApp avec le texte de la commande en légende.
-    Le client choisit la discussion de la boutique. Repli : l'ancien bouton (texte + lien des photos). */
+    Le client choisit la discussion de la boutique. Repli : le texte seul. */
  const BON={files:null,urls:[],sig:'',busy:null};let CLI='';
  function cliLire(v){let t=String(v||'').replace(/\D/g,'');if(t.length===10)t='225'+t;return/^\d{11,15}$/.test(t)?t:''}let SHR=false;try{SHR=bonOk()||/(^|&)bon=1(&|$)/.test(location.search.slice(1))}catch(e){}
  const ld=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u+(/^https:/.test(u)?(u.includes('?')?'&':'?')+'cors=1':'')});
