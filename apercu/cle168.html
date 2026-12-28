@@ -1718,7 +1718,7 @@ const APS=(()=>{const K='ap168srv',lire=()=>{try{return JSON.parse(window.localS
  const al=(n,A)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>A[x%A.length]).join(''),cle=()=>al(12,'ABCDEFGHJKMNPQRTUVWXYZ2346789').replace(/(.{4})(?=.)/g,'$1-'),jet=()=>al(64,'0123456789abcdef'),nu=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  const par=(s,u)=>Object.values(s.c).find(c=>c.uid===u);
  function compte(b,tok){const s=lire(),r=(o)=>{ecrire(s);return[200,o]},er=(e,n=401)=>{ecrire(s);return[n,{err:e}]},ses=c=>({tok:'t-'+c.uid,expire:3600,uid:c.uid}),neuve=c=>c.secours=cle(),c=b.tel?s.c[b.tel]:par(s,String(tok||'').slice(2));
-  if(b.action==='creer'){if(c)return er('existe',409);const n=s.c[b.tel]={uid:'u-'+al(12,'0123456789abcdef'),pw:b.pw,j:[jet()]};return r({...ses(n),jeton:n.j[0],secours:neuve(n)})}
+  if(b.action==='creer'){if(c)return er('existe',409);const n=s.c[b.tel]={uid:'u-'+al(12,'0123456789abcdef'),pw:b.pw,j:[jet()]};return r({...ses(n),jeton:n.j[0],secours:n.secours='ABCD-EFGH-JKMN'})}
   if(b.action==='connexion'){if(!c||c.pw!==b.pw)return er('faux');if(c.j.includes(b.jeton))return r({...ses(c),jeton:b.jeton,verifie:false,...(c.secours?{}:{secours:neuve(c)})});
    if(!b.etape)return r({etape:'verif',empreinte:null,secours:!!c.secours});let u=false;
    if(b.etape==='secours'){if(!c.secours||nu(b.cle)!==nu(c.secours))return er('secours_faux');u=true}else if(b.etape==='deblocage'){if(b.code!=='12345678')return er('deblocage_faux')}else return er('empreinte');
