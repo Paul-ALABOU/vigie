@@ -31,7 +31,7 @@
     "Demandez le numéro du catalogue (VC-…). Dans Clients › sa boutique, regardez son état (actif, en attente ou archivé)."
    ],
    "etapes": [
-    "D'abord, le prix se corrige dans le stock : « Mon stock » › toucher l'article › « Prix de vente (F) » › « Enregistrer ».",
+    "D'abord, le prix se corrige dans le stock : « Mon stock » › toucher l'article › « Modifier l'article » › « Prix de vente (F) » › « Enregistrer ».",
     "**Catalogue actif, gratuit ou payant** : « Mes catalogues » › « Modifier » sous ce catalogue. Ses articles sont déjà cochés. « Suivant », puis le gros bouton vert « Enregistrer les modifications ».",
     "Elle **ne paie rien**. Le catalogue garde **son numéro, son lien et sa date de fin** : ses clientes voient les nouveaux prix en rouvrant le lien (parfois après quelques minutes).",
     "Elle peut aussi ajouter ou retirer des articles, dans la limite de sa formule : 12 articles en Découverte (gratuit), 32 en Essentiel, 100 en Pro.",
@@ -54,7 +54,7 @@
    "reponse": [
     {
      "si": "",
-     "t": "Bonjour, pour corriger un prix sans payer :\n1. Mon stock : touchez l'article, changez « Prix de vente », puis « Enregistrer ».\n2. Mes catalogues : touchez « Modifier » sous votre catalogue, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
+     "t": "Bonjour, pour corriger un prix sans payer :\n1. Mon stock : touchez l'article, puis « Modifier l'article », changez « Prix de vente », puis « Enregistrer ».\n2. Mes catalogues : touchez « Modifier » sous votre catalogue, « Suivant », puis le gros bouton vert « Enregistrer les modifications ».\nVotre catalogue garde le même lien : inutile de le renvoyer à vos clientes."
     }
    ],
    "ajoute": "2026-12-18",
@@ -113,7 +113,7 @@
    "qui": "La vendeuse le fait seule. L'équipe guide.",
    "verifier": [],
    "etapes": [
-    "Menu ☰ › « Mon stock » › toucher l'article.",
+    "En bas de l'écran, « Stock » › toucher l'article › « Modifier l'article ».",
     "Toucher « ✂ Retoucher la photo » : couper les bords, Tourner, Plus clair, Améliorer ou Carré. Ou « Changer la photo » pour en prendre une autre.",
     "Toucher « Enregistrer ».",
     "Le catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif : « Mes catalogues » › « Modifier » › « Suivant » › « Enregistrer les modifications », sans payer et avec le même lien."
@@ -132,7 +132,7 @@
    "reponse": [
     {
      "si": "",
-     "t": "Bonjour, pour arranger la photo :\n1. Menu ☰ › Mon stock : touchez l'article.\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif, touchez « Modifier » dans Mes catalogues, puis « Enregistrer les modifications » : c'est gratuit et le lien reste le même."
+     "t": "Bonjour, pour arranger la photo :\n1. « Stock », en bas de l'écran : touchez l'article, puis « Modifier l'article ».\n2. Touchez « ✂ Retoucher la photo » (Tourner, Plus clair, Améliorer…) ou « Changer la photo », puis « Enregistrer ».\n3. Votre catalogue déjà envoyé garde l'ancienne photo. S'il est encore actif, touchez « Modifier » dans Mes catalogues, puis « Enregistrer les modifications » : c'est gratuit et le lien reste le même."
     }
    ],
    "ajoute": "2026-12-18",
@@ -150,7 +150,7 @@
    "qui": "La vendeuse le fait seule. L'équipe guide.",
    "verifier": [],
    "etapes": [
-    "**Article épuisé** (stock à 0) : il n'est pas proposé. Menu ☰ › « Mon stock » › toucher l'article › « Marchandise reçue », indiquer la quantité.",
+    "**Article épuisé** (stock à 0) : il n'est pas proposé. En bas de l'écran, « Stock » › toucher l'article › « Marchandise reçue », indiquer la quantité.",
     "**Article mis de côté** : dans l'article, « Plus d'options » › « Catalogue » doit être « Proposé quand je crée un catalogue » (et non « Jamais dans un catalogue »).",
     "**Article plus vendu** : dans « Plus d'options », « Statut » doit être « En vente ».",
     "**Impossible d'en cocher plus** : la formule est pleine (« Votre formule permet … articles au plus »). Elle retire un article ou revient à l'étape 1 pour une formule plus grande."
@@ -165,7 +165,7 @@
    "reponse": [
     {
      "si": "",
-     "t": "Bonjour, VIGIE ne propose pas un article quand :\n- son stock est à 0 : dans Menu ☰ › Mon stock, touchez l'article puis « Marchandise reçue » ;\n- il est réglé sur « Jamais dans un catalogue » ou « Plus vendu » : touchez l'article, « Plus d'options », et remettez « Proposé quand je crée un catalogue » et « En vente ».\nSi vous ne pouvez plus cocher, votre formule est pleine : retirez un article ou choisissez une formule plus grande."
+     "t": "Bonjour, VIGIE ne propose pas un article quand :\n- son stock est à 0 : dans « Stock », en bas de l'écran, touchez l'article puis « Marchandise reçue » ;\n- il est réglé sur « Jamais dans un catalogue » ou « Plus vendu » : touchez l'article, puis « Modifier l'article », « Plus d'options », et remettez « Proposé quand je crée un catalogue » et « En vente ».\nSi vous ne pouvez plus cocher, votre formule est pleine : retirez un article ou choisissez une formule plus grande."
     }
    ],
    "ajoute": "2026-12-18"
@@ -473,7 +473,7 @@
     "Aucune : le client est déjà connecté à sa boutique."
    ],
    "etapes": [
-    "Ouvrir le menu ☰ › Paramètres.",
+    "Ouvrir le menu ☰ › Paramètres › « Mes données sur tous mes appareils ».",
     "À la ligne Clé de secours, toucher « Nouvelle clé », puis confirmer.",
     "Noter la nouvelle clé sur un papier, dans un endroit sûr."
    ],
@@ -509,7 +509,7 @@
     "Cocher « J'ai reçu un message WhatsApp de ce client, envoyé depuis le … », puis « Créer un code de déblocage ».",
     "Envoyer le code par WhatsApp à ce numéro.",
     "Client : sur l'écran « Clé de secours », écrire les 8 chiffres à la place de la clé, puis « Valider ». La boutique s'ouvre.",
-    "Client, tout de suite après : menu ☰ › Paramètres › « Nouvelle clé », et la noter."
+    "Client, tout de suite après : menu ☰ › Paramètres › « Mes données sur tous mes appareils » › « Nouvelle clé », et la noter."
    ],
    "garde": [
     "Tout : ventes, clients, articles, catalogues (le code personnel n'a pas changé)."
