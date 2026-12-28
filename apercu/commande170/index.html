@@ -228,7 +228,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .bar .zoom svg{flex:none}
 </style>
 </head>
-<body><a href="../commande-directe.html" style="position:relative;z-index:9;display:block;background:#FEF3C7;color:#7C2D12;font:700 13px/1.3 system-ui;padding:8px 12px">Essai, côté cliente · retour aux essais</a>
+<body><a href="../commande-directe.html" style="position:relative;z-index:9;display:block;background:#FEF3C7;color:#7C2D12;font:700 13px/1.3 system-ui;padding:8px 12px">Essai, côté client · retour aux essais</a>
 <div class="top"><button type="button" class="cartb" id="cartb" hidden aria-label="Mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="cartl">Panier</span><i id="cartn" hidden>0</i></button><b id="shop">Catalogue</b><a id="wa" href="#" style="display:none">Commander</a></div><div class="cartrow" id="cartrow" hidden><button type="button" class="cartgo" id="cartgo" hidden>Passer ma commande<small id="cartgo_t"></small></button><span class="hint" id="carth">Votre panier est vide : touchez + sous un article.</span></div>
 <div class="vrf" id="vrf" hidden role="alert"></div><div class="exp" id="exp" hidden></div>
 <div class="tabs" id="tabs" hidden role="tablist"><button id="t_book" class="on" role="tab" aria-selected="true">📖 Feuilleter</button><button id="t_shop" role="tab" aria-selected="false">🛍️ Boutique</button></div>
@@ -569,7 +569,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  /* après « Valider » : la cliente revient de WhatsApp sur cette page */
  function apres(){T.v='apres';$('sh_t').textContent='Dernière étape';const n=[...cart].length;
   $('sh_b').innerHTML=`<div class="cd-r"><b>Commande ${ordRef()}</b><span>${n} article${n>1?'s':''} · ${num(total())} F · pour ${esc(shop)}</span></div>
-  <p class="cd-p"><b>Avez-vous touché Envoyer dans WhatsApp ?</b><br>Sans ce geste, ${esc(shop)} ne reçoit pas votre message.</p>
+  <p class="cd-p"><b>Avez-vous touché Envoyer dans WhatsApp ?</b><br>Sans ce geste, ${esc(shop)} ne reçoit pas votre message.</p>
   <button type="button" class="go" data-act="envoyee">Oui, c'est envoyé</button><a class="go l" id="rouvrir" href="${esc(waLien())}" target="_blank" rel="noopener">${IWA}Non, rouvrir WhatsApp</a>
   <button type="button" class="lk" data-act="copier">WhatsApp ne s'ouvre pas ? Copier ma commande</button><button type="button" class="lk r" data-act="annuler">Annuler ma commande</button>`;open()}
  function fini(){T.v='fini';$('sh_t').textContent='Commande envoyée';
