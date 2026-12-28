@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIGIE">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="robots" content="noindex"><title>Aperçu Vigie · pages simples et aérées</title>
+<meta name="robots" content="noindex"><title>Aperçu Vigie · photo en double</title>
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* 1.37 (Paul) : police Manrope, sans empattement, hébergée sur le site (marche hors ligne) */
@@ -1734,7 +1734,7 @@ body.dark .frc{background:#121a17;border-color:#2a3530}body.dark .frc-d{color:#F
 .cp-n small.cp-ko{color:#B42318;font-weight:600}
 </style>
 <style id="v-aere">
-/* 1.70 (Paul, 28 déc. 9 h 45) : pages simples et aérées, lisibles et faciles à toucher sur tous les écrans */
+/* 1.69 (Paul, 28 déc. 9 h 45) : pages simples et aérées, lisibles et faciles à toucher sur tous les écrans */
 .a-fl{flex:none;width:9px;height:9px;border-right:2.4px solid var(--muted);border-top:2.4px solid var(--muted);transform:rotate(45deg);margin:0 5px 0 2px;transition:transform .2s}
 .a-ic{flex:none;width:42px;height:42px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}.a-ic svg{width:21px;height:21px}
 .a-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}.a-rt b{font-size:16px;line-height:1.3;color:var(--ink);font-weight:700}.a-rt small{font-size:14px;line-height:1.4;color:var(--muted);font-weight:500}
@@ -1849,6 +1849,10 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
 @media (max-width:380px){.st .st-i{display:none!important}}
 @media (max-width:360px){.a-tu{gap:8px}.a-tu b{font-size:13.5px}.a-tu button{padding:14px 5px 12px}.ov .row2{grid-template-columns:minmax(0,1fr)}.a-ch:first-child b{font-size:24px}body .bottom.b5{padding-left:2px!important;padding-right:2px!important}body .bottom.b5 button,body .bottom.b5 button.bc .bc-l{font-size:12px!important}}
 @media (min-width:641px) and (max-width:900px){.a-sg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.ov .modal .actions .btn{flex:0 1 auto}}
+/* 1.71 : photo déjà dans le stock */
+.db-a{grid-column:1/-1;background:#FFF4D6;border:1px solid #E8B54A;color:#5C3A00;border-radius:12px;padding:12px;margin:0 0 14px}.lot-r .db-a{margin:0}
+.db-a p{margin:0 0 10px;line-height:1.4}.db-a b{display:block;font-size:15.5px}.db-a span{font-size:14.5px;overflow-wrap:anywhere}
+.db-a>div{display:flex;flex-wrap:wrap;gap:8px}.db-a .btn{flex:1 1 130px;justify-content:center;min-height:46px;white-space:normal;text-align:center;line-height:1.2}
 /* mon stock par rubrique (Paul, 28 déc. 10 h 58) */
 .s-st{position:sticky;top:var(--tb,57px);z-index:12;display:flex;gap:10px;align-items:center;margin:-6px -14px 12px;padding:8px 14px;background:var(--s-bg,#F7F6F2)}
 .s-st .a-q{flex:1;min-width:0;margin:0;padding-right:6px}.s-st .a-q input::-webkit-search-cancel-button{display:none}
@@ -4378,7 +4382,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.68.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.69.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5810,10 +5814,10 @@ function catColRow(){const v=(D.entreprise.catCol)||'vigie',cust=/^#/.test(v),cu
  <div class="cc-pv" aria-hidden="true"><span style="background:${cur.cover}"><b style="color:#fff">Catalogue</b><i style="background:${cur.gold}"></i></span><span style="background:#fff"><em style="background:${cur.tiles[1]}"></em><i class="pl" style="background:${cur.cover}">+</i></span><span style="background:#fff"><em style="background:${cur.tiles[2]}"></em><i class="pl" style="background:${cur.cover}">+</i></span></div></div>`}
 function catSet(v){if(!(v in CATPAL)&&!/^#[0-9A-Fa-f]{6}$/.test(v))return;D.entreprise=Object.assign({},D.entreprise,{catCol:v==='vigie'?undefined:v});save();catApply();const y=scrollY;render(false);scrollTo(0,y);toast('Couleur du catalogue enregistrée')}
 (function(){const ap=applyPrefs;applyPrefs=function(){ap.apply(this,arguments);catApply()}})();
-/* ===================== 1.70 : pages simples et aérées (Paul, 28 déc. 9 h 45) =====================
+/* ===================== 1.69 : pages simples et aérées (Paul, 28 déc. 9 h 45) =====================
    « réduis les fonctionnalités doubles… que chaque page soit responsive, ergonomique, aérée », pour des femmes qui connaissent TikTok et WhatsApp.
    SD = doublons retirés, un interrupteur par choix : 1 = retiré, 0 = gardé comme avant. */
-const SD=Object.assign({barre:1,accueil:1,clients:1,cat:1,chiffres:1,reglages:1},new URLSearchParams(location.search).get('double')?{barre:0,accueil:0,clients:0,cat:0,chiffres:0,reglages:0}:{});
+const SD={barre:1,accueil:1,clients:1,cat:1,chiffres:1,reglages:1};
 const petit=()=>matchMedia('(max-width:900px)').matches,$el=i=>document.getElementById(i);
 const flech='<i class="a-fl" aria-hidden="true"></i>';
 /* onglets ronds, comme en haut de TikTok : [valeur, texte], valeur choisie, action */
@@ -5994,7 +5998,7 @@ const stkFiltre=q=>{const L=stkExact(q);return L.length?L:stkProche(q)};
 function rubPh(r,n,V){return r.a.filter(p=>p.photo&&p.actif).sort((a,b)=>(V[b.id]||0)-(V[a.id]||0)).slice(0,n)}
 const stkVu=()=>{const V={},l=daysAgo(60);D.ventes.forEach(v=>{if(v.date>=l)V[v.produit]=(V[v.produit]||0)+ +v.qte});return V};
 const ini=t=>`<span class="stk-ini">${esc(String(t).trim().charAt(0).toUpperCase())}</span>`;
-function stkCarte(p){const s=stock(p),u=stockSuivi(p);return`<button type="button" class="stk-c${p.actif?'':' off'}" onclick="fArt('${p.id}')" aria-label="${esc(p.nom)}, ${num(p.vente)} F, ${u?'reste '+num(s):'quantité pas notée'}"><span class="stk-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy">`:p.phr?`<span class="stk-ini">${si('cloud')}</span>`:ini(p.nom)}${!p.actif?'<span class="stk-tg">Plus vendu</span>':u&&s<=0?'<span class="stk-tg r">Épuisé</span>':u&&s<=p.seuil?`<span class="stk-tg w">Plus que ${num(s)}</span>`:''}</span><span class="stk-b"><b>${esc(p.nom)}</b><span>${num(pPrix(p))} F</span><small>${u?`Reste ${num(s)}`:'À compter'}</small></span></button>`}
+function stkCarte(p){const s=stock(p),u=stockSuivi(p);return`<button type="button" class="stk-c${p.actif?'':' off'}" onclick="fArt('${p.id}')" aria-label="${esc(p.nom)}, ${num(p.vente)} F, ${u?'reste '+num(s):'quantité pas notée'}"><span class="stk-ph">${p.photo?`<img src="${p.photo}" alt="" loading="lazy">`:p.phr?`<span class="stk-ini">${si('cloud')}</span>`:ini(p.nom)}${!p.actif?'<span class="stk-tg">Plus vendu</span>':u&&s<=0?'<span class="stk-tg r">Épuisé</span>':u&&s<=p.seuil?`<span class="stk-tg w">Plus que ${num(s)}</span>`:''}</span><span class="stk-b"><b>${esc(p.nom)}</b><span>${num(pPrix(p))} F</span><small>${u?`Reste ${num(s)}`:'Quantité à noter'}</small></span></button>`}
 function stkGrille(L){const n=filt.sn||30;return L.length?`<div class="s-g">${L.slice(0,n).map(stkCarte).join('')}</div>${L.length>n?`<button type="button" class="btn l a-plus" onclick="filt.sn=${n+30};stkPaint()">Voir plus d'articles (${num(L.length-n)})</button>`:''}`:'<div class="card empty">Aucun article ici.</div>'}
 const parNom=L=>[...L].sort((a,b)=>a.nom.localeCompare(b.nom));
 function stkCorps(){const q=(filt.sq||'').trim(),R=rubs(),V=stkVu();
@@ -6005,13 +6009,13 @@ function stkCorps(){const q=(filt.sq||'').trim(),R=rubs(),V=stkVu();
   (r.k==='0'?`<div class="card s-ai"><p>VIGIE n'a pas reconnu ces articles. Mettez-les dans la rubrique de votre choix.</p><button type="button" class="btn" onclick="fRanger('0')">Ranger ces articles</button></div>`:'')+stkGrille(parNom(r.a))+
   (r.k==='0'?'':`<div class="s-ac"><button type="button" class="btn l" onclick="fRanger('${r.k}')">Déplacer des articles</button><button type="button" class="btn l" onclick="fRubNom('${r.k}')">Changer le nom</button></div>`);
  const nb=D.produits.filter(stkBas).length,nc=D.produits.filter(p=>p.actif&&!stockSuivi(p)).length,li=(n,t,k,c)=>`<button type="button" class="${c}" onclick="stkVoir('${k}')"><b>${num(n)}</b> ${t}</button>`,
-  h=nb||nc?`<div class="s-pi">${nb?li(nb,'à racheter','1','w'):''}${nc?li(nc,'à compter','2',''):''}</div>`:'';
+  h=nb||nc?`<div class="s-pi">${nb?li(nb,'à racheter','1','w'):''}${nc?li(nc,nc>1?'quantités à noter':'quantité à noter','2',''):''}</div>`:'';
  if(R.length<2||D.produits.length<10)return h+stkGrille(parNom(D.produits));
  const gr=R.length>6;return h+`<h2 class="s-h">Mes rubriques</h2><div class="s-r${gr?' s-r3':''}">${R.map(x=>{const F=rubPh(x,gr?1:3,V),b=x.a.filter(stkBas).length;return`<button type="button" class="s-t" onclick="rubGo('${x.k}')" aria-label="${esc(x.l)}, ${pl(x.a.length,'article')}${b?', '+b+' à racheter':''}"><span class="s-ph n${F.length}">${F.length?F.map(p=>`<img src="${p.photo}" alt="" loading="lazy">`).join(''):x.k==='0'?`<span class="stk-ini">${si('box')}</span>`:ini(x.l)}${b?`<i>${b}</i>`:''}</span><b>${esc(x.l)}</b><small>${pl(x.a.length,'article')}</small></button>`}).join('')}</div>`}
 /* la page */
 {const vs=vStocks;vStocks=function(){if(!petit())return vs();const N=D.produits.length,R=rubs(),r=filt.sr&&R.find(x=>x.k===filt.sr);if(filt.sr&&!r)filt.sr='';
  {const t=document.querySelector('.topbar'),g=getComputedStyle(document.body).backgroundColor;if(g&&!/, 0\)$/.test(g))document.documentElement.style.setProperty('--s-bg',g);if(t)document.documentElement.style.setProperty('--tb',Math.floor(t.offsetHeight/(document.body.classList.contains('big')?1.14:1))-1+'px')}
- const T=filt.sa==='1'?['À racheter','Touchez un article, puis « Marchandise reçue ».']:filt.sa==='2'?['À compter','Touchez un article, puis « Noter la quantité ».']:r?[esc(r.l),pl(r.a.length,'article')+(r.a.length>1?'. Touchez-en un.':'')]:['Mon stock',N?'Touchez une rubrique, ou cherchez un article.':''],bas=!r&&!filt.sa;
+ const T=filt.sa==='1'?['À racheter','Touchez un article, puis « Marchandise reçue ».']:filt.sa==='2'?['Quantités à noter','Touchez un article, puis « Noter la quantité ».']:r?[esc(r.l),pl(r.a.length,'article')+(r.a.length>1?'. Touchez-en un.':'')]:['Mon stock',N?'Touchez une rubrique, ou cherchez un article.':''],bas=!r&&!filt.sa;
  return head(T[0],T[1],filt.sa?'':`<button class="btn" onclick="fLot()">${ico('img')}${r&&r.k!=='0'?'Ajouter ici':'Ajouter des articles'}</button>`)+
  (N?`<div class="s-st">${bas?'':`<button type="button" class="s-rt" aria-label="Retour aux rubriques" onclick="stkRetour()"><i class="a-fl" aria-hidden="true"></i></button>`}<label class="a-q"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Chercher un article" aria-label="Chercher un article" value="${esc(filt.sq||'')}" oninput="stkCherche(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button type="button" class="s-x" aria-label="Effacer" ${filt.sq?'':'hidden'} onclick="stkVide()">×</button></label></div><div id="stkZ">${stkCorps()}</div>`:`<div class="ez-empty"><span aria-hidden="true">${si('img')}</span><p>Votre stock est vide. Touchez <b>Ajouter des articles</b>, puis choisissez leurs photos.</p></div>`)+
  (bas&&N?`<div class="card a-vs">${chiffre('Valeur de tout le stock, au prix d\'achat',num(D.produits.reduce((s,p)=>s+Math.max(stock(p),0)*p.achat,0))+' F')}</div>`:'')+
@@ -6072,6 +6076,27 @@ const rubIci=()=>{const r=view==='stocks'&&filt.sr&&filt.sr!=='0'&&rubs().find(x
  f=()=>{const t=q?q.value:'';PK_F=new Set((t.trim()?stkFiltre(t):D.produits).filter(p=>!k||rubCle(p)===k).map(p=>p.id));l.innerHTML=pkHTML(s,'');PK_F=null;if(!l.children.length)l.innerHTML='<div class="empty">Aucun article ici.</div>'};
  dr();l.before(c);c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;const x=c.scrollLeft;dr();c.scrollLeft=x;f()});if(q)q.addEventListener('input',f)}}
 
+/* ===== 1.71 (Paul, 28 déc. 11 h 45) : photo déjà dans le stock → on prévient avant d'enregistrer. Tout se passe sur le téléphone, rien n'est envoyé. ===== */
+const DBM=new Map();
+/* une miniature 24 x 24 de la photo : deux photos se ressemblent quand leurs miniatures sont presque identiques */
+async function dbMini(u){const k=u.length+':'+u.slice(-60);if(DBM.has(k))return DBM.get(k);let v=null;try{const i=new Image();i.src=u;await i.decode();const a=document.createElement('canvas');a.width=a.height=96;const x=a.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,96,96);const d=x.getImageData(0,0,96,96).data;v=new Float32Array(24*24*3);
+  for(let y=0;y<96;y++)for(let z=0;z<96;z++){const o=((y>>2)*24+(z>>2))*3,q=(y*96+z)*4;for(let c=0;c<3;c++)v[o+c]+=d[q+c]/16}v.r=i.naturalWidth/i.naturalHeight}catch(e){v=null}DBM.set(k,v);return v}
+function dbPareil(a,b){if(!a||!b||Math.abs(a.r/b.r-1)>.04)return false;let s=0,g=0;for(let i=0;i<a.length;i+=3){const e=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);s+=e;if(e>75)g++}return s/a.length<5&&g<10}
+/* l'article du stock qui a déjà cette photo, sauf lui-même */
+async function dbTrouve(u,sauf){const m=await dbMini(u);if(!m)return null;let n=0;for(const p of [...D.produits]){if(p.id===sauf)continue;for(const f of [p.photo,p.photo2,p.photo3]){if(!f)continue;if(f===u||dbPareil(m,await dbMini(f)))return p;if(!(++n%8))await new Promise(r=>setTimeout(r))}}return null}
+const dbQte=p=>stockSuivi(p)?'reste '+num(stock(p)):'quantité à noter';
+/* plusieurs photos d'un coup */
+let DBT=0;
+async function lotDoubles(){const t=++DBT,L=LOT;for(let i=0;i<L.length;i++){const x=L[i];if(!x||x.dbo===x.ph)continue;if(x.dbk!==x.ph){const p=await dbTrouve(x.ph);let j=-1;if(!p)for(let k=0;k<i&&j<0;k++)if(L[k]&&dbPareil(await dbMini(L[k].ph),await dbMini(x.ph)))j=k;if(t!==DBT||L!==LOT)return;x.dbk=x.ph;x.db=p?p.id:'';x.dbj=j>=0?L[j]:null}
+  const p=x.db&&P_(x.db),j=x.dbj?L.indexOf(x.dbj):-1,r=$el('lot_r'+i);if(!r||r.querySelector('.db-a')||!p&&j<0)continue;
+  const d=document.createElement('div');d.className='db-a';d.setAttribute('role','note');d.innerHTML=`${p?`<p><b>Photo déjà dans votre stock</b><span>${esc(p.nom)} · ${num(p.vente)} F · ${dbQte(p)}</span></p>`:`<p><b>Photo choisie deux fois</b><span>C'est la même que la photo ${j+1}.</span></p>`}<div><button type="button" class="btn s" onclick="lotDel(${i})">Ne pas l'ajouter</button><button type="button" class="btn l s" onclick="dbGarde(${i})">Garder quand même</button></div>`;r.append(d)}}
+function dbGarde(i){const x=LOT[i];if(!x)return;x.dbo=x.ph;const a=document.querySelector('#lot_r'+i+' .db-a');if(a)a.remove()}
+{const f=lotShow;lotShow=function(){f.apply(this,arguments);lotDoubles().catch(()=>{})}}
+/* fiche d'un seul article */
+let DBI='',DBS=0;
+{const f=fProd;fProd=function(id){DBI=id||'';f.apply(this,arguments)}}
+{const f=phShow;phShow=function(){f.apply(this,arguments);const o=$el('p_dbl');if(o)o.remove();const t=++DBS;if(!PH||DBI&&(P_(DBI)||{}).photo===PH)return;const u=PH;dbTrouve(u,DBI).then(p=>{const z=document.querySelector('#modal .ez-ph');if(!p||t!==DBS||PH!==u||!z||$el('p_dbl'))return;const d=document.createElement('div');d.id='p_dbl';d.className='db-a';d.setAttribute('role','note');d.innerHTML=`<p><b>Photo déjà dans votre stock</b><span>${esc(p.nom)} · ${num(p.vente)} F · ${dbQte(p)}</span></p><div><button type="button" class="btn s" onclick="closeM();${petit()?'fArt':'fProd'}('${p.id}')">Voir cet article</button><button type="button" class="btn l s" onclick="this.closest('.db-a').remove()">Garder quand même</button></div>`;z.after(d)}).catch(()=>{})}}
+
 /* ===== APERÇU 1.67 : habillage du catalogue. Boutique, photos et prix d'exemple ; rien n'est enregistré, payé ni envoyé. ===== */
 async function stock167(){const A=[['robe-wax-ordinaire','Robe wax','Robes',25000,'Pagne wax'],['robe-satin','Robe de soirée satin','Robes',35000,'Coupe longue'],['boubou','Boubou brodé','Robes',45000,'Broderie dorée'],['sac-camel-ordinaire','Sac à main camel','Sacs',22000,'Anse et bandoulière'],['sac-blanc','Sac chaînette blanc','Sacs',15000,'Chaînette dorée'],['sac-camel','Grand sac camel','Sacs',28000,'Deux anses'],['sandales-ordinaire','Sandales tressées','Chaussures',12000,'Du 36 au 41'],['talons','Talons à brides','Chaussures',20000,'Du 36 au 41'],['sandales','Sandales dorées','Chaussures',14000,'Du 36 au 41'],['creoles-ordinaire','Créoles dorées','Bijoux',7000,'Fermeture à clip'],['collier','Collier perles','Bijoux',9000,'Vert et or'],['bracelets','Bracelets joncs','Bijoux',6000,'Lot de 4'],['creoles','Créoles martelées','Bijoux',8000,'Grand modèle'],['foulard','Foulard imprimé','Accessoires',5000,'90 x 90 cm'],['pagnes','Pagnes wax','Accessoires',18000,'Lot de 3']];
  const url=async n=>{const b=await(await fetch('photos167/'+n+'.jpg')).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
@@ -6104,9 +6129,15 @@ async function stockAere(){const V=D.ventes,K=D.commandes,E=D.entrees;await stoc
 function centAere(n){const F=i=>D.produits[i].photo,T=[['Robe',[0,1],['longue','courte','de soirée','fleurie','noire','à volants','droite','portefeuille','en lin','bleue','rouge','plissée'],25000],['Boubou',[2],['brodé blanc','bazin riche','enfilé','bleu nuit','de fête','brodé doré'],45000],['Sac',[3,4,5],['à main noir','bandoulière','de voyage','en raphia','rouge','bordeaux','doré','cabas'],18000],['Sandales',[6,8],['plates','à lanières','noires','argentées','perlées','compensées'],12000],['Talons',[7],['aiguilles','noirs','carrés','nude'],20000],['Converse',[],['All star blanche','All star noire'],6000],['Collier',[10],['doré','fantaisie','ras de cou','cauris'],8000],['Bracelet',[11],['fin','jonc large','cuir','argent'],5000],['Créoles',[9,12],['fines','torsadées','grandes'],7000],['Foulard',[13],['uni','à fleurs','en soie','noir','vert'],5000],['Pagne',[14],['wax rouge','wax bleu','kita','bogolan','tissé'],15000],['Chemise',[],['blanche','en jean','rayée','manches courtes'],5000],['T-shirt',[],['noir','blanc','imprimé','oversize'],4000],['Jean',[],['slim','large','noir'],10000],['Jupe',[],['longue','crayon','plissée'],8000],['Parfum',[],['oriental','vanille','fleuri'],12000],['Crème',[],['visage','mains','éclat'],3500],['Perruque',[],['courte','bouclée','lisse 18 pouces'],35000],['Montre',[],['dorée','noire'],15000],['Coffret',[],['surprise','mariage'],20000],['Bougie',[],['parfumée'],4000]];
  const L=[];for(let t=0;L.length+D.produits.length<n&&t<9;t++)T.forEach(([a,ph,v,px])=>v.forEach((x,i)=>{if(L.length+D.produits.length>=n||Math.floor(i/3)!==t%4&&t<4)return;const nom=t<4?a+' '+x:a+' '+x+' '+(t-2);L.push({id:'N'+L.length,ref:'REF-'+String(16+L.length).padStart(3,'0'),nom,cat:a==='Chemise'&&i===0?'chemise':a==='Converse'?'chaussure':'Divers',unite:'pièce',achat:Math.round(px*.55/500)*500,vente:px+i*500,desc:'',init:i%7===3?0:4+(i*5)%17,seuil:3,actif:true,cata:true,photo:ph.length?F(ph[i%ph.length]):''})}));
  D.produits.push(...L);D.produits.forEach((p,i)=>{if(i>=8&&p.cat!=='chaussure'&&p.cat!=='chemise')p.cat=i<15?p.cat:'Divers'})}
+/* photos en double : la photo d'un article du stock réenregistrée (autre taille, autre qualité), comme si la vendeuse la reprenait dans sa galerie */
+async function reAere(u,k,ql){const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',ql)}
+async function dblAere(){go('stocks');const r=await reAere(D.produits[1].photo,.8,.6);LOT_CP=0;LOT=[{ph:r,nom:'',prix:'',q:''},{ph:await tntAere(D.produits[1].photo),nom:'',prix:'',q:''}];lotShow();await W_(900)}
+async function dblAere1(){go('stocks');fProd();PH=await reAere(D.produits[3].photo,.7,.6);PHD=true;phShow();await W_(900)}
+/* la même forme dans une autre couleur : ne doit pas alerter */
+async function tntAere(u){const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.filter='hue-rotate(140deg)';x.drawImage(i,0,0);return c.toDataURL('image/jpeg',.8)}
 /* écrans connus : seule cette liste peut être demandée par l'adresse */
 const E_AERE={pret:()=>pretAere(),mdptest:()=>tstMdpForm('',0),
- accueil:()=>go('dash'),ventes:()=>go('ventes'),commandes:()=>go('commandes'),stock:()=>go('stocks'),rubrique:()=>{go('stocks');rubGo('robe')},aranger:()=>{go('stocks');rubGo('0')},cherche:()=>{go('stocks');const i=document.querySelector('.a-q input');i.value='sac';stkCherche('sac')},faute:()=>{go('stocks');const i=document.querySelector('.a-q input');i.value='chemize';stkCherche('chemize')},racheter:()=>{go('stocks');stkVoir('1')},compter:()=>{go('stocks');stkVoir('2')},art:()=>fArt('P1'),recu:()=>fRecu('P1'),compte1:()=>fCompte('P1'),ranger:()=>{go('stocks');fRanger('0');document.querySelectorAll('.cp-c')[0].click()},rubchoix:()=>fRubDe(['P1']),rubnom:()=>{go('stocks');rubGo('robe');fRubNom('robe')},ajouterIci:()=>{go('stocks');rubGo('robe');fLot()},catalogues:()=>go('catalogue'),depenses:()=>go('depenses'),clients:()=>go('clients'),chiffres:()=>go('rapports'),reglages:()=>go('params'),doit:()=>go('credits'),bilan:()=>bilanGo(),aide:()=>go('aide'),rdv:()=>go('rdv'),
+ accueil:()=>go('dash'),ventes:()=>go('ventes'),commandes:()=>go('commandes'),stock:()=>go('stocks'),rubrique:()=>{go('stocks');rubGo('robe')},aranger:()=>{go('stocks');rubGo('0')},cherche:()=>{go('stocks');const i=document.querySelector('.a-q input');i.value='sac';stkCherche('sac')},faute:()=>{go('stocks');const i=document.querySelector('.a-q input');i.value='chemize';stkCherche('chemize')},racheter:()=>{go('stocks');stkVoir('1')},compter:()=>{go('stocks');stkVoir('2')},doublon:()=>dblAere(),doublon1:()=>dblAere1(),art:()=>fArt('P1'),recu:()=>fRecu('P1'),compte1:()=>fCompte('P1'),ranger:()=>{go('stocks');fRanger('0');document.querySelectorAll('.cp-c')[0].click()},rubchoix:()=>fRubDe(['P1']),rubnom:()=>{go('stocks');rubGo('robe');fRubNom('robe')},ajouterIci:()=>{go('stocks');rubGo('robe');fLot()},catalogues:()=>go('catalogue'),depenses:()=>go('depenses'),clients:()=>go('clients'),chiffres:()=>go('rapports'),reglages:()=>go('params'),doit:()=>go('credits'),bilan:()=>bilanGo(),aide:()=>go('aide'),rdv:()=>go('rdv'),
  menu:()=>mnOpen(),notif:()=>notifOpen(),service:()=>scOuvrir(),compte:()=>accMenu(),sortir:()=>logoutAsk(),
  vendre:()=>fVente(),venteModif:()=>fVente(D.ventes[0].id),depense:()=>fDep(),commande:()=>fCmd(),commandeModif:()=>fCmd(D.commandes[0].id),encaisser:()=>fPayCmd(D.commandes[0].id),coller:()=>fPaste(),
  ajouter:()=>fLot(),article:()=>fProd('P1'),articleNeuf:()=>fProd(),marchandise:()=>fEntree('P1'),client:()=>fCli('C1'),clientNeuf:()=>fCli(),credit:()=>fCredit(),creditVoir:()=>crVoir('C2'),rappel:()=>crRappel('C2'),paye:()=>fReg('C2'),
@@ -6189,6 +6220,16 @@ async function essaiAere(){
   T('Rubriques réunies',new Set(rubs().map(r=>stkK(r.l))).size===rubs().length);
   go('stocks');rubGo(R[0].k);await W(200);fLot();T("Ajouter depuis une rubrique",new RegExp(R[0].l).test(txt('.modal')));LOT=[{ph:'',nom:'Essai modèle',prix:'5000',q:'2'}];lotSave();await W(300);{const p=D.produits[D.produits.length-1];T("Le nouvel article va dans la rubrique",p.nom==='Essai modèle'&&rubCle(p)===R[0].k&&filt.sr===R[0].k,p.cat);D.produits.pop();save();render()}
   fArt('P1');await W(200);bt('.modal .a-rb','Modifier').click();await W(300);T("Modifier : la fiche s'ouvre",/article/i.test(txt('.modal h2')));closeM();go('stocks')});
+ await pas('photos en double',async()=>{
+  await dblAere();await W(1500);const A=tous('.lot-r .db-a');T('Photo déjà dans le stock : signalée',A.length===1&&/Robe de soirée satin/.test(A[0].textContent)&&!!un('#lot_r0 .db-a'),txt('.lot-r .db-a p'));
+  T('Même robe, autre couleur : pas signalée',!un('#lot_r1 .db-a'));bt('.db-a .btn','Garder').click();await W(200);T('Garder quand même',LOT.length===2&&!un('.db-a'));lotShow();await W(900);T('Ne redemande pas',!un('.db-a'));
+  LOT=[{ph:D.produits[4].photo,nom:'',prix:'',q:''},{ph:await tntAere(D.produits[1].photo),nom:'',prix:'',q:''}];LOT.push({ph:await reAere(LOT[1].ph,.9,.7),nom:'',prix:'',q:''});lotShow();await W(1500);T('Photo choisie deux fois',/photo 2/.test(txt('#lot_r2 .db-a'))&&!un('#lot_r1 .db-a'),txt('#lot_r2 .db-a p'));
+  bt('#lot_r0 .db-a .btn','Ne pas').click();await W(1200);T("Ne pas l'ajouter",LOT.length===2);LOT=[];closeM();
+  await dblAere1();await W(1200);T('Fiche : photo signalée',!!un('#p_dbl'),txt('#p_dbl p'));const b=bt('#p_dbl .btn','Voir');if(b){b.click();await W(400);T("Fiche : voir l'article",/Sac à main camel/.test(txt('.modal h2')))}closeM();
+  fProd(D.produits[3].id);await W(1200);T('Article existant : pas signalé avec lui-même',!un('#p_dbl'));closeM();
+  const M=[];for(const p of D.produits.slice(0,15))M.push(await dbMini(p.photo));let f=0;for(let i=0;i<15;i++)for(let j=0;j<i;j++)if(dbPareil(M[i],M[j]))f++;T('15 photos différentes : aucune confusion',f===0,f);
+  const t=performance.now();DBM.clear();await dbTrouve(await tntAere(D.produits[7].photo));T('Durée de la recherche',true,D.produits.length+' articles, '+Math.round(performance.now()-t)+' ms');
+  filt.sa='2';view='stocks';render();T('Quantité à noter',!/compter/i.test(txt('main'))&&/Quantité/.test(txt('main h1')),txt('main h1'));go('stocks')});
  await pas('dépenses',async()=>{
   go('depenses');await W(200);const s=un('main .a-2 select'),v=s.options[1].value;s.value=v;s.dispatchEvent(new Event('change'));await W(200);
   const z=un('main .a-2 select');T('Dépenses : changer de mois',z.value===v,z.selectedOptions[0].text+', '+tous('main .tx-i').length+' lignes');filt.dm='';render()});
