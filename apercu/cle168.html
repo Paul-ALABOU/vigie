@@ -1740,12 +1740,18 @@ const APS=(()=>{const K='ap168srv',lire=()=>{try{return JSON.parse(window.localS
   await new Promise(r=>setTimeout(r,250));const p=url.replace(/^https:\/\/[^/]+/,''),tok=String((o.headers&&o.headers.Authorization)||'').replace('Bearer ','');let b=null;try{b=o.body?JSON.parse(o.body):null}catch(e){}
   const [st,j]=p==='/functions/v1/compte'?compte(b||{},tok):p.startsWith('/functions/')?[400,{err:'demo'}]:rest(p,b,tok);return new Response(JSON.stringify(j),{status:st,headers:{'Content-Type':'application/json'}})};
  async function vider(srv){window.__apFin=1;apLS.cles().forEach(apLS.removeItem);apSS.cles().forEach(apSS.removeItem);try{for(const d of await apIDB.databases())apIDB.deleteDatabase(d.name)}catch(e){}if(srv)window.localStorage.removeItem(K);window.location.href=window.location.pathname+(window.location.search||'')}
- return{vider}})();
+ const V=(i,v)=>{const e=document.getElementById(i);if(e&&!e.value){e.value=v;return 1}return 0};
+ /* « Remplir » : numéro, nom et code d'exemple (fictifs), pour essayer sans rien taper */
+ async function remplir(){const s=lire(),c=Object.values(s.c)[0]||{},k=c.secours||'';V('na_t','07 00 00 00 01');V('na_b','Boutique Awa');V('na_s','vetements');
+  if(document.getElementById('vf_c'))return V('vf_c',k);V('na_p','482713');V('na_p2','482713');V('cf_t','07 00 00 00 01');V('cf_p',s.n||'482713');V('ob_t','07 00 00 00 01');V('ob_c',k);
+  if(V('ob_p','593824')){V('ob_p2','593824');s.n='593824';ecrire(s);document.getElementById('ob_ok').checked=true}
+  if(document.getElementById('pd'))for(const x of (s.n||'482713')){pinKey(x);await new Promise(r=>setTimeout(r,60))}}
+ return{vider,remplir}})();
 /* barre de l'aperçu */
 addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.id='apBar';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:#121614;color:#F7F6F2;font:600 12px/1.3 sans-serif;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center';
- b.innerHTML='<span style="flex:1">Aperçu 1.68, serveur d\'essai</span><button id="apN">Nouveau téléphone</button><button id="apZ">Tout effacer</button>';document.body.appendChild(b);
+ b.innerHTML='<span style="flex:1">Aperçu 1.68</span><button id="apR">Remplir</button><button id="apN">Autre téléphone</button><button id="apZ">Effacer</button>';document.body.appendChild(b);
  b.querySelectorAll('button').forEach(x=>x.style.cssText='border:1px solid #C2A46B;background:none;color:#C2A46B;border-radius:9px;padding:7px 8px;font:700 12px sans-serif;cursor:pointer');
- document.getElementById('apN').onclick=()=>APS.vider(false);document.getElementById('apZ').onclick=()=>APS.vider(true)});
+ document.getElementById('apR').onclick=()=>APS.remplir();document.getElementById('apN').onclick=()=>APS.vider(false);document.getElementById('apZ').onclick=()=>APS.vider(true)});
 
 </script>
 <script>
