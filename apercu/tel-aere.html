@@ -2,7 +2,7 @@
 <body style="margin:0;background:#3a3f3c;color:#fff;font:13px/1.35 system-ui"><div id="z" style="display:flex;gap:14px;padding:8px;align-items:flex-start;flex-wrap:wrap"></div><pre id="m" style="padding:8px;white-space:pre-wrap"></pre>
 <script>/* ?p=avant,neuf &t=360x740 &e=accueil,ventes &s=0.5 (réduction) &big=1 &sombre=1 ; mes=1 : un seul cadre par taille, tous les écrans mesurés à la suite */
 const q=new URLSearchParams(location.search),P={avant:'aere-avant.html',neuf:'aere.html'},z=document.getElementById('z'),m=document.getElementById('m'),L=(k,d)=>(q.get(k)||d).split(',').filter(Boolean),S=+q.get('s')||1,W=ms=>new Promise(r=>setTimeout(r,ms));
-const X=(q.get('big')?'&big=1':'')+(q.get('sombre')?'&sombre=1':'');
+const X=(q.get('big')?'&big=1':'')+(q.get('sombre')?'&sombre=1':'')+(q.get('double')?'&double=1':'');
 function cadre(p,t,e){const[w,h]=t.split('x').map(Number),b=document.createElement('div'),f=document.createElement('iframe');b.style.cssText=`width:${w*S}px;height:${h*S}px;overflow:hidden;flex:none;background:#fff`;f.width=w;f.height=h;f.style.cssText=`border:0;background:#fff;transform:scale(${S});transform-origin:0 0`;f.title=p+' '+t+' '+e;if(!q.get('clic'))b.setAttribute('aria-hidden','true');b.append(f);
  const c=document.createElement('div');c.append(b);const l=document.createElement('div');l.textContent=p+' · '+t+(e?' · '+e:'');l.style.cssText='padding:3px 0;text-align:center';c.append(l);z.append(c);f.src=P[p]+'?cadre=1&v='+Date.now()+X+(e?'&e='+encodeURIComponent(e):'');return f}
 const pret=async f=>{const t=Date.now();while(Date.now()-t<120000){try{if(f.contentWindow.PRET_AERE)return f.contentWindow.PRET_AERE}catch(e){}await W(150)}return'délai dépassé'};

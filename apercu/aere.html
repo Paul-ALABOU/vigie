@@ -1774,11 +1774,13 @@ body.dark .frc{background:#121a17;border-color:#2a3530}body.dark .frc-d{color:#F
 .a-mo summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px}.a-mo summary::-webkit-details-marker{display:none}.a-mo[open] .a-fl{transform:rotate(135deg)}.a-mo .a-rt b::first-letter{text-transform:uppercase}.a-mo .a-chs{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}.a-mo .a-ch:first-child b{font-size:20px}
 .a-vs{margin-top:16px}.a-vs .a-ch:first-child b{font-size:20px}
 /* paramètres repliés */
+@media (max-width:900px){.pr-g,.pr-g>div{display:contents!important}#main:has(.pr-g){display:flex;flex-direction:column}#main:has(.pr-g)>*{flex:none}.pr-g .card{margin:0 0 10px!important}.pr-g .pr{padding-top:12px!important;padding-bottom:12px!important}}
 .pr-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:52px}
 .pr-f>*:not(.pr-h){display:none!important}.pr:not(.pr-f)>.pr-h{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line2)}.pr:not(.pr-f)>.pr-h .a-fl{transform:rotate(135deg)}
 .pr>h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,38,38,.22);color:#FCA5A5}body.dark .a-row.w small{color:#FCA5A5}
-@media (min-width:901px){.a-tu button{min-height:130px}.a-ong{margin:0 0 16px;padding:0}.a-dg>div>.card:first-child{margin-top:0}.a-g2{grid-template-columns:1.4fr 1fr;margin-top:16px}}
+.stats>.st:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:901px){.stats>.st:last-child:nth-child(odd){grid-column:auto}.a-tu button{min-height:130px}.a-ong{margin:0 0 16px;padding:0}.a-dg>div>.card:first-child{margin-top:0}.a-g2{grid-template-columns:1.4fr 1fr;margin-top:16px}}
 @media (max-width:900px){
  .dgrid>div,.a-g>*{min-width:0}
  main{padding-top:18px}main>.card,.dgrid>div>.card,.dgrid>div>.stats,.stats{margin-bottom:16px}
@@ -1827,8 +1829,9 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  body.dark .bottom.b5 button{color:#AEB8B2!important}
  body .bottom.b5 button.on{color:var(--primary)!important}body.dark .bottom.b5 button.on{color:#E3CFA0!important}
  body .bottom.b5 button:not(.bc) svg{width:25px!important;height:25px!important;padding:4px 6px!important}
- body .bottom.b5 .bn-l{display:block;white-space:nowrap}
- body .bottom.b5 button.bc{flex:1.25 1 0!important}body .bottom.b5 button.bc .bc-l{font-size:12.5px!important}
+ body .bottom.b5 button[data-v=commandes]{flex:1.2 1 0!important}body .bottom.b5 button{padding-left:0!important;padding-right:0!important}
+ body .bottom.b5 .bn-l{overflow:visible!important;display:block;white-space:nowrap}
+ body .bottom.b5 button.bc{flex:1.2 1 0!important}body .bottom.b5 button.bc .bc-l{font-size:12.5px!important}
  main{padding-bottom:128px}
 }
 @media (max-width:360px){.a-tu{gap:8px}.a-tu b{font-size:13.5px}.a-tu button{padding:14px 5px 12px}.ov .row2{grid-template-columns:minmax(0,1fr)}.a-ch:first-child b{font-size:24px}body .bottom.b5{padding-left:2px!important;padding-right:2px!important}body .bottom.b5 button,body .bottom.b5 button.bc .bc-l{font-size:12px!important}}
@@ -5767,7 +5770,7 @@ function catSet(v){if(!(v in CATPAL)&&!/^#[0-9A-Fa-f]{6}$/.test(v))return;D.entr
 /* ===================== 1.70 : pages simples et aérées (Paul, 28 déc. 9 h 45) =====================
    « réduis les fonctionnalités doubles… que chaque page soit responsive, ergonomique, aérée », pour des femmes qui connaissent TikTok et WhatsApp.
    SD = doublons retirés, un interrupteur par choix : 1 = retiré, 0 = gardé comme avant. */
-const SD=Object.assign({barre:1,accueil:1,clients:1,cat:1,chiffres:1,reglages:1},window.SD_ESSAI||{});
+const SD=Object.assign({barre:1,accueil:1,clients:1,cat:1,chiffres:1,reglages:1},new URLSearchParams(location.search).get('double')?{barre:0,accueil:0,clients:0,cat:0,chiffres:0,reglages:0}:{});
 const petit=()=>matchMedia('(max-width:900px)').matches,$el=i=>document.getElementById(i);
 const flech='<i class="a-fl" aria-hidden="true"></i>';
 /* onglets ronds, comme en haut de TikTok : [valeur, texte], valeur choisie, action */
@@ -5783,9 +5786,10 @@ function aFaire(){const L=[],row=(i,t,s,fn,x='',c='')=>L.push(`<div class="a-row
  if(at.length)row('clip',pl(at.length,'commande')+' à préparer',late?`${late} en retard`:num(at.reduce((s,c)=>s+cmdTot(c),0))+' F à encaisser',"go('commandes')",'',late?'w':'');
  if(bilanBanner())row('chart','Votre bilan de la semaine est prêt','','bilanGo()');
  if(statutBanner())row('send','Votre statut WhatsApp du jour est prêt',esc(themeLabel(todayTheme())),'stGeste()');
- try{if(pushPropose())row('bell','Être prévenue des commandes','Même quand l\'appli est fermée','pushActiver(this)','pushPlusTard(this)')}catch(e){}
- if(pinBanner())row('lock','Protéger mes ventes avec un code','Sans code, tout le monde peut les voir','changePin()','P().pinLater=addDays(today(),7);save();render()');
- if(canInstall()&&!P().hideInstall)row('mobile','Mettre VIGIE sur mon écran d\'accueil','','installApp()','P().hideInstall=true;save();render(false)');
+ const nb=L.length;try{if(pushPropose())row('bell','Être prévenue des commandes','Même quand l\'appli est fermée','pushActiver(this)','pushPlusTard(this)')}catch(e){}
+ /* une seule proposition à la fois, pour ne pas noyer ce qui presse */
+ if(L.length===nb&&pinBanner())row('lock','Protéger mes ventes avec un code','Sans code, tout le monde peut les voir','changePin()','P().pinLater=addDays(today(),7);save();render()');
+ if(L.length===nb&&canInstall()&&!P().hideInstall)row('mobile','Mettre VIGIE sur mon écran d\'accueil','','installApp()','P().hideInstall=true;save();render(false)');
  return L.length?`<section class="card a-lst" aria-label="À faire"><h3>À faire</h3>${L.join('')}</section>`:''}
 {const vd=vDash;vDash=function(){const k=kpis(),R=[...D.ventes].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  const tuiles=SD.accueil?`<div class="a-tu">${[['book','Créer un catalogue','fCatPick()','main'],['img','Ajouter des articles','fLot()',''],['out','Noter une dépense','fDep()','']].map(([i,t,f,c])=>`<button type="button" class="${c}" onclick="${f}"><span>${si(i)}</span><b>${t}</b></button>`).join('')}</div>`
@@ -5856,7 +5860,7 @@ function aFaire(){const L=[],row=(i,t,s,fn,x='',c='')=>L.push(`<div class="a-row
 const chOng=v=>SD.chiffres?onglets([['bilan','Ma semaine'],['rapports','Mon mois']],v,k=>k==='bilan'?'bilanGo()':"go('rapports')",'Mes chiffres'):'';
 {const vb=vBilan;vBilan=function(){const h=vb();return SD.chiffres?h.replace(/<h1>[^<]*<\/h1>/,'<h1>Mes chiffres</h1>').replace('</header>','</header>'+chOng('bilan')):h}}
 {const vr=vRap;vRap=function(){
- const tete=SD.chiffres?(()=>{const k=kpis();return heroCA(k)+statCards(k)+`<div class="a-g a-g2">${chartCard(k)}${modesCard(k)}</div>`})():'';
+ const tete=SD.chiffres?(()=>{const k=kpis(),K=P().kpis,b=K.benef;K.benef=0;const sc=statCards(k);if(b===undefined)delete K.benef;else K.benef=b;return heroCA(k)+sc+`<div class="a-g a-g2">${chartCard(k)}${modesCard(k)}</div>`})():'';
  if(!petit()){const h=vr();return SD.chiffres?h.replace(/<h1>[^<]*<\/h1>/,'<h1>Mes chiffres</h1>').replace('</header>','</header>'+chOng('rapports')+tete):h}
  const months=[...new Set([...D.ventes.map(v=>v.date.slice(0,7)),...D.depenses.map(x=>x.date.slice(0,7))])].sort().reverse().slice(0,12),m=filt.rm||today().slice(0,7),k=kpis(m),prod={};
  k.vm.forEach(v=>{const t=vt(v),o=prod[v.produit]||(prod[v.produit]={q:0,ca:0,mg:0});o.q+=v.qte;o.ca+=t.total;o.mg+=t.marge});const PR=Object.entries(prod).sort((a,b)=>b[1].mg-a[1].mg),n=filt.rn||8;
@@ -5867,17 +5871,17 @@ const chOng=v=>SD.chiffres?onglets([['bilan','Ma semaine'],['rapports','Mon mois
 
 /* ---------- mes catalogues ---------- */
 {const vc=vCat;vCat=function(){let h=vc();if(!petit())return h;const n=(P().cats||[]).length;
- h=h.replace('<section class="card cat-hero">',`<section class="card cat-hero${n?' a-court':''}">`);if(SD.cat)h=h.replace(/<button class="btn l( cat-w)?" onclick="fVitrine\(\)">[\s\S]*?<\/button>/,'');return h}}
+ h=h.replace('<section class="card cat-hero">',`<section class="card cat-hero${n?' a-court':''}">`);if(SD.cat)h=h.replace(/<button class="btn l( cat-w)?" onclick="fVitrine\(\)">[\s\S]*?<\/button>/,'');return h.replace(/<details class="card cat-fold" open>/,'<details class="card cat-fold">')}}
 
 /* ---------- aide et service client ---------- */
 {const sc=scCarte;scCarte=function(){return SD.reglages&&view!=='aide'?'':sc()}}
 
 /* ---------- paramètres : une liste de rubriques, comme dans WhatsApp ---------- */
-let PR_O=new Set();const PR_T={'Application':['mobile','Installer VIGIE'],'Apparence':['eye','Couleur du catalogue, texte plus grand'],'Tableau de bord':['grid','Ce que je vois en premier'],'Comptes':['users','Code, nom, déconnexion'],'Entreprise':['store','Nom, ville, téléphone'],'Ventes et dépenses':['wallet','Paiements acceptés, types de dépenses'],'Base de données interne':['stack','Sauvegarder, restaurer, effacer'],'Notifications de VIGIE':['bell','Être prévenue des commandes']},PR_N={'Base de données interne':'Mes données et sauvegardes','Entreprise':'Ma boutique','Comptes':'Mon compte','Tableau de bord':'Mon accueil'};
+let PR_O=new Set();const PR_S=['Entreprise','Comptes','Ventes et dépenses','Apparence','Tableau de bord','Base de données interne'];const PR_T={'Application':['mobile','Installer VIGIE'],'Apparence':['eye','Couleur du catalogue, texte plus grand'],'Tableau de bord':['grid','Ce que je vois en premier'],'Comptes':['users','Code, nom, déconnexion'],'Entreprise':['store','Nom, ville, téléphone'],'Ventes et dépenses':['wallet','Paiements acceptés, types de dépenses'],'Base de données interne':['stack','Sauvegarder, restaurer, effacer'],'Notifications de VIGIE':['bell','Être prévenue des commandes']},PR_N={'Base de données interne':'Mes données et sauvegardes','Entreprise':'Ma boutique','Comptes':'Mon compte','Tableau de bord':'Mon accueil'};
 function prOuvre(el){const c=el&&el.closest&&el.closest('.pr-f');if(c){const b=c.querySelector('.pr-h');b&&b.click()}return el}
 function prReplie(){if(view!=='params'||!petit())return;const cs=[...document.querySelectorAll('#main .card')].filter(c=>!c.parentElement.closest('.card')&&!c.matches('.pf,.hl,.scCard'));
  cs.forEach(c=>{const h=c.querySelector('h3');if(!h||c.querySelector('.pr-h'))return;const t=h.textContent.replace(/\s+/g,' ').trim(),[ic0,s]=PR_T[t]||[/appareil/i.test(t)?'cloud':/version/i.test(t)?'dl':'gear',''],b=document.createElement('button');b.type='button';b.className='pr-h';
-  b.innerHTML=`<span class="a-ic">${si(ic0)}</span><span class="a-rt"><b>${esc(PR_N[t]||t)}</b>${s?`<small>${s}</small>`:''}</span>${flech}`;const f=()=>{const o=PR_O.has(t);c.classList.toggle('pr-f',!o);b.setAttribute('aria-expanded',o)};b.onclick=()=>{PR_O.has(t)?PR_O.delete(t):PR_O.add(t);f()};c.classList.add('pr');c.prepend(b);f()})}
+  b.innerHTML=`<span class="a-ic">${si(ic0)}</span><span class="a-rt"><b>${esc(PR_N[t]||t)}</b>${s?`<small>${s}</small>`:''}</span>${flech}`;const f=()=>{const o=PR_O.has(t);c.classList.toggle('pr-f',!o);b.setAttribute('aria-expanded',o)};b.onclick=()=>{PR_O.has(t)?PR_O.delete(t):PR_O.add(t);f()};const rg=PR_S.indexOf(t);c.style.order=rg<0?20:rg+1;c.classList.add('pr');c.prepend(b);f()});const g=document.querySelectorAll('#main .set-grid')[1];if(g)g.classList.add('pr-g')}
 {const vp=vParams;vParams=function(){let h=vp();if(SD.reglages){h=h.replace(/<button class="btn l s" onclick="logoutAsk\(\)">Déconnexion<\/button>/,'').replace(/<div class="card hl">[\s\S]*?<b>[^<]*%<\/b><\/div><\/div>/,'').replace('Restaurer une sauvegarde<input','Remettre une sauvegarde<input')}return h}}
 {const r=render;render=function(){r.apply(this,arguments);prReplie()}}
 
