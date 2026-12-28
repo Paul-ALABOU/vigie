@@ -5646,7 +5646,7 @@ async function voir167(old){if(voir167.on)return;voir167.on=1;const W=ms=>new Pr
  catch(e){console.error(e);window.ESSAI_ERR=e.message;toast('Aperçu : '+e.message.slice(0,80))}finally{habFor(0);v.remove();voir167.on=0;window.barre()}}
 
 /* ===== APERÇU 1.69 : le catalogue entier à l'écran. Boutique, photos et prix d'exemple ; rien n'est enregistré ni envoyé. ===== */
-{const c=document.createElement('style');c.textContent='body.fbon #apv,body.att169 #apv{display:none!important}';document.head.append(c)}
+{const c=document.createElement('style');c.textContent='*{scrollbar-width:none}*::-webkit-scrollbar{display:none}body.fbon #apv,body.att169 #apv{display:none!important}';document.head.append(c)}
 async function ecran169(q){const W=ms=>new Promise(r=>setTimeout(r,ms)),$i=i=>document.getElementById(i),M=()=>{const m=$i('modal');return m?m.innerText.replace(/\s+/g,' '):''};
  const att=async(f,n)=>{const t=performance.now();while(performance.now()-t<60000){try{const v=f();if(v)return v}catch(e){}await W(80)}throw new Error('attente : '+n+' | '+M().slice(0,160))};
  if(q.get('partage')==='1')pdfCanShare=()=>true;if(q.get('big')){P().texte='grand';applyPrefs()}if(q.get('sombre')){P().theme='sombre';applyPrefs()}
