@@ -5728,7 +5728,7 @@ async function essaiAere(){
   n=await ch('creole doree');T('Stock : recherche sans accent',n>0&&/Créole/.test(txt('#stkZ .stk-c b')),txt('#stkZ .stk-c b'));
   n=await ch('foular');T('Stock : mot pas fini',n>0,n+' articles');n=await ch('sandalle');T("Stock : faute d'écriture",n>0&&/ressemblent/.test(txt('.s-n')),n+' articles');
   n=await ch('5000');T('Stock : recherche par prix',n>0&&stkExact('5000').every(p=>p.vente===5000||/5000/.test(p.nom+p.ref)),n+' articles');n=await ch('zzzzzz');T('Stock : rien trouvé, un bouton pour revenir',n===0&&!!bt('#stkZ button','Voir toutes'));bt('#stkZ button','Voir toutes').click();await W(200);
-  const bas=D.produits.filter(stkBas).length;bt('#stkZ .a-rb','à racheter').click();await W(300);T('Stock : à racheter',tous('#stkZ .stk-c').length===Math.min(30,bas),bas+' articles');go('stocks');await W(200);
+  const bas=D.produits.filter(stkBas).length;bt('.s-pi button','à racheter').click();await W(300);T('Stock : à racheter',tous('#stkZ .stk-c').length===Math.min(30,bas),bas+' articles');go('stocks');await W(200);
   const P=P_('P1'),s0=stock(P),v0=D.ventes.length;fArt('P1');await W(250);T("Article : cinq gestes",tous('.modal .a-rb').length===5,tous('.modal .a-rb b').map(b=>b.textContent).join(', '));
   bt('.modal .a-rb','Marchandise reçue').click();await W(250);tous('.s-nb button')[1].click();bt('.modal .btn','Enregistrer').click();await W(300);T('Marchandise reçue : +2',stock(P)===s0+2,s0+' puis '+stock(P));
   fCompte('P1');await W(200);un('#sc_q').value='7';bt('.modal .btn','Enregistrer').click();await W(300);T('Corriger la quantité : 7',stock(P)===7&&D.ventes.length===v0,stock(P));fCompte('P1');un('#sc_q').value=String(s0);sCompte('P1');T('Quantité remise',stock(P)===s0);
