@@ -658,6 +658,8 @@ CART.setCmd(async(fn,b)=>{if(navigator.onLine===false||/[?&]coupe=1/.test(locati
  if(fn==='catalogue_commander'){if(!x)A.push({id:Date.now(),jeton:b.p_jeton,ref:b.p_jeton.slice(0,4).toUpperCase(),tel:b.p_tel,quand:new Date().toISOString(),serie:'',catalogue:'',etat:'ouverte',num:'',articles:b.p_articles})}else if(x&&(x.etat==='ouverte'||x.etat==='envoyee'))x.etat=b.p_etat;localStorage.setItem(K,JSON.stringify(A.slice(-30)))});
 {const n=+new URLSearchParams(location.search).get('n');if(n){localStorage.removeItem('vigie_commande_demo');localStorage.setItem('vigie_panier_demo',JSON.stringify(Object.fromEntries([...Array(n)].map((_,i)=>['REF-'+String(i+1).padStart(3,'0'),i%4===3?2:1]))));history.replaceState(null,'',location.pathname+location.search.replace(/[?&]n=\d+/,'').replace(/^&/,'?'));
  const T=setInterval(()=>{const b=document.getElementById('cartgo');if(b&&!b.hidden&&document.getElementById('load')===null||b&&b.onclick&&!b.hidden){clearInterval(T);setTimeout(()=>b.click(),600)}},200)}}
+/* captures : ?voir=recap | apres | fini, sans ouvrir WhatsApp */
+{const v=new URLSearchParams(location.search).get('voir');if(v){document.addEventListener('click',e=>{if(e.target.closest('a[href*="wa.me"]'))e.preventDefault()});const T=setInterval(()=>{const g=document.getElementById('valid');if(!g||document.getElementById('sh').hidden)return;clearInterval(T);const i=document.getElementById('cli_t');i.value='07 00 00 00 01';i.oninput();if(v==='recap'){g.scrollIntoView({block:'end'});document.querySelector('.sh-in').scrollTop=99999}else{g.click();if(v==='fini')setTimeout(()=>document.querySelector('[data-act=envoyee]').click(),900)}},200)}}
 start();
 }
 </script>
