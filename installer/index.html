@@ -16,13 +16,13 @@
 body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
 </style>
-<meta name="description" content="Ventes, stock, dépenses et catalogue WhatsApp. Gratuit, sur Android et iPhone, sans passer par un store.">
+<meta name="description" content="Créez votre premier catalogue gratuit : 12 articles, 30 jours en ligne, commandes sur WhatsApp. Sur Android et iPhone.">
 <link rel="canonical" href="https://paul-alabou.github.io/vigie/installer/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VIGIE Business">
 <meta property="og:url" content="https://paul-alabou.github.io/vigie/installer/">
-<meta property="og:title" content="VIGIE Business : installez l'appli gratuite">
-<meta property="og:description" content="Ventes, stock, dépenses et catalogue WhatsApp. Sur Android et iPhone, en 1 minute.">
+<meta property="og:title" content="Votre premier catalogue gratuit, avec VIGIE Business">
+<meta property="og:description" content="12 articles, 30 jours en ligne. Vos clients commandent sur WhatsApp. Sur Android et iPhone.">
 <meta property="og:image" content="https://paul-alabou.github.io/vigie/installer/apercu.jpg">
 <meta property="og:image:secure_url" content="https://paul-alabou.github.io/vigie/installer/apercu.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -31,8 +31,8 @@ button,input,select,textarea{font-family:inherit}
 <meta property="og:image:alt" content="VIGIE Business, installer gratuitement">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="VIGIE Business : installez l'appli gratuite">
-<meta name="twitter:description" content="Ventes, stock, dépenses et catalogue WhatsApp. Sur Android et iPhone.">
+<meta name="twitter:title" content="Votre premier catalogue gratuit, avec VIGIE Business">
+<meta name="twitter:description" content="12 articles, 30 jours en ligne. Vos clients commandent sur WhatsApp.">
 <meta name="twitter:image" content="https://paul-alabou.github.io/vigie/installer/apercu.jpg">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
@@ -42,12 +42,21 @@ button,input,select,textarea{font-family:inherit}
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;color:#121614;background:#F7F6F2;min-height:100vh;line-height:1.45;-webkit-text-size-adjust:100%}
-.hero{background:linear-gradient(160deg,#0E4D3C,#0A3A2D);color:#F7F6F2;padding:26px 18px 34px;border-bottom:4px solid #C2A46B}
-.hin{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:16px}
-.hin img{width:72px;height:72px;border-radius:18px;background:#F7F6F2;padding:6px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-h1{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:28px;line-height:1.15}
-h1 span{color:#C2A46B}
-.hsub{font-size:15px;opacity:.9;margin-top:4px}
+.hero{background:linear-gradient(160deg,#0E4D3C,#0A3A2D);color:#F7F6F2;padding:14px 18px 30px;border-bottom:4px solid #C2A46B}
+.hin{max-width:520px;margin:0 auto}
+.marque{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;margin-bottom:10px}
+.marque img{width:34px;height:34px;border-radius:9px;background:#F7F6F2;padding:3px}
+.marque span{color:#C2A46B}
+.une{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,41%);gap:12px;align-items:center;margin-top:8px}
+.une>a{display:block}
+.une>a img{display:block;width:100%;height:auto}
+h1{font-family:"Manrope Vigie",Manrope,"Segoe UI",Roboto,Arial,sans-serif;font-size:27px;line-height:1.14;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:#E2C78F}
+.hsub{font-size:16px;line-height:1.42}
+.hsub b{color:#fff}
+.ex{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:9px 17px;border:2px solid #C2A46B;border-radius:999px;color:#F7F6F2;font-size:16px;font-weight:700;text-decoration:none}
+.ex:active{background:rgba(194,164,107,.2)}
+@media(max-width:350px){h1{font-size:23px}.hsub{font-size:15px}.ex{padding:9px 13px;font-size:15px}}
 .wrap{max-width:520px;margin:-16px auto 0;padding:0 16px 110px}
 .tabs{display:flex;background:#fff;border-radius:14px;padding:4px;margin-bottom:14px;box-shadow:0 4px 14px rgba(18,22,20,.08)}
 .tabs button{flex:1;border:0;background:none;padding:12px 6px;font:inherit;font-size:16px;font-weight:700;color:#4A504C;border-radius:11px;cursor:pointer}
@@ -86,7 +95,10 @@ h1 span{color:#C2A46B}
 </style>
 </head>
 <body>
-<header class="hero"><div class="hin"><img src="../icons/icon-192.png" alt=""><div><h1>VIGIE <span>Business</span></h1><div class="hsub">Gratuit · 1 minute · fonctionne sans internet</div></div></div></header>
+<header class="hero"><div class="hin"><div class="marque"><img src="../icons/icon-192.png" alt=""><div>VIGIE <span>Business</span></div></div>
+<h1>Votre premier catalogue est <span>gratuit</span></h1>
+<div class="une"><div><p class="hsub"><b>12 articles, 30 jours en ligne.</b> Vos clients commandent sur WhatsApp.</p><a class="ex" href="../livre/?demo">Voir un exemple</a></div>
+<a href="../livre/?demo" tabindex="-1" aria-hidden="true"><img src="catalogue.webp" width="430" height="520" alt=""></a></div></div></header>
 <div class="wrap">
  <div class="tabs" role="tablist" id="tabs"><button id="tA" onclick="show('android')">Android</button><button id="tI" onclick="show('iphone')">iPhone</button></div>
 
@@ -105,7 +117,7 @@ h1 span{color:#C2A46B}
  <section id="android" class="hide">
   <div class="card" id="aStart">
    <button class="big" id="aBtn" onclick="androidInstall()">⬇️&nbsp; Installer VIGIE</button>
-   <ul class="why"><li>Une icône VIGIE sur votre écran d'accueil</li><li>S'ouvre comme une vraie application</li><li>Vos données restent sur votre téléphone</li></ul>
+   <ul class="why"><li>Ouvrez VIGIE et créez votre boutique</li><li>Ajoutez vos photos et vos prix</li><li>Envoyez votre catalogue à vos clients</li></ul>
   </div>
   <div class="card hide" id="aDone"><div class="ok">✅ C'est fait !<br>Fermez cette page et touchez l'icône <b>VIGIE</b> sur votre écran d'accueil.</div></div>
   <div class="card hide" id="aMan">

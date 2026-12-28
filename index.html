@@ -4189,7 +4189,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.67.2',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.68.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4376,8 +4376,8 @@ async function sbSignup(t,pw,ui){const j=await sbFn('compte',{action:'creer',tel
  SYN.jeton=j.jeton||null;SYN.verifie=false;if(j.secours)secMontrer(j.secours,true);return sesn(j)}
 /* fenêtre de vérification (clé de secours, empreinte), par-dessus les autres fenêtres */
 function vfOpen(h){let o=document.getElementById('vf');if(!o){o=document.createElement('div');o.id='vf';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,12,.6);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(o)}
- o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0">${h}</div>`;const f=o.querySelector('input,button.btn:not(.l)');if(f)setTimeout(()=>f.focus(),40);return o}
-function vfClose(){const o=document.getElementById('vf');if(o)o.remove()}
+ o.dataset.sec='';o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0">${h}</div>`;const f=o.querySelector('input,button.btn:not(.l)');if(f)setTimeout(()=>f.focus(),40);return o}
+function vfClose(){const o=document.getElementById('vf');if(o)o.remove();if(_secQ&&CUR)setTimeout(secAff,700)}
 /* clé de secours (XXXX-XXXX-XXXX) ou code de déblocage à 8 chiffres donné par VIGIE */
 function vfCle(msg){return new Promise(res=>{vfOpen(`<h2 style="margin-bottom:6px">Clé de secours</h2><p class="hint" style="margin-bottom:12px">Entrez la clé de secours notée à la création de la boutique (12 lettres et chiffres), ou le code de déblocage à 8 chiffres donné par VIGIE.</p>
  <div class="f"><label for="vf_c">Clé de secours ou code de déblocage</label><input id="vf_c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKMN"></div><div class="err" id="vf_e">${msg?esc(msg):''}</div>
@@ -4392,16 +4392,24 @@ function vfChoix(j){return new Promise(res=>{const pk=!!(j.empreinte&&pkOK());
  vfOpen(`<h2 style="margin-bottom:6px">Confirmez que c'est bien vous</h2><p class="hint" style="margin-bottom:12px">${j.but==='tel'?"Pour changer le numéro de la boutique, confirmez que c'est bien vous. ":"Cette boutique s'ouvre pour la première fois sur cet appareil. "}${pk?'Posez votre doigt, ou entrez votre clé de secours.':j.secours===false?'Votre boutique n\'a pas encore de clé de secours. Demandez un code de déblocage gratuit à VIGIE par WhatsApp, depuis le numéro de la boutique, puis entrez-le ici.':'Entrez la clé de secours notée à la création de la boutique.'}</p>
  <div style="display:flex;flex-direction:column;gap:8px">${pk?'<button class="btn" id="vf_pk">Utiliser mon empreinte</button>':''}<button class="btn${pk?' l':''}" id="vf_k">${!pk&&j.secours===false?'Entrer le code de déblocage':'Entrer ma clé de secours'}</button><button class="btn l" id="vf_x">Annuler</button></div>`);
  const g=id=>document.getElementById(id);if(g('vf_pk'))g('vf_pk').onclick=()=>{vfClose();res('empreinte')};g('vf_k').onclick=()=>{vfClose();res('cle')};g('vf_x').onclick=()=>{vfClose();res(null)}})}
-/* nouvelle clé de secours : montrée une seule fois (VIGIE ne la garde que chiffrée) */
-let _secQ=null;
-function secMontrer(k,neuf,prem){_secQ={k:String(k),neuf:!!neuf,prem:!!prem};setTimeout(secAff,600)}
-function secAff(){if(!_secQ)return;if(document.getElementById('vf')){setTimeout(secAff,1500);return}const q=_secQ;_secQ=null;
- vfOpen(`<h2 style="margin-bottom:6px">Notez votre clé de secours</h2><p class="hint" style="margin-bottom:12px">${q.neuf?'Votre boutique est créée. ':q.prem?'Cet appareil est maintenant reconnu pour votre boutique, et voici sa première clé de secours. ':''}Si vous changez de téléphone et que l'empreinte ne marche pas, cette clé prouvera que la boutique est à vous. Écrivez-la sur papier et gardez-la en lieu sûr. Elle ne sera plus affichée.</p>
+/* nouvelle clé de secours : VIGIE ne la garde que chiffrée.
+   1.68 (Paul, 28 déc.) : après « Créer mon compte », la page se rechargeait avant que la clé s'affiche. Elle attend maintenant
+   sur cet appareil, chiffrée avec le code de la boutique (a.sk), et s'affiche à chaque ouverture tant que la vendeuse
+   n'a pas coché « J'ai noté ma clé » puis touché « Terminé ». Ensuite elle est effacée. */
+let _secQ=null,_secR=false,_secF=[];
+const secCpt=()=>CUR?[CUR,...ACC.list.filter(a=>a.id===CUR.id&&a!==CUR)]:[];
+async function secGarder(L){if(!_secQ)return true;if(!L.length||L[0].enc!==2||!CK)return false;try{const w=await encStr(JSON.stringify(_secQ));L.forEach(a=>{a.sk=w});return true}catch(e){return false}}
+/* boutique ouverte : la clé est gardée puis montrée. Sinon (création, connexion), elle est gardée par enterAcc, juste avant le rechargement */
+function secMontrer(k,neuf,prem){_secQ={k:String(k),neuf:!!neuf,prem:!!prem};if(!CUR)return;secGarder(secCpt()).then(ok=>ok&&regSave());setTimeout(secAff,600)}
+async function secRelire(){if(_secQ||!CUR||typeof CUR.sk!=='string')return;try{const q=JSON.parse(await decStr(CUR.sk));if(q&&/^[A-Z0-9-]{8,24}$/i.test(q.k))_secQ={k:q.k,neuf:!!q.neuf,prem:!!q.prem}}catch(e){return}secAff()}
+async function secFini(){_secQ=null;vfClose();secCpt().forEach(a=>{delete a.sk});if(CUR)await regSave();_secF.splice(0).forEach(f=>f())}
+function secAff(){if(!_secQ||_secR)return;const o=document.getElementById('vf');if(o){if(o.dataset.sec!==_secQ.k)setTimeout(secAff,1500);return}const q=_secQ;
+ vfOpen(`<h2 style="margin-bottom:6px">Notez votre clé de secours</h2><p class="hint" style="margin-bottom:12px">${q.neuf?'Votre boutique est créée. ':q.prem?'Cet appareil est maintenant reconnu pour votre boutique, et voici sa première clé de secours. ':''}Si vous oubliez votre code ou si vous changez de téléphone, cette clé prouvera que la boutique est à vous. Écrivez-la sur papier et gardez-la en lieu sûr. Elle reste ici jusqu'à ce que vous touchiez « Terminé », puis elle ne sera plus affichée.</p>
  <div style="font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;padding:14px;border:1.5px dashed var(--gold,#C2A46B);border-radius:14px;user-select:all" id="vf_k">${esc(q.k)}</div>
  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="vf_n" style="width:20px;height:20px">J'ai noté ma clé</label>
  <div class="actions"><button class="btn l" id="vf_cp">Copier</button><button class="btn" id="vf_ok" disabled>Terminé</button></div>`);
- const g=id=>document.getElementById(id);g('vf_n').onchange=()=>{g('vf_ok').disabled=!g('vf_n').checked};
- g('vf_cp').onclick=()=>{try{navigator.clipboard.writeText(q.k).then(()=>toast('Clé copiée : collez-la dans un endroit sûr'))}catch(e){}};g('vf_ok').onclick=()=>{vfClose()}}
+ document.getElementById('vf').dataset.sec=q.k;const g=id=>document.getElementById(id);g('vf_n').onchange=()=>{g('vf_ok').disabled=!g('vf_n').checked};
+ g('vf_cp').onclick=()=>{try{navigator.clipboard.writeText(q.k).then(()=>toast('Clé copiée : collez-la dans un endroit sûr'))}catch(e){}};g('vf_ok').onclick=secFini}
 /* 22 déc. (Paul) : plus aucune démarche de vérification du numéro pour la vendeuse ; verifEtape n'est plus appelée */
 async function secNouvelle(){if(!confirm('Créer une nouvelle clé de secours ? L\'ancienne ne marchera plus.'))return;try{const j=await sbFn('compte',{action:'secours_nouvelle'},await sbTok(true));secMontrer(j.secours)}catch(e){if(e.code!=='annule')toast(e.message)}}
 /* 1.43 (Paul, 17 déc. 20 h 09) : à la fin de la création de la boutique, une seule étape, légère et jamais bloquante.
@@ -5049,7 +5057,7 @@ function lockHTML(inner,cls){let el=document.getElementById('lock');if(!el){el=d
 /* 1.18 : page d'accueil (ouverture sans session, après Déconnexion) : deux choix seulement. */
 function showLanding(){lockHTML(`<div class="ld-art">${LAND_ART}<div class="ld-logo"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true" class="vlogo"><defs><linearGradient id="sE3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#166B55"/><stop offset="1" stop-color="#083328"/></linearGradient><linearGradient id="sB3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD9AE"/><stop offset=".55" stop-color="#C2A46B"/><stop offset="1" stop-color="#8C7444"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#121614"/><path d="M196 206V176Q196 114 256 114Q316 114 316 176V206" fill="none" stroke="url(#sB3)" stroke-width="18" stroke-linecap="round"/><path d="M146 196H366Q378 196 380 208L398 398Q400 424 374 424H138Q112 424 114 398L132 208Q134 196 146 196Z" fill="url(#sE3)"/><path d="M200 262L256 364L312 262" fill="none" stroke="#F7F6F2" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="372" cy="196" r="50" fill="url(#sB3)" stroke="#121614" stroke-width="8"/><path d="M372 168V198L390 210" fill="none" stroke="#121614" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>VIGIE</div></div>
  <h1>Gardez le contrôle de votre commerce</h1><p class="s">Ventes, stock, dépenses et un catalogue que vos clients feuillettent comme un livre.</p>
- <div class="ld-pts"><span>Chiffre d'affaires en direct</span><span>Catalogue numérique</span><span>Marche sans internet</span></div>
+ <div class="ld-pts"><span>Chiffre d'affaires en direct</span><span>Catalogue numérique</span></div>
  ${hereBlock()}<div class="lg-land"><button class="btn${ACC.list.length?' l':''}" onclick="showCreate()">${ACC.list.length?'Créer une autre boutique':'Créer un compte'} ${si('arrow')}</button></div>
  <div class="ld-alt">Vous avez déjà un compte ?<button onclick="showPicker()">Se reconnecter</button></div>`,'land')}
 /* 1.32.1 : une boutique déjà enregistrée sur cet appareil (ancienne version comprise) s'ouvre depuis l'accueil, sans rien perdre */
@@ -5089,7 +5097,7 @@ async function oubliGo(){const e=m=>{const x=document.getElementById('ob_e');if(
  try{const pw=await cloudPw(t,p),j=await sbFn('compte',Object.assign({action:'code_oublie',tel:t,pw,appareil:devLbl()},x));
   if(j.jeton)SYN.jeton=j.jeton;if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;
   /* la boutique déjà sur cet appareil garde ses données sous l'ancien code : elle est mise à part (« ancien code ») */
-  ACC=cleanReg(await regLoad0());ACC.list.filter(a=>a.cloud&&(a.cloud.tel===t||a.cloud.uid===j.uid)).forEach(a=>{delete a.cloud;a.biz=S_((a.biz||a.name)+' (ancien code)',80);a.name=S_(a.name+' (ancien code)',60)});await regSave();
+  ACC=cleanReg(await regLoad0());ACC.list.filter(a=>a.cloud&&(a.cloud.tel===t||a.cloud.uid===j.uid)).forEach(a=>{delete a.cloud;delete a.sk;a.biz=S_((a.biz||a.name)+' (ancien code)',80);a.name=S_(a.name+' (ancien code)',60)});await regSave();
   OUBLI_S={tel:t,s:sesn(j)};if(j.secours)secMontrer(j.secours,false,false);
   if(typeof window.OUBLI_DEMO==='function')return window.OUBLI_DEMO(t,j);
   showPicker();const ft=document.getElementById('cf_t'),fp=document.getElementById('cf_p');if(ft)ft.value=telAff(t);if(fp)fp.value=p;
@@ -5142,7 +5150,7 @@ function askPin(a){const len=a.enc===2?6:4;
 function newPinFlow(title,sub,done,back){showPin(title,sub,v1=>{showPin(title,'Confirmez le nouveau code',async v2=>{if(v1!==v2){newPinFlow(title,sub,done,back);return pinFail('Les deux codes sont différents. Recommencez.')}pinErr('Chiffrement de vos données…');try{await done(v1)}catch(err){console.error(err);pinFail('Le code n\'a pas pu être enregistré. Réessayez.')}},back,6)},back,6)}
 function upgradePin(a){if(!cryptoOK()){try{sessionStorage.setItem('vigie_lv_'+a.id,'1')}catch(e){}return enterAcc(a)}
  newPinFlow('Sécurité renforcée','Votre compte passe à un code à 6 chiffres et vos données vont être chiffrées. Choisissez votre nouveau code.',async v=>{const m=await makePin(v);await commitPin(a,m);enterAcc(a)},'showPicker()')}
-async function enterAcc(a){try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
+async function enterAcc(a){if(_secQ&&!await secGarder([a,...ACC.list.filter(x=>x.id===a.id&&x!==a)]))await new Promise(r=>{_secF.push(r);secAff()});_secR=true;try{sessionStorage.setItem('vigie_session',a.id)}catch(e){}ACC.last=a.id;await regSave();location.reload()}
 function showCreate(){lockHTML(`<h1>Créer un compte</h1><p class="s">Un numéro de téléphone = un seul compte, le même sur votre téléphone et votre ordinateur.</p>${recupBlock()}<div class="card">
  <div class="f"><label for="na_t">${ico('phone')}Numéro de téléphone de la boutique <span class="req">*</span></label><input id="na_t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ex. 07 07 07 07 07"></div>
  <div class="f"><label for="na_b">${ico('store')}Nom de la boutique <span class="req">*</span></label><input id="na_b" autocomplete="organization" maxlength="80" placeholder="Ex. Boutique Awa"></div>
@@ -5152,9 +5160,11 @@ function showCreate(){lockHTML(`<h1>Créer un compte</h1><p class="s">Un numéro
  <label class="trow"><span>Commencer avec des données d'exemple<small>Pour découvrir l'application</small></span><input type="checkbox" class="tg" id="na_demo"></label>
  <p class="hint" style="margin:0 0 6px"><span class="req">*</span> Champs obligatoires</p>
  <div class="err" id="na_err"></div><div class="actions"><button class="btn l" onclick="showLanding()">Retour</button><button class="btn" id="na_go" onclick="createAcc()">Créer mon compte</button></div></div>`)}
+const secRepli=()=>{if(!CUR)secAff()};
+{const f=cloudFindGo;cloudFindGo=async function(){try{return await f.apply(this,arguments)}finally{secRepli()}}}
 let _creating=false;
 async function createAcc(){if(_creating)return;_creating=true;const btn=document.getElementById('na_go');if(btn){btn.disabled=true;btn.textContent='Création…'}
- try{await createAcc0()}finally{_creating=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Créer mon compte'}}}
+ try{await createAcc0()}finally{secRepli();_creating=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Créer mon compte'}}}
 async function createAcc0(){const b=S_(val('na_b').trim(),80),p=val('na_p'),p2=val('na_p2'),dem=document.getElementById('na_demo').checked;const e=m=>document.getElementById('na_err').textContent=m;
  const t=telNorm(val('na_t'));if(!val('na_t').trim())return e('Indiquez le numéro de téléphone de la boutique.');if(!t)return e('Numéro de téléphone non reconnu (10 chiffres, ex. 07 07 07 07 07).');
  if(!b)return e('Indiquez le nom de la boutique.');
@@ -5163,11 +5173,12 @@ async function createAcc0(){const b=S_(val('na_b').trim(),80),p=val('na_p'),p2=v
  if(!SB_ON())return e('Création impossible : le service en ligne de VIGIE est indisponible.');if(navigator.onLine===false)return e('Connectez-vous à internet pour créer la boutique (une seule fois).');
  ACC=cleanReg(await regLoad0());
  {const bz=btqKey(b);const d=ACC.list.find(a=>btqKey(a.biz)===bz||btqKey(a.name)===bz);if(bz&&d)return e('La boutique « '+b+' » existe déjà sur cet appareil. Touchez Annuler et ouvrez-la.')}
+ e('Préparation de votre code…');const m=await makePin(p);
  const cl=await cloudPrepare(t,p,e);if(!cl)return;
  if(cl.pending)return e('Connexion au service en ligne impossible. Vérifiez internet puis réessayez.');
  const id=rndB64(9).replace(/[^A-Za-z0-9]/g,'').slice(0,10)||Math.random().toString(36).slice(2,10);
  const a={id,name:b,biz:b,color:ACC_COLORS[ACC.list.length%ACC_COLORS.length],db:'vigie_db_'+id,key:'vigie_data_'+id,pin:null,seed:dem?'demo':'vide',sec:sc,created:new Date().toISOString()};
- e('Création de la boutique et chiffrement… (quelques secondes)');const m=await makePin(p);ACC.list.push(a);await commitPin(a,m);a.cloud=cl;await cloudSeal(a);await regSave();await enterAcc(a)}
+ e('Création de la boutique et chiffrement… (quelques secondes)');ACC.list.push(a);await commitPin(a,m);a.cloud=cl;await cloudSeal(a);await regSave();await enterAcc(a)}
 function curAcc(){return CUR}
 function accMenu(){if(!CUR)return;modal(`<h2>${esc(CUR.name)}</h2><p class="hint" style="margin-bottom:14px">${esc(CUR.biz||'')} · ${pl(ACC.list.length,'compte')} sur cet appareil</p>
  <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" style="justify-content:center;min-height:46px" onclick="closeM();logoutAsk()">${ico('logout')}Déconnexion</button>
@@ -5212,10 +5223,10 @@ async function doChangePin(){const e=m=>{const x=document.getElementById('cp_e')
  const n=val('cp_n');if(!/^\d{6}$/.test(n))return e('Le code doit contenir 6 chiffres.');if(n!==val('cp_n2'))return e('Les deux codes sont différents.');
  if(!cryptoOK())return e('Ce navigateur ne permet pas de chiffrer les données.');
  const btn=[...document.querySelectorAll('#modal .actions .btn')].pop();if(btn){if(btn.disabled)return;btn.disabled=true}
- const avant={};['enc','ks','chk','pin','fails','lockUntil','salt'].forEach(k=>avant[k]=a[k]);let m=null;
+ const avant={};['enc','ks','chk','pin','fails','lockUntil','salt','sk'].forEach(k=>avant[k]=a[k]);let m=null;
  const ecrire=async()=>{clearTimeout(saveTimer);saveTimer=null;if(!dbOK)return;await idbWrite();setStatus('ok')};
  e('Chiffrement de vos données…');
- try{m=await makePin(n);CK=m.k;await ecrire();await reencSnaps(oldK,m.k);await commitPin(a,m)}
+ try{m=await makePin(n);CK=m.k;await ecrire();await reencSnaps(oldK,m.k);if(a.sk){try{a.sk=await encStr(await decStr(a.sk,oldK),m.k)}catch(_){delete a.sk}}await commitPin(a,m)}
  catch(err){console.error(err);CK=oldK;Object.keys(avant).forEach(k=>{if(avant[k]===undefined)delete a[k];else a[k]=avant[k]});
   try{await ecrire()}catch(_){}try{if(m)await reencSnaps(m.k,oldK)}catch(_){}try{await regSave()}catch(_){}
   if(btn)btn.disabled=false;return e('Le code n\'a pas pu être enregistré ('+String(err&&err.message||err).slice(0,80)+'). Vos données restent protégées comme avant. Réessayez.')}
@@ -5247,7 +5258,7 @@ async function bootAccount(){
   try{const h=await reqP(idb.transaction('meta','readonly').objectStore('meta').get('fileHandle'));if(h){fileHandle=h;fileOK=(await h.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}
  }catch(e){console.warn(e);if(CK){dbOK=false;dropKeys();lockHTML('<h1>Données illisibles</h1><p class="s">Les données de ce compte n\'ont pas pu être déchiffrées. Rien n\'a été modifié. Rechargez la page ou restaurez une sauvegarde.</p>');return}D=load()||(CUR&&CUR.seed==='vide'?emptyData():demo());toast('Base interne indisponible : enregistrement simple dans le navigateur')}
  initPrefs();applyPrefs();catMesIds();if(D&&D.prefs&&P().simple!==false)P().simple=false;view=P().accueil||'dash';if(!VIEWS.some(v=>v[0]===view))view='dash';render(true);setStatus(dbOK?'ok':'err');
- autoInstallSheet();recupDone();
+ setTimeout(secRelire,300);autoInstallSheet();recupDone();
  {const ec=typeof pushEcranOk==='function'?pushEcranOk(new URLSearchParams(location.search).get('ecran')):null;if(ec){go(ec);history.replaceState(null,'',location.pathname)}}
  const act=new URLSearchParams(location.search).get('action');if(act==='vente')fVente();else if(act==='depense')fDep();else if(act==='statut'){go('catalogue');setTimeout(studioGo,80)}if(act)history.replaceState(null,'',location.pathname);
  if(dbOK&&navigator.storage&&navigator.storage.persisted){persisted=await navigator.storage.persisted();if(!persisted)askPersist()}
