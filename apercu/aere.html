@@ -1773,6 +1773,7 @@ body.dark .frc{background:#121a17;border-color:#2a3530}body.dark .frc-d{color:#F
 .a-no{cursor:default}.a-t{margin:22px 4px 10px;font-size:18px}
 .a-mo summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px}.a-mo summary::-webkit-details-marker{display:none}.a-mo[open] .a-fl{transform:rotate(135deg)}.a-mo .a-rt b::first-letter{text-transform:uppercase}.a-mo .a-chs{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}.a-mo .a-ch:first-child b{font-size:20px}
 .a-vs{margin-top:16px}.a-vs .a-ch:first-child b{font-size:20px}
+.a-oe{position:relative;display:block;width:100%}.a-oe>input{width:100%!important;box-sizing:border-box;padding-right:56px!important}.a-oe>button{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:2px;top:50%;transform:translateY(-50%);width:48px;height:48px;display:grid;place-items:center;color:var(--primary);border-radius:12px}.a-oe>button:focus-visible{outline:3px solid var(--gold,#C2A46B);outline-offset:-4px}.a-oe>input::-ms-reveal{display:none}
 /* paramètres repliés */
 @media (max-width:900px){.pr-g,.pr-g>div{display:contents!important}#main:has(.pr-g){display:flex;flex-direction:column}#main:has(.pr-g)>*{flex:none}.pr-g .card{margin:0 0 10px!important}.pr-g .pr{padding-top:12px!important;padding-bottom:12px!important}}
 .pr-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:52px}
@@ -1821,7 +1822,7 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  .lg-new{font-size:15.5px;line-height:1.5}.lg-new button{display:inline-flex;align-items:center;min-height:44px}.ob-ok{font-size:15.5px;gap:12px;min-height:48px}
  .pf-t b{font-size:18px}.pf-t span{font-size:14.5px}
  .btn{text-wrap:balance}
- .cat-sel{flex-wrap:wrap;border-radius:22px!important;padding:12px!important;gap:8px!important}.cat-sel-n{flex:1 1 60%;font-size:15px;order:-2}.cat-sel-x{order:-1;width:44px;height:44px;flex:none;background:rgba(255,255,255,.12)}.cat-sel .btn{flex:1 1 0;justify-content:center;padding:8px 6px!important;font-size:14px;min-height:46px}
+ .cat-sel{flex-wrap:wrap;border-radius:22px!important;padding:12px!important;gap:8px!important}.cat-sel-n{flex:1 1 calc(100% - 60px);font-size:15px;order:-2}.cat-sel-x{order:-1;width:44px;height:44px;flex:none;background:rgba(255,255,255,.12)}.cat-sel .btn{flex:1 1 0;justify-content:center;padding:8px 6px!important;font-size:14px;min-height:46px}
  .cat-ed{width:44px;height:44px;top:4px;right:4px}
  .ld-alt button{min-height:44px;padding:0 8px}
  .st-i{display:grid!important;place-items:center!important}.st{gap:10px;padding:14px 12px}.st b{white-space:nowrap}
@@ -5911,6 +5912,11 @@ if(SD.barre){const dn=drawNav,BN=[['dash','Accueil','accueil'],['ventes','Ventes
 /* ---------- fenêtre Vendre : l'article d'abord, la date et le client ensuite ---------- */
 {const fv=fVente;fVente=function(id){fv(id);if(!isMob()||id)return;try{simpleVente(false);const d=$el('v_more'),c=$el('v_cli').closest('.f'),m=$el('v_mode');if(!d||!m)return;const f=()=>{if(m.value==='Crédit'){if(d.contains(c))d.before(c)}else if(!d.contains(c))d.append(c)};m.addEventListener('change',f);f()}catch(e){}}}
 
+/* ---------- l'œil : voir le mot de passe ou le code qu'on tape (Paul, 28 déc. 10 h 20) ; caché au départ, un œil par champ ---------- */
+function oeilPose(r){(r.matches&&r.matches('input[type=password]')?[r]:r.querySelectorAll?[...r.querySelectorAll('input[type=password]')]:[]).forEach(i=>{if(i.closest('.a-oe'))return;const s=document.createElement('span'),b=document.createElement('button'),n=/numeric/.test(i.inputMode)||/PIN/.test((i.labels&&i.labels[0]||{}).textContent||'')?'le code':'le mot de passe',f=()=>{const v=i.type==='text';b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(v?'<path d="M4 20 20 4"/>':'')+'</svg>';b.setAttribute('aria-label',(v?'Cacher ':'Voir ')+n);b.setAttribute('aria-pressed',v)};
+ s.className='a-oe';b.type='button';i.parentNode.insertBefore(s,i);s.append(i,b);f();b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const a=document.activeElement===i,p=i.selectionStart,q=i.selectionEnd;i.type=i.type==='text'?'password':'text';if(i.type==='text'){i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.spellcheck=false}f();if(a){i.focus();try{i.setSelectionRange(p,q)}catch(e){}}}})}
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(oeilPose))).observe(document.documentElement,{childList:true,subtree:true});oeilPose(document);
+
 /* ===== APERÇU 1.67 : habillage du catalogue. Boutique, photos et prix d'exemple ; rien n'est enregistré, payé ni envoyé. ===== */
 async function stock167(){const A=[['robe-wax-ordinaire','Robe wax','Robes',25000,'Pagne wax'],['robe-satin','Robe de soirée satin','Robes',35000,'Coupe longue'],['boubou','Boubou brodé','Robes',45000,'Broderie dorée'],['sac-camel-ordinaire','Sac à main camel','Sacs',22000,'Anse et bandoulière'],['sac-blanc','Sac chaînette blanc','Sacs',15000,'Chaînette dorée'],['sac-camel','Grand sac camel','Sacs',28000,'Deux anses'],['sandales-ordinaire','Sandales tressées','Chaussures',12000,'Du 36 au 41'],['talons','Talons à brides','Chaussures',20000,'Du 36 au 41'],['sandales','Sandales dorées','Chaussures',14000,'Du 36 au 41'],['creoles-ordinaire','Créoles dorées','Bijoux',7000,'Fermeture à clip'],['collier','Collier perles','Bijoux',9000,'Vert et or'],['bracelets','Bracelets joncs','Bijoux',6000,'Lot de 4'],['creoles','Créoles martelées','Bijoux',8000,'Grand modèle'],['foulard','Foulard imprimé','Accessoires',5000,'90 x 90 cm'],['pagnes','Pagnes wax','Accessoires',18000,'Lot de 3']];
  const url=async n=>{const b=await(await fetch('photos167/'+n+'.jpg')).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
@@ -5939,7 +5945,7 @@ async function voir167(old){if(voir167.on)return;voir167.on=1;const W=ms=>new Pr
 async function stockAere(){const V=D.ventes,K=D.commandes,E=D.entrees;await stock167();D.produits.forEach((p,i)=>{if(i<8)p.id='P'+(i+1);p.init=i<8?260:20;p.seuil=5});D.produits[8].init=3;D.produits[9].init=0;D.ventes=V;D.commandes=K;D.entrees=E;
  K.forEach(c=>c.lignes.forEach(l=>{l.prix=P_(l.produit).vente;l.qte=1+l.qte%3}));V.forEach(v=>{if(v.mode==='Crédit')v.avance=0;v.qte=1+v.qte%2});D.entreprise.slogan='Livraison partout à Abidjan'}
 /* écrans connus : seule cette liste peut être demandée par l'adresse */
-const E_AERE={
+const E_AERE={mdptest:()=>tstMdpForm('',0),
  accueil:()=>go('dash'),ventes:()=>go('ventes'),commandes:()=>go('commandes'),stock:()=>go('stocks'),catalogues:()=>go('catalogue'),depenses:()=>go('depenses'),clients:()=>go('clients'),chiffres:()=>go('rapports'),reglages:()=>go('params'),doit:()=>go('credits'),bilan:()=>bilanGo(),aide:()=>go('aide'),rdv:()=>go('rdv'),
  menu:()=>mnOpen(),notif:()=>notifOpen(),service:()=>scOuvrir(),compte:()=>accMenu(),sortir:()=>logoutAsk(),
  vendre:()=>fVente(),venteModif:()=>fVente(D.ventes[0].id),depense:()=>fDep(),commande:()=>fCmd(),commandeModif:()=>fCmd(D.commandes[0].id),encaisser:()=>fPayCmd(D.commandes[0].id),coller:()=>fPaste(),
@@ -6036,6 +6042,8 @@ async function essaiAere(){
   go('dash');await W(200);T('Accueil : à faire',tous('.a-lst .a-row').length>0,tous('.a-lst .a-row b').map(x=>x.textContent).join(' ; '));
   const x=un('.a-lst .a-x');if(x){const t=x.parentElement.querySelector('b').textContent;x.click();await W(200);go('dash');await W(200);T('Accueil : la croix range la proposition',!tous('.a-lst .a-row b').some(b=>b.textContent===t),t)}
   for(const [t,r] of [['Créer un catalogue',/formule|catalogue/i],['Ajouter des articles',/article|photo/i],['Noter une dépense',/dépense/i]]){const b=bt('.a-tu button',t);if(!b)continue;b.click();await W(500);T('Accueil : '+t,r.test(txt('.ov .modal')),txt('.modal h2'));closeM()}});
+ await pas('œil',async()=>{const V=async(n,q)=>{await W(200);const I=tous('.a-oe>input').filter(x=>x.offsetParent);let ok=I.length>0;for(const i of I){const b=i.nextElementSibling;i.value='1234';if(i.type!=='password')ok=false;b.click();if(i.type!=='text'||!/Cacher/.test(b.ariaLabel))ok=false;b.click();if(i.type!=='password')ok=false;if(b.offsetWidth<44)ok=false}T('Œil : '+n,ok&&I.length===q,I.length+' champ(s)')};
+  tstMdpForm('',0);await V('mot de passe du compte test',2);closeM();changePin();await V('code PIN',tous('.modal input').length);closeM();backup();await V('sauvegarde',2);closeM();for(const [e,n] of [['connexion',1],['inscription',2],['oubli',2]]){await ecranAere(e);await V(e,n)}});
  T('Aucune erreur pendant les essais',!ferr.length,ferr.join(' | '));return R.join('\n')}
 
 /* Serveur SIMULÉ de l'aperçu 1.66 : mêmes règles que 1.66_offre_30_jours.sql et 1.66b_trois_formules.sql (comparées par essai_croise.js). Une seule boutique. */
