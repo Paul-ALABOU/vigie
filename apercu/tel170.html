@@ -1,0 +1,3 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Cadres téléphone</title><body style="margin:0;background:#444;display:flex;gap:12px;padding:8px;align-items:flex-start"><script>
+/* ?u=adresse1|adresse2&t=360x780 : chaque adresse dans un cadre à la taille d'un téléphone */
+const q=new URLSearchParams(location.search),[w,h]=(q.get('t')||'360x780').split('x');(q.get('u')||'').split('|').forEach(u=>{if(/^[a-z]+:|^\/\//i.test(u))return;const f=document.createElement('iframe');f.width=w;f.height=h;f.style.cssText='border:0;background:#fff;flex:none';f.src=u;document.body.append(f)})</script></body></html>
