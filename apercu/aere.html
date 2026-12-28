@@ -2665,7 +2665,7 @@ function vCmd(){
  const L=D.commandes.filter(c=>(!st||c.statut===st)&&(!q||cmdCli(c).toLowerCase().includes(q)||String(c.num).toLowerCase().includes(q)))
   .sort((a,b)=>b.date.localeCompare(a.date)||String(b.num).localeCompare(String(a.num)));
  const att=D.commandes.filter(c=>c.statut==='attente'),tot=att.reduce((s,c)=>s+cmdTot(c),0);
- return head('Commandes','Enregistrez les commandes de vos clients. Quand le client règle, la commande devient une vente et sort du stock.',`<button class="btn l" onclick="fPaste()">Coller une commande WhatsApp</button><button class="btn" onclick="fCmd()">+ Nouvelle commande</button>`)+
+ return head('Commandes','Enregistrez les commandes de vos clients. Quand le client règle, la commande devient une vente et sort du stock.',`<button class="btn l" onclick="fPaste()">Commande WhatsApp</button><button class="btn" onclick="fCmd()">+ Nouvelle commande</button>`)+
  `<div class="card"><div class="bar"><select onchange="filt.cs=this.value;render()" aria-label="Statut">${[['attente','En attente'],['payee','Payées'],['annulee','Annulées'],['','Toutes']].map(([v,l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select><input placeholder="Rechercher un client ou un n°" value="${esc(filt.cq||'')}" oninput="filt.cq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><span class="hint" style="margin-left:auto">${pl(att.length,'commande')} en attente · <b>${fmt(tot)}</b></span></div>
  ${L.length?`<div class="scroll"><table><tr><th>N°</th><th class="hide-m">Date</th><th>Client</th><th class="hide-m">Articles</th><th class="hide-m">Prévu le</th><th class="n">Total</th><th>Statut</th><th class="act"></th></tr>${L.map(c=>{const late=c.statut==='attente'&&c.echeance&&c.echeance<t,pb=c.statut==='attente'&&cmdStockIssues(c).length;
   return`<tr ${rc(`fCmd('${c.id}')`)}><td style="white-space:nowrap"><b>${esc(c.num)}</b>${c.src==='wa'?' <span class="tag ok">WhatsApp</span>':''}</td><td class="hide-m">${fd(c.date)}</td><td>${esc(cmdCli(c))}</td><td class="hide-m">${cmdArt(c)}</td><td class="hide-m">${c.echeance?(late?`<span class="tag r">${fd(c.echeance)} · en retard</span>`:fd(c.echeance)):'—'}</td><td class="n">${num(cmdTot(c))}</td><td><span class="tag ${CST[c.statut][1]}">${CST[c.statut][0]}</span>${pb?' <span class="tag r">Stock insuffisant</span>':''}</td><td class="n act">${c.statut==='attente'?`<button class="btn g s" onclick="event.stopPropagation();fPayCmd('${c.id}')">Encaisser</button>`:''}</td></tr>`}).join('')}</table></div>`
@@ -5796,6 +5796,7 @@ const moisNom=(m,an)=>new Date(m+'-01T00:00').toLocaleDateString('fr-FR',an?{mon
 /* ---------- accueil : ce qui attend, une ligne par chose ---------- */
 function aFaire(){const L=[],row=(i,t,s,fn,x='',c='')=>L.push(`<div class="a-row ${c}"${x&&/push/i.test(x)?' data-push':''}><button type="button" class="a-rb" onclick="${fn}"><span class="a-ic">${si(i)}</span><span class="a-rt"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${flech}</button>${x?`<button type="button" class="a-x" aria-label="Plus tard" onclick="${x}">×</button>`:''}</div>`);
  const at=D.commandes.filter(c=>c.statut==='attente'),late=at.filter(c=>c.echeance&&c.echeance<today()).length;
+ if(typeof CMR==='object'&&CMR.n)row('clip',pl(CMR.n,'commande')+' du catalogue à voir','Avec la photo de chaque article',"go('commandes')",'','w');
  if(at.length)row('clip',pl(at.length,'commande')+' à préparer',late?`${late} en retard`:num(at.reduce((s,c)=>s+cmdTot(c),0))+' F à encaisser',"go('commandes')",'',late?'w':'');
  if(bilanBanner())row('chart','Votre bilan de la semaine est prêt','','bilanGo()');
  if(statutBanner())row('send','Votre statut WhatsApp du jour est prêt',esc(themeLabel(todayTheme())),'stGeste()');
@@ -5825,10 +5826,11 @@ function aFaire(){const L=[],row=(i,t,s,fn,x='',c='')=>L.push(`<div class="a-row
  ${q||filt.vp?`<p class="hint a-res">${pl(L.length,'vente')} · <b>${fmt(S(L))}</b></p>`:''}${txList(L.slice(0,n),true,L)}${L.length>n?`<button type="button" class="btn l a-plus" onclick="const y=scrollY;filt.vn=${n+20};render();scrollTo(0,y)">Voir ${Math.min(20,L.length-n)} ventes de plus</button>`:''}</div>`}}
 
 /* ---------- commandes : une carte par commande ---------- */
-{const vk=vCmd;vCmd=function(){if(!petit())return vk();
+{const vk=vCmd;vCmd=function(){if(!petit())return vk().replace('>Commande WhatsApp</button>','>Coller une commande WhatsApp</button>');
+ const dir=typeof cmrHTML==='function';if(dir)setTimeout(cmrCharger,30);/* commandes arrivées du catalogue (1.70), si cette partie est là */
  const st=filt.cs??'attente',q=(filt.cq||'').toLowerCase(),t=today(),nb=s=>D.commandes.filter(c=>c.statut===s).length;
  const L=D.commandes.filter(c=>(!st||c.statut===st)&&(!q||cmdCli(c).toLowerCase().includes(q)||String(c.num).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.num).localeCompare(String(a.num)));
- return head('Commandes','Quand le client paie, touchez « Encaisser » : la vente et le stock se notent seuls.',`<button class="btn" onclick="fCmd()">+ Nouvelle commande</button><button class="btn l" onclick="fPaste()">Coller une commande WhatsApp</button>`)+
+ return head('Commandes','Quand le client paie, touchez « Encaisser » : la vente et le stock se notent seuls.',`<button class="btn" onclick="fCmd()">+ Nouvelle commande</button><button class="btn l" onclick="fPaste()">Coller une commande WhatsApp</button>`)+(dir?`<div id="cmrZ">${cmrHTML()}</div>`:'')+
  onglets([['attente','À préparer'+(nb('attente')?' · '+nb('attente'):'')],['payee','Payées'],['annulee','Annulées'],['','Toutes']],st,k=>`filt.cs='${k}';render()`,'Commandes')+
  (D.commandes.length>6?chercher('cq','Rechercher un client'):'')+
  (L.length?`<div class="a-g">${L.map(c=>{const late=c.statut==='attente'&&c.echeance&&c.echeance<t,pb=c.statut==='attente'&&cmdStockIssues(c).length;
