@@ -1808,7 +1808,7 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  .cat-fold summary{min-height:56px;display:flex;align-items:center}.cf-t b{font-size:16px}.cf-t small{font-size:14px}
  .cat-hero h2{font-size:22px}.cat-pts{font-size:15px}.cat-hero-b .btn{min-height:52px;font-size:16px}.vxb,.vx,button[aria-label="Écouter la consigne"]{min-width:44px!important;min-height:44px!important}
  .a-court .cat-hero-v,.a-court .cat-pts,.a-court h2{display:none!important}.a-court{padding:16px!important}
- .cat-st-r{padding:16px 0!important}.cat-st-r>div>b{font-size:17px}.cat-st-a{gap:10px;margin-top:12px;width:100%}.cat-st-a .btn{flex:1 1 calc(50% - 10px);justify-content:center;min-height:48px;font-size:15px}.cat-st-n b{font-size:18px}.cat-st-n span{font-size:13.5px}
+ .cat-st-r{padding:16px 14px!important}.a-court .vxb,.a-court .vx{margin-bottom:12px!important}.cat-st-r>div>b{font-size:17px}.cat-st-a{gap:10px;margin-top:12px;width:100%}.cat-st-a .btn{flex:1 1 calc(50% - 10px);justify-content:center;min-height:48px;font-size:15px}.cat-st-n b{font-size:18px}.cat-st-n span{font-size:13.5px}
  .aide summary{min-height:56px;display:flex;align-items:center;gap:12px;font-size:16px!important;line-height:1.35;padding:6px 0!important}.aide p{font-size:15.5px;line-height:1.6}.aide .btn{margin-left:0}
  .mnI{min-height:60px;padding:10px 12px}.mnI b{font-size:16.5px}.mnI small{font-size:14px}.mnG{font-size:13.5px!important;margin-top:18px!important}.mnIc{width:42px;height:42px}
  .trow{min-height:56px;font-size:15.5px}.trow small{font-size:14px}.srow .t{font-size:15.5px}.set-sec>.hint{font-size:14.5px}
@@ -1824,6 +1824,7 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
  .cat-sel{flex-wrap:wrap;border-radius:22px!important;padding:12px!important;gap:8px!important}.cat-sel-n{flex:1 1 60%;font-size:15px;order:-2}.cat-sel-x{order:-1;width:44px;height:44px;flex:none;background:rgba(255,255,255,.12)}.cat-sel .btn{flex:1 1 0;justify-content:center;padding:8px 6px!important;font-size:14px;min-height:46px}
  .cat-ed{width:44px;height:44px;top:4px;right:4px}
  .ld-alt button{min-height:44px;padding:0 8px}
+ .st-i{display:grid!important;place-items:center!important}.st{gap:10px;padding:14px 12px}.st b{white-space:nowrap}
  .toast{font-size:15.5px}
  .pk,.pk-w{grid-template-columns:minmax(0,1fr)}.pk-t b{white-space:normal}
  .ob-lien,.lk a,.lk .lnk,.bl-i a,.hint button:not(.btn){display:inline-block!important;padding:13px 8px!important;margin:-13px -8px!important}
@@ -1843,6 +1844,7 @@ body.dark .a-tu .main b{color:#fff}body.dark .a-row.w .a-ic{background:rgba(220,
 }
 @media (max-width:340px){.stats{grid-template-columns:minmax(0,1fr)!important}}
 @media (max-width:410px){body.big .stats{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:380px){.st .st-i{display:none!important}}
 @media (max-width:360px){.a-tu{gap:8px}.a-tu b{font-size:13.5px}.a-tu button{padding:14px 5px 12px}.ov .row2{grid-template-columns:minmax(0,1fr)}.a-ch:first-child b{font-size:24px}body .bottom.b5{padding-left:2px!important;padding-right:2px!important}body .bottom.b5 button,body .bottom.b5 button.bc .bc-l{font-size:12px!important}}
 @media (min-width:641px) and (max-width:900px){.a-sg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.ov .modal .actions .btn{flex:0 1 auto}}
 </style>
@@ -5880,7 +5882,7 @@ const chOng=v=>SD.chiffres?onglets([['bilan','Ma semaine'],['rapports','Mon mois
 
 /* ---------- mes catalogues ---------- */
 {const vc=vCat;vCat=function(){let h=vc();if(!petit())return h;const n=(P().cats||[]).length;
- h=h.replace('<section class="card cat-hero">',`<section class="card cat-hero${n?' a-court':''}">`);if(SD.cat)h=h.replace(/<button class="btn l( cat-w)?" onclick="fVitrine\(\)">[\s\S]*?<\/button>/,'');return h.replace(/<details class="card cat-fold" open>/,'<details class="card cat-fold">')}}
+ h=h.replace('<section class="card cat-hero">',`<section class="card cat-hero${n?' a-court':''}">`);if(SD.cat)h=h.replace(/<button class="btn l( cat-w)?" onclick="fVitrine\(\)">[\s\S]*?<\/button>/,'');h=h.replace(/« ([^<»]*) »/g,'«\u00a0$1\u00a0»');return h.replace(/<details class="card cat-fold" open>/,'<details class="card cat-fold">')}}
 
 /* ---------- aide et service client ---------- */
 {const sc=scCarte;scCarte=function(){return SD.reglages&&view!=='aide'?'':sc()}}
