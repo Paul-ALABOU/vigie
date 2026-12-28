@@ -157,6 +157,9 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .empty{padding:22px 4px;text-align:center;color:#6C716D}
 .ok-m{margin-top:10px;font-size:13px;color:#3B403C;text-align:center}
 /* 1.56 : commande envoyée avec ses photos (image partagée dans WhatsApp) */
+.cd-r{display:flex;flex-direction:column;gap:4px;background:rgba(14,77,60,.08);border:1px solid rgba(14,77,60,.22);border-radius:16px;padding:14px 16px;margin:4px 0 6px;color:#121614;font-size:14.5px;line-height:1.45}
+.cd-r b{font-size:18px;color:#0E4D3C}.cd-p{font-size:15px;line-height:1.5;color:#3B403C;margin:12px 2px 2px}.cd-p b{color:#121614}
+.go.l{background:#fff;color:#0E4D3C;border:1.5px solid #0E4D3C;padding:15.5px}.lk.r{color:#B42318}.go[disabled]{opacity:.5}
 .bon{margin-top:12px;border:1px solid #E4E1D8;border-radius:16px;padding:10px;background:#fff}
 .bon p{font-size:13.5px;line-height:1.45;color:#3B403C;margin:0 0 8px}
 .bon-i{display:flex;gap:8px;overflow-x:auto}
@@ -466,9 +469,10 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function add(f,dn,say){const q=by.get(f);if(!q)return;if(rdv&&dn>0&&cart.get(f)){if(say)toast(`${q.n} : déjà choisi`);return}const n=Math.min(rdv?1:99,Math.max(0,(cart.get(f)||0)+dn));n?cart.set(f,n):cart.delete(f);store();paint(f);
   if(dn>0){const b=$('cartb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(say)toast(rdv?`${q.n} : modèle choisi`:`${q.n} ajouté au panier`)}
   if(!$('sh').hidden)(T.v==='recap'?recap:T.v==='rdv'?rdvForm:view)()}
- function msg(nolien){const lines=[...cart].map(([f,k])=>{const q=by.get(f);return`🛍️ ${q.n}\nRéf. ${q.f} × ${k} — ${num(q.p*k)} F`});
-  const ph=nolien?'':phUrl([...cart]);
-  return`Bonjour ${shop} 👋\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n\n`:''}Voici ma commande${d0.title?' (catalogue « '+d0.title+' »)':''} :\n\n${lines.join('\n\n')}\n\nTotal : ${num(total())} F${(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?'\nCatalogue : '+d0.code:''}${ph?'\n\n📷 Photos des articles commandés :\n'+ph:''}${nolien?'\n\n📷 Les photos des articles sont dans l\'image ci-jointe.':''}${CLI?'\n\nMon numéro WhatsApp : '+telAff(CLI):''}\n\nMerci de me confirmer la disponibilité.`}
+ /* 1.70 (Paul, 28 déc.) : même texte pour l'envoi direct et sous l'image. Au-delà de 10 articles : une ligne par article. */
+ function msg(nolien){const L=[...cart],n=L.length,nb=count(),c=(/^CAT-[\w-]{4,12}$/.test(d0.code||'')||/^VC-\d{6}$/.test(d0.code||''))?d0.code:'',ph=nolien?'':phUrl(L);
+  const li=L.map(([f,k],i)=>{const q=by.get(f);return n>10?`${i+1}. ${q.n}, ${q.f} × ${k} = ${num(q.p*k)} F`:`${i+1}. ${q.n}\n${q.f} × ${k} = ${num(q.p*k)} F`});
+  return`Bonjour ${shop},\n${AGC?`Commande passée par un agent VIGIE pour : ${AGC.n}${AGC.t?' ('+AGC.t+')':''}\nRéf. ${AGC.r}\n`:''}Voici ma commande ${ordRef()}${d0.title?' (catalogue « '+d0.title+' »)':''}.\n\nTotal : ${num(total())} F\n${n} article${n>1?'s':''}${nb>n?', '+nb+' pièces':''}${CLI?'\nMon numéro WhatsApp : '+telAff(CLI):''}\n\n${li.join(n>10?'\n':'\n\n')}\n${c?'\nCatalogue : '+c:''}${ph?'\nPhotos : '+ph:''}${nolien?'\nLes photos sont dans l\'image.':''}\n\nMerci de me confirmer la disponibilité.`}
  function open(){const s=$('sh');s.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{try{$('sh_x').focus()}catch(e){}},30)}
  function close(){$('sh').hidden=true;document.body.style.overflow=''}
  function lines(edit){return[...cart].map(([f,k])=>{const q=by.get(f);return`<div class="ln"><span class="t"><b>${esc(q.n)}</b><small>${num(q.p)} F${edit?' l\'unité':' × '+k}</small></span>${edit?`<span class="qt"><button type="button" data-f="${esc(f)}" data-a="-" aria-label="Retirer un ${esc(q.n)}">−</button><b>${k}</b><button type="button" data-f="${esc(f)}" data-a="+" aria-label="Ajouter un ${esc(q.n)}">+</button></span>`:''}<span class="m">${num(q.p*k)} F</span></div>`}).join('')}
@@ -488,19 +492,19 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
  function bonOk(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(8)],'t.jpg',{type:'image/jpeg'})]}))}catch(e){return false}}
  function wrap(x,t,w,max){const W=String(t).split(/\s+/),L=[];let l='';for(const m of W){const k=l?l+' '+m:m;if(x.measureText(k).width<=w)l=k;else{if(l)L.push(l);l=m}if(L.length>=max)break}if(l&&L.length<max)L.push(l);if(L.length===max&&W.join(' ')!==L.join(' ')){let z=L[max-1];while(z&&x.measureText(z+'…').width>w)z=z.slice(0,-1);L[max-1]=z+'…'}return L}
  function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
- async function bonFaire(){const L=[...cart].map(([f,k])=>({q:by.get(f),k})).filter(o=>o.q).slice(0,40);if(!L.length||!CLI)return[];
+ async function bonFaire(){const L=[...cart].map(([f,k])=>({q:by.get(f),k})).filter(o=>o.q);const N0=L.length;L.length=Math.min(N0,40);if(!L.length||!CLI)return[];
   /* 1.56 (Paul, 20 déc. 8 h 10) : UNE seule image, avec le numéro du client, la photo de chaque article et le montant */
   const A=(d0.col&&/^#[0-9A-Fa-f]{6}$/.test(d0.col.a||''))?d0.col.a:'#0E4D3C',W0=+d0.w||1080,F='"Manrope Vigie",Manrope,Arial,sans-serif';
   try{await Promise.all([document.fonts.load('700 40px "Manrope Vigie"'),document.fonts.load('500 30px "Manrope Vigie"')])}catch(e){}
   const pg={};const page=g=>{const nm=String((d0.pages[g]||{}).img||'');if(!/^(?:[a-z0-9]{6,10}\/)?p\d{2}\.jpg$/.test(nm))return Promise.resolve(null);return pg[g]||(pg[g]=ld(pbase+nm))};
-  const code=/^VC-\d{6}$/.test(d0.code||'')?d0.code:'',nb=L.reduce((s,o)=>s+o.k,0),n=L.length,Wd=1080,M=40,gap=20,HH=190,IH=232,top=HH+IH+44,FH=70;
+  const code=/^VC-\d{6}$/.test(d0.code||'')?d0.code:'',nb=count(),n=L.length,Wd=1080,M=40,gap=20,HH=190,IH=232,top=HH+IH+44,FH=70;
   const dim=c=>{const w=Math.floor((Wd-2*M-(c-1)*gap)/c),fN=Math.round(Math.min(34,Math.max(19,w*.095))),fR=Math.round(Math.min(25,Math.max(15,w*.072))),fT=Math.round(Math.min(36,Math.max(20,w*.105))),pd=Math.round(Math.max(12,w*.065)),ph=Math.round(w*(c===1?.62:.9)),th=Math.round(pd*2.9+fN*2.5+fR*2.4+fT),h=ph+th,rows=Math.ceil(n/c);return{c,w,fN,fR,fT,pd,ph,th,h,rows,H:top+rows*h+(rows-1)*gap+FH}};
-  let D=dim(n===1?1:2);for(let c=D.c+1;c<=6&&D.H>2000;c++)D=dim(c);
+  let D=dim(n===1?1:2);for(let c=D.c+1;c<=6&&D.H>2400;c++)D=dim(c);
   const cv=document.createElement('canvas'),Hd=D.H;cv.width=Wd;cv.height=Hd;const x=cv.getContext('2d');x.textBaseline='alphabetic';
   x.fillStyle='#F7F6F2';x.fillRect(0,0,Wd,Hd);x.fillStyle=A;x.fillRect(0,0,Wd,HH);
   x.fillStyle='rgba(255,255,255,.82)';x.font='700 26px '+F;x.fillText('COMMANDE'+(code?'  ·  CATALOGUE '+code:''),M+8,62);
   x.fillStyle='#fff';x.font='800 46px '+F;x.fillText(wrap(x,'Commande pour '+shop,Wd-2*M-16,1)[0],M+8,122);
-  x.fillStyle='rgba(255,255,255,.9)';x.font='500 28px '+F;x.fillText(`${n} article${n>1?'s':''}${nb>n?' · '+nb+' pièces':''}`,M+8,166);
+  x.fillStyle='rgba(255,255,255,.9)';x.font='500 28px '+F;x.fillText(`Commande ${ordRef()} · ${N0} article${N0>1?'s':''}${nb>N0?' · '+nb+' pièces':''}`,M+8,166);
   const iy=HH+24;x.save();x.shadowColor='rgba(0,0,0,.10)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#fff';rr(x,M,iy,Wd-2*M,IH,26);x.fill();x.restore();
   x.fillStyle='#5E5B52';x.font='600 25px '+F;x.fillText(AGC?'Numéro WhatsApp du client (commande par un agent)':'Numéro WhatsApp du client',M+32,iy+48);
   x.fillStyle='#121614';x.font='800 50px '+F;x.fillText(telAff(CLI),M+32,iy+106);
@@ -519,24 +523,62 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
    let ty=cy+ph+pd+fN;x.fillStyle='#121614';x.font=`800 ${fN}px `+F;wrap(x,q.n,w-2*pd,2).forEach(l=>{x.fillText(l,cx+pd,ty);ty+=Math.round(fN*1.2)});
    let by1=Math.round(cy+ph+pd*1.5+fN*2.5+fR);x.fillStyle='#5E5B52';x.font=`500 ${fR}px `+F;x.fillText(wrap(x,'Réf. '+q.f,w-2*pd,1)[0],cx+pd,by1);x.fillText(wrap(x,`${k} × ${num(q.p)} F`,w-2*pd,1)[0],cx+pd,by1+Math.round(fR*1.4));
    x.fillStyle=A;x.font=`800 ${fT}px `+F;x.fillText(wrap(x,num(q.p*k)+' F',w-2*pd,1)[0],cx+pd,cy+h-pd)}
-  x.fillStyle='#7A776C';x.font='500 22px '+F;x.textAlign='center';x.fillText('Commande préparée avec le catalogue VIGIE'+(code?' '+code:''),Wd/2,Hd-26);x.textAlign='left';
+  x.fillStyle='#7A776C';x.font='500 22px '+F;x.textAlign='center';x.fillText(N0>n?`Et ${N0-n} autre${N0-n>1?'s':''} article${N0-n>1?'s':''} : voir le message écrit`:'Commande préparée avec le catalogue VIGIE'+(code?' '+code:''),Wd/2,Hd-26);x.textAlign='left';
   const b=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.88)}catch(e){r(null)}});if(!b)return null;
   return[new File([b],`commande-${(code||'vigie').toLowerCase()}.jpg`,{type:'image/jpeg'})]}
  function bonSig(){return CLI+'|'+[...cart].map(([f,k])=>f+'x'+k).join(',')}
- async function bonPret(){if(!CLI){BON.files=null;BON.busy=null;BON.sig='';const z=$('bon');if(z)z.innerHTML='<p class="bon-w">Écrivez votre numéro WhatsApp ci-dessus : il sera sur la commande, avec la photo de chaque article et le montant.</p>';const g=$('bon_go');if(g){g.hidden=false;g.disabled=true}return}const sg=bonSig();if(BON.sig===sg&&(BON.files||BON.busy))return BON.busy;BON.sig=sg;BON.files=null;BON.urls.forEach(u=>URL.revokeObjectURL(u));BON.urls=[];
+ async function bonPret(){const sg=bonSig();if(BON.sig===sg&&(BON.files||BON.busy))return BON.busy;BON.sig=sg;BON.files=null;
   BON.busy=(async()=>{let f=null;try{f=await bonFaire()}catch(e){f=null}if(BON.sig!==sg)return;BON.files=f&&f.length?f:null;BON.busy=null;bonPeindre()})();return BON.busy}
- function bonPeindre(){const z=$('bon');if(!z)return;const g=$('bon_go');
-  if(!BON.files){if(!BON.busy){z.innerHTML='<p class="bon-w">Les photos n\'ont pas pu être préparées sur ce téléphone : utilisez le bouton ci-dessous.</p>';if(g)g.hidden=true;const v=$('valid');if(v){v.className='go';v.innerHTML=IWA+'Valider mon panier'}const m=$('ok_m');if(m)m.textContent='WhatsApp s\'ouvre avec votre commande écrite : touchez Envoyer.'}return}
-  BON.urls=BON.files.map(f=>URL.createObjectURL(f));z.innerHTML=`<p>Voici ce que <b>${esc(shop)}</b> va recevoir dans WhatsApp (une seule image, touchez-la pour l'agrandir) :</p><div class="bon-i">${BON.urls.map((u,i)=>`<img src="${u}" alt="Image ${i+1} de la commande">`).join('')}</div>`;z.querySelectorAll('.bon-i img').forEach((im,i)=>{im.style.cursor='zoom-in';im.onclick=()=>{const b=new Image();b.src=BON.urls[i];b.alt=im.alt;VZ.open(b,'Votre commande',shop)}});if(g){g.hidden=false;g.disabled=false}}
- async function bonEnvoyer(){if(!BON.files)return;const g=$('bon_go');try{noteCmd();await navigator.share({files:BON.files,text:msg(true)});const m=$('ok_m');if(m)m.innerHTML=`Dans WhatsApp, choisissez la discussion de <b>${esc(shop)}</b>, puis touchez <b>Envoyer</b>.`}
-  catch(e){if(e&&e.name==='AbortError')return;toast('Le partage n\'a pas marché : utilisez « Envoyer sans les photos ».')}}
- function recap(){if(rdv)return rdvForm();T.v='recap';if(!count())return view();const CLIv=String(CLI?(CLI.length===13&&CLI.startsWith('225')?CLI.slice(3):CLI):(AGC&&AGC.t)||rdvMoi().t||'').slice(0,20);if(!CLI)CLI=cliLire(CLIv);$('sh_t').textContent='Récapitulatif de ma commande';
-  const u=tel?`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`:'';
+ function bonPeindre(){const g=$('bon_go');if(!g)return;if(BON.files){g.disabled=false;g.lastChild.textContent='Envoyer aussi les photos';return}if(!BON.busy){g.hidden=true;const m=$('bon_m');if(m)m.textContent='L\'image des articles n\'a pas pu être préparée sur ce téléphone. Votre commande écrite suffit.'}}
+ async function bonEnvoyer(){if(!BON.files)return;try{await navigator.share({files:BON.files,text:'Photos de ma commande '+ordRef()})}
+  catch(e){if(e&&e.name==='AbortError')return;toast('Le partage n\'a pas marché sur ce téléphone.')}}
+ /* ===== 1.70 (Paul, 28 déc. 10 h 20) : la commande part chez le vendeur sans chercher son numéro =====
+    « Valider » ouvre directement la discussion du vendeur avec la commande écrite (lien wa.me : du texte seulement, règle de WhatsApp)
+    et range la commande, avec le numéro de la cliente, dans la page Commandes du vendeur, où il voit les grandes photos.
+    VIGIE ne sait pas si la cliente a touché « Envoyer » : on le lui demande, et le vendeur voit la réponse (ou « pas confirmé »). */
+ let ORD=null;const OK_='vigie_commande_',FK_='vigie_commandes_a_noter';
+ const ordRef=()=>ORD?ORD.j.slice(0,4).toUpperCase():'';
+ const ordSig=()=>CLI+'|'+[...cart].map(([f,k])=>f+'x'+k).join(',');
+ function ordNeuf(){const A='23456789abcdefghjkmnpqrstuvwxyz',b=crypto.getRandomValues(new Uint8Array(24));return[...b].map(x=>A[x%A.length]).join('')}
+ function ordGarde(){try{ORD?localStorage.setItem(OK_+(cid||'demo'),JSON.stringify(ORD)):localStorage.removeItem(OK_+(cid||'demo'))}catch(e){}}
+ function ordLire(){try{const o=JSON.parse(localStorage.getItem(OK_+(cid||'demo'))||'null');if(o&&/^[2-9a-hjkmnp-z]{24}$/.test(o.j)&&Date.now()-o.t<864e5)ORD=o;else ordGarde()}catch(e){}}
+ /* une commande = un panier et un numéro. Panier changé après « Valider » : l'ancienne, jamais confirmée, est annulée chez le vendeur */
+ function ordPret(){const s=ordSig();if(ORD&&ORD.s===s&&ORD.e!=='envoyee')return;if(ORD&&ORD.e==='ouverte'){ORD.av=ORD.j}ORD={j:ordNeuf(),s,t:Date.now(),e:'',av:ORD&&ORD.av||''}}
+ /* sans réseau, ce qui doit être noté chez le vendeur attend sur ce téléphone et part dès que le réseau revient (24 h au plus) */
+ let rpcCmd=(fn,b)=>fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'}).then(r=>{if(r.status>=500)throw 0});
+ let FQ=[],FB=false;function fLire(){try{const a=JSON.parse(localStorage.getItem(FK_)||'[]');FQ=(Array.isArray(a)?a:[]).filter(x=>x&&Date.now()-x.t<864e5&&/^catalogue_command(er|e_etat)$/.test(x.fn)).slice(-20)}catch(e){FQ=[]}}
+ function fEcrire(){try{FQ.length?localStorage.setItem(FK_,JSON.stringify(FQ)):localStorage.removeItem(FK_)}catch(e){}}
+ async function fPartir(){if(FB)return;FB=true;try{while(FQ.length){await rpcCmd(FQ[0].fn,FQ[0].b);FQ.shift();fEcrire()}}catch(e){}FB=false}
+ function noter(fn,b){FQ.push({fn,b,t:Date.now()});fEcrire();fPartir()}
+ function ordEtat(e){if(!ORD||ORD.e===e)return;ORD.e=e;ordGarde();noter('catalogue_commande_etat',{p_jeton:ORD.j,p_etat:e})}
+ function ordValider(){if(rdv||!count()||!ORD||ORD.e)return;
+  if(ORD.av){noter('catalogue_commande_etat',{p_jeton:ORD.av,p_etat:'annulee'});ORD.av=''}
+  noter('catalogue_commander',{p_id:cid||'demo',p_articles:[...cart].map(([f,k])=>{const q=by.get(f);return{f:q.f,n:q.n,q:k,p:Math.round(+q.p)}}),p_ref:AGC?AGC.r:null,p_tel:CLI,p_jeton:ORD.j});
+  ORD.e='ouverte';ORD.t=Date.now();ordGarde()}
+ const waLien=()=>`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`;
+ function recap(){if(rdv)return rdvForm();if(!count())return view();
+  const CLIv=String(CLI?(CLI.length===13&&CLI.startsWith('225')?CLI.slice(3):CLI):(AGC&&AGC.t)||rdvMoi().t||'').slice(0,20);if(!CLI)CLI=cliLire(CLIv);ordPret();
+  if(ORD.e==='ouverte')return apres();T.v='recap';$('sh_t').textContent='Récapitulatif de ma commande';
   $('sh_b').innerHTML=`<p class="sh-s">${AGC?`Commande pour <b>${esc(AGC.n)}</b>${AGC.t?' · '+esc(AGC.t):''} · réf. ${esc(AGC.r)}<br>`:''}Vérifiez votre commande avant de l'envoyer.</p>${lines(false)}<div class="tot"><span>Montant de la commande</span><b>${num(total())} F</b></div>
-  ${tel?`<div class="sell${verif==='oui'?' ok':verif==='non'?' no':''}">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}${verif==='oui'?'<b class="vok">✓ Numéro vérifié par VIGIE</b>':verif==='non'?'<br><b>Numéro non vérifié par VIGIE.</b> Ne payez rien d\'avance.':''}</span></div>`:''}
-  ${u&&SHR?`<label class="rv-l" for="cli_t">Votre numéro WhatsApp</label><input class="rv-i" id="cli_t" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Ex. 07 07 07 07 07" value="${esc(CLIv)}"><p class="rv-e" id="cli_e" role="alert"></p><div class="bon" id="bon"><p class="bon-w">Préparation des photos de votre commande…</p></div><button type="button" class="go" id="bon_go" disabled>${IWA}Valider et envoyer avec les photos</button><p class="ok-m" id="ok_m">WhatsApp s'ouvre : choisissez la discussion de <b>${esc(shop)}</b> (${esc(telAff(tel))}), puis touchez Envoyer.</p><a class="lk" id="valid" href="${esc(u)}" target="_blank" rel="noopener">Je ne trouve pas sa discussion : envoyer sans les photos</a>`:u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener">${IWA}Valider mon panier</a><p class="ok-m" id="ok_m">WhatsApp s'ouvre avec votre commande écrite : touchez Envoyer.</p>`:`<button class="go" disabled>Valider mon panier</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
+  ${tel?`<div class="sell${verif==='oui'?' ok':verif==='non'?' no':''}">${ILK}<span>Envoyée sur WhatsApp à <b>${esc(shop)}</b> · ${esc(telAff(tel))}${verif==='oui'?'<b class="vok">✓ Numéro vérifié par VIGIE</b>':verif==='non'?'<br><b>Numéro non vérifié par VIGIE.</b> Ne payez rien d\'avance.':''}</span></div>
+  <label class="rv-l" for="cli_t">Votre numéro WhatsApp</label><input class="rv-i" id="cli_t" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Ex. 07 07 07 07 07" value="${esc(CLIv)}" aria-describedby="cli_e cli_h"><p class="rv-e" id="cli_e" role="alert"></p>
+  <a class="go" id="valid" href="${esc(waLien())}" target="_blank" rel="noopener">${IWA}Valider ma commande</a><p class="ok-m">La discussion de <b>${esc(shop)}</b> s'ouvre dans WhatsApp avec votre commande écrite. Vous n'avez plus qu'à toucher <b>Envoyer</b>.</p>
+  <p class="ok-m" id="cli_h">VIGIE garde votre numéro 30 jours, pour que ${esc(shop)} puisse vous répondre.</p>`:`<button class="go" disabled>Valider ma commande</button><p class="ok-m">Ce catalogue n'a pas de numéro WhatsApp. Demandez au vendeur de vous le renvoyer.</p>`}
   <button type="button" class="lk" data-act="cart">Modifier mon panier</button>`;open();
-  if(u&&SHR){const g=$('bon_go');if(g)g.onclick=bonEnvoyer;BON.sig='';bonPret();const ci=$('cli_t');let tm=0;if(ci)ci.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const v=ci.value.trim(),t=cliLire(v),e=$('cli_e');if(e)e.textContent=v.replace(/\D/g,'').length>=10&&!t?'Ce numéro ne semble pas complet.':'';if(t===CLI)return;CLI=t;if(t){try{const o=rdvMoi();o.t=v.slice(0,20);localStorage.setItem('vigie_rdv_moi',JSON.stringify(o))}catch(e){}}const a=$('valid');if(a)a.href=`https://wa.me/${tel}?text=${encodeURIComponent(msg())}`;bonPret()},450)}}}
+  const ci=$('cli_t');if(ci)ci.oninput=()=>{const v=ci.value.trim(),t=cliLire(v);$('cli_e').textContent='';CLI=t;if(t){try{const o=rdvMoi();o.t=v.slice(0,20);localStorage.setItem('vigie_rdv_moi',JSON.stringify(o))}catch(e){}}ordPret();const a=$('valid');if(a)a.href=waLien()}}
+ /* après « Valider » : la cliente revient de WhatsApp sur cette page */
+ function apres(){T.v='apres';$('sh_t').textContent='Dernière étape';const n=[...cart].length;
+  $('sh_b').innerHTML=`<div class="cd-r"><b>Commande ${ordRef()}</b><span>${n} article${n>1?'s':''} · ${num(total())} F · pour ${esc(shop)}</span></div>
+  <p class="cd-p"><b>Avez-vous touché Envoyer dans WhatsApp ?</b><br>Sans ce geste, ${esc(shop)} ne reçoit pas votre message.</p>
+  <button type="button" class="go" data-act="envoyee">Oui, c'est envoyé</button><a class="go l" id="rouvrir" href="${esc(waLien())}" target="_blank" rel="noopener">${IWA}Non, rouvrir WhatsApp</a>
+  <button type="button" class="lk" data-act="copier">WhatsApp ne s'ouvre pas ? Copier ma commande</button><button type="button" class="lk r" data-act="annuler">Annuler ma commande</button>`;open()}
+ function fini(){T.v='fini';$('sh_t').textContent='Commande envoyée';
+  $('sh_b').innerHTML=`<div class="cd-r"><b>Commande ${ordRef()} envoyée</b><span>${esc(shop)} vous répond sur WhatsApp pour confirmer les articles et la livraison.</span></div>
+  ${SHR?`<p class="cd-p" id="bon_m">Vous pouvez aussi envoyer l'image des articles. Dans WhatsApp, touchez <b>${esc(shop)}</b> (${esc(telAff(tel))}), normalement en haut de la liste, puis <b>Envoyer</b>.</p><button type="button" class="go l" id="bon_go" disabled>Préparation des photos…</button>`:''}
+  <button type="button" class="go" data-act="terminer">Terminer</button>`;open();
+  const g=$('bon_go');if(g){g.onclick=bonEnvoyer;BON.sig='';bonPret()}}
+ function terminer(){ORD=null;ordGarde();cart.clear();store();paint();close()}
+ async function copier(){const t=msg();try{await navigator.clipboard.writeText(t);toast('Commande copiée : collez-la dans WhatsApp, au '+telAff(tel))}catch(e){toast('Copie impossible sur ce téléphone.')}}
 
  /* ===== 1.31 : rendez-vous (salons de coiffure et de couture) =====
     Le serveur dit si le catalogue prend des rendez-vous, donne les créneaux libres et enregistre la demande :
@@ -586,14 +628,7 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   $('sh_b').innerHTML=`<div class="rv-ok"><b>Demande ${esc(ref)} pas encore confirmée</b><span>${esc(jLong(j))} à ${esc(h.replace(':','h'))} chez ${esc(shop)}.</span>${code?`<span class="rv-code">Votre code : <b>${esc(code)}</b></span>`:''}<span>Pour la valider, envoyez maintenant ce code par WhatsApp depuis votre propre numéro. Sans ce message, le salon ne peut pas confirmer et la demande s'efface.</span></div>
   ${u?`<a class="go" id="valid" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8.2 8.2 0 0 1 8 18.9L4 20l1.1-3.8A8.2 8.2 0 1 1 20 11.6z"/></svg>Envoyer le code à ${esc(shop)} sur WhatsApp</a><p class="ok-m">WhatsApp s'ouvre avec votre demande et le code : touchez Envoyer. Le salon vous confirmera l'heure et la durée.</p>`:''}
   <button type="button" class="lk" data-act="close">Fermer</button>`;cart.clear();store();paint()}
- /* 1.45 : une commande validée (« Valider mon panier ») est comptée pour ce catalogue :
-    date, articles et montant seulement, rien sur le client. Les ajouts au panier ne comptent pas. */
- let rpcCmd=(b)=>b.p_id&&fetch(SB.url+'/rest/v1/rpc/catalogue_commande',{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'}).catch(()=>{});
- function noteCmd(){if(rdv||T.v!=='recap'||!count())return;
-  const a=[...cart].map(([f,k])=>{const q=by.get(f);return{f:q.f,n:q.n,q:k,p:Math.round(+q.p)}});
-  const sig=(cid||'demo')+'|'+a.map(x=>x.f+'x'+x.q).join(',');
-  try{if(sessionStorage.getItem('vigie_cmd_dernier')===sig)return;sessionStorage.setItem('vigie_cmd_dernier',sig)}catch(e){}
-  try{rpcCmd({p_id:cid,p_articles:a,p_ref:AGC?AGC.r:null},d0)}catch(e){}}
+ /* 1.45, refait en 1.70 : la commande validée est comptée par « catalogue_commander » (voir ordValider). */
  function init(d,src,wa,sh,vr,rv){d0=d;shop=sh;verif=vr||'';rdv=!!rv;cid=String(src.id||'');pbase=String(src.base||'');cpath=/^eu6xveed\/[a-z0-9]{12}$/.test(src.c||'')?src.c:src.json==='demo/catalogue.json'?'demo':'';const P=d.pages.length;
   items=(Array.isArray(d.items)?d.items:[]).filter(q=>q&&Number.isInteger(q.g)&&q.g>=0&&q.g<P&&Array.isArray(q.r)&&q.r.length===4&&q.r.every(Number.isFinite)&&/^REF-\d{3,5}$/.test(String(q.f))&&Number.isFinite(+q.p)&&+q.p>=0).slice(0,200);
   items.forEach(q=>{q.n=String(q.n||q.f).slice(0,60);detOk(q);by.set(q.f,q)});
@@ -603,16 +638,19 @@ const CART=(()=>{let items=[],by=new Map(),cart=new Map(),key='',shop='',tel='',
   load();if(rdv){[...cart.keys()].forEach(f=>cart.set(f,1));$('cartb').setAttribute('aria-label','Mes modèles');const cl=$('cartb').querySelector('.cartl');if(cl)cl.textContent='Modèles';
    $('cartgo').firstChild.textContent='Prendre rendez-vous';$('carth').textContent='Touchez + sous un modèle pour le choisir.';const cs=$('ccs');if(cs)cs.textContent='Touchez « + » sous un modèle pour le choisir, puis prenez rendez-vous.';$('sh_t').textContent='Mes modèles'}
   $('cartb').hidden=false;$('cartrow').hidden=false;if(tel)$('wa').style.display='none';
-  $('cartb').onclick=view;$('cartgo').onclick=recap;$('sh_x').onclick=close;
-  $('sh').addEventListener('click',e=>{if(e.target===$('sh'))return close();const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;k==='recap'?recap():k==='cart'?view():close();return}
+  $('cartb').onclick=()=>T.v==='fini'&&ORD?fini():view();$('cartgo').onclick=recap;$('sh_x').onclick=()=>T.v==='fini'?terminer():close();
+  $('sh').addEventListener('click',e=>{if(e.target===$('sh'))return T.v==='fini'?terminer():close();const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;if(k==='envoyee'){ordEtat('envoyee');fini()}else if(k==='annuler'){ordEtat('annulee');ORD=null;ordGarde();view();toast('Commande annulée. Votre panier est gardé.')}else if(k==='copier')copier();else if(k==='terminer')terminer();else k==='recap'?recap():k==='cart'?view():close();return}
    const b=e.target.closest('button[data-f]');if(b)return add(b.dataset.f,b.dataset.a==='+'?1:-1,false);
    if(T.v!=='rdv')return;const dj=e.target.closest('button[data-j]'),dh=e.target.closest('button[data-h]');
    if(dj){RV.j=dj.dataset.j;$('rv_d').querySelectorAll('.rv-b').forEach(x=>x.classList.toggle('on',x===dj));rdvHeures()}
    else if(dh){RV.h=dh.dataset.h;$('rv_h').querySelectorAll('.rv-b').forEach(x=>x.classList.toggle('on',x===dh));$('rv_go').disabled=false}
    else if(e.target.closest('#rv_go'))rdvEnvoyer()});
-  $('sh').addEventListener('click',e=>{if(e.target.closest('#valid')){noteCmd();const m=$('ok_m');if(m)m.innerHTML='Commande prête dans WhatsApp. Pensez à toucher <b>Envoyer</b>.'}},true);
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)close()})}
- return{init,add,paint,num,count,toast,get on(){return on},get rdv(){return rdv},setRpc:fn=>{rpcRdv=fn},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
+  $('sh').addEventListener('click',e=>{if(!e.target.closest('#valid')||T.v!=='recap')return;if(!CLI){e.preventDefault();e.stopPropagation();const c=$('cli_t');$('cli_e').textContent=c.value.trim()?'Ce numéro ne semble pas complet.':'Écrivez votre numéro WhatsApp : le vendeur en a besoin pour vous répondre.';c.focus();return}
+   ordValider();setTimeout(apres,600)},true);
+  addEventListener('online',fPartir);fLire();fPartir();ordLire();
+  if(ORD){if(ORD.e==='envoyee'){ORD=null;ordGarde();cart.clear();store()}else if(ORD.e==='ouverte'){CLI=ORD.s.split('|')[0];if(ORD.s===ordSig())setTimeout(()=>{if($('sh').hidden)apres()},700)}}
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)T.v==='fini'?terminer():close()})}
+ return{init,add,paint,num,count,toast,get on(){return on},get rdv(){return rdv},setRpc:fn=>{rpcRdv=fn},setCmd:fn=>{rpcCmd=fn},get items(){return items},has:f=>by.has(f),name:f=>(by.get(f)||{}).n||'',qty:f=>cart.get(f)||0,onChange:fn=>subs.push(fn)}})();
 /* les données du catalogue ne changent plus une fois affichées */
 function deepFreeze(o){if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);Object.values(o).forEach(deepFreeze)}return o}
 start();

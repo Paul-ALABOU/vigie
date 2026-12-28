@@ -1152,6 +1152,19 @@ body.t-blue.dark .ld-art{background:linear-gradient(180deg,#0A2E52 0%,#003366 10
 .req{color:#B42318;font-weight:700}
 .pfV{display:inline-block!important;margin-top:6px!important;font-size:12.5px!important;color:var(--muted)}.pfV.ok{color:#0E4D3C!important;font-weight:700;background:rgba(14,77,60,.09);padding:3px 10px;border-radius:20px}
 body.dark .pfV.ok{color:#86EFAC!important;background:rgba(134,239,172,.12)}.mnV{color:#0E4D3C;font-weight:700}body.dark .mnV{color:#86EFAC}
+/* 1.70 : commandes du catalogue */
+.cmr-z{margin-bottom:26px}.cmr-z h2{font-size:19px;margin:4px 0 12px}.cmr-n{display:inline-block;min-width:24px;padding:2px 7px;border-radius:99px;background:var(--primary);color:#fff;font-size:14px;text-align:center}
+.cmr{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;border:1px solid var(--line,#E4E1D8);border-radius:20px;background:var(--card,#fff);color:inherit;font:inherit;padding:16px;margin-bottom:14px;cursor:pointer}
+.cmr-h{display:flex;justify-content:space-between;gap:10px;font-size:18px}.cmr-h b:last-child{white-space:nowrap}.cmr-s{color:var(--muted);font-size:14px;margin-top:-6px}
+.cmr-v{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cmr-v>*{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#EFEDE6;color:#7A776C;display:grid;place-items:center;font:800 20px/1 inherit;font-style:normal}.cmr-v .p{background:var(--primary-soft);color:var(--primary-h);font-size:18px;font-weight:800}
+.cmr-b{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cmr-g{font-weight:700;color:var(--primary);font-size:15px}
+.cmr-d{color:var(--muted);font-size:14px;margin:-4px 0 14px}.cmr-c{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.cmr-c>span{display:flex;flex-direction:column;font-size:16px}.cmr-c span span{color:var(--muted)}.cmr-c a{text-decoration:none}
+.cmr-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin:14px 0}@media(min-width:760px){.cmr-l{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cmr-i{display:flex;flex-direction:column;gap:2px;min-width:0}.cmr-i>b{font-size:15px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere}.cmr-i small{color:var(--muted);font-size:13px}.cmr-i strong{font-size:16px}.cmr-i em{font-style:normal;align-self:flex-start;margin-top:3px}
+.cmr-ph{position:relative;display:block;width:100%;aspect-ratio:1;border:0;padding:0;border-radius:16px;overflow:hidden;background:#EFEDE6;cursor:zoom-in}.cmr-ph[disabled]{cursor:default}.cmr-ph img{width:100%;height:100%;object-fit:cover;display:block}.cmr-ph i{display:grid;place-items:center;height:100%;font:800 44px/1 inherit;font-style:normal;color:#7A776C}
+.cmr-ph span{position:absolute;right:8px;bottom:8px;background:var(--primary);color:#fff;font-weight:800;font-size:16px;border-radius:99px;padding:5px 12px}
+.cmr-q{display:flex;flex-direction:column;gap:10px}
+@media(max-width:400px){.btn.cmr-t{font-size:13px!important;letter-spacing:0!important;padding-left:4px!important;padding-right:4px!important;white-space:normal!important;line-height:1.2!important}}
 .rdvG{font-size:15px;margin:18px 2px 8px}.rdvCode{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:9px 11px;border:1px dashed var(--brass,#C2A46B);border-radius:10px;font-size:13px}.rdvCode b{font-family:ui-monospace,monospace;font-size:18px;letter-spacing:3px;color:var(--em,#0E4D3C)}.rdvCode span{color:var(--mut,#5b625e);font-size:12px}.rdvAu{margin:4px 0}.rdvC{margin-bottom:10px}.rdvH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rdvH b{font-size:15px}
 .rdvT{display:flex;justify-content:space-between;gap:8px;margin:6px 0 4px;flex-wrap:wrap}.rdvT small{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}.rdvM{line-height:1.5}
 .rdvHo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rdvHo .ic{margin-right:6px}
@@ -2702,14 +2715,14 @@ const cmdArt=c=>c.lignes.map(l=>esc((P_(l.produit)||{nom:'(produit supprimé)'})
 function nextCmdNum(){const n=D.commandes.reduce((m,c)=>Math.max(m,+((String(c.num).match(/(\d+)$/)||[0,0])[1])),0)+1;return'CMD-'+String(n).padStart(4,'0')}
 function cmdStockIssues(c){const need={};c.lignes.forEach(l=>{need[l.produit]=(need[l.produit]||0)+(+l.qte||0)});
  return Object.entries(need).map(([pid,q])=>{const p=P_(pid),d=p?stock(p):0;return{nom:p?p.nom:'(produit supprimé)',manque:q-d,ok:!!p&&q<=d}}).filter(x=>!x.ok)}
-function cmdAlert(){const a=D.commandes.filter(c=>c.statut==='attente');if(!a.length)return'';const late=a.filter(c=>c.echeance&&c.echeance<today()).length;
- return`<div class="alert cmd"><b>${pl(a.length,'commande')} en attente</b> (${fmt(a.reduce((s,c)=>s+cmdTot(c),0))})${late?`, dont ${late} en retard`:''}. <a href="#" onclick="go('commandes');return false">Voir les commandes</a></div>`}
-function vCmd(){
+function cmdAlert(){const a=D.commandes.filter(c=>c.statut==='attente');if(!a.length)return cmrAlert();const late=a.filter(c=>c.echeance&&c.echeance<today()).length;
+ return cmrAlert()+`<div class="alert cmd"><b>${pl(a.length,'commande')} en attente</b> (${fmt(a.reduce((s,c)=>s+cmdTot(c),0))})${late?`, dont ${late} en retard`:''}. <a href="#" onclick="go('commandes');return false">Voir les commandes</a></div>`}
+function vCmd(){setTimeout(cmrCharger,30);
  const st=filt.cs??'attente',q=(filt.cq||'').toLowerCase(),t=today();
  const L=D.commandes.filter(c=>(!st||c.statut===st)&&(!q||cmdCli(c).toLowerCase().includes(q)||String(c.num).toLowerCase().includes(q)))
   .sort((a,b)=>b.date.localeCompare(a.date)||String(b.num).localeCompare(String(a.num)));
  const att=D.commandes.filter(c=>c.statut==='attente'),tot=att.reduce((s,c)=>s+cmdTot(c),0);
- return head('Commandes','Enregistrez les commandes de vos clients. Quand le client règle, la commande devient une vente et sort du stock.',`<button class="btn l" onclick="fPaste()">Commande WhatsApp</button><button class="btn" onclick="fCmd()">+ Nouvelle commande</button>`)+
+ return head('Commandes','Enregistrez les commandes de vos clients. Quand le client règle, la commande devient une vente et sort du stock.',`<button class="btn l cmr-t" onclick="fPaste()">Commande WhatsApp</button><button class="btn cmr-t" onclick="fCmd()">+ Nouvelle commande</button>`)+`<div id="cmrZ">${cmrHTML()}</div>`+
  `<div class="card"><div class="bar"><select onchange="filt.cs=this.value;render()" aria-label="Statut">${[['attente','En attente'],['payee','Payées'],['annulee','Annulées'],['','Toutes']].map(([v,l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select><input placeholder="Rechercher un client ou un n°" value="${esc(filt.cq||'')}" oninput="filt.cq=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"><span class="hint" style="margin-left:auto">${pl(att.length,'commande')} en attente · <b>${fmt(tot)}</b></span></div>
  ${L.length?`<div class="scroll"><table><tr><th>N°</th><th class="hide-m">Date</th><th>Client</th><th class="hide-m">Articles</th><th class="hide-m">Prévu le</th><th class="n">Total</th><th>Statut</th><th class="act"></th></tr>${L.map(c=>{const late=c.statut==='attente'&&c.echeance&&c.echeance<t,pb=c.statut==='attente'&&cmdStockIssues(c).length;
   return`<tr ${rc(`fCmd('${c.id}')`)}><td style="white-space:nowrap"><b>${esc(c.num)}</b>${c.src==='wa'?' <span class="tag ok">WhatsApp</span>':''}</td><td class="hide-m">${fd(c.date)}</td><td>${esc(cmdCli(c))}</td><td class="hide-m">${cmdArt(c)}</td><td class="hide-m">${c.echeance?(late?`<span class="tag r">${fd(c.echeance)} · en retard</span>`:fd(c.echeance)):'—'}</td><td class="n">${num(cmdTot(c))}</td><td><span class="tag ${CST[c.statut][1]}">${CST[c.statut][0]}</span>${pb?' <span class="tag r">Stock insuffisant</span>':''}</td><td class="n act">${c.statut==='attente'?`<button class="btn g s" onclick="event.stopPropagation();fPayCmd('${c.id}')">Encaisser</button>`:''}</td></tr>`}).join('')}</table></div>`
@@ -2725,7 +2738,7 @@ function cDel(i){CL.splice(i,1);if(!CL.length)CL.push({produit:'',qte:1,prix:''}
 function cTot(){const e=document.getElementById('c_tot');if(e)e.textContent=fmt(CL.reduce((s,l)=>s+(+l.qte||0)*(+l.prix||0),0))}
 function fCmd(id,pre){
  const c=id?D.commandes.find(x=>x.id===id):null;if(id&&!c)return;
- if(c&&c.statut!=='attente')return cmdDetail(c);
+ _cmdCmr=0;if(c&&c.statut!=='attente')return cmdDetail(c);
  CL=c?c.lignes.map(l=>({...l})):(pre&&pre.lignes&&pre.lignes.length?pre.lignes.map(l=>({...l})):[{produit:'',qte:1,prix:''}]);_cmdSrc=c?'':(pre&&pre.src)||'';_cmdCat=c?'':(pre&&pre.cat)||'';
  modal(`<h2>${c?'Commande '+esc(c.num):'Nouvelle commande'}</h2>
  <div class="row2"><div class="f"><label for="c_date">Date de la commande</label><input type="date" id="c_date" value="${esc(c?c.date:today())}"></div><div class="f"><label for="c_ech">Livraison / retrait prévu</label><input type="date" id="c_ech" value="${esc(c?c.echeance:'')}"></div></div>
@@ -2749,7 +2762,7 @@ function sCmd(id,pay){
  if(cli==='__new'){const n=val('c_nn').trim();const ex=D.clients.find(x=>x.nom.toLowerCase()===n.toLowerCase());if(ex)cli=ex.id;else{const x={id:uid('C'),nom:S_(n,100),tel:S_(val('c_nt').trim(),40),quartier:''};D.clients.push(x);cli=x.id}}
  const r={date,echeance:ech||'',client:cli,lignes:L.map(l=>({produit:l.produit,qte:+l.qte,prix:+l.prix})),note:S_(val('c_note').trim(),300)};
  let c=id?D.commandes.find(x=>x.id===id):null;
- if(c)Object.assign(c,r);else{c={id:uid('K'),num:nextCmdNum(),statut:'attente',ventes:[],src:_cmdSrc||'',cat:_cmdCat||'',...r};D.commandes.push(c);_cmdSrc='';_cmdCat=''}
+ if(c)Object.assign(c,r);else{c={id:uid('K'),num:nextCmdNum(),statut:'attente',ventes:[],src:_cmdSrc||'',cat:_cmdCat||'',...r};D.commandes.push(c);_cmdSrc='';_cmdCat='';if(_cmdCmr){cmrFait(_cmdCmr,'acceptee',c.num);_cmdCmr=0}}
  save();render();
  if(pay)return fPayCmd(c.id);
  closeM();toast(id?'Commande modifiée':'Commande '+c.num+' enregistrée');
@@ -2794,6 +2807,59 @@ function doPayCmd(id){
  Object.assign(c,{statut:'payee',payeLe:date,mode:partiel?'Crédit (acompte '+mode+')':mode,recu:m,ventes:ids});
  save();closeM();render();toast(`Commande ${c.num} encaissée : ${pl(ids.length,'vente')} enregistrée${ids.length>1?'s':''}`);
 }
+/* ===== 1.70 (Paul, 28 déc. 10 h 20) : commandes validées dans le catalogue, avec de grandes photos =====
+   Lues sur le serveur, pour cette boutique seulement. Le numéro de la cliente y reste 30 jours et n'est pas gardé sur cet appareil,
+   sauf si la vendeuse accepte la commande : elle devient alors une commande normale (CMD-…). */
+const CMR={l:null,n:0,err:'',co:false,t:0,tout:false};let _cmdCmr=0;
+const cmrKey=()=>'vigie_cmr_'+(CUR&&CUR.id||'x');
+function cmrFile(){try{const o=JSON.parse(localStorage.getItem(cmrKey())||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function cmrFileSet(o){try{Object.keys(o).length?localStorage.setItem(cmrKey(),JSON.stringify(o)):localStorage.removeItem(cmrKey())}catch(e){}}
+const cmrTraite=x=>x.etat==='acceptee'||x.etat==='retiree';
+function cmrLire(x){if(!x||!Number.isInteger(+x.id)||!Array.isArray(x.articles))return null;
+ const A=x.articles.slice(0,200).map(a=>({f:/^REF-\d{3,5}$/.test(String(a.f))?String(a.f):'',n:S_(a.n,60)||String(a.f||''),q:Math.max(1,Math.min(99,Math.floor(+a.q)||1)),p:Math.max(0,Math.round(+a.p)||0)})).filter(a=>a.f);
+ return{id:+x.id,ref:/^[A-Z0-9]{4}$/.test(String(x.ref))?String(x.ref):'',tel:/^\d{8,15}$/.test(String(x.tel||''))?String(x.tel):'',quand:String(x.quand||''),serie:/^VC-\d{6}$/.test(String(x.serie))?String(x.serie):'',cat:/^[a-z0-9]{12}$/.test(String(x.catalogue))?String(x.catalogue):'',
+  etat:['ouverte','envoyee','acceptee','retiree'].includes(x.etat)?x.etat:'ouverte',num:S_(x.num,20),a:A,nb:A.reduce((s,a)=>s+a.q,0),m:A.reduce((s,a)=>s+a.q*a.p,0)}}
+async function cmrCharger(){if(!CUR||!CUR.cloud){CMR.l=[];return cmrPaint()}if(CMR.co)return;CMR.co=true;
+ try{const t=await sbTok(true),F=cmrFile();for(const id of Object.keys(F)){try{await sbFn('compte',{action:'cmd_traiter',id:+id,etat:F[id][0],num:F[id][1]},t);delete F[id];cmrFileSet(F)}catch(e){if(e.status&&e.status<500){delete F[id];cmrFileSet(F)}else throw e}}
+  const r=await sbFn('compte',{action:'cmd_liste'},t);CMR.l=(Array.isArray(r.liste)?r.liste:[]).map(cmrLire).filter(Boolean);CMR.err='';CMR.t=Date.now()}
+ catch(e){if(e.code!=='annule')CMR.err=navigator.onLine===false||e.message==='horsligne'?'Pas de connexion : les commandes du catalogue s\'afficheront au retour d\'internet.':'Les commandes du catalogue ne répondent pas pour le moment.'}
+ CMR.co=false;CMR.n=(CMR.l||[]).filter(x=>!cmrTraite(x)).length;notifDot();cmrPaint()}
+const cmrP=f=>D.produits.find(p=>String(p.ref).toUpperCase()===f);
+const cmrCli=x=>x.tel&&D.clients.find(c=>telNorm(c.tel)===x.tel);
+function cmrQd(q){const d=new Date(q);if(isNaN(d))return'';const j=Math.floor((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5),h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':',' h ');return(j<=0?'Aujourd\'hui':j===1?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+' à '+h}
+const cmrTag=x=>x.etat==='acceptee'?`<span class="tag ok">Acceptée${x.num?' · '+esc(x.num):''}</span>`:x.etat==='retiree'?'<span class="tag">Retirée</span>':x.etat==='envoyee'?'<span class="tag ok">Envoyée, dit le client</span>':'<span class="tag w">Envoi pas confirmé</span>';
+const cmrPh=(a,c='')=>{const p=cmrP(a.f);return p&&p.photo?`<img class="${c}" src="${p.photo}" alt="" loading="lazy">`:`<i class="${c}">${esc(a.n.trim().charAt(0).toUpperCase())}</i>`};
+function cmrCarte(x){const c=cmrCli(x),n=x.a.length;
+ return`<button type="button" class="cmr" onclick="cmrVoir(${x.id})"><span class="cmr-h"><b>${c?esc(c.nom):x.tel?esc(telAff(x.tel)):'Numéro effacé'}</b><b>${num(x.m)} F</b></span><span class="cmr-s">${esc(cmrQd(x.quand))} · ${pl(n,'article')}${x.ref?' · n° '+x.ref:''}</span>
+ <span class="cmr-v">${x.a.slice(0,n>4?3:4).map(a=>cmrPh(a)).join('')}${n>4?`<i class="p">+${n-3}</i>`:''}</span><span class="cmr-b">${cmrTag(x)}<span class="cmr-g">Voir la commande</span></span></button>`}
+function cmrHTML(){if(!CUR||!CUR.cloud)return'';const L=CMR.l||[],A=L.filter(x=>!cmrTraite(x)),F=L.filter(cmrTraite);
+ if(!A.length&&!F.length&&!CMR.err)return'';
+ return`<section class="cmr-z" aria-label="Commandes du catalogue"><h2>Commandes du catalogue${A.length?` <span class="cmr-n">${A.length}</span>`:''}</h2>${CMR.err?`<p class="hint">${esc(CMR.err)}</p>`:''}
+ ${A.map(cmrCarte).join('')||(CMR.err?'':'<p class="hint">Aucune nouvelle commande.</p>')}${F.length?`<button type="button" class="btn l s" onclick="CMR.tout=!CMR.tout;cmrPaint()">${CMR.tout?'Cacher':'Voir'} les commandes déjà traitées (${F.length})</button>${CMR.tout?F.slice(0,30).map(cmrCarte).join(''):''}`:''}</section>`}
+function cmrPaint(){const z=document.getElementById('cmrZ');if(z)z.innerHTML=cmrHTML()}
+function cmrAlert(){return CMR.n?`<div class="alert cmd"><b>${CMR.n>1?CMR.n+' commandes reçues':'1 commande reçue'} dans votre catalogue</b>. <a href="#" onclick="go('commandes');return false">Voir avec les photos</a></div>`:''}
+function cmrVoir(id){const x=(CMR.l||[]).find(y=>y.id===id);if(!x)return;const c=cmrCli(x),k=x.serie?catById(x.serie):null,n=x.a.length;let tv=0,dif=false,sans=false;
+ const it=x.a.map((a,i)=>{const p=cmrP(a.f),pr=p?poPrix(p,k):a.p,s=p?stock(p):null;tv+=pr*a.q;if(pr!==a.p)dif=true;if(!p||!p.photo)sans=true;
+  return`<div class="cmr-i"><button type="button" class="cmr-ph" ${p&&p.photo?`onclick="cmrZoom(${id},${i})" aria-label="Agrandir la photo : ${esc(a.n)}"`:'disabled'}>${cmrPh(a)}<span>× ${a.q}</span></button><b>${esc(a.n)}</b><small>${esc(a.f)}${a.q>1?` · ${num(pr)} F l'un`:''}</small><strong>${num(pr*a.q)} F</strong>${!p?'<em class="tag r">Plus dans votre stock</em>':s<a.q?`<em class="tag r">${s>0?'Il en reste '+num(s):'Stock épuisé'}</em>`:''}</div>`}).join('');
+ modal(`<h2>Commande ${esc(x.ref)}</h2><p class="cmr-d">${esc(cmrQd(x.quand))}${x.serie?' · catalogue '+esc(x.serie):''}</p>
+ <div class="cmr-c"><span>${c?`<b>${esc(c.nom)}</b>`:'<b>Client</b>'}<span>${x.tel?esc(telAff(x.tel)):'Numéro effacé après 30 jours'}</span></span>${x.tel?`<a class="btn g s" href="${esc(cmrWa(x))}" target="_blank" rel="noopener">Lui écrire</a>`:''}</div>
+ ${x.etat==='ouverte'?'<div class="alert"><b>Envoi pas confirmé.</b> Le client a validé dans le catalogue, mais n\'a pas dit s\'il a envoyé le message WhatsApp. Écrivez-lui avant de préparer.</div>':''}
+ <div class="total-box"><span>${pl(n,'article')}${x.nb>n?', '+x.nb+' pièces':''}</span><span>${num(tv)} F</span></div>
+ ${dif?`<p class="ez-warn">Le client a vu ${num(x.m)} F. Vos prix actuels donnent ${num(tv)} F : mettez-vous d'accord avec lui.</p>`:''}
+ <div class="cmr-l">${it}</div>${sans&&x.cat?`<p class="hint"><a href="livre/commande/#c=eu6xveed/${x.cat}&a=${x.a.slice(0,60).map(a=>a.f.slice(4)+'.'+a.q).join('-')}" target="_blank" rel="noopener">Voir les photos dans le catalogue</a></p>`:''}
+ <div class="actions cmr-a">${cmrTraite(x)?'':`<button class="btn l" onclick="cmrRetirer(${id})">Retirer</button>`}<button class="btn l" onclick="closeM()">Fermer</button>${cmrTraite(x)?'':`<button class="btn" onclick="cmrAccepter(${id})">Accepter la commande</button>`}</div>`)}
+function cmrZoom(id,i){const x=(CMR.l||[]).find(y=>y.id===id),a=x&&x.a[i],p=a&&cmrP(a.f);if(!p||!p.photo)return;const im=new Image();im.alt=a.n;im.src=p.photo;VZ.open(im,a.n,'× '+a.q+'  ·  '+a.f)}
+function cmrWa(x){const s=D.entreprise.nom||'la boutique',d=`${x.ref} : ${pl(x.a.length,'article')}, ${num(x.m)} F`;
+ return`https://wa.me/${x.tel}?text=${encodeURIComponent(x.etat==='ouverte'?`Bonjour, ici ${s}. J'ai vu votre commande ${d}. Voulez-vous la confirmer ?`:`Bonjour, ici ${s}. J'ai bien reçu votre commande ${d}. Je vérifie les articles et je vous confirme.`)}`}
+/* acceptée : elle devient une commande normale, au prix de la boutique ; rien n'est enregistré avant « Enregistrer » */
+function cmrAccepter(id){const x=(CMR.l||[]).find(y=>y.id===id);if(!x)return;const k=x.serie?catById(x.serie):null,L=[],bad=[];
+ x.a.forEach(a=>{const p=cmrP(a.f);p?L.push({produit:p.id,qte:a.q,prix:poPrix(p,k)}):bad.push(a.n+' ('+a.f+')')});if(!L.length)return toast('Ces articles ne sont plus dans votre stock.');
+ fCmd(null,{src:'wa',cat:k?x.serie:'',lignes:L,note:'Commande du catalogue '+x.ref+(bad.length?' · à voir : '+bad.join(', '):'')});_cmdCmr=id;
+ const c=cmrCli(x),s=document.getElementById('c_cli');if(c)s.value=c.id;else{s.value='__new';document.getElementById('c_newcli').style.display='';document.getElementById('c_nn').value='Client '+(x.tel?telAff(x.tel):x.ref);document.getElementById('c_nt').value=x.tel?telAff(x.tel):''}}
+async function cmrFait(id,etat,num_){const x=(CMR.l||[]).find(y=>y.id===id);if(x){x.etat=etat==='fausse'?'retiree':etat;x.num=num_||''}CMR.n=(CMR.l||[]).filter(x=>!cmrTraite(x)).length;const F=cmrFile();F[id]=[etat,num_||''];cmrFileSet(F);notifDot();cmrPaint();cmrCharger()}
+function cmrRetirer(id){const x=(CMR.l||[]).find(y=>y.id===id);if(!x)return;
+ modal(`<h2>Retirer la commande ${esc(x.ref)} ?</h2><p style="margin-bottom:14px">Elle passe dans les commandes déjà traitées. Le client n'est pas prévenu : écrivez-lui si besoin.</p><div class="cmr-q"><button class="btn" onclick="cmrRet(${id},'retiree')">Elle ne se fera pas</button><button class="btn d" onclick="cmrRet(${id},'fausse')">C'est une fausse commande</button><p class="hint">Fausse commande : ce numéro ne pourra plus vous en laisser dans VIGIE pendant 90 jours.</p><button class="btn l" onclick="cmrVoir(${id})">Retour</button></div>`)}
+function cmrRet(id,e){closeM();cmrFait(id,e,'');toast('Commande retirée')}
 /* ================= STOCKS ================= */
 function vStocks(){
  const q=(filt.sq||'').toLowerCase();
@@ -4392,7 +4458,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.69.1',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.70.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5494,6 +5560,7 @@ function notifList(){const L=[];if(!CUR)return L;
    t:al.length===1?`${al[0].nom} : ${stock(al[0])<=0?'rupture de stock':'plus que '+num(stock(al[0]))}`:`${al.length} articles à réapprovisionner`,
    s:al.length===1?'Pensez à recommander':(z?pl(z,'article')+' en rupture · ':'')+al.slice(0,3).map(p=>p.nom).join(', ')+(al.length>3?'…':''),a:'stocks',w:z?2:1})}
   }catch(e){console.warn('notifications',e)}
+ if(CMR.n)L.push({id:'cmr:'+CMR.n+':'+today(),ic:'clip',t:CMR.n>1?CMR.n+' commandes du catalogue à voir':'1 commande du catalogue à voir',s:'Avec la photo de chaque article',a:'commandes',w:2});
  if(D)try{(P().cats||[]).slice(-30).reverse().forEach(k=>{if(!k)return;const n='« '+(k.t||'Catalogue')+' »',r=k.c||k.id||'',v=catVie(k);
    if(v.e==='suspendu'){L.push({id:'cat:'+r+':suspendu',ic:'lock',t:`Catalogue ${n} suspendu`,s:'Vos clients ne peuvent plus l\'ouvrir. Écrivez à VIGIE',a:'catalogue',w:2});return}
    if(v.e==='archive'){L.push({id:'cat:'+r+':archive',ic:'lock',t:`Catalogue ${n} archivé`,s:`Supprimé le ${fd(v.sup)}. Pour le rouvrir, écrivez à VIGIE`,a:'catalogue',w:1});return}
@@ -5703,7 +5770,7 @@ function pfVerif(){if(!CUR||!CUR.cloud)return'';return SYN.verifie?'<span class=
 /* état du compte relu sur le serveur : numéro vérifié (validé au back office), demandes de rendez-vous, horaires */
 async function etatMaj(){try{if(!CUR||!CUR.cloud||!SYN.uid||document.hidden)return;
  const j=await sbFn('compte',{action:'etat'},await sbTok(false)),was=SYN.verifie;
- if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;RDV.n=Math.max(0,Math.floor(+j.rdv||0));RDV.k=RDV.n+':'+today();RDV.h=j.horaires===true;notifDot();
+ if(typeof j.verifie==='boolean')SYN.verifie=j.verifie;{const n=Math.max(0,Math.floor(+j.cmd||0)),ch=n!==CMR.n;CMR.n=n;if(ch&&!document.querySelector('#ov.on')){if(view==='commandes')cmrCharger();else if(view==='dash')render()}}RDV.n=Math.max(0,Math.floor(+j.rdv||0));RDV.k=RDV.n+':'+today();RDV.h=j.horaires===true;notifDot();
  if(SYN.verifie&&was===false){if(typeof toast==='function')toast('✓ Votre numéro est vérifié par VIGIE');if(view==='params')render()}}catch(e){}}
 setTimeout(etatMaj,6000);setInterval(etatMaj,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)etatMaj()});
 /* 1.40.1 (Paul) : un catalogue supprimé (par l'équipe ou arrivé au bout) disparaît du compte du vendeur dès l'ouverture de l'appli */

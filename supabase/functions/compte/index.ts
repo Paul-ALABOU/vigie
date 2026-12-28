@@ -7,6 +7,7 @@
 // 1.27 : changement du numéro de la boutique (code actuel + clé de secours, empreinte ou code de déblocage).
 // 1.31 : état du compte (numéro vérifié), horaires d'ouverture et rendez-vous des salons.
 // 1.38 : code personnel oublié (clé de secours ou code de déblocage envoyé par WhatsApp), anciennes données mises de côté 90 jours.
+// 1.70 : commandes validées dans le catalogue, lues et traitées par la boutique connectée.
 //
 // Secret facultatif (Edge Functions > Secrets) :
 //   GRACE_JUSQU (ex. 2026-12-20) : jusqu'à cette date, un appareil déjà relié devient
@@ -361,6 +362,18 @@ Deno.serve(async (req) => {
         const ref = String(b.ref || ''); if (!/^RDV-\d{6,}$/.test(ref)) return err('donnees');
         const j = await rpc<Record<string, unknown>>('vg_rdv_refuser', { p_compte: u.id, p_ref: ref });
         return rep(j, j?.err ? 409 : 200);
+      }
+      // 1.70 : commandes validées dans le catalogue, avec le numéro du client, pour la boutique connectée seulement
+      case 'cmd_liste': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        return rep({ liste: await rpc('vg_cmd_liste', { p_compte: u.id }) });
+      }
+      case 'cmd_traiter': {
+        const u = await utilisateur(req); if (!u) return err('session', 401); if (await inactif(u.id)) return err('inactif', 403);
+        const id = Math.floor(Number(b.id)), etat = String(b.etat || '');
+        if (!(id > 0) || !['acceptee', 'retiree', 'fausse'].includes(etat)) return err('donnees');
+        const j = await rpc<Record<string, unknown>>('vg_cmd_traiter', { p_compte: u.id, p_id: id, p_etat: etat, p_num: String(b.num || '').slice(0, 20) });
+        return rep(j, j?.err ? 404 : 200);
       }
       default: return err('action');
     }
