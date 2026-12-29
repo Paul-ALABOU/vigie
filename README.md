@@ -23,7 +23,7 @@ Application de gestion commerciale (ventes, stocks, dépenses, clients) et de **
 | `apercu/` | essais non publiés, à ne pas utiliser |
 
 ## Version en ligne
-- Application : **1.73.0** (29/12/2026), numéro officiel dans `version.json`
-- Back office : **1.60.0** (24/12/2026), numéro officiel dans `admin/version.json`
+- Application : **1.74.0** (29/12/2026), numéro officiel dans `version.json`
+- Back office : **1.61.0** (29/12/2026), numéro officiel dans `admin/version.json`
 
 Les données des commerçants sont chiffrées sur leur appareil avec leur code ; la synchronisation entre appareils passe par un serveur qui ne peut pas les lire. VIGIE ne fait aucune transaction en monnaie électronique.

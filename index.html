@@ -1353,6 +1353,8 @@ body:not(.th-b):not(.dark) .mnBtn.nt::after{box-shadow:0 0 0 2px #fff}
 .an-m .an-d{color:var(--muted,#6C716D);font-size:13px;margin:-4px 0 12px}
 .an-m .an-t{font-size:16px;line-height:1.55;white-space:pre-wrap;margin:0 0 16px}
 .an-m .an-al{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F7F6F2;border:1px solid #E4E1D8;border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.4}.an-m .an-al span{flex:1 1 180px}
+.an-m.bv .actions .btn{min-height:48px}.an-m.bv .an-t{margin-bottom:18px}
+@media (max-width:520px){.an-m.bv .actions{flex-direction:column-reverse;align-items:stretch}.an-m.bv .actions .btn{width:100%;justify-content:center;margin:0}}
 .an-m .an-k{display:inline-flex;align-items:center;gap:6px;background:#F3EEDF;color:#6B4F1D;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;margin-bottom:10px}
 .ntR:focus-visible{outline:3px solid var(--focus,#C2A46B);outline-offset:1px}
 .ntR.nw{border-color:#C2A46B;background:#FFFCF4}
@@ -4459,7 +4461,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.73.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.74.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5770,6 +5772,41 @@ function pushCmdVoir(){try{if(!CUR||!pushMoment())return;const n=pushCmdTot();if
 {const cr=catRefresh;catRefresh=async function(){const r=await cr.apply(this,arguments);setTimeout(pushCmdVoir,800);return r}}
 if(typeof cmrCharger==='function'){const cc=cmrCharger;cmrCharger=async function(){const r=await cc.apply(this,arguments);setTimeout(pushCmdVoir,800);return r}}
 
+
+
+/* 1.74.0 : message de bienvenue (Paul, 29 déc. : « envoyé d'office des une boutique est nouvellement ouverte »).
+   Le serveur le prépare une seule fois, à la création de la boutique (texte écrit au back office). L'appli l'affiche dès que
+   l'écran est libre (après la clé de secours), puis le garde 30 jours dans les notifications (menu ☰). « Répondre » ouvre
+   la discussion WhatsApp de VIGIE. Le back office voit : affiché, lu, réponse ouverte. */
+let BIENV_N=0,BIENV_BUSY=false,BIENV_OK=0,BIENV_V=0;
+const bienvCle=()=>'vigie_bienv_'+(CUR&&CUR.id||'x');
+function bienvLire(){if(!CUR)return null;try{const b=JSON.parse(localStorage.getItem(bienvCle())||'null');return b&&typeof b.texte==='string'&&Date.now()-new Date(b.le)<30*864e5?b:null}catch(e){return null}}
+function bienvGarder(b){try{localStorage.setItem(bienvCle(),JSON.stringify(b))}catch(e){}}
+/* espace insécable avant ? ! : ; (affichage seulement) : le signe ne passe jamais seul à la ligne */
+const bienvNb=t=>t.replace(/ ([?!:;])/g,'\u00a0$1').trim(),bienvTitre=b=>bienvNb(b.texte.split('\n')[0]),bienvCorps=b=>bienvNb(b.texte.split('\n').slice(1).join('\n'));
+/* boutique récente : on redemande au serveur jusqu'à ce que sa fiche soit créée ; les autres : une seule fois par ouverture */
+function bienvMax(){return CUR&&CUR.created&&Date.now()-new Date(CUR.created)<2*864e5?8:1}
+async function bienvCharger(){const tok=pushTok();if(BIENV_BUSY||!tok||navigator.onLine===false)return;const b=bienvLire();if(b&&b.att)return bienvDire(b.att);if(b?BIENV_OK:BIENV_N>=bienvMax())return;
+ BIENV_BUSY=true;BIENV_N++;try{const id=CUR.id,j=await sbReq('/rest/v1/rpc/vigie_bienvenue',{json:{}},tok);if(!CUR||CUR.id!==id)return;
+  if(j&&typeof j.texte==='string'){BIENV_OK=1;const o=bienvLire()||{};bienvGarder({texte:j.texte.slice(0,1000),le:j.le,vu:!!(j.vu||o.vu),lu:!!(j.lu||o.lu),serie:String(j.serie||'').slice(0,20),wa:/^\d{8,15}$/.test(j.whatsapp||'')?j.whatsapp:'',...(o.att?{att:o.att}:{})});notifDot()}
+  else if(b)try{localStorage.removeItem(bienvCle())}catch(e){}}
+ catch(e){if(e&&e.status===404)BIENV_N=99}finally{BIENV_BUSY=false}}
+/* dit au serveur ce qui a été fait ; sans internet, c'est gardé et renvoyé plus tard */
+async function bienvDire(et){const b=bienvLire();if(!b)return;if(et!=='affiche')b.lu=true;b.vu=true;b.att=et;bienvGarder(b);notifDot();const tok=pushTok();if(!tok)return;
+ try{await sbReq('/rest/v1/rpc/vigie_bienvenue',{json:{p_etape:et}},tok);const c=bienvLire();if(c&&c.att===et){delete c.att;bienvGarder(c)}}catch(e){}}
+function bienvOuvrir(){const b=bienvLire();if(!b)return;const w=b.wa||scWa(),qui=[b.serie,(D&&D.entreprise&&D.entreprise.nom)||''].filter(Boolean).join(' · ');
+ modal(`<div class="an-m bv"><h2>${esc(bienvTitre(b))}</h2><p class="an-d">Message de VIGIE · ${esc(new Date(b.le).toLocaleDateString('fr-FR'))}</p><p class="an-t">${esc(bienvCorps(b))}</p><div class="actions"><a class="btn l" href="https://wa.me/${w}?text=${encodeURIComponent('Bonjour VIGIE, je réponds à votre message de bienvenue'+(qui?' ('+qui+')':'')+'. ')}" target="_blank" rel="noopener noreferrer" onclick="bienvDire('repondu');setTimeout(closeM,400)">${ico('send')}Répondre sur WhatsApp</a><button class="btn" onclick="bienvDire('lu');closeM()">J'ai compris</button></div></div>`);
+ if(!b.vu)bienvDire('affiche')}
+/* s'ouvre toute seule une fois, quand rien d'autre n'est à l'écran (clé de secours, installation, autre fenêtre) */
+function bienvVoir(){const b=bienvLire();if(!b||b.vu||typeof D==='undefined'||!D||document.visibilityState!=='visible'){BIENV_V=0;return}
+ if(document.querySelector('#ov.on,#vf,.sheet-ov,#mnDr:not([hidden])')||(document.getElementById('lock')||{}).innerHTML||(typeof _secQ!=='undefined'&&_secQ)||typeof CUR.sk==='string'){BIENV_V=0;return}
+ if(++BIENV_V<2)return;bienvOuvrir()}
+setInterval(bienvVoir,900);setTimeout(bienvCharger,5000);setInterval(bienvCharger,6e4);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bienvCharger,2500)});
+{const cp=cloudPush;cloudPush=async function(){const r=await cp.apply(this,arguments);if(!bienvLire())setTimeout(bienvCharger,1500);return r}}
+{const nl=notifList;notifList=function(){const L=nl.apply(this,arguments);try{const b=CUR&&bienvLire();if(b){const c=bienvCorps(b).replace(/\s+/g,' ');L.push({id:'bienv',ic:'msg',t:bienvTitre(b),s:c.length>90?c.slice(0,88)+'…':c,a:'bienv',w:1,an:1})}}catch(e){}return L}}
+{const l0=ntLu;ntLu=function(){const s=l0.apply(this,arguments);const b=bienvLire();if(b){if(b.vu)s.add('bienv');else s.delete('bienv')}return s}}
+NT_ACT.bienv=()=>bienvOuvrir();
 
 
 /* 1.23 : menu à trois traits. Les parties moins utilisées, le compte et la déconnexion sont regroupés ici. */

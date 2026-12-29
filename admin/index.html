@@ -32,6 +32,10 @@ a.rbt{display:inline-block;text-decoration:none;background:var(--p);color:#fff;b
 button.sm{padding:9px 12px;font-size:13.5px}
 .rlr{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:#fff}.rlr.fait{opacity:.6}
 .rla{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.bvs{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.bvs span{border-radius:10px;padding:3px 9px;font-size:12.5px;font-weight:600;background:#F2F1EC;color:#5B615D}.bvs .ok{background:#E3F1EA;color:#0E4D3C}.bvs .or{background:#F3EEDF;color:#6B4F1D}.bvs .no{background:#F6E3E1;color:#8A2A1F}
+.bvq{background:#F3EEDF;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.bvi{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;cursor:pointer;background:#fff}.bvi input{width:22px;height:22px;flex:none;accent-color:var(--p)}.bvi b{display:block}.bvi small{color:var(--mut);display:block;margin-top:2px;line-height:1.4}.bvi.off{background:#F6E3E1;border-color:#E7C6C2}
+#bvt{min-height:330px;line-height:1.5}.anpv .bvb{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.anpv .bvb span{border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;border:1px solid var(--line)}.anpv .bvb span:last-child{background:var(--p);color:#fff;border-color:var(--p)}
 #parc{margin-bottom:16px}.parc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.pe .pl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}.pe .pl b{font:700 20px var(--serif)}.pe .pb{height:10px;background:#F0EDE4;border-radius:99px;overflow:hidden;margin:6px 0 4px}.pe .pb i{display:block;height:100%;background:var(--p);border-radius:99px}.pe small{font-size:12.5px}
 @media(max-width:1080px){.parc{grid-template-columns:1fr}}
 @media(max-width:860px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.agws{grid-template-columns:1fr}.rlr{flex-direction:column;align-items:stretch}.rla{justify-content:flex-start}}
@@ -464,6 +468,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}
   <a href="#catalogues" data-pg="catalogues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Catalogues et paiements</span><em id="cbadge" hidden></em></a>
   <a href="#liste" data-pg="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Tous les catalogues</span></a>
   <a href="#ouvertures" data-pg="ouvertures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Ouverture des boutiques</span><em id="vbadge" hidden></em></a>
+  <a href="#bienvenue" data-pg="bienvenue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M12 15.5c-2-1.3-3.3-2.4-3.3-3.8a1.7 1.7 0 0 1 3.3-.7 1.7 1.7 0 0 1 3.3.7c0 1.4-1.3 2.5-3.3 3.8z"/></svg><span>Message de bienvenue</span></a>
   <a href="#acces" data-pg="acces" data-min="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><span>Codes d'accès</span><em id="abadge" hidden></em></a>
   <p class="ng">Terrain</p>
   <a href="#missions" data-pg="missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Missions</span></a>
@@ -691,6 +696,29 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}
    <p class="note" style="margin:0 0 10px">Chaque nouvelle boutique apparaît ici dès sa création, avec son code (depuis l'appli 1.43). Valider l'ouverture d'une boutique, c'est vérifier son numéro : la vendeuse touche « Vérifier mon numéro sur WhatsApp » et envoie son code à votre numéro de vérification. <b>Validez seulement si le message vient bien du numéro affiché et contient ce code.</b> Ses catalogues montrent alors le badge vert « ✓ Vérifié par VIGIE ». Une boutique qui n'a pas encore envoyé son code reste dans cette liste : rien ne la bloque.</p>
    <div class="tools"><input id="vw" inputmode="tel" placeholder="Numéro WhatsApp de vérification (ex. 2250700000000)"><button class="l" id="vws" data-min="3">Enregistrer</button></div><p class="mut lock">Seul le chef d'agence peut changer ce numéro.</p>
    <div class="tw"><table><thead><tr><th>Boutique</th><th>Numéro</th><th>Code attendu</th><th>Demandé</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
+  </div>
+  </section>
+  <section class="pg" data-pg="bienvenue">
+  <div class="card sec">
+   <h2>Message de bienvenue <span id="bvst"></span></h2>
+   <p class="note" style="margin:0 0 12px">Dès qu'une boutique s'ouvre, ce message lui est envoyé tout seul, une seule fois. Il s'affiche dans son appli, puis reste 30 jours dans ses notifications (menu ☰). Si elle ne l'a pas vu au bout de 10 minutes et qu'elle a accepté les notifications, il arrive aussi sur son téléphone, jamais entre 21 h et 7 h. <b>Par WhatsApp, rien ne part tout seul :</b> le bouton de chaque boutique ouvre la discussion avec le message déjà écrit, et vous appuyez sur Envoyer.</p>
+   <div class="ang">
+    <div>
+     <label class="bvi" id="bvl"><input type="checkbox" id="bva"><span><b id="bvat">Envoi automatique</b><small id="bvas"></small></span></label>
+     <label class="lbl" for="bvt">Texte du message <span class="mut" id="bvc"></span></label><textarea id="bvt" maxlength="1000"></textarea>
+     <p class="mut" style="font-size:12.5px;margin:6px 2px 0">La première ligne sert de titre (80 caractères au plus). Un changement vaut pour les prochaines boutiques.</p>
+     <p class="warn" id="bve"></p>
+     <div class="row2" id="bvr"><button type="button" id="bvo">Enregistrer</button><button type="button" class="l" id="bvx">Annuler</button></div>
+     <p class="mut lock">Seul le chef d'agence change le texte ou l'envoi automatique.</p>
+     <p class="mut" id="bvm" style="font-size:12.5px;margin:12px 2px 0"></p>
+    </div>
+    <div><p class="lbl" style="margin-top:0">Ce que verra la vendeuse</p><div class="anpv" id="bvpv"></div></div>
+   </div>
+  </div>
+  <div class="card sec">
+   <h2>Boutiques récentes <span class="mut" id="bvn" style="font:500 14px var(--serif)"></span></h2>
+   <p class="note" style="margin:0 0 10px">Boutiques ouvertes depuis 60 jours. « Affiché » : la fenêtre s'est ouverte dans l'appli. « Lu » : la vendeuse a touché « J'ai compris » ou « Répondre ».</p>
+   <div id="bvli"><p class="mut">Chargement…</p></div>
   </div>
   </section>
   <section class="pg" data-pg="acces" data-min="2">
@@ -1427,7 +1455,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* 1.49.1 : mise à jour automatique du back office. version.json (jamais gardé en copie) est lu au démarrage, au retour sur l'onglet
    (60 s mini) et toutes les 5 min. Nouvelle version : rechargement dès que l'onglet est caché, ou après 60 s sans geste quand aucune
    fenêtre n'est ouverte et aucune case en cours de saisie ; sinon bandeau « Recharger ». La connexion reste ouverte (jeton gardé dans l'onglet). */
-const BO_VER='1.60.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
+const BO_VER='1.61.0';let BO_ACT=0,BO_NEW='',BO_LAST=0;
 ['pointerdown','keydown','input','wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{BO_ACT=Date.now()},{passive:true,capture:true}));
 const boCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 function boBusy(){if(Date.now()-BO_ACT<60e3)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;const m=$('mdl');return!!(m&&!m.hidden)}
@@ -1501,7 +1529,7 @@ function rlListe(tout){const R=[],px2=()=>{const f=frmL().find(z=>z.p>0);return 
    m:`Bonjour${pn(x.tel)}, votre catalogue gratuit ${x.serie} est fini depuis le ${dFr(x.fin)}.${cmdT(x)} `+(x.validite==='verrouille'?`Pour le remettre en ligne avec le même lien avant le ${dFr(x.limite)}, ouvrez Vigie Business, « Mes catalogues », puis touchez « Réactiver » : ${px2()}.`:x.validite==='archive'?`Nous le gardons jusqu'au ${dFr(x.suppr)}. Pour le retrouver avec le même lien, répondez à ce message : c'est ${px2()}.`:`Pour recevoir à nouveau des commandes, créez un nouveau catalogue dans l'appli avec ${px2()}.`)+' Nous pouvons vous aider si besoin.'+sig})})}
  const aCat=t=>(CALL||[]).some(x=>x.tel===t);
  C.filter(k=>stDe(k)!=='inactif').forEach(k=>{const p=k.nom?' '+k.nom:'',cr=+new Date(k.cree_le||0);
-  if(cr<ago(2)&&!(+k.nb_catalogues>0)&&!aCat(k.tel))R.push({k:'sanscat:'+k.id,t:'sanscat',b:k.boutique,tel:k.tel,id:k.id,q:nf(k.nb_produits||0)+' article(s) · ouverte '+rel(k.cree_le),o:cr,m:`Bonjour${p}, bienvenue sur Vigie Business ! Votre premier catalogue est gratuit : touchez « Créer un catalogue » dans l'appli, choisissez la formule Découverte, gratuite, puis vos articles, et partagez le lien à vos clientes sur WhatsApp. Nous pouvons le faire avec vous si vous voulez.`+sig});
+  if(cr<ago(2)&&!(+k.nb_catalogues>0)&&!aCat(k.tel))R.push({k:'sanscat:'+k.id,t:'sanscat',b:k.boutique,tel:k.tel,id:k.id,q:nf(k.nb_produits||0)+' article(s) · ouverte '+rel(k.cree_le),o:cr,m:`Bonjour${p}, votre premier catalogue Vigie Business est gratuit : touchez « Créer un catalogue » dans l'appli, choisissez la formule Découverte, gratuite, puis vos articles, et partagez le lien à vos clientes sur WhatsApp. Nous pouvons le faire avec vous si vous voulez.`+sig});
   if(cr<ago(1)&&!(+k.nb_produits>0))R.push({k:'sansart:'+k.id,t:'sansart',b:k.boutique,tel:k.tel,id:k.id,q:'ouverte '+rel(k.cree_le),o:cr,m:`Bonjour${p}, votre boutique Vigie Business est ouverte. Pour commencer, touchez « Ajouter des photos » : vous pouvez prendre jusqu'à 20 photos d'un coup, puis mettre le prix. Besoin d'aide ? Répondez à ce message.`+sig});
   if(k.vu_le&&+new Date(k.vu_le)<ago(14))R.push({k:'inactif:'+k.id+':'+String(k.vu_le).slice(0,10),t:'inactif',b:k.boutique,tel:k.tel,id:k.id,q:'dernière visite '+rel(k.vu_le),o:+new Date(k.vu_le),m:`Bonjour${p}, cela fait un moment que nous ne vous avons pas vue sur Vigie Business. Tout va bien avec l'appli ? Si quelque chose vous bloque, répondez à ce message : nous vous aidons.`+sig})});
  R.forEach(x=>x.te=estT(x.tel));return tout?R:R.filter(x=>!x.te)}
@@ -1995,6 +2023,45 @@ document.querySelectorAll('input[name="anci"]').forEach(r=>r.addEventListener('c
 
 {const a0=aller;aller=function(p,ecrire){a0(p,ecrire);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces()}}
 {const l0=load;load=async function(){const r=await l0.apply(this,arguments);if(PGC==='paiements')paiements();if(PGC==='annonces')annonces();return r}}
+
+/* ===== 1.61 (Paul, 29 déc. : « integre ce message au back office qu'il soit envoyé d'office des une boutique est nouvellement ouverte ») :
+   texte et interrupteur (chef d'agence), état du message pour chaque boutique récente, envoi par WhatsApp en un geste, noté
+   dans l'historique des échanges (relance « bienv:<boutique> ») pour qu'il ne parte pas deux fois. Serveur : 1.74_message_bienvenue. ===== */
+PG.bienvenue='Message de bienvenue';
+Object.assign(JA,{bienvenue_texte:'Message de bienvenue changé',bienvenue_marche:'Bienvenue automatique activée',bienvenue_arret:'Bienvenue automatique coupée',bienvenue_envoyee:'Message de bienvenue envoyé'});
+let BV=null,BVN=0,BVQ={};
+const bvR=()=>(BV&&BV.reglage)||{texte:'',actif:false};
+function bvPv(){const t=$('bvt').value.trim(),L=t.replace(/ ([?!:;])/g,'\u00a0$1').split('\n');$('bvc').textContent='· '+$('bvt').value.length+' / 1000';
+ $('bvpv').innerHTML=`<div class="po" style="margin-top:0"><h4>${esc(L[0]||'')}</h4><p class="mut" style="font-size:12.5px;margin:0 0 8px">Message de VIGIE · ${esc(new Date().toLocaleDateString('fr-FR'))}</p><p>${esc(L.slice(1).join('\n').trim())}</p><div class="bvb"><span>Répondre sur WhatsApp</span><span>J'ai compris</span></div></div>`;bvEtat()}
+function bvEtat(){const r=bvR(),on=$('bva').checked,ch=$('bvt').value.trim()!==r.texte||on!==!!r.actif;$('bvr').hidden=NIV<3||!ch;
+ $('bvl').classList.toggle('off',!on);$('bvat').textContent=on?'Envoi automatique activé':'Envoi automatique coupé';
+ $('bvas').textContent=on?'Chaque nouvelle boutique reçoit le message dans son appli dès son ouverture.':'Les nouvelles boutiques ne reçoivent rien toutes seules.'}
+async function bienvenue(){const k=++BVN;try{const j=await rpc('admin_bienvenue');if(k!==BVN)return;const sale=BV&&!$('bvr').hidden;BV=j||{};BV.liste=BV.liste||[];
+   if(!sale){$('bvt').value=bvR().texte||'';$('bva').checked=!!bvR().actif}}
+  catch(e){if(k!==BVN)return;$('bvli').innerHTML=`<p class="warn">${esc(nouveauServeur(e)?'Pas encore disponible : le serveur doit d\'abord être mis à jour.':(e.message||String(e)))}</p>`;$('bvr').hidden=true;$('bvt').disabled=$('bva').disabled=true;return}
+ $('bvt').disabled=false;$('bvt').readOnly=NIV<3;$('bva').disabled=NIV<3;const r=bvR();
+ $('bvm').textContent=r.maj_le?'Texte et réglage enregistrés le '+prHm(r.maj_le)+(r.maj_par?' par '+r.maj_par:''):'';bvPv();paintBv()}
+function bvPush(x){const e=x.push_etat,m=x.push_motif;if(!e)return'';if(e==='envoye')return'<span class="ok">Notification reçue par le téléphone le '+esc(prHm(x.push_le))+'</span>';
+ if(e==='attente'||e==='envoi')return x.affiche_le?'':'<span>Notification prévue si elle ne l\'ouvre pas</span>';
+ if(m==='pas_abonne')return x.affiche_le?'':'<span>Notifications pas activées sur son téléphone</span>';if(m==='echec'||m==='bloque')return'<span class="no">Notification non arrivée</span>';return''}
+function paintBv(){if(!$('bvli')||!BV||!BV.liste)return;const L=BV.liste,N=L.filter(x=>x.statut!=='testeur'&&x.envoye_le),n=f=>nf(N.filter(f).length);
+ $('bvn').textContent=N.length?`· ${nf(N.length)} message${N.length>1?'s':''} · ${n(x=>x.affiche_le)} affiché${N.filter(x=>x.affiche_le).length>1?'s':''} · ${n(x=>x.lu_le)} lu${N.filter(x=>x.lu_le).length>1?'s':''} (sans les Testeur)`:'';
+ $('bvli').innerHTML=L.map(x=>{const w=waL(x.tel,x.texte||bvR().texte||''),q=BVQ[x.id],inactif=x.statut==='inactif';
+  const app=x.envoye_le?(x.lu_le?`<span class="ok">Lu le ${esc(prHm(x.lu_le))}</span>`:x.affiche_le?`<span class="ok">Affiché le ${esc(prHm(x.affiche_le))}</span>`:'<span class="or">Envoyé, pas encore affiché</span>')+(x.repondu_le?`<span class="ok">A ouvert WhatsApp pour répondre le ${esc(prHm(x.repondu_le))}</span>`:'')+(x.par?`<span>Envoyé par ${esc(x.par)}</span>`:''):'<span>Pas envoyé dans l\'appli</span>';
+  return`<div class="rlr"><div class="rlt"><b>${esc(x.boutique||'Boutique')}</b> <span class="mut">${esc(x.serie||'')} · ${esc(telA(x.tel))}</span>${x.statut!=='actif'?` <span class="stb ${esc(x.statut)}">${x.statut==='testeur'?'Testeur':'Inactif'}</span>`:''}<br><span>Ouverte ${esc(rel(x.ouverte_le))}</span><div class="bvs">${app}${bvPush(x)}${x.whatsapp_le?`<span class="ok">WhatsApp envoyé le ${esc(prHm(x.whatsapp_le))}${x.whatsapp_par?' par '+esc(x.whatsapp_par):''}</span>`:''}</div></div>
+  <div class="rla">${q?`<div class="bvq"><b>Avez-vous appuyé sur Envoyer dans WhatsApp ?</b><button type="button" class="sm" data-o="${esc(x.id)}">Oui, le noter</button><button type="button" class="l sm" data-n="${esc(x.id)}">Non</button></div>`:`${w&&!x.whatsapp_le&&!inactif?`<a class="rbt" href="${esc(w)}" target="_blank" rel="noopener" data-w="${esc(x.id)}">Envoyer par WhatsApp</a>`:''}${!x.envoye_le&&!inactif&&NIV>=3?`<button type="button" class="l sm" data-e="${esc(x.id)}">Envoyer dans l'appli</button>`:''}<button type="button" class="l sm" data-f="${esc(x.id)}">Fiche</button>`}</div></div>`}).join('')||'<p class="mut">Aucune boutique ouverte depuis 60 jours.</p>'}
+function bvInit(){if(!$('bvt'))return;$('bvt').oninput=bvPv;$('bva').onchange=bvEtat;$('bvx').onclick=()=>{$('bvt').value=bvR().texte||'';$('bva').checked=!!bvR().actif;$('bve').textContent='';bvPv()};
+ $('bvo').onclick=async()=>{const t=$('bvt').value.trim(),on=$('bva').checked;$('bve').textContent='';if(t.length<10)return $('bve').textContent='Écrivez le message.';if(t.split('\n')[0].length>80)return $('bve').textContent='La première ligne sert de titre : 80 caractères au plus.';
+  $('bvo').disabled=true;try{await rpc('admin_bienvenue_regler',{p_texte:t,p_actif:on});BV.reglage={...bvR(),texte:t,actif:on};bvEtat();toast(on?'✓ Enregistré. Les prochaines boutiques recevront ce texte.':'✓ Enregistré. L\'envoi automatique est coupé.');bienvenue()}
+  catch(e){$('bve').textContent=/niveau/.test(e.message)?'Seul le chef d\'agence change ce message.':cErr(e)}finally{$('bvo').disabled=false}};
+ $('bvli').onclick=async e=>{const a=e.target.closest('[data-w]');if(a){BVQ[a.dataset.w]=1;setTimeout(paintBv,600);return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.f)return fiche(d.f);if(d.n){delete BVQ[d.n];return paintBv()}
+  if(d.o){b.disabled=true;try{await rpc('admin_echange_ajouter',{p_compte:d.o,p_canal:'whatsapp',p_texte:'Message de bienvenue envoyé par WhatsApp',p_relance:'bienv:'+d.o});delete BVQ[d.o];toast('✓ Noté dans l\'historique de la boutique.');bienvenue()}catch(er){b.disabled=false;toast(cErr(er),true)}return}
+  if(d.e){const x=BV.liste.find(z=>z.id===d.e);if(!x)return;dlg('Envoyer le message de bienvenue ?',`<p>« ${esc(x.boutique||'Cette boutique')} » était déjà ouverte. Elle verra le message à sa prochaine ouverture de VIGIE. Il ne pourra pas être repris.</p><p class="warn" id="bvse"></p><div class="row2"><button type="button" id="bvso">Envoyer dans l'appli</button><button type="button" class="l" id="bvsx">Annuler</button></div>`,()=>{$('bvsx').onclick=fermer;
+   $('bvso').onclick=async()=>{$('bvso').disabled=true;try{await rpc('admin_bienvenue_envoyer',{p_compte:x.id});fermer();toast('✓ Message envoyé. Elle le verra à sa prochaine ouverture.');bienvenue()}catch(er){$('bvso').disabled=false;$('bvse').textContent=/deja/.test(er.message)?'Cette boutique l\'a déjà reçu.':/niveau/.test(er.message)?'Seul le chef d\'agence envoie ce message.':cErr(er)}}})}}}
+bvInit();
+{const a0=aller;aller=function(p,ecrire){a0(p,ecrire);if(PGC==='bienvenue')bienvenue()}}
+{const l0=load;load=async function(){const r=await l0.apply(this,arguments);if(PGC==='bienvenue')bienvenue();return r}}
 
 /* 1.57 (Paul) : bouton « Retour » sur chaque page et dans chaque fiche.
    Pages : le back office garde la liste des pages ouvertes (RH) ; Retour ramène à la précédente, sinon au tableau de bord.
