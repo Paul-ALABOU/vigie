@@ -31,6 +31,7 @@ button,input,select,textarea{font-family:inherit}
 .pu .pu-b{display:flex;gap:8px;flex-wrap:wrap}.pu .pu-b .btn{min-height:46px}
 .pu .pu-ok{margin:0;font-size:15px;line-height:1.45;font-weight:600;color:#0E4D3C}
 .pu-ld{border-radius:18px;padding:14px;margin:16px 0 0;text-align:left}
+.pu-mo{border-radius:16px;padding:14px;margin:14px 0 0;text-align:left}
 .pu-pa{border-color:var(--line,#E4E1D8);background:var(--card,#fff)}
 @media (max-width:520px){.pu .pu-b{width:100%}.pu .pu-b .btn{flex:1}}
 .pu-msg{text-align:left;margin:0 0 16px;border:1px solid #C2A46B;background:#FFFCF4}
@@ -4458,7 +4459,7 @@ function livreSoon(){modal(`<h2>Livre numérique</h2><p style="margin-bottom:10p
    Les données restent sur l'appareil : elles sont enregistrées avant le rechargement.
    Version ordinateur (fichier) : un bandeau signale la nouvelle version.
    Le numéro de version est affiché dans Paramètres > Version de VIGIE. */
-const APP_VER='1.72.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
+const APP_VER='1.73.0',MAJ_URL='https://paul-alabou.github.io/vigie/version.json';
 let MAJ_REG=null,MAJ_PEND=false;const MAJ={st:'',last:0,remote:''};
 const majCmp=(a,b)=>{const A=String(a).split('.').map(Number),B=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0};
 const majWeb=()=>location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -5737,7 +5738,10 @@ function pushPrefsCarte(){if(pushEtat()!=='actif'||!pushTok())return'';
   return h.replace('<div class="set-grid" style="margin-bottom:16px">',c+'<div class="set-grid" style="margin-bottom:16px">')}}
 /* 1.60.0 : comptes Testeur (Paul, 22 déc. : « oui tacite ») : pas de carte « Plus tard » ; dès l'ouverture, VIGIE demande
    au téléphone d'autoriser les notifications (le téléphone exige ce seul geste), puis abonne à tous les messages.
-   Revient à chaque ouverture tant que ce n'est pas autorisé. Un Testeur qui a touché « Couper » n'est pas relancé. */
+   Revient à chaque ouverture tant que ce n'est pas autorisé. Un Testeur qui a touché « Couper » n'est pas relancé.
+   1.73.0 (Paul, 23 déc. : « Au bon moment », aperçu relancé le 29 déc.) : pas de fenêtre à l'ouverture pour les autres boutiques ; VIGIE propose
+   les notifications quand c'est utile : quand le catalogue vient d'être mis en ligne, et quand le compteur montre une
+   nouvelle commande validée. La carte « Recevoir les nouvelles » du tableau de bord reste (avec « Plus tard »). */
 let PUSH_TST_VU=false;
 async function pushTesteurVoir(){try{if(PUSH_TST_VU||typeof D==='undefined'||!D||!CUR||!pushTok())return;const e=pushEtat();if(e!=='propose'&&e!=='refuse')return;
  if(document.querySelector('#ov.on')||(document.getElementById('lock')||{}).innerHTML)return;
@@ -5747,11 +5751,24 @@ async function pushTesteurVoir(){try{if(PUSH_TST_VU||typeof D==='undefined'||!D|
  modal(`<div class="pt-m" data-push><div class="pt-i">${ic}</div><h2>Notifications de votre compte test</h2><p>Votre compte test reçoit les messages de VIGIE : nouvelles commandes, fin de vos catalogues, bilan du dimanche.</p><p>Le téléphone va vous demander votre accord une seule fois. Touchez « Autoriser ».</p><div class="actions"><button class="btn" onclick="pushTesteurOk(this)">Continuer</button></div><button class="pt-x" onclick="closeM()">Pas maintenant</button></div>`)}catch(err){}}
 async function pushTesteurOk(b){if(b)b.disabled=true;try{localStorage.removeItem('vigie_push_off');const r=await Notification.requestPermission();closeM();
  if(r==='granted'){const ok=await pushAbonner(true);if(!document.querySelector('#ov.on'))render();toast(ok?'✓ Notifications activées':'✓ Accepté. L\'inscription se fera dès que le téléphone aura internet.')}
- else toast('Pas activé. VIGIE vous le redemandera à la prochaine ouverture.')}catch(e){closeM();toast('Ce téléphone n\'a pas pu activer les notifications.')}}
+ else toast('Pas activé. Vous pourrez le faire dans Paramètres.')}catch(e){closeM();toast('Ce téléphone n\'a pas pu activer les notifications.')}}
 function pushTesteurCarte(){try{if(PUSH_PR&&PUSH_PR.testeur===true)document.querySelectorAll('main [data-push]:not(.pu-pa)').forEach(x=>x.remove())}catch(e){}}
 setTimeout(()=>{if(typeof D!=='undefined'&&D&&CUR&&pushTok())pushPrefsLire().then(pushTesteurCarte)},1200);setTimeout(pushTesteurVoir,4500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){PUSH_TST_VU=false;setTimeout(pushTesteurVoir,3500)}});
-/* la carte « Recevoir les nouvelles » ne s'affiche pas en plus pour un Testeur : la fenêtre la remplace */
 {const pb=pushBanner;pushBanner=function(){if(PUSH_PR&&PUSH_PR.testeur===true)return'';return pb.apply(this,arguments)}}
+/* 1.73 moment 1 : catalogue mis en ligne : un encadré sous les boutons d'envoi (n'empêche pas d'envoyer) */
+function pushMoment(){return pushEtat()==='propose'&&!(PUSH_PR&&PUSH_PR.testeur===true)}
+{const ls=livreShare;livreShare=async function(){const r=await ls.apply(this,arguments);try{if(!pushMoment())return r;const a=document.querySelector('#modal .actions');if(!a||document.querySelector('#modal [data-push]'))return r;
+ a.insertAdjacentHTML('beforebegin',`<div class="pu pu-mo" data-push><div class="pu-t"><b>Soyez prévenue dès qu'une cliente commande</b><span>Quand une cliente valide son panier dans ce catalogue, votre téléphone sonne, même appli fermée.</span></div><div class="pu-b"><button class="btn" onclick="pushActiver(this)">Oui, prévenez-moi</button></div></div>`)}catch(e){}return r}}
+/* 1.73 moment 2 : le compteur montre une nouvelle commande validée : une fenêtre propose d'être prévenue la prochaine fois */
+/* 1.73 : depuis la 1.70, les commandes du catalogue arrivent aussi dans la page Commandes (liste lue sur le serveur) : on prend le plus grand des deux nombres */
+function pushCmdTot(){let n=0;try{for(const k in CMDN)n+=(CMDN[k]&&CMDN[k].n|0)}catch(e){}try{if(typeof CMR!=='undefined'&&Array.isArray(CMR.l))n=Math.max(n,CMR.l.length)}catch(e){}return n}
+function pushCmdCle(){return'vigie_push_cmdvu_'+(CUR&&CUR.id||'')}
+function pushCmdVoir(){try{if(!CUR||!pushMoment())return;const n=pushCmdTot();if(!n)return;const vu=+localStorage.getItem(pushCmdCle())||0;if(n<=vu)return;
+ if(document.querySelector('#ov.on')||(document.getElementById('lock')||{}).innerHTML)return;localStorage.setItem(pushCmdCle(),String(n));
+ const ic=typeof si==='function'?si('cart'):'🛒';
+ modal(`<div class="pt-m" data-push><div class="pt-i">${ic}</div><h2>Une cliente a commandé !</h2><p>Une cliente a validé son panier dans votre catalogue. Voulez-vous être prévenue tout de suite la prochaine fois, même appli fermée ?</p><p>Le téléphone va vous demander votre accord une seule fois. Touchez « Autoriser ».</p><div class="actions"><button class="btn" onclick="pushTesteurOk(this)">Oui, prévenez-moi</button></div><button class="pt-x" onclick="closeM()">Non merci</button></div>`)}catch(e){}}
+{const cr=catRefresh;catRefresh=async function(){const r=await cr.apply(this,arguments);setTimeout(pushCmdVoir,800);return r}}
+if(typeof cmrCharger==='function'){const cc=cmrCharger;cmrCharger=async function(){const r=await cc.apply(this,arguments);setTimeout(pushCmdVoir,800);return r}}
 
 
 
